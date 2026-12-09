@@ -1,0 +1,75 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><title>Lecture 50 Infographic</title>
+<link rel="stylesheet" href="infographic.css">
+<script>addEventListener('load',()=>{document.body.dataset.h=Math.ceil(document.querySelector('.page').getBoundingClientRect().height)})</script>
+</head><body><div class="page">
+<header class="hero">
+  <img class="logo" src="brand/logo-dark.svg" alt="LangChain">
+  <div class="kicker">LangChain Masterclass · Section 6 · Lecture 50</div>
+  <h1>Project: assistant that calls real APIs</h1>
+  <div class="hook">A travel assistant with <b>two real APIs</b>: weather from Open-Meteo and currency from Frankfurter. Both free, <b>no keys</b>, and called <b>in parallel</b>.</div>
+  <div class="badges"><span class="badge">Prompt #98 · Weather tool</span><span class="badge">Prompt #99 · Currency tool</span><span class="badge">Prompt #100 · Both tools</span><span class="badge">API key needed</span></div>
+</header>
+<section><div class="label"><div class="num">1</div><h2>A weather tool on a real API</h2><span class="ptag">PROMPT #98</span></div><div class="grid2" style="grid-template-columns: 1.4fr 1fr;"><div><pre class="code"><span class="fn">@tool</span>
+<span class="kw">def</span> get_weather(city: <span class="ty">str</span>) -&gt; <span class="ty">str</span>:
+    <span class="st">&quot;&quot;&quot;Get the current weather in a city.&quot;&quot;&quot;</span>
+    places = httpx.get(GEOCODING_URL,
+                       params={<span class="st">&quot;name&quot;</span>: city, <span class="st">&quot;count&quot;</span>: 1}).json()
+    <span class="kw">if</span> <span class="kw">not</span> places.get(<span class="st">&quot;results&quot;</span>):
+        <span class="kw">raise</span> <span class="ty">ToolException</span>(<span class="st">f&quot;City {city!r} not found.&quot;</span>)
+    place = places[<span class="st">&quot;results&quot;</span>][0]
+    now = httpx.get(FORECAST_URL, params={
+        <span class="st">&quot;latitude&quot;</span>: place[<span class="st">&quot;latitude&quot;</span>], ...}).json()[<span class="st">&quot;current&quot;</span>]
+    <span class="kw">return</span> <span class="st">f&quot;{place[&#x27;name&#x27;]}: {now[&#x27;temperature_2m&#x27;]} °C, ...&quot;</span>
+
+<span class="kw">if</span> __name__ == <span class="st">&quot;__main__&quot;</span>:     <span class="cm"># test it alone first</span>
+    print(get_weather.invoke({<span class="st">&quot;city&quot;</span>: <span class="st">&quot;Lisbon&quot;</span>}))</pre></div><pre class="out"><span class="p">&gt;</span> output
+<span class="ok">Lisbon, Portugal: 9.8 °C,</span>
+<span class="ok">wind 12.5 km/h, partly cloudy</span>
+Yes, take a light jacket: it&#x27;s
+9.8 °C and partly cloudy in
+Lisbon, with a light wind.</pre></div></section>
+<section><div class="label"><div class="num">2</div><h2>A currency tool</h2><span class="ptag">PROMPT #99</span></div><div class="grid2" style="grid-template-columns: 1.4fr 1fr;"><div><pre class="code"><span class="fn">@tool</span>
+<span class="kw">def</span> convert_currency(amount: <span class="ty">float</span>, from_currency: <span class="ty">str</span>,
+                     to_currency: <span class="ty">str</span>) -&gt; <span class="ty">str</span>:
+    <span class="st">&quot;&quot;&quot;Convert money with today&#x27;s exchange rate.
+
+    Currencies are 3-letter ISO codes, such as EUR or JPY.
+    &quot;&quot;&quot;</span>
+    response = httpx.get(FRANKFURTER_URL, params={
+        <span class="st">&quot;base&quot;</span>: from_currency, <span class="st">&quot;symbols&quot;</span>: to_currency})
+    <span class="kw">if</span> response.status_code != 200:
+        <span class="kw">raise</span> <span class="ty">ToolException</span>(<span class="st">&quot;Unknown currency: ...&quot;</span>)
+    rate = response.json()[<span class="st">&quot;rates&quot;</span>][to_currency]
+    <span class="kw">return</span> <span class="st">f&quot;{amount:,.2f} {from_currency} = ...&quot;</span></pre></div><pre class="out"><span class="p">&gt;</span> output
+<span class="ok">100.00 EUR = 108.27 USD</span>
+<span class="ok">(rate 1.0827, 2026-12-03)</span>
+500 euros is about 86,805 yen at
+today&#x27;s rate (173.61 yen per euro).</pre></div></section>
+<section><div class="label"><div class="num">3</div><h2>One assistant, both tools</h2><span class="ptag">PROMPT #100</span></div><div class="grid2" style="grid-template-columns: 1.4fr 1fr;"><div><pre class="code"><span class="kw">from</span> p098_weather_tool <span class="kw">import</span> get_weather
+<span class="kw">from</span> p099_currency_tool <span class="kw">import</span> convert_currency
+
+tools = {t.name: t <span class="kw">for</span> t <span class="kw">in</span> [get_weather, convert_currency]}
+
+<span class="kw">def</span> ask(question: <span class="ty">str</span>) -&gt; <span class="ty">str</span>:
+    messages = [(<span class="st">&quot;system&quot;</span>, SYSTEM), (<span class="st">&quot;human&quot;</span>, question)]
+    <span class="kw">for</span> _ <span class="kw">in</span> range(5):            <span class="cm"># a safety limit</span>
+        ai_message = model.invoke(messages)
+        messages.append(ai_message)
+        <span class="kw">if</span> <span class="kw">not</span> ai_message.tool_calls:
+            <span class="kw">return</span> ai_message.text
+        <span class="kw">for</span> call <span class="kw">in</span> ai_message.tool_calls:
+            messages.append(tools[call[<span class="st">&quot;name&quot;</span>]].invoke(call))</pre></div><pre class="out"><span class="p">&gt;</span> output
+  [get_weather] Tokyo, Japan:
+    11.9 °C, clear sky
+  [convert_currency] 500.00 EUR
+    = 86,805.00 JPY
+<span class="ok">It&#x27;s clear and 11.9 °C in Tokyo</span>
+<span class="ok">right now; I only have current</span>
+<span class="ok">weather, not tomorrow&#x27;s forecast.</span>
+<span class="ok">Your 500 euros are about 86,805 yen.</span></pre></div><div class="callout idea"><div class="ct">Honest answers come from good tools</div>The tool only knows <b>current</b> weather, so the assistant says so instead of inventing a forecast. Add a forecast tool next.</div></section>
+<section><div class="takeaways"><h3>Key takeaways</h3><div class="tk">Wrap real APIs in small, described tools.</div><div class="tk">Test each tool alone before the model uses it.</div><div class="tk">Tools do the maths; the model writes the answer.</div><div class="tk">Limit the rounds of your loop.</div></div></section>
+<div class="run"><h3>Run it<small>Model key needed; the APIs are free</small></h3><ol><li><b>Prompt #98</b><code>python course_code\s06_tools\<br>p098_weather_tool.py</code></li><li><b>Prompt #99</b><code>python course_code\s06_tools\<br>p099_currency_tool.py</code></li><li><b>Prompt #100</b><code>python course_code\s06_tools\<br>p100_travel_assistant.py</code></li></ol></div>
+<div class="foot"><span>Try it: add a <b>get_forecast(city, days)</b> tool so &quot;tomorrow&quot; works.</span><span>LangChain Masterclass · The 250-Prompt Method</span></div>
+<div class="legal">LangChain and the LangChain logo are trademarks of LangChain, Inc. This course is independent and not endorsed by LangChain, Inc.</div>
+</div></body></html>

@@ -1,0 +1,5 @@
+The Matrix 1999
+<class 'dict'>
+{'title': <class 'str'>, 'year': <class 'int'>}
+{'title': 'Alien', 'year': '1979'}
+{'title': 'The Matrix', 'year': 1999}

@@ -1,0 +1,4 @@
+returns.txt: 915 characters
+handbook.pdf: 3 pages, page 2 starts with 'Returns: what staff must do'
+web: 'Retrieval-augmented generation - Wikipedia', 26411 characters
+model: Retrieval-augmented generation (RAG) is a technique that lets large language models retrieve and incorporate information from external sources, such as documents or databases, before generating responses, which improves accuracy, reduces hallucinations, and avoids costly retraining.

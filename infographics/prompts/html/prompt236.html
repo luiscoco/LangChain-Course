@@ -1,0 +1,54 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><title>Prompt 236 Infographic</title>
+<link rel="stylesheet" href="../prompt.css">
+<script>
+// Scale the body so it fills the 16:9 canvas without overflowing (widening it as it shrinks).
+addEventListener('load', () => {
+  const main = document.querySelector('.main'), fit = document.querySelector('.fit');
+  const W = 1488, avail = main.clientHeight - 24;
+  let s = 1;
+  for (let i = 0; i < 8; i++) {
+    fit.style.width = (W / s) + 'px';
+    const next = Math.max(0.55, Math.min(1.18, avail / fit.offsetHeight));
+    if (Math.abs(next - s) < 0.003) break;
+    s = next;
+  }
+  fit.style.width = (W / s) + 'px';
+  while (fit.offsetHeight * s > avail && s > 0.55) { s -= 0.01; fit.style.width = (W / s) + 'px'; }
+  fit.style.transform = `scale(${s})`;
+  document.body.dataset.s = s.toFixed(3);
+  document.body.dataset.over = fit.offsetHeight * s > avail + 2 ? '1' : '0';
+});
+</script>
+</head><body><div class="page">
+<header class="hero">
+  <div>
+    <div class="kicker">LangChain Masterclass · Section 15 · <b>Prompt 236</b></div>
+    <h1>StreamingResponse with astream</h1>
+    <div class="hook">Users don&#x27;t want to wait for the whole answer. A <code class="i">StreamingResponse</code> sends the model&#x27;s text <b>as it&#x27;s written</b>, and skips the tool calls.</div>
+    <div class="badges"><span class="badge kind">Concept</span><span class="badge">Section 15 · Production and Capstone Project</span><span class="badge">Lecture 115</span></div>
+  </div>
+  <div class="ask"><div class="k"><span class="who">💬</span>Prompt #236 · send this to Claude</div>
+    <p>Stream my agent&#x27;s answer over HTTP with a FastAPI StreamingResponse: only the model&#x27;s text, word by word, while it writes.</p></div>
+</header>
+<div class="main"><div class="fit"><div class="cols two"><div class="col"><div class="blk"><div class="label"><div class="num">1</div><h2>Only the text reaches the client</h2></div><div class="steps n4"><div class="step"><div class="sn">1</div><h3>agent.astream</h3><p><code class="i">stream_mode=&quot;messages&quot;</code></p></div><div class="step"><div class="sn">2</div><h3>filter</h3><p>node = model, and chunk has text</p></div><div class="step"><div class="sn">3</div><h3>yield</h3><p>each piece of text</p></div><div class="step"><div class="sn">4</div><h3>StreamingResponse</h3><p>text/plain, word by word</p></div></div></div><div class="takeaways"><h3>Key takeaways</h3><div class="tk"><code class="i">astream</code> + <code class="i">stream_mode=&quot;messages&quot;</code>.</div><div class="tk">Keep only the model node&#x27;s text.</div><div class="tk">An async generator feeds the response.</div><div class="tk">The first words arrive fast.</div></div></div><div class="col"><div class="blk"><div class="label"><div class="num">2</div><h2>p236_streaming.py (shortened)</h2></div><div class="col" style="gap:12px"><pre class="code">app = <span class="ty">FastAPI</span>(title=<span class="st">&quot;Lumen Books assistant&quot;</span>)
+agent = build_agent(<span class="st">&quot;anthropic:claude-haiku-5-5&quot;</span>)
+
+<span class="kw">async</span> <span class="kw">def</span> answer_text(message: <span class="ty">str</span>):
+    <span class="st">&quot;&quot;&quot;Yields the model&#x27;s text as it arrives.&quot;&quot;&quot;</span>
+    <span class="kw">async</span> <span class="kw">for</span> chunk, metadata <span class="kw">in</span> agent.astream(
+            {<span class="st">&quot;messages&quot;</span>: [(<span class="st">&quot;user&quot;</span>, message)]},
+            stream_mode=<span class="st">&quot;messages&quot;</span>):
+        <span class="kw">if</span> metadata[<span class="st">&quot;langgraph_node&quot;</span>] == <span class="st">&quot;model&quot;</span> <span class="kw">and</span> chunk.text:
+            <span class="kw">yield</span> chunk.text  <span class="cm"># tool calls have no text</span>
+
+<span class="fn">@app.post</span>(<span class="st">&quot;/chat/stream&quot;</span>)
+<span class="kw">async</span> <span class="kw">def</span> chat_stream(request: <span class="ty">ChatRequest</span>):
+    <span class="kw">return</span> <span class="ty">StreamingResponse</span>(answer_text(request.message),
+                             media_type=<span class="st">&quot;text/plain&quot;</span>)</pre><pre class="out"><span class="p">&gt;</span> python stream_client.py /chat/stream
+Yes, Dune is in stock (18.90 EUR). Order 1042
+arrives on Friday.</pre></div></div></div></div></div></div>
+<div class="foot"><span class="try"><b>Try it:</b> also stream the tool names, in brackets.</span>
+  <span class="brand"><img class="flogo" src="../../brand/logo-light.svg" alt="LangChain">The 250-Prompt Method</span></div>
+<div class="legal">LangChain and the LangChain logo are trademarks of LangChain, Inc. This course is independent and not endorsed by LangChain, Inc.</div>
+</div></body></html>

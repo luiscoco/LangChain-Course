@@ -1,0 +1,57 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><title>Prompt 155 Infographic</title>
+<link rel="stylesheet" href="../prompt.css">
+<script>
+// Scale the body so it fills the 16:9 canvas without overflowing (widening it as it shrinks).
+addEventListener('load', () => {
+  const main = document.querySelector('.main'), fit = document.querySelector('.fit');
+  const W = 1488, avail = main.clientHeight - 24;
+  let s = 1;
+  for (let i = 0; i < 8; i++) {
+    fit.style.width = (W / s) + 'px';
+    const next = Math.max(0.55, Math.min(1.18, avail / fit.offsetHeight));
+    if (Math.abs(next - s) < 0.003) break;
+    s = next;
+  }
+  fit.style.width = (W / s) + 'px';
+  while (fit.offsetHeight * s > avail && s > 0.55) { s -= 0.01; fit.style.width = (W / s) + 'px'; }
+  fit.style.transform = `scale(${s})`;
+  document.body.dataset.s = s.toFixed(3);
+  document.body.dataset.over = fit.offsetHeight * s > avail + 2 ? '1' : '0';
+});
+</script>
+</head><body><div class="page">
+<header class="hero">
+  <div>
+    <div class="kicker">LangChain Masterclass · Section 10 · <b>Prompt 155</b></div>
+    <h1>Choosing chunk_size and chunk_overlap</h1>
+    <div class="hook">Small chunks are precise but lose context; big chunks keep context but bring noise. <b>Overlap</b> repeats the end of one chunk at the start of the next.</div>
+    <div class="badges"><span class="badge kind">Concept</span><span class="badge">Section 10 · Documents, Embeddings and Vector Stores</span><span class="badge">Lecture 76</span><span class="badge free">No API key needed</span></div>
+  </div>
+  <div class="ask"><div class="k"><span class="who">💬</span>Prompt #155 · send this to Claude</div>
+    <p>Compare chunk_size and chunk_overlap settings on the same documents, and show what overlap does at the border between two chunks.</p></div>
+</header>
+<div class="main"><div class="fit"><div class="cols two"><div class="col"><div class="blk"><div class="label"><div class="num">1</div><h2>Same 7 documents, four settings</h2></div><table class="t"><tr><th>chunk_size</th><th>overlap</th><th>Chunks</th><th>Average</th></tr><tr><td>100</td><td>0</td><td>63</td><td>69 chars</td></tr><tr><td>300</td><td>0</td><td>20</td><td>220 chars</td></tr><tr><td>300</td><td>100</td><td>23</td><td>221 chars</td></tr><tr><td>1000</td><td>0</td><td>7</td><td>632 chars</td></tr></table></div><div class="takeaways"><h3>Key takeaways</h3><div class="tk">Bigger chunks = fewer, longer pieces.</div><div class="tk">Overlap keeps sentences together.</div><div class="tk">No size fits every document.</div><div class="tk">Test with your real questions.</div></div></div><div class="col"><div class="blk"><div class="label"><div class="num">2</div><h2>p155_chunk_size.py (imports left out)</h2></div><div class="col" style="gap:12px"><pre class="code">docs = load_documents()  <span class="cm"># 4 text files + 3 handbook pages</span>
+
+<span class="kw">for</span> size, overlap <span class="kw">in</span> [(100, 0), (300, 0), (300, 100), (1000, 0)]:
+    splitter = <span class="ty">RecursiveCharacterTextSplitter</span>(
+        chunk_size=size, chunk_overlap=overlap)
+    chunks = splitter.split_documents(docs)
+    average = sum(len(c.page_content) <span class="kw">for</span> c <span class="kw">in</span> chunks) / len(chunks)
+    print(<span class="st">f&quot;size {size:4}, overlap {overlap:3}: {len(chunks):3} &quot;</span>
+          <span class="st">f&quot;chunks, average {average:3.0f} characters&quot;</span>)
+
+<span class="cm"># Overlap: the end of one chunk is repeated in the next.</span>
+splitter = <span class="ty">RecursiveCharacterTextSplitter</span>(chunk_size=70,
+                                          chunk_overlap=20)
+<span class="kw">for</span> chunk <span class="kw">in</span> splitter.split_text(paragraph)[:2]:
+    print(<span class="st">f&quot;  {chunk!r}&quot;</span>)</pre><pre class="out"><span class="p">&gt;</span> python p155_chunk_size.py
+...
+  &#x27;You can return any printed book within
+  30 days of purchase. The book&#x27;
+  &#x27;purchase. The book must be unread and in
+  the same condition as when&#x27;</pre></div></div><div class="callout tip"><div class="ct">A good start</div>Try 300 to 1,000 characters with 10-20% overlap, then test with real questions.</div></div></div></div></div>
+<div class="foot"><span class="try"><b>Try it:</b> try <code class="i">(500, 50)</code> and compare the count and average.</span>
+  <span class="brand"><img class="flogo" src="../../brand/logo-light.svg" alt="LangChain">The 250-Prompt Method</span></div>
+<div class="legal">LangChain and the LangChain logo are trademarks of LangChain, Inc. This course is independent and not endorsed by LangChain, Inc.</div>
+</div></body></html>

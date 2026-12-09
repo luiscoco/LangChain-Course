@@ -1,0 +1,61 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><title>Prompt 116 Infographic</title>
+<link rel="stylesheet" href="../prompt.css">
+<script>
+// Scale the body so it fills the 16:9 canvas without overflowing (widening it as it shrinks).
+addEventListener('load', () => {
+  const main = document.querySelector('.main'), fit = document.querySelector('.fit');
+  const W = 1488, avail = main.clientHeight - 24;
+  let s = 1;
+  for (let i = 0; i < 8; i++) {
+    fit.style.width = (W / s) + 'px';
+    const next = Math.max(0.55, Math.min(1.18, avail / fit.offsetHeight));
+    if (Math.abs(next - s) < 0.003) break;
+    s = next;
+  }
+  fit.style.width = (W / s) + 'px';
+  while (fit.offsetHeight * s > avail && s > 0.55) { s -= 0.01; fit.style.width = (W / s) + 'px'; }
+  fit.style.transform = `scale(${s})`;
+  document.body.dataset.s = s.toFixed(3);
+  document.body.dataset.over = fit.offsetHeight * s > avail + 2 ? '1' : '0';
+});
+</script>
+</head><body><div class="page">
+<header class="hero">
+  <div>
+    <div class="kicker">LangChain Masterclass · Section 7 · <b>Prompt 116</b></div>
+    <h1>A structured trip plan</h1>
+    <div class="hook"><b>Project, step 2.</b> A planner agent with the three tools, a system prompt that says &quot;call all three first&quot;, and a <code class="i">TripPlan</code> with a <b>nested list of days</b>.</div>
+    <div class="badges"><span class="badge kind">Project</span><span class="badge">Section 7 · Agents with create_agent</span><span class="badge">Lecture 58</span></div>
+  </div>
+  <div class="ask"><div class="k"><span class="who">💬</span>Prompt #116 · send this to Claude</div>
+    <p>Project, step 2: a planner agent with the three tools, a system prompt and a TripPlan response_format with a nested list of days.</p></div>
+</header>
+<div class="main"><div class="fit"><div class="cols two"><div class="col"><div class="blk"><div class="label"><div class="num">1</div><h2>TripPlan</h2></div><table class="t"><tr><th>Field</th><th>From</th><th>Tokyo</th></tr><tr><td>local_time</td><td>tool</td><td>2026-12-08 01:15 (Asia/Tokyo)</td></tr><tr><td>weather</td><td>tool</td><td>11.0 °C, light rain</td></tr><tr><td>budget</td><td>tool</td><td>600.00 EUR = 104,586 JPY</td></tr><tr><td>days</td><td>the model</td><td>3 × DayPlan</td></tr><tr><td>packing</td><td>the model</td><td>umbrella, warm layers, ...</td></tr></table></div><div class="takeaways"><h3>Key takeaways</h3><div class="tk">Nested models for days.</div><div class="tk">Descriptions say &quot;from the tool&quot;.</div><div class="tk">The system prompt orders the tools.</div><div class="tk">Import tools from step 1.</div></div></div><div class="col"><div class="blk"><div class="label"><div class="num">2</div><h2>p116_trip_plan.py (simplified)</h2></div><div class="col" style="gap:12px"><pre class="code"><span class="kw">class</span> <span class="ty">DayPlan</span>(<span class="ty">BaseModel</span>):
+    day: <span class="ty">int</span>
+    plan: <span class="ty">str</span> = <span class="ty">Field</span>(description=<span class="st">&quot;Morning, afternoon, evening&quot;</span>)
+
+<span class="kw">class</span> <span class="ty">TripPlan</span>(<span class="ty">BaseModel</span>):
+    <span class="st">&quot;&quot;&quot;A short trip plan, based on live tool data.&quot;&quot;&quot;</span>
+    city: <span class="ty">str</span>
+    local_time: <span class="ty">str</span> = <span class="ty">Field</span>(description=<span class="st">&quot;From the tool&quot;</span>)
+    weather: <span class="ty">str</span> = <span class="ty">Field</span>(description=<span class="st">&quot;From the tool&quot;</span>)
+    budget: <span class="ty">str</span> = <span class="ty">Field</span>(description=<span class="st">&quot;Local money, from the tool&quot;</span>)
+    days: <span class="ty">list</span>[<span class="ty">DayPlan</span>]
+    packing: <span class="ty">list</span>[<span class="ty">str</span>] = <span class="ty">Field</span>(description=<span class="st">&quot;3 to 5 items&quot;</span>)
+
+planner = create_agent(<span class="st">&quot;anthropic:claude-haiku-5-5&quot;</span>, tools=TOOLS,
+                       system_prompt=SYSTEM,
+                       response_format=<span class="ty">TripPlan</span>)</pre><pre class="out"><span class="p">&gt;</span> python p116_trip_plan.py
+{
+  &quot;city&quot;: &quot;Tokyo&quot;,
+  &quot;local_time&quot;: &quot;2026-12-08 01:15 (Asia/T...&quot;,
+  &quot;weather&quot;: &quot;11.0 °C, light rain&quot;,
+  &quot;budget&quot;: &quot;600.00 EUR = 104,586 JPY&quot;,
+  &quot;days&quot;: [ ...3 day plans... ],
+  &quot;packing&quot;: [ &quot;Compact umbrella or rain ...
+}</pre></div></div><div class="callout idea"><div class="ct">Numbers from tools only</div>&quot;Use only numbers that the tools return&quot;: the model writes the plan, not the facts.</div></div></div></div></div>
+<div class="foot"><span class="try"><b>Try it:</b> add <code class="i">food: list[str]</code> with local dishes to try.</span>
+  <span class="brand"><img class="flogo" src="../../brand/logo-light.svg" alt="LangChain">The 250-Prompt Method</span></div>
+<div class="legal">LangChain and the LangChain logo are trademarks of LangChain, Inc. This course is independent and not endorsed by LangChain, Inc.</div>
+</div></body></html>

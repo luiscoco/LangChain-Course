@@ -1,0 +1,58 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><title>Prompt 25 Infographic</title>
+<link rel="stylesheet" href="../prompt.css">
+<script>
+// Scale the body so it fills the 16:9 canvas without overflowing (widening it as it shrinks).
+addEventListener('load', () => {
+  const main = document.querySelector('.main'), fit = document.querySelector('.fit');
+  const W = 1488, avail = main.clientHeight - 24;
+  let s = 1;
+  for (let i = 0; i < 8; i++) {
+    fit.style.width = (W / s) + 'px';
+    const next = Math.max(0.55, Math.min(1.18, avail / fit.offsetHeight));
+    if (Math.abs(next - s) < 0.003) break;
+    s = next;
+  }
+  fit.style.width = (W / s) + 'px';
+  while (fit.offsetHeight * s > avail && s > 0.55) { s -= 0.01; fit.style.width = (W / s) + 'px'; }
+  fit.style.transform = `scale(${s})`;
+  document.body.dataset.s = s.toFixed(3);
+  document.body.dataset.over = fit.offsetHeight * s > avail + 2 ? '1' : '0';
+});
+</script>
+</head><body><div class="page">
+<header class="hero">
+  <div>
+    <div class="kicker">LangChain Masterclass · Section 2 · <b>Prompt 25</b></div>
+    <h1>Decorators from zero</h1>
+    <div class="hook">A decorator is a function that <b>takes a function and gives back a new one</b>. LangChain&#x27;s <code class="i">@tool</code> is a decorator that turns a function into a tool.</div>
+    <div class="badges"><span class="badge kind">Concept</span><span class="badge">Section 2 · Python Foundations for LangChain</span><span class="badge">Lecture 15</span></div>
+  </div>
+  <div class="ask"><div class="k"><span class="who">💬</span>Prompt #25 · send this to Claude</div>
+    <p>Explain Python decorators from zero with a tiny example. Then show me what LangChain&#x27;s @tool decorator does to a function. Then let a real model ask for the tool.</p></div>
+</header>
+<div class="main"><div class="fit"><div class="cols two"><div class="col"><div class="blk"><div class="label"><div class="num">1</div><h2>How a decorator works</h2></div><div class="steps n4"><div class="step"><div class="sn">1</div><h3>Write a function</h3><p><code class="i">greet(name)</code> returns a text</p></div><div class="step"><div class="sn">2</div><h3>Wrap it</h3><p><code class="i">@shout</code> means <code class="i">greet = shout(greet)</code></p></div><div class="step"><div class="sn">3</div><h3>Call it</h3><p>the wrapper runs <code class="i">greet</code>, then changes the result</p></div><div class="step"><div class="sn">4</div><h3>@tool</h3><p>wraps a function into a <code class="i">StructuredTool</code></p></div></div></div><div class="takeaways"><h3>Key takeaways</h3><div class="tk">A decorator takes a function, returns a new one.</div><div class="tk"><code class="i">@x</code> above <code class="i">def f</code> means <code class="i">f = x(f)</code>.</div><div class="tk"><code class="i">@tool</code> builds a tool object from your function.</div><div class="tk">Its docstring and hints go with it.</div></div></div><div class="col"><div class="blk"><div class="label"><div class="num">2</div><h2>p025_decorators.py (model call left out)</h2></div><div class="col" style="gap:12px"><pre class="code"><span class="kw">def</span> shout(func):
+    <span class="kw">def</span> wrapper(*args, **kwargs):
+        <span class="kw">return</span> func(*args, **kwargs).upper()
+    <span class="kw">return</span> wrapper
+
+<span class="fn">@shout</span>  <span class="cm"># the same as: greet = shout(greet)</span>
+<span class="kw">def</span> greet(name: <span class="ty">str</span>) -&gt; <span class="ty">str</span>:
+    <span class="kw">return</span> <span class="st">f&quot;hello, {name}&quot;</span>
+
+<span class="fn">@tool</span>
+<span class="kw">def</span> multiply(a: <span class="ty">int</span>, b: <span class="ty">int</span>) -&gt; <span class="ty">int</span>:
+    <span class="st">&quot;&quot;&quot;Multiply two whole numbers.&quot;&quot;&quot;</span>
+    <span class="kw">return</span> a * b
+print(greet(<span class="st">&quot;ana&quot;</span>))
+print(type(multiply).__name__)
+print(multiply.invoke({<span class="st">&quot;a&quot;</span>: 6, <span class="st">&quot;b&quot;</span>: 7}))</pre><pre class="out"><span class="p">&gt;</span> python p025_decorators.py
+HELLO, ANA
+StructuredTool
+42
+Model asks: multiply {&#x27;a&#x27;: 17, &#x27;b&#x27;: 23}
+Tool result: 391</pre></div></div><div class="callout idea"><div class="ct">Decorators all course long</div><code class="i">@tool</code>, <code class="i">@task</code>, <code class="i">@entrypoint</code>, <code class="i">@traceable</code>, <code class="i">@wrap_model_call</code>… they all follow this same idea.</div></div></div></div></div>
+<div class="foot"><span class="try"><b>Try it:</b> write a <code class="i">@timer</code> decorator that prints how long a function took.</span>
+  <span class="brand"><img class="flogo" src="../../brand/logo-light.svg" alt="LangChain">The 250-Prompt Method</span></div>
+<div class="legal">LangChain and the LangChain logo are trademarks of LangChain, Inc. This course is independent and not endorsed by LangChain, Inc.</div>
+</div></body></html>

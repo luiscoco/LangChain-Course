@@ -1,0 +1,33 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><title>Lecture 1 Infographic</title>
+<link rel="stylesheet" href="infographic.css">
+<script>addEventListener('load',()=>{document.body.dataset.h=Math.ceil(document.querySelector('.page').getBoundingClientRect().height)})</script>
+</head><body><div class="page">
+<header class="hero">
+  <img class="logo" src="brand/logo-dark.svg" alt="LangChain">
+  <div class="kicker">LangChain Masterclass · Section 1 · Lecture 1</div>
+  <h1>Welcome: what you will build</h1>
+  <div class="hook">AI models answer with <b>text</b>. Your code needs <b>data</b>. LangChain gives you both, from <b>any model</b>.</div>
+  <div class="badges"><span class="badge">Prompt #1 · Structured output demo</span><span class="badge">15 sections · 120 lectures</span><span class="badge">API key needed</span></div>
+</header>
+<section><div class="label"><div class="num">1</div><h2>A model that answers with a City object</h2><span class="ptag">PROMPT #1</span></div><div class="grid2" style="grid-template-columns: 1.35fr 1fr;"><div><pre class="code"><span class="kw">class</span> <span class="ty">City</span>(<span class="ty">BaseModel</span>):
+    name: <span class="ty">str</span>
+    country: <span class="ty">str</span>
+    population: <span class="ty">int</span>
+    famous_for: <span class="ty">list</span>[<span class="ty">str</span>]
+
+model = init_chat_model(<span class="st">&quot;anthropic:claude-sonnet-5-5&quot;</span>)
+structured_model = model.with_structured_output(<span class="ty">City</span>)
+
+city = structured_model.invoke(<span class="st">&quot;Tell me about Madrid.&quot;</span>)
+print(<span class="st">f&quot;{city.name} has {city.population:,} people.&quot;</span>)
+print(<span class="st">&quot;Top sight:&quot;</span>, city.famous_for[0])</pre></div><pre class="out"><span class="p">&gt;</span> output
+<span class="ok">Madrid has 3,400,000 people.</span>
+<span class="ok">Top sight: Prado Museum</span></pre></div><div class="compare mt"><div class="col left"><h3>A plain model call</h3><ul><li>A paragraph of text comes back</li><li>You parse it and hope the format is right</li><li><code class="i">population</code> is &quot;about 3.4 million&quot;</li></ul></div><div class="col right"><h3>With structured output</h3><ul><li>A <code class="i">City</code> object comes back</li><li>Pydantic <b>validates</b> every field</li><li><code class="i">population</code> is a real <code class="i">int</code></li></ul></div></div></section>
+<section><div class="label"><div class="num">2</div><h2>The 250-Prompt Method</h2></div><div class="method"><div class="mcard m1"><div class="big">Step 1</div><h3>Learn prompt</h3><p>Ask your AI assistant the question in the purple box. Read the answer.</p></div><div class="mcard m2"><div class="big">Step 2</div><h3>Code snippet</h3><p>Type the smallest working code yourself, and run it.</p></div><div class="mcard m3"><div class="big">Step 3</div><h3>Run prompt</h3><p>Change what the model receives and watch the output change.</p></div></div><div class="stats"><b>250</b> prompt units · <b>120</b> lectures · <b>15</b> sections · about <b>14 h</b> of video</div></section>
+<section><div class="label"><div class="num">3</div><h2>What you will build</h2></div><div class="road n8"><div class="stop"><div class="dot">S5</div><div class="ico">🧾</div><p>Invoice data extractor</p></div><div class="stop"><div class="dot">S6</div><div class="ico">🌦️</div><p>Assistant with real APIs</p></div><div class="stop"><div class="dot">S7</div><div class="ico">✈️</div><p>Trip-planner agent</p></div><div class="stop"><div class="dot">S8</div><div class="ico">✉️</div><p>Email agent with approval</p></div><div class="stop"><div class="dot">S11</div><div class="ico">📚</div><p>Chat with your documents</p></div><div class="stop"><div class="dot">S12</div><div class="ico">🔀</div><p>LangGraph workflows</p></div><div class="stop"><div class="dot">S13</div><div class="ico">👥</div><p>A research team of agents</p></div><div class="stop final"><div class="dot">S15</div><div class="ico">🚀</div><p>Capstone: tested and deployed</p></div></div></section>
+<section><div class="takeaways"><h3>Key takeaways</h3><div class="tk"><code class="i">with_structured_output</code> turns text into <b>validated data</b>.</div><div class="tk">The same code works with any model: change one string.</div><div class="tk">Every concept = learn prompt + code snippet + run prompt.</div><div class="tk">Each section ends with a project you can show.</div></div></section>
+<div class="run"><h3>Run it<small>Set ANTHROPIC_API_KEY first</small></h3><ol><li><b>Prompt #1</b><code>python course_code\s01_welcome\<br>p001_structured_demo.py</code></li></ol></div>
+<div class="foot"><span>Try it: add a field <b>founded_year: int</b> to City and run it again.</span><span>LangChain Masterclass · The 250-Prompt Method</span></div>
+<div class="legal">LangChain and the LangChain logo are trademarks of LangChain, Inc. This course is independent and not endorsed by LangChain, Inc.</div>
+</div></body></html>

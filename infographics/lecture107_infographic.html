@@ -1,0 +1,53 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><title>Lecture 107 Infographic</title>
+<link rel="stylesheet" href="infographic.css">
+<script>addEventListener('load',()=>{document.body.dataset.h=Math.ceil(document.querySelector('.page').getBoundingClientRect().height)})</script>
+</head><body><div class="page">
+<header class="hero">
+  <img class="logo" src="brand/logo-dark.svg" alt="LangChain">
+  <div class="kicker">LangChain Masterclass · Section 14 · Lecture 107</div>
+  <h1>Fast tests with fake models</h1>
+  <div class="hook">A <b>fake model</b> plays back your replies: no key, no cost, the same answer every time. pytest checks <b>everything around</b> the model.</div>
+  <div class="badges"><span class="badge">Prompt #218 · GenericFakeChatModel</span><span class="badge">Prompt #219 · Scripted tool calls</span><span class="badge">No API key needed</span></div>
+</header>
+<section><div class="label"><div class="num">1</div><h2>Arrange, act, assert</h2><span class="ptag">PROMPT #218</span></div><div class="grid2" style="grid-template-columns: 1.45fr 1fr;"><div><pre class="code"><span class="kw">def</span> test_chain_returns_the_model_text():
+    model = <span class="ty">GenericFakeChatModel</span>(messages=iter([<span class="ty">AIMessage</span>(<span class="st">&quot;Happy reading!&quot;</span>)]))
+    chain = build_reply_chain(model)                     <span class="cm"># arrange</span>
+
+    reply = chain.invoke({<span class="st">&quot;message&quot;</span>: <span class="st">&quot;Thanks for the book!&quot;</span>})  <span class="cm"># act</span>
+
+    <span class="kw">assert</span> reply == <span class="st">&quot;Happy reading!&quot;</span>                     <span class="cm"># assert</span>
+
+<span class="kw">def</span> test_prompt_has_the_shop_rules():   <span class="cm"># no model at all</span>
+    messages = chain.first.invoke({<span class="st">&quot;message&quot;</span>: <span class="st">&quot;Hello&quot;</span>}).to_messages()
+    <span class="kw">assert</span> <span class="st">&quot;Lumen Books&quot;</span> <span class="kw">in</span> messages[0].content</pre></div><pre class="out"><span class="p">&gt;</span> output
+&gt; pytest p218_fake_model_test.py
+<span class="ok">test_chain_returns_the_model</span>
+<span class="ok">  _text PASSED</span>
+<span class="ok">test_chain_streams_word_by</span>
+<span class="ok">  _word PASSED</span>
+<span class="ok">test_prompt_has_the_shop</span>
+<span class="ok">  _rules PASSED</span>
+<span class="ok">3 passed in 0.15s</span></pre></div></section>
+<section><div class="label"><div class="num">2</div><h2>A fake that calls tools</h2><span class="ptag">PROMPT #219</span></div><div class="grid2" style="grid-template-columns: 1.45fr 1fr;"><div><pre class="code"><span class="kw">class</span> <span class="ty">FakeToolModel</span>(<span class="ty">GenericFakeChatModel</span>):     <span class="cm"># fakes.py</span>
+    <span class="kw">def</span> bind_tools(self, tools, **kwargs):
+        <span class="kw">return</span> self   <span class="cm"># the replies already contain the tool calls</span>
+
+model = fake_model(
+    tool_call(<span class="st">&quot;check_stock&quot;</span>, title=<span class="st">&quot;Dune&quot;</span>),            <span class="cm"># 1st call</span>
+    <span class="ty">AIMessage</span>(<span class="st">&quot;Yes! Dune is in stock at 18.90 EUR.&quot;</span>),  <span class="cm"># 2nd call</span>
+)
+result = build_agent(model).invoke({<span class="st">&quot;messages&quot;</span>: [(<span class="st">&quot;user&quot;</span>, <span class="st">&quot;Dune?&quot;</span>)]})
+<span class="kw">assert</span> result[<span class="st">&quot;messages&quot;</span>][2].content == <span class="st">&quot;Dune: 3 in stock, 18.90 EUR&quot;</span></pre></div><pre class="out"><span class="p">&gt;</span> output
+<span class="ok">test_plain_fake_cannot_take</span>
+<span class="ok">  _tools PASSED</span>
+<span class="ok">test_agent_calls_a_tool</span>
+<span class="ok">  _then_answers PASSED</span>
+<span class="ok">test_structured_output</span>
+<span class="ok">  _with_a_fake PASSED</span>
+<span class="ok">3 passed in 0.07s</span></pre></div><div class="callout tip"><div class="ct">One reply per model call</div>One tool call = <b>two</b> model calls: choose the tool, then answer. If the replies run out, the agent called the model more often than you expected.</div></section>
+<section><div class="takeaways"><h3>Key takeaways</h3><div class="tk">Same answer, every time, free.</div><div class="tk">Arrange, act, assert.</div><div class="tk">chain.first tests the prompt.</div><div class="tk">bind_tools returns self.</div></div></section>
+<div class="run"><h3>Run it<small>No API key needed</small></h3><ol><li><b>Prompt #218</b><code>cd course_code\s14_testing<br>pytest p218_fake_model_test.py -v</code></li><li><b>Prompt #219</b><code>pytest p219_tool_calls_test.py -v</code></li></ol></div>
+<div class="foot"><span>Try it: remove the system message and watch <b>which test fails</b>.</span><span>LangChain Masterclass · The 250-Prompt Method</span></div>
+<div class="legal">LangChain and the LangChain logo are trademarks of LangChain, Inc. This course is independent and not endorsed by LangChain, Inc.</div>
+</div></body></html>

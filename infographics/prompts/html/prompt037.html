@@ -1,0 +1,49 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><title>Prompt 37 Infographic</title>
+<link rel="stylesheet" href="../prompt.css">
+<script>
+// Scale the body so it fills the 16:9 canvas without overflowing (widening it as it shrinks).
+addEventListener('load', () => {
+  const main = document.querySelector('.main'), fit = document.querySelector('.fit');
+  const W = 1488, avail = main.clientHeight - 24;
+  let s = 1;
+  for (let i = 0; i < 8; i++) {
+    fit.style.width = (W / s) + 'px';
+    const next = Math.max(0.55, Math.min(1.18, avail / fit.offsetHeight));
+    if (Math.abs(next - s) < 0.003) break;
+    s = next;
+  }
+  fit.style.width = (W / s) + 'px';
+  while (fit.offsetHeight * s > avail && s > 0.55) { s -= 0.01; fit.style.width = (W / s) + 'px'; }
+  fit.style.transform = `scale(${s})`;
+  document.body.dataset.s = s.toFixed(3);
+  document.body.dataset.over = fit.offsetHeight * s > avail + 2 ? '1' : '0';
+});
+</script>
+</head><body><div class="page">
+<header class="hero">
+  <div>
+    <div class="kicker">LangChain Masterclass · Section 3 · <b>Prompt 37</b></div>
+    <h1>usage_metadata</h1>
+    <div class="hook">You pay per <b>token</b>: about ¾ of a word. <b>Input tokens</b> are what you send, <b>output tokens</b> are what the model writes back. <code class="i">usage_metadata</code> counts both.</div>
+    <div class="badges"><span class="badge kind">Concept</span><span class="badge">Section 3 · Chat Models and Messages</span><span class="badge">Lecture 21</span></div>
+  </div>
+  <div class="ask"><div class="k"><span class="who">💬</span>Prompt #37 · send this to Claude</div>
+    <p>Explain input and output tokens, and show me how to read them from usage_metadata for a short and a long request.</p></div>
+</header>
+<div class="main"><div class="fit"><div class="cols two"><div class="col"><div class="blk"><div class="label"><div class="num">1</div><h2>Where tokens come from</h2></div><div class="flow"><div class="fbox c-slate"><div class="k">input_tokens</div><div class="v">what you send</div><p>system, history, question</p></div><div class="sep">→</div><div class="fbox c-blue"><div class="k">the model</div><div class="v">reads and writes</div><p>thinking counts as output</p></div><div class="sep">→</div><div class="fbox c-purple"><div class="k">output_tokens</div><div class="v">what comes back</div><p>usually the dearer part</p></div><div class="sep">→</div><div class="fbox c-teal"><div class="k">total_tokens</div><div class="v">input + output</div><p>in every <code class="i">AIMessage</code></p></div></div></div><div class="takeaways"><h3>Key takeaways</h3><div class="tk">A token is about ¾ of a word.</div><div class="tk">Input = what you send.</div><div class="tk">Output = what the model writes.</div><div class="tk">Read both from <code class="i">usage_metadata</code>.</div></div></div><div class="col"><div class="blk"><div class="label"><div class="num">2</div><h2>p037_usage_metadata.py (print made shorter)</h2></div><div class="col" style="gap:12px"><pre class="code">model = init_chat_model(<span class="st">&quot;anthropic:claude-haiku-5-5&quot;</span>)
+
+<span class="kw">for</span> prompt <span class="kw">in</span> [<span class="st">&quot;Hi!&quot;</span>, <span class="st">&quot;Write a four-line poem about the sea.&quot;</span>]:
+    usage = model.invoke(prompt).usage_metadata
+    print(prompt)
+    print(<span class="st">&quot;  in&quot;</span>, usage[<span class="st">&quot;input_tokens&quot;</span>],
+          <span class="st">&quot;out&quot;</span>, usage[<span class="st">&quot;output_tokens&quot;</span>],
+          <span class="st">&quot;total&quot;</span>, usage[<span class="st">&quot;total_tokens&quot;</span>])</pre><pre class="out"><span class="p">&gt;</span> python p037_usage_metadata.py
+Hi!
+  in 12 out 14 total 26
+Write a four-line poem about the sea.
+  in 21 out 55 total 76</pre></div></div><div class="callout idea"><div class="ct">&quot;Hi!&quot; is 12 tokens?</div>The message format itself costs a few tokens, so even a tiny prompt has a small fixed cost.</div></div></div></div></div>
+<div class="foot"><span class="try"><b>Try it:</b> add a long system message and watch <code class="i">input_tokens</code> grow.</span>
+  <span class="brand"><img class="flogo" src="../../brand/logo-light.svg" alt="LangChain">The 250-Prompt Method</span></div>
+<div class="legal">LangChain and the LangChain logo are trademarks of LangChain, Inc. This course is independent and not endorsed by LangChain, Inc.</div>
+</div></body></html>

@@ -1,0 +1,60 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><title>Prompt 152 Infographic</title>
+<link rel="stylesheet" href="../prompt.css">
+<script>
+// Scale the body so it fills the 16:9 canvas without overflowing (widening it as it shrinks).
+addEventListener('load', () => {
+  const main = document.querySelector('.main'), fit = document.querySelector('.fit');
+  const W = 1488, avail = main.clientHeight - 24;
+  let s = 1;
+  for (let i = 0; i < 8; i++) {
+    fit.style.width = (W / s) + 'px';
+    const next = Math.max(0.55, Math.min(1.18, avail / fit.offsetHeight));
+    if (Math.abs(next - s) < 0.003) break;
+    s = next;
+  }
+  fit.style.width = (W / s) + 'px';
+  while (fit.offsetHeight * s > avail && s > 0.55) { s -= 0.01; fit.style.width = (W / s) + 'px'; }
+  fit.style.transform = `scale(${s})`;
+  document.body.dataset.s = s.toFixed(3);
+  document.body.dataset.over = fit.offsetHeight * s > avail + 2 ? '1' : '0';
+});
+</script>
+</head><body><div class="page">
+<header class="hero">
+  <div>
+    <div class="kicker">LangChain Masterclass · Section 10 · <b>Prompt 152</b></div>
+    <h1>Loading text, PDF and web pages</h1>
+    <div class="hook">A <b>loader</b> turns a file or page into Documents. Three small loaders: a text file, a PDF with <b>one Document per page</b>, and a web page cleaned with BeautifulSoup.</div>
+    <div class="badges"><span class="badge kind">Concept</span><span class="badge">Section 10 · Documents, Embeddings and Vector Stores</span><span class="badge">Lecture 75</span></div>
+  </div>
+  <div class="ask"><div class="k"><span class="who">💬</span>Prompt #152 · send this to Claude</div>
+    <p>Load documents three ways: a text file, a PDF with one Document per page (with pypdf), and a web page (with httpx and BeautifulSoup). Then let a real model summarize the loaded web page.</p></div>
+</header>
+<div class="main"><div class="fit"><div class="cols two"><div class="col"><div class="blk"><div class="label"><div class="num">1</div><h2>Three sources</h2></div><table class="t"><tr><th>Source</th><th>Tool</th><th>Result</th></tr><tr><td>returns.txt</td><td><code class="i">read_text()</code></td><td>1 Document, 915 characters</td></tr><tr><td>handbook.pdf</td><td>pypdf <code class="i">PdfReader</code></td><td>3 Documents, metadata <code class="i">page</code></td></tr><tr><td>a Wikipedia page</td><td>httpx + BeautifulSoup</td><td>1 Document, 26,411 characters</td></tr></table></div><div class="takeaways"><h3>Key takeaways</h3><div class="tk">Loaders return Documents.</div><div class="tk">PDFs: one Document per page.</div><div class="tk">Web pages: strip the menus.</div><div class="tk">Metadata keeps the source.</div></div></div><div class="col"><div class="blk"><div class="label"><div class="num">2</div><h2>p152_loaders.py (two of the three loaders)</h2></div><div class="col" style="gap:12px"><pre class="code"><span class="kw">def</span> load_pdf(path: <span class="ty">Path</span>) -&gt; <span class="ty">list</span>[<span class="ty">Document</span>]:
+    <span class="st">&quot;&quot;&quot;One Document per page, so we can cite the page later.&quot;&quot;&quot;</span>
+    reader = <span class="ty">PdfReader</span>(path)
+    <span class="kw">return</span> [<span class="ty">Document</span>(page.extract_text(),
+                     metadata={<span class="st">&quot;source&quot;</span>: path.name, <span class="st">&quot;page&quot;</span>: number})
+            <span class="kw">for</span> number, page <span class="kw">in</span> enumerate(reader.pages, start=1)]
+
+<span class="kw">def</span> load_web(url: <span class="ty">str</span>) -&gt; <span class="ty">Document</span>:
+    response = httpx.get(url, headers={<span class="st">&quot;User-Agent&quot;</span>: <span class="st">&quot;course-demo&quot;</span>},
+                         follow_redirects=<span class="kw">True</span>, timeout=20)
+    soup = <span class="ty">BeautifulSoup</span>(response.text, <span class="st">&quot;html.parser&quot;</span>)
+    main = soup.find(<span class="st">&quot;main&quot;</span>) <span class="kw">or</span> soup  <span class="cm"># the article, not the menus</span>
+    <span class="kw">return</span> <span class="ty">Document</span>(main.get_text(<span class="st">&quot; &quot;</span>, strip=<span class="kw">True</span>),
+                    metadata={<span class="st">&quot;source&quot;</span>: url,
+                              <span class="st">&quot;title&quot;</span>: soup.title.get_text()})</pre><pre class="out"><span class="p">&gt;</span> python p152_loaders.py
+returns.txt: 915 characters
+handbook.pdf: 3 pages, page 2 starts with
+  &#x27;Returns: what staff must do&#x27;
+web: &#x27;Retrieval-augmented generation -
+  Wikipedia&#x27;, 26411 characters
+model: Retrieval-augmented generation (RAG)
+is a technique that lets large language
+models retrieve and incorporate ...</pre></div></div><div class="callout tip"><div class="ct">Keep it short</div>26,411 characters is a lot of tokens. The demo sends only the first 3,000 to the model.</div></div></div></div></div>
+<div class="foot"><span class="try"><b>Try it:</b> load another Wikipedia page and compare the lengths.</span>
+  <span class="brand"><img class="flogo" src="../../brand/logo-light.svg" alt="LangChain">The 250-Prompt Method</span></div>
+<div class="legal">LangChain and the LangChain logo are trademarks of LangChain, Inc. This course is independent and not endorsed by LangChain, Inc.</div>
+</div></body></html>

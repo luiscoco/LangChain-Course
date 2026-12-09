@@ -1,0 +1,51 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><title>Lecture 19 Infographic</title>
+<link rel="stylesheet" href="infographic.css">
+<script>addEventListener('load',()=>{document.body.dataset.h=Math.ceil(document.querySelector('.page').getBoundingClientRect().height)})</script>
+</head><body><div class="page">
+<header class="hero">
+  <img class="logo" src="brand/logo-dark.svg" alt="LangChain">
+  <div class="kicker">LangChain Masterclass · Section 3 · Lecture 19</div>
+  <h1>Messages: system, human, AI and tool</h1>
+  <div class="hook">A conversation is a <b>list of messages</b>. You send the whole list on every call: that is how the model &quot;remembers&quot;.</div>
+  <div class="badges"><span class="badge">Prompt #34 · Message classes</span><span class="badge">Prompt #35 · Tuples and dicts</span><span class="badge">API key needed</span></div>
+</header>
+<section><div class="label"><div class="num">1</div><h2>A conversation as message objects</h2><span class="ptag">PROMPT #34</span></div><div class="grid2" style="grid-template-columns: 1.3fr 1fr;"><div><pre class="code"><span class="kw">from</span> langchain.messages <span class="kw">import</span> (<span class="ty">AIMessage</span>, <span class="ty">HumanMessage</span>,
+                                <span class="ty">SystemMessage</span>)
+
+messages = [
+    <span class="ty">SystemMessage</span>(<span class="st">&quot;You are a pirate. One short sentence.&quot;</span>),
+    <span class="ty">HumanMessage</span>(<span class="st">&quot;My name is Ana.&quot;</span>),
+    <span class="ty">AIMessage</span>(<span class="st">&quot;Ahoy, Ana! Welcome aboard.&quot;</span>),  <span class="cm"># earlier answer</span>
+    <span class="ty">HumanMessage</span>(<span class="st">&quot;What is my name?&quot;</span>),
+]
+response = model.invoke(messages)  <span class="cm"># reads the whole list</span></pre></div><pre class="out"><span class="p">&gt;</span> output
+system  You are a pirate...
+human   My name is Ana.
+ai      Ahoy, Ana! Welcome aboard.
+human   What is my name?
+<span class="ok">ai      Yer name be Ana, matey!</span></pre></div><div class="grid4 mt"><div class="card"><div class="tag">SystemMessage</div><p><b>You</b>: the rules and the role. Usually first.</p></div><div class="card"><div class="tag">HumanMessage</div><p><b>The user</b>: questions and requests.</p></div><div class="card"><div class="tag">AIMessage</div><p><b>The model</b>: every <code class="i">invoke()</code> returns one.</p></div><div class="card"><div class="tag">ToolMessage</div><p><b>A tool result</b> the model asked for (Section 6).</p></div></div></section>
+<section><div class="label"><div class="num">2</div><h2>Three formats, the same messages</h2><span class="ptag">PROMPT #35</span></div><div class="grid2" style="grid-template-columns: 1.3fr 1fr;"><div><pre class="code">as_tuples = [(<span class="st">&quot;system&quot;</span>, <span class="st">&quot;Answer in one word.&quot;</span>),
+             (<span class="st">&quot;human&quot;</span>, <span class="st">&quot;Capital of France?&quot;</span>)]
+as_dicts = [
+    {<span class="st">&quot;role&quot;</span>: <span class="st">&quot;system&quot;</span>, <span class="st">&quot;content&quot;</span>: <span class="st">&quot;Answer in one word.&quot;</span>},
+    {<span class="st">&quot;role&quot;</span>: <span class="st">&quot;user&quot;</span>, <span class="st">&quot;content&quot;</span>: <span class="st">&quot;Capital of France?&quot;</span>},
+]
+same = (convert_to_messages(as_tuples)
+        == convert_to_messages(as_dicts))
+print(<span class="st">&quot;Same messages:&quot;</span>, same)
+
+print(model.invoke(as_tuples).text)
+print(model.invoke(as_dicts).text)
+print(model.invoke(<span class="st">&quot;Capital of France? One word.&quot;</span>).text)</pre></div><pre class="out"><span class="p">&gt;</span> output
+SystemMessage -&gt; Answer in one word.
+HumanMessage -&gt; Capital of France?
+<span class="ok">Same messages: True</span>
+Paris
+Paris
+Paris</pre></div></section>
+<section><div class="takeaways"><h3>Key takeaways</h3><div class="tk">A conversation = a list of system, human, AI and tool messages.</div><div class="tk">The model knows only what you send in the list.</div><div class="tk">Strings, tuples and dicts become the same objects.</div><div class="tk">Use classes when you need extra fields, such as images.</div></div></section>
+<div class="run"><h3>Run it<small>Set ANTHROPIC_API_KEY first</small></h3><ol><li><b>Prompt #34</b><code>python course_code\s03_chat_models\<br>p034_message_classes.py</code></li><li><b>Prompt #35</b><code>python course_code\s03_chat_models\<br>p035_shortcut_formats.py</code></li></ol></div>
+<div class="foot"><span>Try it: change the AIMessage to <b>&quot;Ahoy, Luis!&quot;</b>. Which name does the model use now?</span><span>LangChain Masterclass · The 250-Prompt Method</span></div>
+<div class="legal">LangChain and the LangChain logo are trademarks of LangChain, Inc. This course is independent and not endorsed by LangChain, Inc.</div>
+</div></body></html>

@@ -1,0 +1,555 @@
+[
+  {
+    "n": 1,
+    "title": "Demo: a model that answers with data",
+    "hook": "With `with_structured_output`, a chat model returns a **Pydantic object** you can use right away, not a paragraph you must parse.",
+    "kind": "concept",
+    "visual": {
+      "title": "From a question to a typed object",
+      "type": "flow",
+      "steps": [
+        {
+          "k": "1 · Shape",
+          "v": "class City",
+          "p": "a `BaseModel` lists the fields you want"
+        },
+        {
+          "k": "2 · Model",
+          "v": "init_chat_model",
+          "p": "Claude Haiku 5.5 via `\"anthropic:...\"`"
+        },
+        {
+          "k": "3 · Wrap",
+          "v": "structured_model",
+          "p": "`with_structured_output(City)` makes it answer with a `City`"
+        },
+        {
+          "k": "4 · Use",
+          "v": "city.population",
+          "p": "an `int` you can sort, store or compare"
+        }
+      ]
+    },
+    "code": "from langchain.chat_models import init_chat_model\nfrom pydantic import BaseModel\n\nclass City(BaseModel):\n    name: str\n    country: str\n    population: int\n    famous_for: list[str]\n\nmodel = init_chat_model(\"anthropic:claude-haiku-5-5\")\nstructured_model = model.with_structured_output(City)\n\ncity = structured_model.invoke(\"Tell me about Madrid.\")\nprint(f\"{city.name} has {city.population:,} people.\")\nprint(\"Top sight:\", city.famous_for[0])",
+    "codeLabel": "p001_structured_demo.py",
+    "output": "> python p001_structured_demo.py\nMadrid has 3,300,000 people.\nTop sight: Royal Palace of Madrid",
+    "callout": {
+      "type": "idea",
+      "title": "Why it matters",
+      "text": "Structured output is the bridge from **text** to **code**: the rest of your program gets real fields, not prose."
+    },
+    "takeaways": [
+      "Describe the answer with a `BaseModel`.",
+      "`with_structured_output(City)` wraps the model.",
+      "`invoke` returns a `City`, not text.",
+      "Section 5 covers this in depth."
+    ],
+    "tryit": "add a `founded: int` field and ask about another city."
+  },
+  {
+    "n": 2,
+    "title": "Prompt | model | parser",
+    "hook": "LangChain joins small steps with the `|` operator. A **prompt template** fills in your values, the **model** answers, a **parser** turns the reply into plain text.",
+    "kind": "concept",
+    "visual": {
+      "title": "One chain, three steps",
+      "type": "flow",
+      "steps": [
+        {
+          "k": "1 · Prompt",
+          "v": "ChatPromptTemplate",
+          "p": "fills `{language}` and `{text}`"
+        },
+        {
+          "k": "2 · Model",
+          "v": "init_chat_model",
+          "p": "sends the messages, returns an `AIMessage`"
+        },
+        {
+          "k": "3 · Parser",
+          "v": "StrOutputParser",
+          "p": "`AIMessage` → plain `str`"
+        }
+      ]
+    },
+    "code": "prompt = ChatPromptTemplate.from_messages([\n    (\"system\", \"Translate into {language}. \"\n               \"Reply with the translation only.\"),\n    (\"human\", \"{text}\"),\n])\nmodel = init_chat_model(\"anthropic:claude-haiku-5-5\")\nchain = prompt | model | StrOutputParser()\n\nanswer = chain.invoke({\"language\": \"Spanish\",\n                       \"text\": \"Good morning, how are you?\"})\nprint(answer)\nprint(isinstance(answer, str))",
+    "codeLabel": "p002_model_prompt_parser.py (imports left out)",
+    "output": "> python p002_model_prompt_parser.py\nBuenos días, ¿cómo estás?\nTrue",
+    "callout": {
+      "type": "tip",
+      "title": "Every piece is a Runnable",
+      "text": "Prompts, models and parsers share `invoke`, `stream` and `batch`, so a whole chain has them too (Section 4)."
+    },
+    "takeaways": [
+      "A chain = steps joined with `|`.",
+      "The `{placeholders}` get their values from `invoke`.",
+      "`StrOutputParser` gives you a plain `str`.",
+      "Swap one step without touching the others."
+    ],
+    "tryit": "change `language` to Japanese, then add a `{tone}` placeholder."
+  },
+  {
+    "n": 3,
+    "title": "The LangChain family of packages",
+    "hook": "LangChain is a **family of packages**. To start you need two: `langchain` and a provider package such as `langchain-anthropic`. The rest comes along or is optional.",
+    "kind": "concept",
+    "nokey": true,
+    "visual": {
+      "title": "Who does what",
+      "type": "table",
+      "head": [
+        "Package",
+        "Job",
+        "In this course"
+      ],
+      "rows": [
+        [
+          "`langchain-core`",
+          "messages, prompts, runnables",
+          "everywhere"
+        ],
+        [
+          "`langchain`",
+          "models, tools, agents",
+          "Sections 3–8"
+        ],
+        [
+          "`langchain-anthropic`",
+          "the connection to Claude",
+          "from lecture 1"
+        ],
+        [
+          "`langgraph`",
+          "the engine agents run on",
+          "Section 12"
+        ],
+        [
+          "`langsmith`",
+          "tracing and evaluations",
+          "Section 14"
+        ],
+        [
+          "`langchain-community`",
+          "extra third-party integrations",
+          "optional, not needed"
+        ]
+      ]
+    },
+    "codeLabel": "What p003_ecosystem.py prints",
+    "output": "> python p003_ecosystem.py\nlangchain-core       1.9.0\nlangchain            1.5.2\nlangchain-anthropic  1.8.0\nlanggraph            1.2.25\nlangsmith            0.16.7\nlangchain-community  -",
+    "callout": {
+      "type": "warn",
+      "title": "Old tutorials",
+      "text": "This course uses **LangChain 1.x**. Code with `LLMChain` or `initialize_agent` is from the 0.x days and no longer applies."
+    },
+    "takeaways": [
+      "Install `langchain` + `langchain-anthropic`.",
+      "`langchain-core` and `langgraph` come along.",
+      "LangSmith is a separate tracing service.",
+      "Each provider is its own small package."
+    ],
+    "tryit": "run `pip show langchain` and read its `Requires:` line."
+  },
+  {
+    "n": 4,
+    "title": "One LLM call: messages in, a message out",
+    "hook": "One call = **messages in, one message out**. Text is cut into **tokens**, and you pay for the tokens that go in and come out.",
+    "kind": "concept",
+    "visual": {
+      "title": "What happens in one call",
+      "type": "flow",
+      "steps": [
+        {
+          "k": "Input",
+          "v": "messages",
+          "p": "your text, as a human message"
+        },
+        {
+          "k": "Tokens",
+          "v": "≈ ¾ of a word",
+          "p": "the text is split into pieces"
+        },
+        {
+          "k": "Model",
+          "v": "next-token prediction",
+          "p": "writes the answer piece by piece"
+        },
+        {
+          "k": "Output",
+          "v": "AIMessage",
+          "p": "`.text` + `.usage_metadata`"
+        }
+      ]
+    },
+    "code": "from langchain.chat_models import init_chat_model\n\nmodel = init_chat_model(\"anthropic:claude-haiku-5-5\")\nresponse = model.invoke(\"Complete the sentence: The sky is\")\n\nprint(\"Answer:\", response.text)\nprint(\"Type:  \", type(response).__name__)\n\nusage = response.usage_metadata\nprint(\"Tokens:\", usage[\"input_tokens\"], \"in,\",\n      usage[\"output_tokens\"], \"out\")",
+    "codeLabel": "p004_one_llm_call.py",
+    "output": "> python p004_one_llm_call.py\nAnswer: The sky is blue on a clear day,\n  though it can appear gray, orange, or\n  pink depending on the weather and the\n  time of day.\nType:   AIMessage\nTokens: 20 in, 40 out",
+    "callout": {
+      "type": "idea",
+      "title": "Tokens = cost and limits",
+      "text": "Haiku 5.5 costs **$0.10** per million input tokens and **$0.50** per million output tokens. A lesson call costs a tiny fraction of a cent."
+    },
+    "takeaways": [
+      "`invoke` sends messages and waits for the reply.",
+      "The reply is always an `AIMessage`.",
+      "`usage_metadata` counts tokens in and out.",
+      "The model remembers nothing between calls."
+    ],
+    "tryit": "ask a longer question and watch `input_tokens` grow."
+  },
+  {
+    "n": 5,
+    "title": "The agent loop: model, tools, repeat",
+    "hook": "An agent is a model **in a loop**: it can ask for a tool, read the result and decide again, until it can answer.",
+    "kind": "concept",
+    "visual": {
+      "title": "One turn of the loop",
+      "type": "steps",
+      "items": [
+        {
+          "h": "You ask",
+          "p": "a human message goes in"
+        },
+        {
+          "h": "Model decides",
+          "p": "answer now, or call a tool"
+        },
+        {
+          "h": "Tool runs",
+          "p": "your Python function returns a result"
+        },
+        {
+          "h": "Model answers",
+          "p": "the loop stops when no tool is called"
+        }
+      ]
+    },
+    "code": "@tool\ndef roll_dice() -> int:\n    \"\"\"Roll a six-sided die.\"\"\"\n    return random.randint(1, 6)\n\nagent = create_agent(\"anthropic:claude-haiku-5-5\",\n                     tools=[roll_dice])\nquestion = \"Roll the dice and tell me the result.\"\nresult = agent.invoke(\n    {\"messages\": [{\"role\": \"user\", \"content\": question}]})\n\nfor m in result[\"messages\"]:\n    calls = [c[\"name\"] for c in getattr(m, \"tool_calls\", [])]\n    print(f\"{m.type:<5} ->\", calls or m.text)",
+    "codeLabel": "p005_agent_loop.py (imports left out)",
+    "output": "> python p005_agent_loop.py\nhuman -> Roll the dice and tell me the result.\nai    -> ['roll_dice']\ntool  -> 5\nai    -> I rolled a **5**.",
+    "callout": {
+      "type": "tip",
+      "title": "Coming in Section 7",
+      "text": "`create_agent` is the one agent builder in LangChain 1.x. Under the hood it is a LangGraph graph."
+    },
+    "takeaways": [
+      "Agent = model + tools + a loop.",
+      "`@tool` turns a function into a tool.",
+      "The messages show every step: human, ai, tool, ai.",
+      "The loop ends when the model stops calling tools."
+    ],
+    "tryit": "add a second tool `flip_coin` and ask for both."
+  },
+  {
+    "n": 6,
+    "title": "Raw SDK vs LangChain, same task",
+    "hook": "Both get the same city as data. The difference is **how much glue code** you write: parsing, validation and switching providers.",
+    "kind": "concept",
+    "visual": {
+      "title": "Getting a City as JSON",
+      "type": "compare",
+      "mode": "good-bad",
+      "left": {
+        "h": "Raw anthropic SDK",
+        "items": [
+          "Build the request yourself",
+          "Find the text block (skip the thinking block)",
+          "Strip the json code fence, then parse",
+          "Any extra text breaks the parse",
+          "Another provider = a rewrite"
+        ]
+      },
+      "right": {
+        "h": "LangChain",
+        "items": [
+          "Describe the output once with `City`",
+          "`with_structured_output(City)`",
+          "The answer is already a `City`",
+          "Validation is built in",
+          "Another provider = one new string"
+        ]
+      }
+    },
+    "code": "model = init_chat_model(\"anthropic:claude-haiku-5-5\")\ncity = model.with_structured_output(City).invoke(\n    \"Tell me about Lisbon.\")\nprint(\"LangChain:\", city)",
+    "codeLabel": "The LangChain half of p006",
+    "output": "> python p006_raw_sdk_vs_langchain.py\nRaw SDK:   name='Lisbon' country='Portugal'\n           population=545923\nLangChain: name='Lisbon' country='Portugal'\n           population=545923",
+    "callout": {
+      "type": "idea",
+      "title": "Not magic",
+      "text": "LangChain still calls the same Anthropic API. It saves you the code **around** the call."
+    },
+    "takeaways": [
+      "The SDK gives full control and more glue code.",
+      "LangChain gives one interface for all providers.",
+      "Both return the same data here.",
+      "Know the SDK; build with LangChain."
+    ],
+    "tryit": "ask both versions about another city and count the lines each one needs."
+  },
+  {
+    "n": 7,
+    "title": "Checking your Python version",
+    "hook": "LangChain 1.x needs **Python 3.11 or newer**. Check it once in the terminal and once from Python.",
+    "kind": "concept",
+    "nokey": true,
+    "visual": {
+      "title": "Three ways to know",
+      "type": "cards",
+      "items": [
+        {
+          "icon": "🖥️",
+          "h": "Terminal",
+          "p": "`python --version`; on Windows `py --list` shows every Python you have."
+        },
+        {
+          "icon": "🐍",
+          "h": "Inside Python",
+          "p": "`sys.version_info >= (3, 11)` is `True` on a good version."
+        },
+        {
+          "icon": "✅",
+          "h": "Recommended",
+          "p": "3.12 or 3.13 from python.org, with **Add to PATH** ticked."
+        }
+      ]
+    },
+    "code": "import sys\n\nprint(\"Python\", sys.version.split()[0])\n\nif sys.version_info >= (3, 11):\n    print(\"OK: LangChain needs Python 3.11 or newer.\")\nelse:\n    print(\"Too old: install Python 3.11 or newer (Lecture 5).\")",
+    "codeLabel": "p007_python_version.py",
+    "output": "> python --version\nPython 3.13.17\n> python p007_python_version.py\nPython 3.13.17\nOK: LangChain needs Python 3.11 or newer.",
+    "callout": {
+      "type": "warn",
+      "title": "Several Pythons?",
+      "text": "`py -3.13` picks a version on Windows. If `python` opens the Microsoft Store, install from python.org instead."
+    },
+    "takeaways": [
+      "`python --version` in the terminal.",
+      "`sys.version_info` inside a script.",
+      "3.11 is the minimum for LangChain 1.x.",
+      "Use the same Python every time (next: venv)."
+    ],
+    "tryit": "run the script with another Python: `py -3.11 p007_python_version.py`."
+  },
+  {
+    "n": 8,
+    "title": "A virtual environment per project",
+    "hook": "A **virtual environment** is a private folder of packages for one project. Create it once, activate it every time you work.",
+    "kind": "concept",
+    "nokey": true,
+    "visual": {
+      "title": "Four steps on Windows",
+      "type": "steps",
+      "items": [
+        {
+          "h": "Create",
+          "p": "`python -m venv .venv`"
+        },
+        {
+          "h": "Activate",
+          "p": "`.venv\\Scripts\\Activate.ps1`: the prompt shows `(.venv)`"
+        },
+        {
+          "h": "Install",
+          "p": "`pip install ...` now goes into `.venv` only"
+        },
+        {
+          "h": "Check",
+          "p": "`sys.prefix != sys.base_prefix` is `True`"
+        }
+      ]
+    },
+    "code": "import sys\n\nin_venv = sys.prefix != sys.base_prefix\n\nprint(\"Python used:\", sys.executable, sep=\"\\n\")\nprint(\"Virtual environment active:\", in_venv)",
+    "codeLabel": "p008_venv_check.py",
+    "output": "> python -m venv .venv\n> .venv\\Scripts\\Activate.ps1\n(.venv) > python p008_venv_check.py\nPython used:\nC:\\langchain-course\\.venv\\Scripts\\python.exe\nVirtual environment active: True",
+    "callout": {
+      "type": "warn",
+      "title": "\"Running scripts is disabled\"?",
+      "text": "Run once: `Set-ExecutionPolicy -Scope CurrentUser RemoteSigned`, then activate again."
+    },
+    "takeaways": [
+      "One project, one `.venv`.",
+      "Activate before you install or run.",
+      "`(.venv)` in the prompt means it is on.",
+      "Never commit `.venv` to Git."
+    ],
+    "tryit": "run `deactivate`, run the script again and compare the path."
+  },
+  {
+    "n": 9,
+    "title": "Installing langchain and a provider",
+    "hook": "`pip install langchain langchain-anthropic` is all you need to start. Each provider lives in its **own package**, so you only install what you use.",
+    "kind": "concept",
+    "nokey": true,
+    "visual": {
+      "title": "What each install brings",
+      "type": "flow",
+      "steps": [
+        {
+          "k": "pip install",
+          "v": "langchain",
+          "p": "brings `langchain-core` and `langgraph`"
+        },
+        {
+          "k": "pip install",
+          "v": "langchain-anthropic",
+          "p": "brings the `anthropic` SDK"
+        },
+        {
+          "k": "pip install",
+          "v": "python-dotenv",
+          "p": "loads your keys from `.env`"
+        }
+      ]
+    },
+    "codeLabel": "In the terminal",
+    "output": "> pip install langchain langchain-anthropic\n> python p009_installed_packages.py\nlangchain            1.5.2\nlangchain-anthropic  1.8.0\nlangchain-core       1.9.0\nlanggraph            1.2.25\nanthropic            2.17.0",
+    "callout": {
+      "type": "tip",
+      "title": "Pin what works",
+      "text": "`pip freeze > requirements.txt` records the exact versions, so the course code keeps running next year."
+    },
+    "takeaways": [
+      "`langchain` = the framework.",
+      "`langchain-anthropic` = the Claude connection.",
+      "Dependencies come along by themselves.",
+      "Other providers: `langchain-openai`, `langchain-ollama`…"
+    ],
+    "tryit": "install `langchain-ollama` too and run the script again."
+  },
+  {
+    "n": 10,
+    "title": "An API key in an environment variable",
+    "hook": "An API key is a **password for the API**. Put it in the `ANTHROPIC_API_KEY` environment variable and LangChain finds it by itself.",
+    "kind": "concept",
+    "visual": {
+      "title": "Where the key travels",
+      "type": "flow",
+      "steps": [
+        {
+          "k": "PowerShell",
+          "v": "$env:ANTHROPIC_API_KEY",
+          "p": "set for this terminal"
+        },
+        {
+          "k": "Python",
+          "v": "os.environ",
+          "p": "your script can read it"
+        },
+        {
+          "k": "LangChain",
+          "v": "ChatAnthropic",
+          "p": "reads it: no key in your code"
+        },
+        {
+          "k": "Claude API",
+          "v": "one call",
+          "p": "a wrong key raises `AuthenticationError`"
+        }
+      ]
+    },
+    "code": "import os\nfrom langchain.chat_models import init_chat_model\n\nkey = os.environ.get(\"ANTHROPIC_API_KEY\")\nif not key:\n    raise SystemExit(\"ANTHROPIC_API_KEY is NOT set.\")\nprint(\"ANTHROPIC_API_KEY is set:\", key[:7] + \"...\" + key[-4:])\n\nmodel = init_chat_model(\"anthropic:claude-haiku-5-5\",\n                        max_tokens=20)\nreply = model.invoke(\"Reply with exactly: Key accepted.\")\nprint(\"Claude says:\", reply.text)",
+    "codeLabel": "p010_api_key_env.py",
+    "output": "> $env:ANTHROPIC_API_KEY = \"sk-ant-...\"\n> python p010_api_key_env.py\nANTHROPIC_API_KEY is set: sk-ant-...WXYZ\nClaude says: Key accepted.",
+    "callout": {
+      "type": "warn",
+      "title": "Treat it like a password",
+      "text": "Never paste a key into code, chats or screenshots. If one leaks, revoke it in the Claude Console and create a new one."
+    },
+    "takeaways": [
+      "Keys live in environment variables.",
+      "`$env:NAME = \"...\"` lasts for one terminal.",
+      "LangChain reads `ANTHROPIC_API_KEY` itself.",
+      "Print only the start and end of a key."
+    ],
+    "tryit": "set a wrong key and read the `AuthenticationError` message."
+  },
+  {
+    "n": 11,
+    "title": "Loading API keys from a .env file",
+    "hook": "Keep keys in a **.env** file, load them with `load_dotenv()`, and list `.env` in **.gitignore** so it never reaches GitHub.",
+    "kind": "concept",
+    "visual": {
+      "title": "The .env routine",
+      "type": "steps",
+      "items": [
+        {
+          "h": "Create .env",
+          "p": "`ANTHROPIC_API_KEY=sk-ant-...`"
+        },
+        {
+          "h": "Hide it",
+          "p": "add `.env` to `.gitignore`"
+        },
+        {
+          "h": "Load it",
+          "p": "call `load_dotenv()` at the top"
+        },
+        {
+          "h": "Use it",
+          "p": "LangChain reads the key from the environment"
+        }
+      ]
+    },
+    "code": "import os\n\nfrom dotenv import load_dotenv\nfrom langchain.chat_models import init_chat_model\n\nload_dotenv()  # reads .env into the environment\nprint(\"Key loaded:\", os.getenv(\"ANTHROPIC_API_KEY\") is not None)\n\nmodel = init_chat_model(\"anthropic:claude-haiku-5-5\",\n                        max_tokens=20)\nreply = model.invoke(\"Reply with exactly: .env works.\")\nprint(\"Claude says:\", reply.text)",
+    "codeLabel": "p011_load_dotenv.py",
+    "output": "> python p011_load_dotenv.py\nKey loaded: True\nClaude says: .env works.",
+    "callout": {
+      "type": "tip",
+      "title": ".gitignore first",
+      "text": "Add `.env` and `.venv/` to `.gitignore` **before** your first commit. A key pushed once stays in the Git history."
+    },
+    "takeaways": [
+      "`.env` keeps keys out of your code.",
+      "`load_dotenv()` loads them at start-up.",
+      "`.gitignore` keeps `.env` off GitHub.",
+      "Share a `.env.example` without real values."
+    ],
+    "tryit": "rename `.env`, run again and see `Key loaded: False`."
+  },
+  {
+    "n": 12,
+    "title": "Project: a LangChain code explainer",
+    "hook": "Your first useful script: it **reads a code file** and asks Claude to explain it like a patient tutor. Use it on any lesson you find hard.",
+    "kind": "project",
+    "visual": {
+      "title": "How the explainer works",
+      "type": "flow",
+      "steps": [
+        {
+          "k": "Read",
+          "v": "Path.read_text",
+          "p": "the file named in `sys.argv[1]`"
+        },
+        {
+          "k": "Prompt",
+          "v": "system + human",
+          "p": "the tutor role + the code"
+        },
+        {
+          "k": "Model",
+          "v": "Haiku 5.5",
+          "p": "explains one block at a time"
+        },
+        {
+          "k": "Print",
+          "v": "response.text",
+          "p": "ends with a question to check you"
+        }
+      ]
+    },
+    "code": "import sys\nfrom pathlib import Path\nfrom langchain.chat_models import init_chat_model\n\nTUTOR = (\"You are a patient Python tutor. Explain \"\n         \"LangChain code to a beginner, one block at \"\n         \"a time. End with one question.\")\n\nmodel = init_chat_model(\"anthropic:claude-haiku-5-5\")\ncode = Path(sys.argv[1]).read_text(encoding=\"utf-8\")\nresponse = model.invoke([\n    (\"system\", TUTOR),\n    (\"human\", f\"Explain this code:\\n\\n{code}\"),\n])\nprint(response.text)",
+    "codeLabel": "p012_code_explainer.py (shortened)",
+    "output": "> python p012_code_explainer.py p005_agent_loop.py\nThis program lets an AI model use a\ndice-rolling tool. Let's go one block\nat a time.\n## Block 1: Imports\n...\n**Question:** In the loop output, which\nmessage type shows the model asking to\nuse the roll_dice tool...?",
+    "callout": {
+      "type": "idea",
+      "title": "Your study buddy",
+      "text": "One explanation is about 2,000 tokens, under **$0.001** with Haiku 5.5. It is also your first **system prompt** (more in Section 4)."
+    },
+    "takeaways": [
+      "A list of tuples is a quick way to send messages.",
+      "The system message sets the model's role.",
+      "`sys.argv` makes the script reusable.",
+      "Real tools can be a dozen lines long."
+    ],
+    "tryit": "make the tutor answer in Spanish, or end with a tiny exercise."
+  }
+]

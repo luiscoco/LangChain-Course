@@ -1,0 +1,78 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><title>Lecture 58 Infographic</title>
+<link rel="stylesheet" href="infographic.css">
+<script>addEventListener('load',()=>{document.body.dataset.h=Math.ceil(document.querySelector('.page').getBoundingClientRect().height)})</script>
+</head><body><div class="page">
+<header class="hero">
+  <img class="logo" src="brand/logo-dark.svg" alt="LangChain">
+  <div class="kicker">LangChain Masterclass · Section 7 · Lecture 58</div>
+  <h1>Project: trip planner agent</h1>
+  <div class="hook">Three <b>live tools</b>, one <b>system prompt</b>, one <b>TripPlan</b> schema, and a <b>streamed</b> run so the user sees the data arrive.</div>
+  <div class="badges"><span class="badge">Prompt #115 · Three tools</span><span class="badge">Prompt #116 · A structured plan</span><span class="badge">Prompt #117 · Running it</span><span class="badge">API key needed</span></div>
+</header>
+<section><div class="label"><div class="num">1</div><h2>Weather, local time and currency</h2><span class="ptag">PROMPT #115</span></div><div class="grid2" style="grid-template-columns: 1.4fr 1fr;"><div><pre class="code"><span class="kw">def</span> find_city(city: <span class="ty">str</span>) -&gt; <span class="ty">dict</span>:
+    <span class="st">&quot;&quot;&quot;Shared helper (not a tool): name -&gt; coordinates.&quot;&quot;&quot;</span>
+
+<span class="fn">@tool</span>
+<span class="kw">def</span> local_time(city: <span class="ty">str</span>) -&gt; <span class="ty">str</span>:
+    <span class="st">&quot;&quot;&quot;Get the current local date and time in a city.&quot;&quot;&quot;</span>
+    place = find_city(city)
+    data = httpx.get(FORECAST, params={
+        <span class="st">&quot;latitude&quot;</span>: place[<span class="st">&quot;latitude&quot;</span>], ...,
+        <span class="st">&quot;timezone&quot;</span>: <span class="st">&quot;auto&quot;</span>}).json()    <span class="cm"># local time, no tzdata</span>
+    <span class="kw">return</span> <span class="st">f&quot;{place[&#x27;name&#x27;]}: {data[&#x27;current&#x27;][&#x27;time&#x27;]}&quot;</span>
+
+TOOLS = [get_weather, local_time, convert_currency]</pre></div><pre class="out"><span class="p">&gt;</span> output
+<span class="ok">Tokyo: 11.9 °C, clear sky</span>
+<span class="ok">Tokyo: 2026-12-04 20:30</span>
+<span class="ok">  (Asia/Tokyo)</span>
+<span class="ok">600.00 EUR = 104,166 JPY</span>
+<span class="err">City &#x27;Atlantis&#x27; not found.</span>
+<span class="err">Check the spelling.</span></pre></div></section>
+<section><div class="label"><div class="num">2</div><h2>The planner agent</h2><span class="ptag">PROMPT #116</span></div><div class="grid2" style="grid-template-columns: 1.4fr 1fr;"><div><pre class="code"><span class="kw">class</span> <span class="ty">TripPlan</span>(<span class="ty">BaseModel</span>):
+    city: <span class="ty">str</span>
+    local_time: <span class="ty">str</span> = <span class="ty">Field</span>(description=<span class="st">&quot;... from the tool&quot;</span>)
+    weather: <span class="ty">str</span> = <span class="ty">Field</span>(description=<span class="st">&quot;... from the tool&quot;</span>)
+    budget: <span class="ty">str</span> = <span class="ty">Field</span>(description=<span class="st">&quot;... from the tool&quot;</span>)
+    days: <span class="ty">list</span>[<span class="ty">DayPlan</span>]
+    packing: <span class="ty">list</span>[<span class="ty">str</span>]
+
+SYSTEM = <span class="st">&quot;&quot;&quot;You are a trip planner. Before you plan, call
+get_weather, local_time and convert_currency for the city.
+Use only numbers that the tools return.&quot;&quot;&quot;</span>
+
+planner = create_agent(<span class="st">&quot;anthropic:claude-sonnet-5-5&quot;</span>,
+    tools=TOOLS, system_prompt=SYSTEM, response_format=<span class="ty">TripPlan</span>)</pre></div><pre class="out"><span class="p">&gt;</span> output
+{
+  &quot;city&quot;: &quot;Tokyo&quot;,
+  &quot;local_time&quot;: &quot;20:30&quot;,
+  &quot;weather&quot;: &quot;11.9 °C, clear sky&quot;,
+  &quot;budget&quot;: &quot;104,166 JPY&quot;,
+  &quot;days&quot;: [{&quot;day&quot;: 1, &quot;plan&quot;:
+    &quot;Senso-ji, Ueno Park...&quot;}, ...],
+  &quot;packing&quot;: [&quot;Warm jacket&quot;, ...]
+}</pre></div></section>
+<section><div class="label"><div class="num">3</div><h2>Stream it, then print the plan</h2><span class="ptag">PROMPT #117</span></div><div class="grid2" style="grid-template-columns: 1.4fr 1fr;"><div><pre class="code"><span class="kw">for</span> chunk <span class="kw">in</span> planner.stream(request, stream_mode=<span class="st">&quot;updates&quot;</span>):
+    <span class="kw">for</span> step, update <span class="kw">in</span> chunk.items():
+        update = update <span class="kw">or</span> {}
+        <span class="kw">for</span> message <span class="kw">in</span> update.get(<span class="st">&quot;messages&quot;</span>, []):
+            <span class="kw">if</span> message.name <span class="kw">in</span> TOOL_NAMES:   <span class="cm"># live data</span>
+                print(<span class="st">f&quot;  [{message.name}] {message.content}&quot;</span>)
+        plan = update.get(<span class="st">&quot;structured_response&quot;</span>, plan)
+
+print(<span class="st">f&quot;{plan.city.upper()} | {plan.local_time} | {plan.weather}&quot;</span>)
+<span class="kw">for</span> day <span class="kw">in</span> plan.days:
+    print(<span class="st">f&quot;Day {day.day}: {day.plan}&quot;</span>)</pre></div><pre class="out"><span class="p">&gt;</span> output
+  [get_weather] Lisbon: 9.8 °C
+  [local_time] Lisbon: 11:30
+
+<span class="ok">LISBON | 11:30 | 9.8 °C, cloudy</span>
+<span class="ok">Budget: 300 EUR</span>
+<span class="ok">Day 1: Alfama, tram 28, fado.</span>
+<span class="ok">Day 2: Belém and LX Factory.</span>
+<span class="ok">Pack: Light jacket, Umbrella</span></pre></div><div class="callout idea"><div class="ct">The agent picks the tools it needs</div>The budget was already in euros, so it <b>skipped</b> the currency tool. You give tools and rules; it decides each run.</div></section>
+<section><div class="takeaways"><h3>Key takeaways</h3><div class="tk">Small tested tools, one clear prompt, one schema.</div><div class="tk">Descriptions say which values come from tools.</div><div class="tk">Stream the run so users see the work.</div><div class="tk">The agent chooses tools per request.</div></div></section>
+<div class="run"><h3>Run it<small>Model key needed; the APIs are free</small></h3><ol><li><b>Prompt #115</b><code>python course_code\s07_agents\<br>p115_trip_tools.py</code></li><li><b>Prompt #116</b><code>python course_code\s07_agents\<br>p116_trip_plan.py</code></li><li><b>Prompt #117</b><code>python course_code\s07_agents\<br>p117_run_planner.py</code></li></ol></div>
+<div class="foot"><span>Try it: ask for a trip with the budget <b>in dollars</b> to a city that uses another currency.</span><span>LangChain Masterclass · The 250-Prompt Method</span></div>
+<div class="legal">LangChain and the LangChain logo are trademarks of LangChain, Inc. This course is independent and not endorsed by LangChain, Inc.</div>
+</div></body></html>

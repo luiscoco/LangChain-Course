@@ -1,0 +1,52 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><title>Lecture 113 Infographic</title>
+<link rel="stylesheet" href="infographic.css">
+<script>addEventListener('load',()=>{document.body.dataset.h=Math.ceil(document.querySelector('.page').getBoundingClientRect().height)})</script>
+</head><body><div class="page">
+<header class="hero">
+  <img class="logo" src="brand/logo-dark.svg" alt="LangChain">
+  <div class="kicker">LangChain Masterclass · Section 14 · Lecture 113</div>
+  <h1>LLM as a judge and agent evals</h1>
+  <div class="hook">A <b>judge</b> model grades meaning, not words. <b>Compare</b> versions on one dataset, and grade the agent&#x27;s <b>steps</b> too.</div>
+  <div class="badges"><span class="badge">Prompt #231 · LLM judge</span><span class="badge">Prompt #232 · Two prompts</span><span class="badge">Prompt #233 · Trajectory</span><span class="badge">API key needed</span></div>
+</header>
+<section><div class="label"><div class="num">1</div><h2>A judge with structured output</h2><span class="ptag">PROMPT #231</span></div><div class="grid2" style="grid-template-columns: 1.45fr 1fr;"><div><pre class="code"><span class="kw">class</span> <span class="ty">Grade</span>(<span class="ty">BaseModel</span>):
+    reasoning: <span class="ty">str</span> = <span class="ty">Field</span>(description=<span class="st">&quot;One sentence: why this grade.&quot;</span>)
+    correct: <span class="ty">bool</span>  <span class="cm"># reasoning BEFORE the verdict</span>
+
+judge = init_chat_model(<span class="st">&quot;anthropic:claude-sonnet-5-5&quot;</span>, temperature=0)
+judge = judge.with_structured_output(<span class="ty">Grade</span>)
+
+<span class="kw">def</span> correct(inputs, outputs, reference_outputs) -&gt; <span class="ty">dict</span>:
+    grade = judge.invoke(JUDGE_PROMPT.format(...))
+    <span class="kw">return</span> {<span class="st">&quot;key&quot;</span>: <span class="st">&quot;correct&quot;</span>, <span class="st">&quot;score&quot;</span>: grade.correct,
+            <span class="st">&quot;comment&quot;</span>: grade.reasoning}</pre></div><pre class="out"><span class="p">&gt;</span> output
+<span class="ok">PASS Is Emma in stock?</span>
+     &#x27;Out of stock&#x27; means the
+     same as &#x27;sold out&#x27;.
+<span class="ok">PASS Where is my order 1042?</span>
+     Same delivery day as the
+     reference.</pre></div></section>
+<section><div class="label"><div class="num">2</div><h2>Compare versions, grade the steps</h2><span class="ptag">PROMPT #232</span></div><div class="grid2" style="grid-template-columns: 1.45fr 1fr;"><div><pre class="code"><span class="kw">for</span> name, system_prompt <span class="kw">in</span> PROMPTS.items():        <span class="cm"># #232</span>
+    agent = build_agent(haiku, system_prompt=system_prompt)
+    evaluate(target, data=<span class="st">&quot;lumen-faq&quot;</span>, experiment_prefix=name,
+             evaluators=[has_key_fact, short])
+
+<span class="kw">def</span> right_tools(outputs, reference_outputs) -&gt; <span class="ty">dict</span>:  <span class="cm"># #233</span>
+    used = set(outputs[<span class="st">&quot;tools&quot;</span>])
+    expected = set(reference_outputs[<span class="st">&quot;tools&quot;</span>])
+    <span class="kw">return</span> {<span class="st">&quot;key&quot;</span>: <span class="st">&quot;right_tools&quot;</span>, <span class="st">&quot;score&quot;</span>: used == expected}</pre></div><pre class="out"><span class="p">&gt;</span> output
+<span class="err">prompt-a | has_key_fact 3/5</span>
+<span class="err">  | short 3/5</span>
+<span class="ok">prompt-b | has_key_fact 5/5</span>
+<span class="ok">  | short 5/5</span>
+
+<span class="err">FAIL Do you have Kindred? ...</span>
+  used [&#x27;check_stock&#x27;],
+  expected [&#x27;check_stock&#x27;,
+  &#x27;order_status&#x27;]</pre></div><table class="t mt"><tr><th>Evaluator</th><th>Good for</th><th>Cost</th></tr><tr><td><b>Code</b></td><td>Facts, format, length, tools</td><td>Free, instant</td></tr><tr><td><b>LLM judge</b></td><td>Correctness, tone</td><td>One call per run</td></tr><tr><td><b>Human</b></td><td>Final say; checking the judge</td><td>Your time</td></tr></table></section>
+<section><div class="takeaways"><h3>Key takeaways</h3><div class="tk">A judge grades meaning.</div><div class="tk">Same dataset: fair comparison.</div><div class="tk">Grade the tools, not only text.</div><div class="tk">Check the judge by hand.</div></div></section>
+<div class="run"><h3>Run it<small>Judge calls cost extra</small></h3><ol><li><b>Prompt #231</b><code>python course_code\s14_testing\<br>p231_llm_judge.py</code></li><li><b>Prompt #232</b><code>python course_code\s14_testing\<br>p232_compare_prompts.py</code></li><li><b>Prompt #233</b><code>python course_code\s14_testing\<br>p233_trajectory.py</code></li></ol></div>
+<div class="foot"><span>Try it: add a <b>tone</b> judge and run it on both prompts.</span><span>LangChain Masterclass · The 250-Prompt Method</span></div>
+<div class="legal">LangChain and the LangChain logo are trademarks of LangChain, Inc. This course is independent and not endorsed by LangChain, Inc.</div>
+</div></body></html>

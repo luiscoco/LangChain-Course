@@ -1,0 +1,8 @@
+ana: Tu plan actual es **Pro**, que incluye:
+
+- **Pedidos ilimitados**
+- **Envío gratuito**
+
+¿Te gustaría saber algo más sobre tu plan o necesitas ayuda con un pedido?
+leo: Your account is on the free plan, which includes up to 3 orders per month.
+keys in the state: ['messages']

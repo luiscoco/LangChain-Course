@@ -1,0 +1,678 @@
+[
+ {
+  "n": 202,
+  "title": "One agent or several: a checklist",
+  "hook": "More agents mean more calls, more cost and more to debug. Split only when the project says so: **4 yes/no questions** decide.",
+  "kind": "concept",
+  "visual": {
+   "title": "Two projects, four questions",
+   "type": "table",
+   "head": [
+    "Question",
+    "Hours bot",
+    "Shop assistant"
+   ],
+   "rows": [
+    [
+     "More than ~10 tools?",
+     "no",
+     "yes"
+    ],
+    [
+     "Separate areas with their own rules?",
+     "no",
+     "yes"
+    ],
+    [
+     "Parts that can run at the same time?",
+     "no",
+     "yes"
+    ],
+    [
+     "Data some parts must not see?",
+     "no",
+     "yes"
+    ],
+    [
+     "Verdict",
+     "0/4: one agent",
+     "4/4: several agents"
+    ]
+   ]
+  },
+  "code": "class Checklist(BaseModel):\n    \"\"\"Answer each question about the project honestly.\"\"\"\n    many_tools: bool = Field(\n        description=\"Does it need more than ~10 tools?\")\n    separate_areas: bool = Field(\n        description=\"Does it cover separate areas, each with \"\n                    \"its own rules?\")\n    # parallel_work, different_access: two more yes/no questions\n    reason: str = Field(description=\"One sentence that explains \"\n                                    \"the answers.\")\n\nchecker = init_chat_model(\"anthropic:claude-haiku-5-5\")\nchecker = checker.with_structured_output(Checklist)\nchecklist = checker.invoke(f\"Project: {idea}\")\nyes = sum([checklist.many_tools, checklist.separate_areas,\n           checklist.parallel_work, checklist.different_access])\nverdict = \"several agents\" if yes >= 2 else \"one agent\"",
+  "codeLabel": "p202_one_or_many.py (shortened)",
+  "output": "> python p202_one_or_many.py\n> A bot that answers questions about opening\n  hours and shipping.\n  0/4 yes -> one agent. A bot answering ...\n> An assistant for orders, returns, the\n  catalogue, author events and staff rotas.\n  4/4 yes -> several agents. The project\n  spans five distinct domains (orders, ...",
+  "takeaways": [
+   "Start with one agent.",
+   "Split for many tools or areas.",
+   "Split for parallel work or access.",
+   "Two or more yes: consider several."
+  ],
+  "tryit": "run the checklist on your own project idea."
+ },
+ {
+  "n": 203,
+  "title": "The multi-agent patterns compared",
+  "hook": "Every tool schema is sent with **every** model call. Twelve tools in one agent cost far more tokens per call than a supervisor with three.",
+  "kind": "concept",
+  "visual": {
+   "title": "Input tokens per call, counted by the API",
+   "type": "table",
+   "head": [
+    "Setup",
+    "Tools per call",
+    "Input tokens"
+   ],
+   "rows": [
+    [
+     "one agent",
+     "12",
+     "1437"
+    ],
+    [
+     "supervisor",
+     "3 (one per team)",
+     "597"
+    ],
+    [
+     "one specialist",
+     "4 (orders only)",
+     "678"
+    ]
+   ]
+  },
+  "code": "# TEAMS: orders, catalogue and events, 4 tool names each\n# make_tool(name, team): a dummy tool with a one-line description\nmodel = init_chat_model(\"anthropic:claude-haiku-5-5\")\nQUESTION = [HumanMessage(\"Where is my order 1042?\")]\n\ndef tokens(tools: list[StructuredTool]) -> int:\n    \"\"\"Input tokens of one call: real, counted by the API.\"\"\"\n    return model.get_num_tokens_from_messages(QUESTION, tools=tools)\nall_tools = [make_tool(n, team) for team, names in TEAMS.items()\n             for n in names]\nsupervisor_tools = [make_tool(f\"ask_{t}\", t) for t in TEAMS]\nspecialist_tools = [make_tool(n, \"orders\") for n in TEAMS[\"orders\"]]\nfor label, tools in [(\"one agent:\", all_tools),\n                     (\"supervisor:\", supervisor_tools),\n                     (\"specialist:\", specialist_tools)]:\n    print(f\"{label:12} {len(tools):2} tools, {tokens(tools)} tokens\")",
+  "codeLabel": "p203_patterns_compared.py (shortened)",
+  "output": "> python p203_patterns_compared.py\none agent:   12 tools, 1437 tokens\nsupervisor:   3 tools, 597 tokens\nspecialist:   4 tools, 678 tokens",
+  "callout": {
+   "type": "tip",
+   "title": "Counting is free",
+   "text": "`get_num_tokens_from_messages` calls Anthropic's token-counting API: real numbers, and no model answer to pay for."
+  },
+  "takeaways": [
+   "Tool schemas cost tokens on every call.",
+   "Fewer tools per call: cheaper.",
+   "Fewer tools: easier choices.",
+   "Measure before you split."
+  ],
+  "tryit": "add 8 more tools to one team and count again."
+ },
+ {
+  "n": 204,
+  "title": "A supervisor that calls subagents",
+  "hook": "Wrap each specialist **agent** in a `@tool`. The supervisor calls them like any tool, and only their **final answer** comes back.",
+  "kind": "concept",
+  "visual": {
+   "title": "One question, two specialists",
+   "type": "steps",
+   "items": [
+    {
+     "h": "supervisor",
+     "p": "splits the question by topic"
+    },
+    {
+     "h": "ask_catalogue",
+     "p": "a full request → catalogue agent"
+    },
+    {
+     "h": "ask_orders",
+     "p": "a full request → orders agent"
+    },
+    {
+     "h": "supervisor",
+     "p": "one short answer for the customer"
+    }
+   ]
+  },
+  "code": "# catalogue_agent, orders_agent: create_agent with one tool each\n# ask(agent, request): a fresh chat; returns only the final text\n@tool\ndef ask_catalogue(request: str) -> str:\n    \"\"\"Ask the catalogue specialist about books, stock and prices.\n    Write a complete request: the specialist can't see the\n    conversation.\"\"\"\n    print(f\"  -> catalogue: {request}\")\n    return ask(catalogue_agent, request)\n\n# ask_orders: the same, for orders_agent\nsupervisor = create_agent(\n    \"anthropic:claude-haiku-5-5\", tools=[ask_catalogue, ask_orders],\n    system_prompt=\"You are Lumen Books' assistant. Ask the \"\n                  \"specialists for facts, then give the customer \"\n                  \"one short answer.\")",
+  "codeLabel": "p204_supervisor.py (shortened)",
+  "output": "> python p204_supervisor.py\n> Do you have Dune in stock? And where is my\n  order 1042?\n  -> catalogue: Is Dune (Frank Herbert)\n  currently in stock? Please give ...\n  -> orders: What is the current status of\n  order number 1042? Please include ...\nYes, *Dune* by Frank Herbert is in stock at\n€18.90, with 2 copies in Madrid and 1 in...",
+  "callout": {
+   "type": "idea",
+   "title": "Clean context",
+   "text": "Each specialist starts a fresh chat with one focused request. Its tool calls never fill the supervisor's history: only the answer does."
+  },
+  "takeaways": [
+   "A subagent is a tool.",
+   "The docstring says what to send.",
+   "Only the final answer returns.",
+   "Each agent: few tools, clear job."
+  ],
+  "tryit": "add an events specialist with its own tool."
+ },
+ {
+  "n": 205,
+  "title": "Structured results from subagents",
+  "hook": "Give the subagent a `response_format` and it returns **data**, not prose. The supervisor then works with exact numbers.",
+  "kind": "concept",
+  "visual": {
+   "title": "StockReport",
+   "type": "table",
+   "head": [
+    "Field",
+    "Type",
+    "Value for Dune"
+   ],
+   "rows": [
+    [
+     "`title`",
+     "str",
+     "Dune"
+    ],
+    [
+     "`copies`",
+     "int",
+     "3 (all shops)"
+    ],
+    [
+     "`shops`",
+     "list[str]",
+     "Madrid, Valencia"
+    ],
+    [
+     "`price_eur`",
+     "float",
+     "18.9"
+    ]
+   ]
+  },
+  "code": "class StockReport(BaseModel):\n    title: str\n    copies: int  # in all shops together\n    shops: list[str]\n    price_eur: float\ncatalogue_agent = create_agent(\n    \"anthropic:claude-haiku-5-5\", tools=[search_books],\n    response_format=StockReport,  # data, not prose\n    system_prompt=\"Look up the book and report its stock.\")\n\n@tool\ndef check_stock(title: str) -> str:\n    \"\"\"Get stock and price of a book from the catalogue agent.\"\"\"\n    new = {\"messages\": [(\"user\", title)]}\n    report = catalogue_agent.invoke(new)[\"structured_response\"]\n    print(f\"  catalogue -> {report!r}\")\n    return report.model_dump_json()  # exact numbers",
+  "codeLabel": "p205_structured_subagent.py (shortened)",
+  "output": "> python p205_structured_subagent.py\n> Can I buy 5 copies of Dune for my book club?\n  catalogue -> StockReport(title='Dune',\n  copies=3, shops=['Madrid', 'Valencia'],\n  price_eur=18.9)\nWe have 3 copies of *Dune* in stock, across\nour Madrid and Valencia shops, so we can't\ncover 5 right now. Each copy is €18.90. ...",
+  "takeaways": [
+   "`response_format` on the subagent.",
+   "Return JSON to the supervisor.",
+   "Numbers stay exact.",
+   "The supervisor does the reasoning."
+  ],
+  "tryit": "ask for 2 copies and compare the answer."
+ },
+ {
+  "n": 206,
+  "title": "Handoffs with Command",
+  "hook": "In a **handoff**, the customer talks to a new team. A transfer tool returns a `Command` that changes `team` in the state; middleware swaps the prompt and tools.",
+  "kind": "concept",
+  "visual": {
+   "title": "Sales hands over to returns",
+   "type": "flow",
+   "steps": [
+    {
+     "k": "sales",
+     "v": "\"Do you have Dune?\"",
+     "p": "search_books"
+    },
+    {
+     "k": "transfer",
+     "v": "`Command`",
+     "p": "team = \"returns\""
+    },
+    {
+     "k": "middleware",
+     "v": "`current_team`",
+     "p": "new prompt + tools"
+    },
+    {
+     "k": "returns",
+     "v": "return_label",
+     "p": "label RL-1042"
+    }
+   ]
+  },
+  "code": "class SupportState(AgentState):\n    team: NotRequired[str]  # who talks to the customer now\n\ndef handoff(team: str, runtime: ToolRuntime) -> Command:\n    \"\"\"A tool result that ALSO changes the state.\"\"\"\n    note = ToolMessage(f\"Transferred to the {team} team.\",\n                       tool_call_id=runtime.tool_call_id)\n    return Command(update={\"team\": team, \"messages\": [note]})\n\n# transfer_to_returns, transfer_to_sales: tools calling handoff\n# TEAMS: team -> (system prompt, tools)\n@wrap_model_call\ndef current_team(request, handler):\n    prompt, tools = TEAMS[request.state.get(\"team\", \"sales\")]\n    return handler(request.override(\n        system_message=SystemMessage(prompt), tools=tools))",
+  "codeLabel": "p206_handoffs.py (shortened)",
+  "output": "> python p206_handoffs.py\n> Do you have Dune?\n  [sales] Yes, we have *Dune* by Frank\n  Herbert. It's priced at €18.90, ...\n> My copy of Emma arrived damaged, order 1042.\n  [returns] I'm sorry your copy of *Emma*\n  arrived damaged. I've emailed you a free\n  return label for order 1042 (label\n  reference RL-1042). ...",
+  "callout": {
+   "type": "tip",
+   "title": "Handoff or supervisor?",
+   "text": "Supervisor: one agent stays in charge and asks others. Handoff: the conversation moves to another team, with its own rules."
+  },
+  "takeaways": [
+   "A tool can return a `Command`.",
+   "`Command(update=...)` changes the state.",
+   "Middleware reads `team`.",
+   "A checkpointer keeps the team."
+  ],
+  "tryit": "add an events team and a transfer tool for it."
+ },
+ {
+  "n": 207,
+  "title": "A router to specialist agents",
+  "hook": "A **router** makes one cheap structured call to split the message, then `Send` runs the matching specialists **in parallel**.",
+  "kind": "concept",
+  "visual": {
+   "title": "Split, then run in parallel",
+   "type": "flow",
+   "steps": [
+    {
+     "k": "message",
+     "v": "Kindred? order 1043?",
+     "p": "two topics"
+    },
+    {
+     "k": "router",
+     "v": "Haiku",
+     "p": "structured `Routes`"
+    },
+    {
+     "k": "Send × 2",
+     "v": "catalogue, orders",
+     "p": "in parallel"
+    },
+    {
+     "k": "answers",
+     "v": "2 lines",
+     "p": "`operator.add`"
+    }
+   ]
+  },
+  "code": "# Route: team (\"catalogue\" or \"orders\") + question. Routes: a list.\n# SPECIALISTS: team -> an agent with that team's one tool\n\ndef route(state: State) -> list[Send]:  # ONE cheap model call\n    routes = router.invoke(\"Split this message for the teams \"\n        f\"catalogue and orders:\\n{state['message']}\").routes\n    return [Send(\"specialist\",\n                 {\"team\": r.team, \"question\": r.question})\n            for r in routes]\n\ndef specialist(job: Job) -> dict:\n    agent = SPECIALISTS[job[\"team\"]]\n    new = {\"messages\": [(\"user\", job[\"question\"])]}\n    answer = agent.invoke(new)[\"messages\"][-1].text\n    return {\"answers\": [f\"[{job['team']}] {answer}\"]}",
+  "codeLabel": "p207_router.py (shortened)",
+  "output": "> python p207_router.py\n> Is Kindred in stock, and has order 1043\n  shipped yet?\n  [catalogue] Yes, *Kindred* by Octavia E.\n  Butler is in stock. The Madrid location...\n  [orders] Order 1043 hasn't shipped yet.\n  It's currently being packed and is\n  scheduled to ship tomorrow.",
+  "takeaways": [
+   "One routing call, then agents.",
+   "`Send` runs them in parallel.",
+   "Each gets a complete question.",
+   "No supervisor loop needed."
+  ],
+  "tryit": "ask a question for one team only and count the Sends."
+ },
+ {
+  "n": 208,
+  "title": "MCP servers, clients and tools",
+  "hook": "**MCP** (Model Context Protocol) is a standard way to offer tools. A **server** exposes them; `MultiServerMCPClient` turns them into normal LangChain tools.",
+  "kind": "concept",
+  "visual": {
+   "title": "Who does what",
+   "type": "cards",
+   "items": [
+    {
+     "icon": "1",
+     "tag": "server",
+     "h": "math_server.py",
+     "p": "exposes add and multiply"
+    },
+    {
+     "icon": "2",
+     "tag": "client",
+     "h": "MultiServerMCPClient",
+     "p": "starts it over stdio and connects"
+    },
+    {
+     "icon": "3",
+     "tag": "tools",
+     "h": "LangChain tools",
+     "p": "call them, or bind them to a model"
+    }
+   ]
+  },
+  "code": "client = MultiServerMCPClient({\n    \"math\": {\"transport\": \"stdio\",  # the client starts the server\n             \"command\": sys.executable,  # this Python\n             \"args\": [str(SERVERS / \"math_server.py\")]},\n})\n\nasync def main() -> None:\n    tools = await client.get_tools()  # -> LangChain tools\n    for tool in tools:\n        print(f\"{tool.name}{list(tool.args)}: {tool.description}\")\n    multiply = next(t for t in tools if t.name == \"multiply\")\n    blocks = await multiply.ainvoke({\"a\": 18.9, \"b\": 2})  # blocks\n    print(\"multiply(18.9, 2) ->\", blocks[0][\"text\"])\n    # ... then a model with .bind_tools(tools) asks for one\n\nasyncio.run(main())  # MCP is async",
+  "codeLabel": "p208_mcp_tools.py (shortened)",
+  "output": "> python p208_mcp_tools.py\nadd['a', 'b']: Add two numbers.\nmultiply['a', 'b']: Multiply two numbers.\nmultiply(18.9, 2) -> 37.8\nmodel asks: multiply {'a': 3, 'b': 14.5} ->\n43.5",
+  "callout": {
+   "type": "tip",
+   "title": "Install it",
+   "text": "`pip install langchain-mcp-adapters`. One server can serve many clients, written in any language."
+  },
+  "takeaways": [
+   "Servers expose tools.",
+   "The client converts them.",
+   "Results come as content blocks.",
+   "MCP calls are async."
+  ],
+  "tryit": "call `add` with two prices and print the result."
+ },
+ {
+  "n": 209,
+  "title": "MultiServerMCPClient over stdio",
+  "hook": "One client can start **several** local servers. Their tools arrive in one list, and the agent uses them all.",
+  "kind": "concept",
+  "visual": {
+   "title": "Two servers, one agent",
+   "type": "steps",
+   "items": [
+    {
+     "h": "math_server.py",
+     "p": "add, multiply"
+    },
+    {
+     "h": "clock_server.py",
+     "p": "current_time"
+    },
+    {
+     "h": "get_tools()",
+     "p": "3 tools in one list"
+    },
+    {
+     "h": "the agent",
+     "p": "one call to each server"
+    }
+   ]
+  },
+  "code": "def local(script: str) -> dict:  # started by the client\n    return {\"transport\": \"stdio\", \"command\": sys.executable,\n            \"args\": [str(SERVERS / script)]}\n\nclient = MultiServerMCPClient({\"math\": local(\"math_server.py\"),\n                               \"clock\": local(\"clock_server.py\")})\n\nasync def main() -> None:\n    tools = await client.get_tools()  # the tools of BOTH servers\n    print(\"tools:\", [tool.name for tool in tools])\n    agent = create_agent(\"anthropic:claude-haiku-5-5\", tools=tools)\n    question = (\"What time is it in Tokyo? \"\n                \"And how much are 3 books at 18.90 EUR?\")\n    result = await agent.ainvoke({\"messages\": [(\"user\", question)]})\n    # ... print each tool call, then the answer",
+  "codeLabel": "p209_stdio_agent.py (shortened)",
+  "output": "> python p209_stdio_agent.py\ntools: ['add', 'multiply', 'current_time']\n  current_time({'city': 'Tokyo'})\n  multiply({'a': 3, 'b': 18.9})\nIt's currently 01:25 on Tuesday in Tokyo.\n\nThree books at 18.90 EUR come to 56.70 EUR.",
+  "takeaways": [
+   "One dict entry per server.",
+   "stdio: the client starts it.",
+   "All tools in one list.",
+   "Use `ainvoke` inside async code."
+  ],
+  "tryit": "ask only for the time and check which server is used."
+ },
+ {
+  "n": 210,
+  "title": "Remote MCP servers over HTTP",
+  "hook": "A server can live **on the internet**. With `streamable_http` you only need its URL, plus a key in the headers if it's private.",
+  "kind": "concept",
+  "visual": {
+   "title": "Local or remote?",
+   "type": "compare",
+   "mode": "neutral",
+   "left": {
+    "h": "stdio",
+    "items": [
+     "the client starts the server",
+     "runs on your computer",
+     "a command + args"
+    ]
+   },
+   "right": {
+    "h": "streamable_http",
+    "items": [
+     "the server is already running",
+     "anywhere on the internet",
+     "a URL (+ headers for a key)"
+    ]
+   }
+  },
+  "code": "client = MultiServerMCPClient({\n    \"deepwiki\": {\"transport\": \"streamable_http\",  # on the internet\n                 \"url\": \"https://mcp.deepwiki.com/mcp\"},\n})\nasync def main() -> None:\n    tools = await client.get_tools()\n    print(\"tools:\", [tool.name for tool in tools])\n    agent = create_agent(\n        \"anthropic:claude-haiku-5-5\", tools=tools,\n        system_prompt=\"Answer questions about GitHub \"\n                      \"repositories with the DeepWiki tools. \"\n                      \"Answer in 2-3 sentences.\")\n    question = (\"In langchain-ai/langgraph, \"\n                \"what does a checkpointer do?\")\n    result = await agent.ainvoke({\"messages\": [(\"user\", question)]})\n    print(result[\"messages\"][-1].text)",
+  "codeLabel": "p210_remote_http.py (shortened)",
+  "output": "> python p210_remote_http.py\ntools: ['ask_wiki_question',\n'read_wiki_contents', 'read_wiki_structure']\nA checkpointer in LangGraph (via the\n`BaseCheckpointSaver` interface) saves\nsnapshots of graph state at each superstep,\nkeyed by `thread_id`. This lets state\npersist across invocations, ...",
+  "callout": {
+   "type": "warn",
+   "title": "Private servers need a key",
+   "text": "Add `\"headers\": {\"Authorization\": \"Bearer ...\"}` to the server entry, and keep the key in `.env`, never in the code."
+  },
+  "takeaways": [
+   "`streamable_http` + a URL.",
+   "DeepWiki is free and public.",
+   "Same tools API as stdio.",
+   "Keys go in headers."
+  ],
+  "tryit": "ask DeepWiki about another GitHub repository."
+ },
+ {
+  "n": 211,
+  "title": "A FastMCP server with one tool",
+  "hook": "Writing your own MCP server takes a few lines: `FastMCP` turns a typed Python function into a tool that **any** MCP client can call.",
+  "kind": "concept",
+  "nokey": true,
+  "visual": {
+   "title": "Python → MCP tool",
+   "type": "table",
+   "head": [
+    "In your code",
+    "In the tool schema"
+   ],
+   "rows": [
+    [
+     "function name `check_stock`",
+     "the tool name"
+    ],
+    [
+     "the docstring",
+     "the description"
+    ],
+    [
+     "`title: str`",
+     "the input schema"
+    ],
+    [
+     "the returned string",
+     "the text result"
+    ]
+   ]
+  },
+  "code": "from mcp.server.fastmcp import FastMCP\nmcp = FastMCP(\"Lumen Books\", log_level=\"WARNING\")  # its name\nSTOCK = {\"dune\": (\"Dune\", 3, 18.90), \"emma\": (\"Emma\", 0, 9.50),\n         \"kindred\": (\"Kindred\", 5, 14.00)}\n\n@mcp.tool()  # name, docstring and type hints -> the tool schema\ndef check_stock(title: str) -> str:\n    \"\"\"Check whether Lumen Books has a book in stock,\n    and its price.\"\"\"\n    book = STOCK.get(title.strip().lower())\n    if book is None:\n        return f\"'{title}' is not in our catalogue.\"\n    name, copies, price = book\n    return f\"{name}: {copies} in stock, {price:.2f} EUR\"\nif __name__ == \"__main__\":\n    mcp.run()  # stdio: requests on stdin, answers on stdout",
+  "codeLabel": "p211_lumen_server.py (shortened)",
+  "output": "> python p211_lumen_server.py\n# no output: the server waits for a client\n# on stdin (Prompt 212 starts it)",
+  "callout": {
+   "type": "tip",
+   "title": "Or serve it over HTTP",
+   "text": "`mcp.run(transport=\"streamable-http\")` serves it at `http://127.0.0.1:8000/mcp` for remote clients."
+  },
+  "takeaways": [
+   "`FastMCP(name)` makes a server.",
+   "`@mcp.tool()` adds a tool.",
+   "Type hints become the schema.",
+   "`mcp.run()` serves over stdio."
+  ],
+  "tryit": "add a second tool, `opening_hours(day)`."
+ },
+ {
+  "n": 212,
+  "title": "Using your server from an agent",
+  "hook": "Your server works like any other: point `MultiServerMCPClient` at the file, and the agent calls `check_stock` through MCP.",
+  "kind": "concept",
+  "visual": {
+   "title": "Agent → client → your server",
+   "type": "flow",
+   "steps": [
+    {
+     "k": "agent",
+     "v": "Haiku",
+     "p": "\"Dune and Emma?\""
+    },
+    {
+     "k": "client",
+     "v": "stdio",
+     "p": "starts p211"
+    },
+    {
+     "k": "server",
+     "v": "check_stock × 2",
+     "p": "3 and 0 in stock"
+    },
+    {
+     "k": "answer",
+     "v": "yes / no",
+     "p": "with the prices"
+    }
+   ]
+  },
+  "code": "client = MultiServerMCPClient({\n    \"lumen\": {\"transport\": \"stdio\", \"command\": sys.executable,\n              \"args\": [str(SERVER)]},  # p211_lumen_server.py\n})\nasync def main() -> None:\n    tools = await client.get_tools()\n    agent = create_agent(\n        \"anthropic:claude-haiku-5-5\", tools=tools,\n        system_prompt=\"You are Lumen Books' assistant.\")\n    question = \"Do you have Dune and Emma?\"\n    result = await agent.ainvoke({\"messages\": [(\"user\", question)]})\n    for message in result[\"messages\"]:\n        if message.type == \"tool\":\n            print(f\"  {message.name} -> {message.text}\")\n    print(result[\"messages\"][-1].text)",
+  "codeLabel": "p212_use_own_server.py (shortened)",
+  "output": "> python p212_use_own_server.py\n  check_stock -> Dune: 3 in stock, 18.90 EUR\n  check_stock -> Emma: 0 in stock, 9.50 EUR\nYes to Dune, no to Emma:\n\n- **Dune**: In stock, 3 copies available at\n€18.90.\n- **Emma**: Currently out of stock. ...",
+  "takeaways": [
+   "Your server, any client.",
+   "Tool results show as tool messages.",
+   "Two questions, two calls.",
+   "Reuse the server in other apps."
+  ],
+  "tryit": "ask about a book that isn't in `STOCK`."
+ },
+ {
+  "n": 213,
+  "title": "Project: the planner agent",
+  "hook": "**Project, step 1.** A research team needs a plan. The planner splits a big question into focused **sub-questions** with a `response_format`, and doesn't answer.",
+  "kind": "project",
+  "visual": {
+   "title": "The research team",
+   "type": "steps",
+   "items": [
+    {
+     "h": "1 planner",
+     "p": "splits the question (this step)"
+    },
+    {
+     "h": "2 searcher",
+     "p": "web search per sub-question"
+    },
+    {
+     "h": "3 writer",
+     "p": "a Markdown report with sources"
+    },
+    {
+     "h": "4 the graph",
+     "p": "runs the searchers in parallel"
+    }
+   ]
+  },
+  "code": "QUESTION = (\"Should a small bookshop in Spain start selling \"\n            \"e-books in 2027?\")\nclass Plan(BaseModel):\n    sub_questions: list[str] = Field(description=(\n        \"2 to 4 focused questions that together answer the main \"\n        \"question. Each one must make sense on its own.\"))\n\nplanner = create_agent(\n    \"anthropic:claude-haiku-5-5\", response_format=Plan,\n    system_prompt=\"You plan research for a team. Split the \"\n                  \"question into sub-questions a web search can \"\n                  \"answer. Don't answer.\")\n\ndef plan(question: str) -> list[str]:\n    result = planner.invoke({\"messages\": [(\"user\", question)]})\n    return result[\"structured_response\"].sub_questions",
+  "codeLabel": "p213_planner.py (shortened)",
+  "output": "> python p213_planner.py\n- What is the current size and growth trend\n  of the e-book market in Spain, ...\n- What share of Spanish book sales do\n  independent bookshops (librerías ...\n- What are the costs and requirements for a\n  small bookshop in Spain to sell e-books...\n# ... and 2 more: 5 sub-questions in all",
+  "callout": {
+   "type": "warn",
+   "title": "It asked for 2 to 4",
+   "text": "This run returned 5. A field description is a request, not a rule: check `len()` in code, or cut the list, if the limit matters."
+  },
+  "takeaways": [
+   "A planner only plans.",
+   "`response_format` gives a list.",
+   "Each sub-question stands alone.",
+   "Check limits in code."
+  ],
+  "tryit": "cut the plan to 4 items with `[:4]` and print it."
+ },
+ {
+  "n": 214,
+  "title": "Project: the search agent",
+  "hook": "**Project, step 2.** The searcher uses Claude's **built-in web search** to write facts with their URLs; one structured call turns the notes into `Findings`.",
+  "kind": "project",
+  "visual": {
+   "title": "Search, then structure",
+   "type": "flow",
+   "steps": [
+    {
+     "k": "sub-question",
+     "v": "e-book share in Spain",
+     "p": "from the planner"
+    },
+    {
+     "k": "searcher",
+     "v": "web_search, max 3",
+     "p": "facts + URLs"
+    },
+    {
+     "k": "to_findings",
+     "v": "structured output",
+     "p": "notes, sources"
+    },
+    {
+     "k": "Findings",
+     "v": "4 notes",
+     "p": "3 sources"
+    }
+   ]
+  },
+  "code": "# Findings: question, notes (3 to 5 facts), sources (URLs)\nweb_search = {\"type\": \"web_search_20250305\", \"name\": \"web_search\",\n              \"max_uses\": 3}  # Claude's built-in search\nsearcher = create_agent(\n    \"anthropic:claude-haiku-5-5\", tools=[web_search],\n    middleware=[AnthropicPauseTurnMiddleware()],  # pause_turn\n    system_prompt=\"Search the web and write 3 to 5 facts, each \"\n                  \"followed by the full URL it comes from. No \"\n                  \"opinions, no advice.\")\nto_findings = init_chat_model(\n    \"anthropic:claude-haiku-5-5\").with_structured_output(Findings)\n\ndef research(question: str) -> Findings:\n    result = searcher.invoke({\"messages\": [(\"user\", question)]})\n    notes = result[\"messages\"][-1].text  # step 1: notes + URLs\n    return to_findings.invoke(  # step 2: structured\n        f\"Question: {question}\\n\\nNotes:\\n{notes}\")",
+  "codeLabel": "p214_searcher.py (shortened)",
+  "output": "> python p214_searcher.py\n- The De Marque Annual Digital Book Report\n  2025 (formerly Libranda) puts digital's\n  share of the Spanish publishing market at\n  around 6%.\n- Spain's official 2025 trade report gives\n  a similar figure: e-book revenue is 5.6%...\n# ... 2 more facts\nsources: ['https://www.infobae.com/...', ...]",
+  "callout": {
+   "type": "tip",
+   "title": "Long searches can pause",
+   "text": "Web-search turns may stop with `pause_turn`. `AnthropicPauseTurnMiddleware` continues them for you."
+  },
+  "takeaways": [
+   "Built-in search: no extra key.",
+   "`max_uses` caps the searches.",
+   "Notes first, structure second.",
+   "Every fact keeps its URL."
+  ],
+  "tryit": "set `max_uses: 1` and compare the sources."
+ },
+ {
+  "n": 215,
+  "title": "Project: the writer agent",
+  "hook": "**Project, step 3.** The writer has **no tools**. It turns the question and the findings into a short Markdown report, using **only** what it was given.",
+  "kind": "project",
+  "visual": {
+   "title": "The report it must write",
+   "type": "cards",
+   "items": [
+    {
+     "icon": "#",
+     "tag": "title",
+     "h": "A title",
+     "p": "Markdown heading"
+    },
+    {
+     "icon": "2",
+     "tag": "answer",
+     "h": "A 2-sentence answer",
+     "p": "the verdict first"
+    },
+    {
+     "icon": "§",
+     "tag": "sections",
+     "h": "One per sub-question",
+     "p": "facts cited like [1]"
+    },
+    {
+     "icon": "1.",
+     "tag": "sources",
+     "h": "Numbered sources",
+     "p": "the URLs from the findings"
+    }
+   ]
+  },
+  "code": "SYSTEM = (\"You write short research reports in Markdown: a title, \"\n          \"a 2-sentence answer, one short section per sub-question \"\n          \"and a numbered Sources list. Use ONLY the findings you \"\n          \"are given, and cite them like [1].\")\nwriter = create_agent(\"anthropic:claude-haiku-5-5\",\n                      system_prompt=SYSTEM)\n\ndef write_report(question: str, findings: list[Findings]) -> str:\n    blocks = [f\"Sub-question: {f.question}\\n\"\n              + \"\\n\".join(f\"- {note}\" for note in f.notes)\n              + \"\\nSources: \" + \", \".join(f.sources)\n              for f in findings]\n    prompt = (f\"Question: {question}\\n\\nFindings:\\n\\n\"\n              + \"\\n\\n\".join(blocks))\n    result = writer.invoke({\"messages\": [(\"user\", prompt)]})\n    return result[\"messages\"][-1].text",
+  "codeLabel": "p215_writer.py (shortened)",
+  "output": "> python p215_writer.py\n# Should We Sell E-Books?\n\nThe provided findings do not settle this\nquestion. The only evidence is a placeholder\nwith no data on e-book sales growth in\nSpain, so no recommendation can be\nsupported yet.\n## How fast are e-book sales growing in Spain?",
+  "callout": {
+   "type": "idea",
+   "title": "It refused to invent",
+   "text": "Given only a placeholder finding, the writer says the data is missing. That's the ONLY-the-findings rule doing its job."
+  },
+  "takeaways": [
+   "No tools: it only writes.",
+   "Findings go in as plain text.",
+   "Cite sources like [1].",
+   "Test it with a sample finding."
+  ],
+  "tryit": "give it two sample findings and check the citations."
+ },
+ {
+  "n": 216,
+  "title": "Project: orchestrating the team",
+  "hook": "**Project, step 4.** A LangGraph graph runs the team: the **planner**, then one **searcher** per sub-question in parallel with `Send`, then the **writer**.",
+  "kind": "project",
+  "visual": {
+   "title": "One question, a full report",
+   "type": "flow",
+   "steps": [
+    {
+     "k": "planner",
+     "v": "4 sub-questions",
+     "p": "p213"
+    },
+    {
+     "k": "searcher × 4",
+     "v": "in parallel",
+     "p": "p214, `Send`"
+    },
+    {
+     "k": "writer",
+     "v": "4 sets of findings",
+     "p": "p215"
+    },
+    {
+     "k": "report",
+     "v": "Markdown",
+     "p": "with numbered sources"
+    }
+   ]
+  },
+  "code": "# findings: Annotated[list[Findings], operator.add]\n\ndef fan_out(state: State) -> list[Send]:\n    return [Send(\"searcher\", {\"sub_question\": q})\n            for q in state[\"sub_questions\"]]\n\nbuilder = StateGraph(State)\nbuilder.add_node(planner)   # calls plan()\nbuilder.add_node(searcher)  # calls research(), one per question\nbuilder.add_node(writer)    # calls write_report()\nbuilder.add_edge(START, \"planner\")\nbuilder.add_conditional_edges(\"planner\", fan_out, [\"searcher\"])\nbuilder.add_edge(\"searcher\", \"writer\")  # waits for every searcher\nbuilder.add_edge(\"writer\", END)\nteam = builder.compile()",
+  "codeLabel": "p216_research_team.py (shortened)",
+  "output": "> python p216_research_team.py\nplanner: 4 sub-questions\nsearcher: What is the current size and growth\nrate of the e-book market in Spain, ...\n(4 sources)\n# ... 3 more searchers: 3, 10 and 8 sources\nwriter: 4 sets of findings\n# Should a small Spanish bookshop start ...\n**Answer:** Probably not as a growth bet. ...",
+  "takeaways": [
+   "Each agent stays small.",
+   "`Send` runs the searchers together.",
+   "The reducer joins the findings.",
+   "The graph is the team leader."
+  ],
+  "tryit": "ask your own research question."
+ }
+]

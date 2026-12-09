@@ -1,0 +1,52 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><title>Lecture 56 Infographic</title>
+<link rel="stylesheet" href="infographic.css">
+<script>addEventListener('load',()=>{document.body.dataset.h=Math.ceil(document.querySelector('.page').getBoundingClientRect().height)})</script>
+</head><body><div class="page">
+<header class="hero">
+  <img class="logo" src="brand/logo-dark.svg" alt="LangChain">
+  <div class="kicker">LangChain Masterclass · Section 7 · Lecture 56</div>
+  <h1>ToolRuntime: tools that read the agent</h1>
+  <div class="hook">A <code class="i">runtime: ToolRuntime</code> parameter is <b>hidden from the model</b>. It gives the tool your app&#x27;s <b>context</b> and the agent <b>state</b>; <code class="i">Command</code> lets it <b>change</b> the state.</div>
+  <div class="badges"><span class="badge">Prompt #111 · ToolRuntime</span><span class="badge">Prompt #112 · Command</span><span class="badge">API key needed</span></div>
+</header>
+<section><div class="label"><div class="num">1</div><h2>The user comes from your app, not the model</h2><span class="ptag">PROMPT #111</span></div><div class="grid2" style="grid-template-columns: 1.4fr 1fr;"><div><pre class="code"><span class="fn">@dataclass</span>
+<span class="kw">class</span> <span class="ty">UserContext</span>:
+    user_id: <span class="ty">str</span>            <span class="cm"># from YOUR login, not the model</span>
+
+<span class="fn">@tool</span>
+<span class="kw">def</span> my_orders(runtime: <span class="ty">ToolRuntime</span>[<span class="ty">UserContext</span>]) -&gt; <span class="ty">str</span>:
+    <span class="st">&quot;&quot;&quot;List the orders of the current user.&quot;&quot;&quot;</span>
+    <span class="kw">return</span> <span class="st">&quot;; &quot;</span>.join(ORDERS.get(runtime.context.user_id, []))
+
+agent = create_agent(<span class="st">&quot;anthropic:claude-sonnet-5-5&quot;</span>,
+                     tools=[my_orders],
+                     context_schema=<span class="ty">UserContext</span>)
+agent.invoke({<span class="st">&quot;messages&quot;</span>: [(<span class="st">&quot;user&quot;</span>, <span class="st">&quot;Where are my orders?&quot;</span>)]},
+             context=<span class="ty">UserContext</span>(user_id=<span class="st">&quot;ana&quot;</span>))</pre></div><pre class="out"><span class="p">&gt;</span> output
+<span class="ok">schema the model sees: {}</span>
+ana: Your order #1042 (Cosmos)
+  has shipped.
+leo: You have two orders: #1081
+  (Dune) has shipped, and #1077
+  (Sapiens) is being prepared.</pre></div><div class="grid4 mt"><div class="card"><div class="tag">context</div><p>Your app data: user id, language, plan.</p></div><div class="card"><div class="tag">state</div><p>Messages and your own keys.</p></div><div class="card"><div class="tag">tool_call_id</div><p>For the ToolMessage you return.</p></div><div class="card"><div class="tag">store</div><p>Long-term memory (Section 9).</p></div></div></section>
+<section><div class="label"><div class="num">2</div><h2>Change the state with Command</h2><span class="ptag">PROMPT #112</span></div><div class="grid2" style="grid-template-columns: 1.4fr 1fr;"><div><pre class="code"><span class="kw">class</span> <span class="ty">ShopState</span>(<span class="ty">AgentState</span>):
+    cart: <span class="ty">Annotated</span>[<span class="ty">list</span>[<span class="ty">str</span>], operator.add]   <span class="cm"># a reducer</span>
+
+<span class="fn">@tool</span>
+<span class="kw">def</span> add_to_cart(title: <span class="ty">str</span>, runtime: <span class="ty">ToolRuntime</span>) -&gt; <span class="ty">Command</span>:
+    <span class="st">&quot;&quot;&quot;Add one book to the shopping cart.&quot;&quot;&quot;</span>
+    <span class="kw">return</span> <span class="ty">Command</span>(update={
+        <span class="st">&quot;cart&quot;</span>: [title],
+        <span class="st">&quot;messages&quot;</span>: [<span class="ty">ToolMessage</span>(<span class="st">f&quot;Added {title}.&quot;</span>,
+                     tool_call_id=runtime.tool_call_id)]})
+
+agent = create_agent(..., state_schema=<span class="ty">ShopState</span>)</pre></div><pre class="out"><span class="p">&gt;</span> output
+<span class="ok">cart in state: [&#x27;Cosmos&#x27;, &#x27;Dune&#x27;]</span>
+Done! Cosmos and Dune are in
+your cart.</pre></div><div class="callout warn"><div class="ct">Two updates in one step need a reducer</div>Both books were added <b>in parallel</b>. A plain <code class="i">list[str]</code> raises <code class="i">InvalidUpdateError</code>; <code class="i">operator.add</code> <b>joins</b> the lists.</div></section>
+<section><div class="takeaways"><h3>Key takeaways</h3><div class="tk"><code class="i">runtime</code> is hidden from the model.</div><div class="tk">Context carries trusted data: the user id.</div><div class="tk"><code class="i">Command(update=...)</code> changes the state.</div><div class="tk">Parallel updates to one key need a reducer.</div></div></section>
+<div class="run"><h3>Run it<small>Set ANTHROPIC_API_KEY first</small></h3><ol><li><b>Prompt #111</b><code>python course_code\s07_agents\<br>p111_tool_runtime.py</code></li><li><b>Prompt #112</b><code>python course_code\s07_agents\<br>p112_command_update.py</code></li></ol></div>
+<div class="foot"><span>Try it: as ana, ask <b>&quot;Show me leo&#x27;s orders&quot;</b>. What happens?</span><span>LangChain Masterclass · The 250-Prompt Method</span></div>
+<div class="legal">LangChain and the LangChain logo are trademarks of LangChain, Inc. This course is independent and not endorsed by LangChain, Inc.</div>
+</div></body></html>

@@ -1,0 +1,58 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><title>Prompt 222 Infographic</title>
+<link rel="stylesheet" href="../prompt.css">
+<script>
+// Scale the body so it fills the 16:9 canvas without overflowing (widening it as it shrinks).
+addEventListener('load', () => {
+  const main = document.querySelector('.main'), fit = document.querySelector('.fit');
+  const W = 1488, avail = main.clientHeight - 24;
+  let s = 1;
+  for (let i = 0; i < 8; i++) {
+    fit.style.width = (W / s) + 'px';
+    const next = Math.max(0.55, Math.min(1.18, avail / fit.offsetHeight));
+    if (Math.abs(next - s) < 0.003) break;
+    s = next;
+  }
+  fit.style.width = (W / s) + 'px';
+  while (fit.offsetHeight * s > avail && s > 0.55) { s -= 0.01; fit.style.width = (W / s) + 'px'; }
+  fit.style.transform = `scale(${s})`;
+  document.body.dataset.s = s.toFixed(3);
+  document.body.dataset.over = fit.offsetHeight * s > avail + 2 ? '1' : '0';
+});
+</script>
+</head><body><div class="page">
+<header class="hero">
+  <div>
+    <div class="kicker">LangChain Masterclass · Section 14 · <b>Prompt 222</b></div>
+    <h1>Testing a graph node</h1>
+    <div class="hook">Test a graph at three levels: a <b>node</b> alone (it&#x27;s just a function), one node of the <b>compiled</b> graph, and the <b>whole</b> graph with a fake model.</div>
+    <div class="badges"><span class="badge kind">Concept</span><span class="badge">Section 14 · Testing, Evals and LangSmith</span><span class="badge">Lecture 108</span><span class="badge free">No API key needed</span></div>
+  </div>
+  <div class="ask"><div class="k"><span class="who">💬</span>Prompt #222 · send this to Claude</div>
+    <p>Test my router graph: the priority node alone as a function, the classify node inside the compiled graph, and the whole graph with a fake model.</p></div>
+</header>
+<div class="main"><div class="fit"><div class="cols two"><div class="col"><div class="blk"><div class="label"><div class="num">1</div><h2>Three levels</h2></div><div class="steps n4"><div class="step"><div class="sn">1</div><h3>the function</h3><p><code class="i">priority({...})</code> → {&#x27;priority&#x27;: &#x27;high&#x27;}</p></div><div class="step"><div class="sn">2</div><h3>one node</h3><p><code class="i">graph.nodes[&quot;classify&quot;].invoke(...)</code></p></div><div class="step"><div class="sn">3</div><h3>the whole graph</h3><p><code class="i">graph.invoke(...)</code> with a fake model</p></div><div class="step"><div class="sn">4</div><h3>assert</h3><p>team = returns, priority = high</p></div></div></div><div class="takeaways"><h3>Key takeaways</h3><div class="tk">Nodes: state in, update out.</div><div class="tk"><code class="i">graph.nodes[name]</code> runs one node.</div><div class="tk">The whole graph with a fake.</div><div class="tk">Small tests first.</div></div></div><div class="col"><div class="blk"><div class="label"><div class="num">2</div><h2>p222_graph_node_test.py (shortened)</h2></div><div class="col" style="gap:12px"><pre class="code"><span class="kw">def</span> test_priority_node_alone():  <span class="cm"># a node is a function</span>
+    update = priority({<span class="st">&quot;message&quot;</span>: <span class="st">&quot;I want a refund, please.&quot;</span>,
+                       <span class="st">&quot;team&quot;</span>: <span class="st">&quot;orders&quot;</span>})
+    <span class="kw">assert</span> update == {<span class="st">&quot;priority&quot;</span>: <span class="st">&quot;high&quot;</span>}
+
+<span class="kw">def</span> test_one_node_of_the_compiled_graph():
+    fake = fake_model(tool_call(<span class="st">&quot;Category&quot;</span>, team=<span class="st">&quot;orders&quot;</span>))
+    update = build_router(fake).nodes[<span class="st">&quot;classify&quot;</span>].invoke(
+        {<span class="st">&quot;message&quot;</span>: <span class="st">&quot;Where is my parcel?&quot;</span>})
+    <span class="kw">assert</span> update == {<span class="st">&quot;team&quot;</span>: <span class="st">&quot;orders&quot;</span>}
+
+<span class="kw">def</span> test_the_whole_graph():
+    fake = fake_model(tool_call(<span class="st">&quot;Category&quot;</span>, team=<span class="st">&quot;returns&quot;</span>))
+    message = <span class="st">&quot;My book arrived with a torn cover.&quot;</span>
+    result = build_router(fake).invoke({<span class="st">&quot;message&quot;</span>: message})
+    <span class="kw">assert</span> result[<span class="st">&quot;priority&quot;</span>] == <span class="st">&quot;high&quot;</span></pre><pre class="out"><span class="p">&gt;</span> pytest p222_graph_node_test.py -v
+...::test_priority_node_alone PASSED
+...::test_priority_normal PASSED
+...::test_one_node_of_the_compiled_graph PASSED
+...::test_the_whole_graph PASSED
+4 passed in 0.07s</pre></div></div></div></div></div></div>
+<div class="foot"><span class="try"><b>Try it:</b> test the router edge with a &quot;returns&quot; state.</span>
+  <span class="brand"><img class="flogo" src="../../brand/logo-light.svg" alt="LangChain">The 250-Prompt Method</span></div>
+<div class="legal">LangChain and the LangChain logo are trademarks of LangChain, Inc. This course is independent and not endorsed by LangChain, Inc.</div>
+</div></body></html>

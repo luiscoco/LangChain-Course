@@ -1,0 +1,60 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><title>Prompt 60 Infographic</title>
+<link rel="stylesheet" href="../prompt.css">
+<script>
+// Scale the body so it fills the 16:9 canvas without overflowing (widening it as it shrinks).
+addEventListener('load', () => {
+  const main = document.querySelector('.main'), fit = document.querySelector('.fit');
+  const W = 1488, avail = main.clientHeight - 24;
+  let s = 1;
+  for (let i = 0; i < 8; i++) {
+    fit.style.width = (W / s) + 'px';
+    const next = Math.max(0.55, Math.min(1.18, avail / fit.offsetHeight));
+    if (Math.abs(next - s) < 0.003) break;
+    s = next;
+  }
+  fit.style.width = (W / s) + 'px';
+  while (fit.offsetHeight * s > avail && s > 0.55) { s -= 0.01; fit.style.width = (W / s) + 'px'; }
+  fit.style.transform = `scale(${s})`;
+  document.body.dataset.s = s.toFixed(3);
+  document.body.dataset.over = fit.offsetHeight * s > avail + 2 ? '1' : '0';
+});
+</script>
+</head><body><div class="page">
+<header class="hero">
+  <div>
+    <div class="kicker">LangChain Masterclass · Section 4 · <b>Prompt 60</b></div>
+    <h1>Routing with a function</h1>
+    <div class="hook">A function can <b>choose the next chain</b>: look at the input, return a chain, and LangChain runs it with the same input.</div>
+    <div class="badges"><span class="badge kind">Concept</span><span class="badge">Section 4 · Prompt Templates and LCEL</span><span class="badge">Lecture 31</span></div>
+  </div>
+  <div class="ask"><div class="k"><span class="who">💬</span>Prompt #60 · send this to Claude</div>
+    <p>Teach me routing in LCEL: a function that looks at the input and sends it to one of two chains. When would I use RunnableBranch instead?</p></div>
+</header>
+<div class="main"><div class="fit"><div class="cols two"><div class="col"><div class="blk"><div class="label"><div class="num">1</div><h2>route() picks the chain</h2></div><table class="t"><tr><th>Question</th><th>Has a digit?</th><th>Runs</th></tr><tr><td>What is 12 x 7?</td><td>yes</td><td><code class="i">math_chain</code>: shows the steps</td></tr><tr><td>Why do leaves fall?</td><td>no</td><td><code class="i">general_chain</code>: one sentence</td></tr></table></div><div class="takeaways"><h3>Key takeaways</h3><div class="tk">A function can return a chain.</div><div class="tk">LangChain runs it with the same input.</div><div class="tk">Route on simple rules first.</div><div class="tk">A model can classify, too (Section 5).</div></div></div><div class="col"><div class="blk"><div class="label"><div class="num">2</div><h2>p060_routing.py (prompts and model left out)</h2></div><div class="col" style="gap:12px"><pre class="code">math_chain = math_prompt | model | parser
+general_chain = general_prompt | model | parser
+
+
+<span class="kw">def</span> route(data: <span class="ty">dict</span>):
+    <span class="cm"># Return a chain: LangChain runs it with the same input.</span>
+    <span class="kw">if</span> any(char.isdigit() <span class="kw">for</span> char <span class="kw">in</span> data[<span class="st">&quot;question&quot;</span>]):
+        <span class="kw">return</span> math_chain
+    <span class="kw">return</span> general_chain
+
+
+chain = <span class="ty">RunnableLambda</span>(route)
+<span class="kw">for</span> question <span class="kw">in</span> [<span class="st">&quot;What is 12 x 7?&quot;</span>, <span class="st">&quot;Why do leaves fall?&quot;</span>]:
+    answer = chain.invoke({<span class="st">&quot;question&quot;</span>: question})
+    print(<span class="st">f&quot;{question:&lt;20} {answer}&quot;</span>)</pre><pre class="out"><span class="p">&gt;</span> python p060_routing.py
+What is 12 x 7?      12 × 7 = (10 × 7) +
+  (2 × 7) = 70 + 14 = **84**
+Why do leaves fall?  Leaves fall mainly
+  because deciduous trees form a layer of
+  cells at the base of each leaf stalk in
+  autumn, which cuts off water and nutrients
+  and lets the leaf detach as days shorten
+  and temperatures drop.</pre></div></div><div class="callout idea"><div class="ct">And RunnableBranch?</div><code class="i">RunnableBranch((condition, chain), ..., default)</code> does the same. A function is easier to read and test.</div></div></div></div></div>
+<div class="foot"><span class="try"><b>Try it:</b> add a third chain for questions that end with &quot;in Spanish?&quot;.</span>
+  <span class="brand"><img class="flogo" src="../../brand/logo-light.svg" alt="LangChain">The 250-Prompt Method</span></div>
+<div class="legal">LangChain and the LangChain logo are trademarks of LangChain, Inc. This course is independent and not endorsed by LangChain, Inc.</div>
+</div></body></html>

@@ -1,0 +1,61 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><title>Prompt 199 Infographic</title>
+<link rel="stylesheet" href="../prompt.css">
+<script>
+// Scale the body so it fills the 16:9 canvas without overflowing (widening it as it shrinks).
+addEventListener('load', () => {
+  const main = document.querySelector('.main'), fit = document.querySelector('.fit');
+  const W = 1488, avail = main.clientHeight - 24;
+  let s = 1;
+  for (let i = 0; i < 8; i++) {
+    fit.style.width = (W / s) + 'px';
+    const next = Math.max(0.55, Math.min(1.18, avail / fit.offsetHeight));
+    if (Math.abs(next - s) < 0.003) break;
+    s = next;
+  }
+  fit.style.width = (W / s) + 'px';
+  while (fit.offsetHeight * s > avail && s > 0.55) { s -= 0.01; fit.style.width = (W / s) + 'px'; }
+  fit.style.transform = `scale(${s})`;
+  document.body.dataset.s = s.toFixed(3);
+  document.body.dataset.over = fit.offsetHeight * s > avail + 2 ? '1' : '0';
+});
+</script>
+</head><body><div class="page">
+<header class="hero">
+  <div>
+    <div class="kicker">LangChain Masterclass · Section 12 · <b>Prompt 199</b></div>
+    <h1>@entrypoint and @task</h1>
+    <div class="hook">The <b>Functional API</b> writes a workflow as plain Python: <code class="i">@task</code> for the steps, <code class="i">@entrypoint</code> for the whole run, with checkpoints and parallel tasks.</div>
+    <div class="badges"><span class="badge kind">Concept</span><span class="badge">Section 12 · LangGraph: Stateful Workflows</span><span class="badge">Lecture 98</span></div>
+  </div>
+  <div class="ask"><div class="k"><span class="who">💬</span>Prompt #199 · send this to Claude</div>
+    <p>Write a workflow with the Functional API: a task that makes an outline, a task that writes each section in parallel, and an entrypoint with a checkpointer that joins them.</p></div>
+</header>
+<div class="main"><div class="fit"><div class="cols two"><div class="col"><div class="blk"><div class="label"><div class="num">1</div><h2>Graph API or Functional API?</h2></div><div class="compare neutral"><div class="col left"><h3>Graph API</h3><ul><li>nodes and edges</li><li>state as a TypedDict</li><li>you can draw it</li></ul></div><div class="col right"><h3>Functional API</h3><ul><li>normal functions and loops</li><li>a task returns a future</li><li>same checkpoints and interrupts</li></ul></div></div></div><div class="takeaways"><h3>Key takeaways</h3><div class="tk"><code class="i">@task</code>: one step.</div><div class="tk"><code class="i">.result()</code> waits for a task.</div><div class="tk">Start tasks first, then wait.</div><div class="tk"><code class="i">@entrypoint</code> saves checkpoints.</div></div></div><div class="col"><div class="blk"><div class="label"><div class="num">2</div><h2>p199_functional_api.py (shortened)</h2></div><div class="col" style="gap:12px"><pre class="code"><span class="fn">@task</span>
+<span class="kw">def</span> outline(topic: <span class="ty">str</span>) -&gt; <span class="ty">list</span>[<span class="ty">str</span>]:
+    <span class="kw">return</span> model.invoke(<span class="st">&quot;Give 3 short section titles for a blog &quot;</span>
+                        <span class="st">f&quot;post about {topic}. One per line, &quot;</span>
+                        <span class="st">&quot;nothing else.&quot;</span>).text.splitlines()
+<span class="fn">@task</span>
+<span class="kw">def</span> write_section(title: <span class="ty">str</span>) -&gt; <span class="ty">str</span>:
+    <span class="kw">return</span> model.invoke(<span class="st">f&quot;Write one sentence for the section &quot;</span>
+                        <span class="st">f&quot;&#x27;{title}&#x27; of a bookshop blog.&quot;</span>).text
+
+<span class="fn">@entrypoint</span>(checkpointer=<span class="ty">InMemorySaver</span>())  <span class="cm"># saves task results</span>
+<span class="kw">def</span> blog_post(topic: <span class="ty">str</span>) -&gt; <span class="ty">str</span>:
+    titles = outline(topic).result()  <span class="cm"># a task returns a future</span>
+    futures = [write_section(t) <span class="kw">for</span> t <span class="kw">in</span> titles]  <span class="cm"># in parallel</span>
+    <span class="kw">return</span> <span class="st">&quot;\n&quot;</span>.join(<span class="st">f&quot;## {title}\n{future.result()}&quot;</span>
+                     <span class="kw">for</span> title, future <span class="kw">in</span> zip(titles, futures))</pre><pre class="out"><span class="p">&gt;</span> python p199_functional_api.py
+<span class="dim">## Curling Up with a Good Book</span>
+Nothing beats a rainy afternoon, a warm
+blanket, and a page-turner that makes you...
+<span class="dim">## Long Nights, Longer Stories</span>
+Once the sun dips early and the kettle stays
+warm, there&#x27;s no better season than...
+<span class="dim">## Finding Warmth Between the Pages</span>
+Some of the coziest moments in life happen...</pre></div></div></div></div></div></div>
+<div class="foot"><span class="try"><b>Try it:</b> ask for 5 section titles and time the run.</span>
+  <span class="brand"><img class="flogo" src="../../brand/logo-light.svg" alt="LangChain">The 250-Prompt Method</span></div>
+<div class="legal">LangChain and the LangChain logo are trademarks of LangChain, Inc. This course is independent and not endorsed by LangChain, Inc.</div>
+</div></body></html>

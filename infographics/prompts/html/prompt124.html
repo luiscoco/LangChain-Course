@@ -1,0 +1,56 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><title>Prompt 124 Infographic</title>
+<link rel="stylesheet" href="../prompt.css">
+<script>
+// Scale the body so it fills the 16:9 canvas without overflowing (widening it as it shrinks).
+addEventListener('load', () => {
+  const main = document.querySelector('.main'), fit = document.querySelector('.fit');
+  const W = 1488, avail = main.clientHeight - 24;
+  let s = 1;
+  for (let i = 0; i < 8; i++) {
+    fit.style.width = (W / s) + 'px';
+    const next = Math.max(0.55, Math.min(1.18, avail / fit.offsetHeight));
+    if (Math.abs(next - s) < 0.003) break;
+    s = next;
+  }
+  fit.style.width = (W / s) + 'px';
+  while (fit.offsetHeight * s > avail && s > 0.55) { s -= 0.01; fit.style.width = (W / s) + 'px'; }
+  fit.style.transform = `scale(${s})`;
+  document.body.dataset.s = s.toFixed(3);
+  document.body.dataset.over = fit.offsetHeight * s > avail + 2 ? '1' : '0';
+});
+</script>
+</head><body><div class="page">
+<header class="hero">
+  <div>
+    <div class="kicker">LangChain Masterclass · Section 8 · <b>Prompt 124</b></div>
+    <h1>ModelCallLimitMiddleware</h1>
+    <div class="hook"><code class="i">ModelCallLimitMiddleware</code> caps the <b>model calls</b> per run. With <code class="i">exit_behavior=&quot;end&quot;</code> the agent <b>stops politely</b> instead of raising an error.</div>
+    <div class="badges"><span class="badge kind">Concept</span><span class="badge">Section 8 · Middleware and Human in the Loop</span><span class="badge">Lecture 62</span></div>
+  </div>
+  <div class="ask"><div class="k"><span class="who">💬</span>Prompt #124 · send this to Claude</div>
+    <p>Show me ModelCallLimitMiddleware with a tool that always says &quot;check again&quot;, so the agent would loop. Stop it after 3 model calls without an exception.</p></div>
+</header>
+<div class="main"><div class="fit"><div class="cols two"><div class="col"><div class="blk"><div class="label"><div class="num">1</div><h2>A loop that would never end</h2></div><div class="steps n4"><div class="step"><div class="sn">1</div><h3>Call 1</h3><p>checks the report: not ready</p></div><div class="step"><div class="sn">2</div><h3>Call 2</h3><p>checks again: not ready</p></div><div class="step"><div class="sn">3</div><h3>Call 3</h3><p>checks again: not ready</p></div><div class="step"><div class="sn">4</div><h3>Limit</h3><p>run limit (3/3): the run ends</p></div></div></div><div class="takeaways"><h3>Key takeaways</h3><div class="tk">Cap model calls per run.</div><div class="tk"><code class="i">exit_behavior=&quot;end&quot;</code> stops politely.</div><div class="tk">The last message explains why.</div><div class="tk">Cheaper than a runaway loop.</div></div></div><div class="col"><div class="blk"><div class="label"><div class="num">2</div><h2>p124_model_call_limit.py (imports left out)</h2></div><div class="col" style="gap:12px"><pre class="code"><span class="fn">@tool</span>
+<span class="kw">def</span> report_status(report_id: <span class="ty">int</span>) -&gt; <span class="ty">str</span>:
+    <span class="st">&quot;&quot;&quot;Check if a report is ready. Check again until ready.&quot;&quot;&quot;</span>
+    <span class="kw">return</span> <span class="st">f&quot;Report {report_id} is still being generated.&quot;</span>
+
+agent = create_agent(
+    <span class="st">&quot;anthropic:claude-haiku-5-5&quot;</span>, tools=[report_status],
+    <span class="cm"># At most 3 model calls per run; &quot;end&quot; stops politely.</span>
+    middleware=[<span class="ty">ModelCallLimitMiddleware</span>(run_limit=3,
+                                         exit_behavior=<span class="st">&quot;end&quot;</span>)],
+)
+result = agent.invoke({<span class="st">&quot;messages&quot;</span>: [
+    (<span class="st">&quot;user&quot;</span>, <span class="st">&quot;Wait until report 7 is ready, then tell me.&quot;</span>)]})
+print(<span class="st">&quot;messages:&quot;</span>, <span class="st">&quot; &gt; &quot;</span>.join(m.type <span class="kw">for</span> m <span class="kw">in</span> result[<span class="st">&quot;messages&quot;</span>]))
+print(<span class="st">&quot;last message:&quot;</span>, result[<span class="st">&quot;messages&quot;</span>][-1].text)</pre><pre class="out"><span class="p">&gt;</span> python p124_model_call_limit.py
+messages: human &gt; ai &gt; tool &gt; ai &gt; tool &gt; ai
+  &gt; tool &gt; ai
+last message: Model call limits exceeded:
+  run limit (3/3)</pre></div></div><div class="callout idea"><div class="ct">Compare with recursion_limit</div><code class="i">recursion_limit</code> raises an error. This middleware ends the run and keeps the messages.</div></div></div></div></div>
+<div class="foot"><span class="try"><b>Try it:</b> set <code class="i">thread_limit</code> too and run the agent twice on one thread.</span>
+  <span class="brand"><img class="flogo" src="../../brand/logo-light.svg" alt="LangChain">The 250-Prompt Method</span></div>
+<div class="legal">LangChain and the LangChain logo are trademarks of LangChain, Inc. This course is independent and not endorsed by LangChain, Inc.</div>
+</div></body></html>

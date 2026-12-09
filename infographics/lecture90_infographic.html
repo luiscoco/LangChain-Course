@@ -1,0 +1,54 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><title>Lecture 90 Infographic</title>
+<link rel="stylesheet" href="infographic.css">
+<script>addEventListener('load',()=>{document.body.dataset.h=Math.ceil(document.querySelector('.page').getBoundingClientRect().height)})</script>
+</head><body><div class="page">
+<header class="hero">
+  <img class="logo" src="brand/logo-dark.svg" alt="LangChain">
+  <div class="kicker">LangChain Masterclass · Section 12 · Lecture 90</div>
+  <h1>Your first StateGraph</h1>
+  <div class="hook"><b>State</b>: a dict every node reads. <b>Nodes</b>: functions that return an update. <b>Edges</b>: the order, from <code class="i">START</code> to <code class="i">END</code>. Then <code class="i">compile()</code>.</div>
+  <div class="badges"><span class="badge">Prompt #182 · State, nodes, edges</span><span class="badge">Prompt #183 · START, END, compile</span><span class="badge">API key for #182</span></div>
+</header>
+<section><div class="label"><div class="num">1</div><h2>Two nodes, three edges</h2><span class="ptag">PROMPT #182</span></div><div class="grid2" style="grid-template-columns: 1.4fr 1fr;"><div><pre class="code"><span class="kw">class</span> <span class="ty">State</span>(<span class="ty">TypedDict</span>):              <span class="cm"># the data every node can read</span>
+    text: <span class="ty">str</span>
+    words: <span class="ty">int</span>
+    summary: <span class="ty">str</span>
+
+<span class="kw">def</span> count_words(state: <span class="ty">State</span>) -&gt; <span class="ty">dict</span>:          <span class="cm"># state in...</span>
+    <span class="kw">return</span> {<span class="st">&quot;words&quot;</span>: len(state[<span class="st">&quot;text&quot;</span>].split())}  <span class="cm"># ...update out</span>
+
+builder = <span class="ty">StateGraph</span>(<span class="ty">State</span>)
+builder.add_node(<span class="st">&quot;count_words&quot;</span>, count_words)
+builder.add_node(<span class="st">&quot;summarize&quot;</span>, summarize)        <span class="cm"># calls Haiku</span>
+builder.add_edge(START, <span class="st">&quot;count_words&quot;</span>)
+builder.add_edge(<span class="st">&quot;count_words&quot;</span>, <span class="st">&quot;summarize&quot;</span>)
+builder.add_edge(<span class="st">&quot;summarize&quot;</span>, END)
+result = builder.compile().invoke({<span class="st">&quot;text&quot;</span>: text})</pre></div><pre class="out"><span class="p">&gt;</span> output
+<span class="ok">24 words</span>
+Lumen Books opens a second
+shop in Valencia in March,
+with a café and author
+readings.</pre></div><div class="flow mt"><div class="fbox c-slate"><div class="k">START</div><div class="v">{text}</div><p>the input</p></div><div class="sep">→</div><div class="fbox c-teal"><div class="k">node</div><div class="v">count_words</div><p>+ words</p></div><div class="sep">→</div><div class="fbox c-purple"><div class="k">node</div><div class="v">summarize</div><p>+ summary</p></div><div class="sep">→</div><div class="fbox c-green"><div class="k">END</div><div class="v">final state</div><p>all 3 keys</p></div></div></section>
+<section><div class="label"><div class="num">2</div><h2>compile() catches mistakes early</h2><span class="ptag">PROMPT #183</span></div><div class="grid2" style="grid-template-columns: 1.4fr 1fr;"><div><pre class="code">builder.add_node(clean)      <span class="cm"># the function name is the node name</span>
+builder.add_node(shout)
+builder.add_edge(START, <span class="st">&quot;clean&quot;</span>)
+builder.add_edge(<span class="st">&quot;clean&quot;</span>, <span class="st">&quot;shout&quot;</span>)
+builder.add_edge(<span class="st">&quot;shout&quot;</span>, END)
+graph = builder.compile()
+graph.get_graph().print_ascii()
+
+broken.add_edge(<span class="st">&quot;clean&quot;</span>, <span class="st">&quot;shoot&quot;</span>)   <span class="cm"># a typo</span>
+broken.compile()</pre></div><pre class="out"><span class="p">&gt;</span> output
+__start__ -&gt; clean -&gt; shout
+  -&gt; __end__
+<span class="ok">{&#x27;text&#x27;: &#x27;WELCOME TO LUMEN</span>
+<span class="ok">  BOOKS!&#x27;}</span>
+<span class="err">compile error: Found edge</span>
+<span class="err">  ending at unknown node</span>
+<span class="err">  `shoot`</span></pre></div></section>
+<section><div class="takeaways"><h3>Key takeaways</h3><div class="tk">State: a TypedDict.</div><div class="tk">Nodes return only what they change.</div><div class="tk">Edges set the order.</div><div class="tk">compile() checks before running.</div></div></section>
+<div class="run"><h3>Run it<small>#183 needs no key</small></h3><ol><li><b>Prompt #182</b><code>python course_code\s12_langgraph\<br>p182_state_nodes_edges.py</code></li><li><b>Prompt #183</b><code>python course_code\s12_langgraph\<br>p183_start_end_compile.py</code></li></ol></div>
+<div class="foot"><span>Try it: add a <b>title</b> node that writes a 5-word headline.</span><span>LangChain Masterclass · The 250-Prompt Method</span></div>
+<div class="legal">LangChain and the LangChain logo are trademarks of LangChain, Inc. This course is independent and not endorsed by LangChain, Inc.</div>
+</div></body></html>

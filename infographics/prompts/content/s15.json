@@ -1,0 +1,747 @@
+[
+ {
+  "n": 234,
+  "title": "A FastAPI endpoint that runs an agent",
+  "hook": "Serve the agent as a **web API**: a `POST /chat` endpoint with Pydantic request and response models, built once at startup, run by **uvicorn**.",
+  "kind": "concept",
+  "visual": {
+   "title": "One request",
+   "type": "flow",
+   "steps": [
+    {
+     "k": "client",
+     "v": "POST /chat",
+     "p": "{\"message\": ...}"
+    },
+    {
+     "k": "FastAPI",
+     "v": "ChatRequest",
+     "p": "validated by Pydantic"
+    },
+    {
+     "k": "agent",
+     "v": "`ainvoke`",
+     "p": "async, built once"
+    },
+    {
+     "k": "reply",
+     "v": "ChatResponse",
+     "p": "{\"answer\": ...}"
+    }
+   ]
+  },
+  "code": "app = FastAPI(title=\"Lumen Books assistant\")\nagent = build_agent(\"anthropic:claude-haiku-5-5\")  # once\n\nclass ChatRequest(BaseModel):\n    message: str\n\nclass ChatResponse(BaseModel):\n    answer: str\n\n@app.post(\"/chat\")\nasync def chat(request: ChatRequest) -> ChatResponse:\n    new = {\"messages\": [(\"user\", request.message)]}\n    result = await agent.ainvoke(new)\n    return ChatResponse(answer=result[\"messages\"][-1].text)\n\n# + GET /health, and uvicorn.run(app, port=8000)",
+  "codeLabel": "p234_fastapi_agent.py (shortened)",
+  "output": "> $body = @{ message = \"Do you have Dune?\" } |\n  ConvertTo-Json\n> Invoke-RestMethod http://127.0.0.1:8000/chat\n  -Method Post -Body $body\n  -ContentType \"application/json\"\n\nanswer\n------\nYes! We have 3 copies of Dune at 18.90 EUR.",
+  "callout": {
+   "type": "tip",
+   "title": "Free docs",
+   "text": "FastAPI builds interactive API docs from the Pydantic models: open `http://127.0.0.1:8000/docs` and try the endpoint."
+  },
+  "takeaways": [
+   "Build the agent once.",
+   "Pydantic models in and out.",
+   "`async` + `ainvoke`.",
+   "A /health endpoint for checks."
+  ],
+  "tryit": "add a `sources` field to ChatResponse."
+ },
+ {
+  "n": 235,
+  "title": "One thread per user",
+  "hook": "A web API serves **many** users. Make the `user_id` the **thread_id**, keep the history in a checkpointer, and add a DELETE to start over.",
+  "kind": "concept",
+  "visual": {
+   "title": "Three requests",
+   "type": "table",
+   "head": [
+    "User",
+    "Message",
+    "Messages in thread"
+   ],
+   "rows": [
+    [
+     "ana",
+     "Hi, I'm Ana. Do you have Kindred?",
+     "4"
+    ],
+    [
+     "ana",
+     "What's my name?",
+     "6 (she's remembered)"
+    ],
+    [
+     "leo",
+     "What's my name?",
+     "2 (a new thread)"
+    ]
+   ]
+  },
+  "code": "memory = InMemorySaver()  # production: PostgresSaver\nagent = build_agent(\"anthropic:claude-haiku-5-5\",\n                    checkpointer=memory)\n# ChatRequest: user_id (from the login, never the client), message\n\n@app.post(\"/chat\")\nasync def chat(request: ChatRequest) -> dict:\n    config = {\"configurable\": {\"thread_id\": request.user_id}}\n    result = await agent.ainvoke(\n        {\"messages\": [(\"user\", request.message)]}, config)\n    return {\"answer\": result[\"messages\"][-1].text,\n            \"messages_in_thread\": len(result[\"messages\"])}\n\n@app.delete(\"/chat/{user_id}\")\nasync def forget(user_id: str) -> dict:\n    await memory.adelete_thread(user_id)  # \"new chat\" button\n    return {\"deleted\": user_id}",
+  "codeLabel": "p235_threads.py (shortened)",
+  "output": "# POST /chat three times: ana, ana, leo\nana: Hi Ana! Yes, Kindred is in stock: 5\ncopies at 14.00 EUR.   (4 messages)\nana: Your name is Ana.   (6 messages)\nleo: I don't know your name yet. What should\nI call you?   (2 messages)",
+  "callout": {
+   "type": "warn",
+   "title": "Never trust the client's user_id",
+   "text": "Anyone can send `user_id: \"ana\"`. In production, take it from the login token, or users can read each other's chats."
+  },
+  "takeaways": [
+   "user_id = thread_id.",
+   "The checkpointer keeps each chat.",
+   "DELETE starts a new chat.",
+   "Postgres in production."
+  ],
+  "tryit": "call DELETE /chat/ana, then ask \"What's my name?\" again."
+ },
+ {
+  "n": 236,
+  "title": "StreamingResponse with astream",
+  "hook": "Users don't want to wait for the whole answer. A `StreamingResponse` sends the model's text **as it's written**, and skips the tool calls.",
+  "kind": "concept",
+  "visual": {
+   "title": "Only the text reaches the client",
+   "type": "steps",
+   "items": [
+    {
+     "h": "agent.astream",
+     "p": "`stream_mode=\"messages\"`"
+    },
+    {
+     "h": "filter",
+     "p": "node = model, and chunk has text"
+    },
+    {
+     "h": "yield",
+     "p": "each piece of text"
+    },
+    {
+     "h": "StreamingResponse",
+     "p": "text/plain, word by word"
+    }
+   ]
+  },
+  "code": "app = FastAPI(title=\"Lumen Books assistant\")\nagent = build_agent(\"anthropic:claude-haiku-5-5\")\n\nasync def answer_text(message: str):\n    \"\"\"Yields the model's text as it arrives.\"\"\"\n    async for chunk, metadata in agent.astream(\n            {\"messages\": [(\"user\", message)]},\n            stream_mode=\"messages\"):\n        if metadata[\"langgraph_node\"] == \"model\" and chunk.text:\n            yield chunk.text  # tool calls have no text\n\n@app.post(\"/chat/stream\")\nasync def chat_stream(request: ChatRequest):\n    return StreamingResponse(answer_text(request.message),\n                             media_type=\"text/plain\")",
+  "codeLabel": "p236_streaming.py (shortened)",
+  "output": "> python stream_client.py /chat/stream\nYes, Dune is in stock (18.90 EUR). Order 1042\narrives on Friday.",
+  "takeaways": [
+   "`astream` + `stream_mode=\"messages\"`.",
+   "Keep only the model node's text.",
+   "An async generator feeds the response.",
+   "The first words arrive fast."
+  ],
+  "tryit": "also stream the tool names, in brackets."
+ },
+ {
+  "n": 237,
+  "title": "Server-sent events",
+  "hook": "**Server-sent events** (SSE) send named events over one HTTP response: a `tool` event when a tool finishes, `token` events for the text, then `done`.",
+  "kind": "concept",
+  "visual": {
+   "title": "Plain text or events?",
+   "type": "compare",
+   "mode": "neutral",
+   "left": {
+    "h": "StreamingResponse",
+    "items": [
+     "only the text",
+     "the client just prints it"
+    ]
+   },
+   "right": {
+    "h": "EventSourceResponse",
+    "items": [
+     "named events: tool, token, done",
+     "the UI can show \"checking stock...\"",
+     "built into FastAPI"
+    ]
+   }
+  },
+  "code": "agent = build_agent(\"anthropic:claude-haiku-5-5\")\n\n@app.post(\"/chat/events\", response_class=EventSourceResponse)\nasync def chat_events(request: ChatRequest):\n    async for chunk, metadata in agent.astream(\n            {\"messages\": [(\"user\", request.message)]},\n            stream_mode=\"messages\"):\n        if metadata[\"langgraph_node\"] == \"tools\":  # tool done\n            yield ServerSentEvent(event=\"tool\",\n                                  data={\"name\": chunk.name})\n        elif chunk.text:\n            yield ServerSentEvent(event=\"token\",\n                                  data={\"text\": chunk.text})\n    yield ServerSentEvent(event=\"done\", data={})",
+  "codeLabel": "p237_sse.py (shortened)",
+  "output": "event: tool\ndata: {\"name\":\"check_stock\"}\nevent: tool\ndata: {\"name\":\"order_status\"}\nevent: token\ndata: {\"text\":\"Yes, Dune is\"}\n# ... one more token event\nevent: done\ndata: {}",
+  "takeaways": [
+   "Name each event.",
+   "`data` is JSON.",
+   "A `done` event ends it.",
+   "`fastapi.sse` is built in."
+  ],
+  "tryit": "add an `error` event when the agent raises."
+ },
+ {
+  "n": 238,
+  "title": "langgraph.json",
+  "hook": "**LangSmith Deployment** runs your graph for you, with threads, persistence and an API. It needs a module that exports the graph and a `langgraph.json`.",
+  "kind": "concept",
+  "nokey": true,
+  "visual": {
+   "title": "Three files to deploy",
+   "type": "cards",
+   "items": [
+    {
+     "icon": "1",
+     "tag": "module",
+     "h": "p238_graph.py",
+     "p": "exports `graph`, no checkpointer"
+    },
+    {
+     "icon": "2",
+     "tag": "config",
+     "h": "langgraph.json",
+     "p": "\"lumen\": \"./p238_graph.py:graph\""
+    },
+    {
+     "icon": "3",
+     "tag": "packages",
+     "h": "requirements.txt",
+     "p": "every version pinned with =="
+    }
+   ]
+  },
+  "code": "import json\nfrom pathlib import Path\n\nfrom lumen_app import build_agent\n\n# No checkpointer: the platform saves every thread for you.\ngraph = build_agent(\"anthropic:claude-haiku-5-5\")\n\nif __name__ == \"__main__\":\n    here = Path(__file__).parent\n    config = json.loads((here / \"langgraph.json\").read_text())\n    for name, target in config[\"graphs\"].items():\n        print(f\"graph '{name}' -> {target}\")\n    print(\"dependencies:\", config[\"dependencies\"])\n    print(\"nodes:\", list(graph.get_graph().nodes))",
+  "codeLabel": "p238_graph.py",
+  "output": "> python p238_graph.py\ngraph 'lumen' -> ./p238_graph.py:graph\ndependencies: ['.']\nnodes: ['__start__', 'model', 'tools',\n'__end__']",
+  "takeaways": [
+   "Export the compiled graph.",
+   "langgraph.json names it.",
+   "The platform adds persistence.",
+   "Pin the requirements."
+  ],
+  "tryit": "add a second graph to langgraph.json."
+ },
+ {
+  "n": 239,
+  "title": "A Dockerfile for the agent API",
+  "hook": "Docker packs the API and its packages into one **image** that runs the same everywhere. The API key is passed in **at run time**, never baked in.",
+  "kind": "concept",
+  "visual": {
+   "title": "A good Dockerfile",
+   "type": "steps",
+   "items": [
+    {
+     "h": "slim base image",
+     "p": "python:3.12-slim"
+    },
+    {
+     "h": "requirements first",
+     "p": "cached: fast rebuilds"
+    },
+    {
+     "h": "only the needed files",
+     "p": "lumen_app.py, p237_sse.py"
+    },
+    {
+     "h": "a non-root user",
+     "p": "`USER app`, then uvicorn"
+    }
+   ]
+  },
+  "code": "FROM python:3.12-slim\n\nWORKDIR /app\nCOPY requirements.txt .\nRUN pip install --no-cache-dir -r requirements.txt\n\nCOPY lumen_app.py p237_sse.py ./\n\nRUN useradd --create-home app\nUSER app\n\nEXPOSE 8000\nCMD [\"uvicorn\", \"p237_sse:app\", \\\n     \"--host\", \"0.0.0.0\", \"--port\", \"8000\"]",
+  "codeLabel": "Dockerfile",
+  "output": "> docker build -t lumen-api\n  course_code\\s15_production\n => [4/5] RUN pip install --no-cache-dir -r\n    requirements.txt   41.2s\n => exporting to image   2.1s\n> docker run -p 8000:8000 -e ANTHROPIC_API_KEY\n  lumen-api\nINFO:     Uvicorn running on\nhttp://0.0.0.0:8000 (Press CTRL+C to quit)",
+  "callout": {
+   "type": "warn",
+   "title": "Keep secrets out of the image",
+   "text": "Add `.env` to `.dockerignore`. `-e ANTHROPIC_API_KEY` passes the key from your shell when the container starts."
+  },
+  "takeaways": [
+   "Slim image, pinned packages.",
+   "Copy requirements first.",
+   "Run as a non-root user.",
+   "Pass the key at run time."
+  ],
+  "tryit": "add a `HEALTHCHECK` that calls /health."
+ },
+ {
+  "n": 240,
+  "title": "Caching, cheaper models and limits",
+  "hook": "Three ways to cut costs: **cache** repeated questions, send easy ones to **Haiku** and hard ones to Sonnet, and **limit** calls so no loop runs away.",
+  "kind": "concept",
+  "visual": {
+   "title": "Three questions, three prices",
+   "type": "table",
+   "head": [
+    "Question",
+    "Model",
+    "Time",
+    "Cost"
+   ],
+   "rows": [
+    [
+     "When do you open on Sunday?",
+     "Haiku",
+     "0.87 s",
+     "$0.00007"
+    ],
+    [
+     "the same, again",
+     "cache",
+     "0.01 s",
+     "$0.00000"
+    ],
+    [
+     "Recommend a book like Dune...",
+     "Sonnet",
+     "5.87 s",
+     "$0.01189"
+    ]
+   ]
+  },
+  "code": "PRICES = {\"claude-haiku-5-5\": (0.10, 0.50),  # $ per M tokens\n          \"claude-sonnet-5-5\": (2.00, 10.00)}\nset_llm_cache(InMemoryCache())  # 1. pay once per question\nlimits = [  # 3. no runaway loops\n    ModelCallLimitMiddleware(run_limit=4, exit_behavior=\"end\"),\n    ToolCallLimitMiddleware(run_limit=3)]\nhaiku = init_chat_model(\"anthropic:claude-haiku-5-5\",\n                        max_tokens=300)\nsonnet = init_chat_model(\"anthropic:claude-sonnet-5-5\",\n                         max_tokens=800)\ncheap = build_agent(haiku, middleware=limits)\nstrong = build_agent(sonnet, middleware=limits)\n\ndef pick_agent(question: str):  # 2. the cheapest good model\n    hard = len(question) > 80 or \"recommend\" in question.lower()\n    return strong if hard else cheap",
+  "codeLabel": "p240_cost_control.py (shortened)",
+  "output": "> python p240_cost_control.py\n0.87 s  $0.00007  ['claude-haiku-5-5']\n  When do you open on Sunday?\n0.01 s  $0.00000  ['claude-haiku-5-5']\n  When do you open on Sunday?\n5.87 s  $0.01189  ['claude-sonnet-5-5']\n  Recommend a book like Dune for my dad,\n  who loves history.",
+  "callout": {
+   "type": "tip",
+   "title": "Measure it",
+   "text": "`get_usage_metadata_callback()` collects the tokens of every call, per model: multiply by the price list to see the real cost."
+  },
+  "takeaways": [
+   "Cache what repeats.",
+   "Route by difficulty.",
+   "Cap tokens and calls.",
+   "Measure cost per question."
+  ],
+  "tryit": "lower `run_limit` to 2 and ask a two-tool question."
+ },
+ {
+  "n": 241,
+  "title": "The production checklist",
+  "hook": "Run a **pre-flight check** before every deployment: the key, the image, the packages, tracing, a database and a health endpoint.",
+  "kind": "concept",
+  "visual": {
+   "title": "Before you deploy",
+   "type": "cards",
+   "items": [
+    {
+     "icon": "1",
+     "tag": "secrets",
+     "h": "Key from the env",
+     "p": "and it really works"
+    },
+    {
+     "icon": "2",
+     "tag": "image",
+     "h": "No .env, pinned",
+     "p": "reproducible builds"
+    },
+    {
+     "icon": "3",
+     "tag": "observe",
+     "h": "Tracing on",
+     "p": "LANGSMITH_TRACING=true"
+    },
+    {
+     "icon": "4",
+     "tag": "state",
+     "h": "A real database",
+     "p": "chats survive a restart"
+    }
+   ]
+  },
+  "code": "def key_works() -> bool:\n    try:  # one tiny real call: a bad key fails here\n        model = init_chat_model(\"anthropic:claude-haiku-5-5\",\n                                max_tokens=5)\n        model.invoke(\"Say OK.\")\n        return True\n    except Exception:\n        return False\n\nCHECKS = [\n    (\"API key comes from the environment\",\n     bool(os.getenv(\"ANTHROPIC_API_KEY\"))),\n    (\"The API key works (one tiny call)\", key_works()),\n    # ... 5 more: .env, pinned, tracing, database, /health\n]\nfor name, ok in CHECKS:\n    print(\"[x]\" if ok else \"[ ]\", name)",
+  "codeLabel": "p241_checklist.py (shortened)",
+  "output": "> python p241_checklist.py\n[x] API key comes from the environment\n[x] The API key works (one tiny call)\n[x] No .env file copied into the image\n[x] Every package version is pinned\n[ ] Tracing is on (LANGSMITH_TRACING)\n[ ] Conversations survive a restart (DATABASE_URL)\n[x] A /health endpoint exists\n2 item(s) to fix first.",
+  "takeaways": [
+   "Automate the checklist.",
+   "Test the key for real.",
+   "No secrets in the image.",
+   "Fix every [ ] first."
+  ],
+  "tryit": "set `LANGSMITH_TRACING=true` and run it again."
+ },
+ {
+  "n": 242,
+  "title": "langchain-classic and legacy chains",
+  "hook": "Old 0.x code still runs with **langchain-classic**, with a deprecation warning. The fix is usually one LCEL line: `prompt | model | parser`.",
+  "kind": "concept",
+  "visual": {
+   "title": "Before and after",
+   "type": "compare",
+   "mode": "good-bad",
+   "right": {
+    "h": "LLMChain (0.x)",
+    "items": [
+     "`pip install langchain-classic`",
+     "a deprecation warning",
+     "returns a dict: [\"text\"]"
+    ]
+   },
+   "left": {
+    "h": "LCEL (1.x)",
+    "items": [
+     "`prompt | model | StrOutputParser()`",
+     "streams, batches, async",
+     "returns the string"
+    ]
+   }
+  },
+  "code": "model = init_chat_model(\"anthropic:claude-haiku-5-5\")\nprompt = PromptTemplate.from_template(\n    \"Translate to French: {text}\")\n# BEFORE: LLMChain lives on in langchain-classic\nfrom langchain_classic.chains import LLMChain\n\nwith warnings.catch_warnings(record=True) as caught:\n    warnings.simplefilter(\"always\")\n    old_chain = LLMChain(llm=model, prompt=prompt)\n    old = old_chain.invoke({\"text\": \"Good morning\"})[\"text\"]\n    print(\"old:\", old)\nprint(\"warning:\", str(caught[0].message)[:60], \"...\")\n\n# AFTER: the same chain with LCEL (Section 4)\nnew_chain = prompt | model | StrOutputParser()\nprint(\"new:\", new_chain.invoke({\"text\": \"Good morning\"}))",
+  "codeLabel": "p242_classic_chains.py (shortened)",
+  "output": "> python p242_classic_chains.py\nold: Bonjour\nwarning: The class `LLMChain` was deprecated in\nLangChain 0.1.17 and  ...\nnew: Bonjour",
+  "takeaways": [
+   "Old code: langchain-classic.",
+   "Watch for deprecation warnings.",
+   "Rewrite chains as LCEL.",
+   "Same answer, modern API."
+  ],
+  "tryit": "add `.batch()` to the new chain with three texts."
+ },
+ {
+  "n": 243,
+  "title": "From old agents to create_agent",
+  "hook": "An old `AgentExecutor` needed a scratchpad prompt, an agent and an executor. In 1.x, **one** `create_agent` call does it, with a LangGraph graph inside.",
+  "kind": "concept",
+  "visual": {
+   "title": "Three pieces become one",
+   "type": "table",
+   "head": [
+    "0.x",
+    "1.x"
+   ],
+   "rows": [
+    [
+     "prompt with `{agent_scratchpad}`",
+     "`system_prompt=...`"
+    ],
+    [
+     "`create_tool_calling_agent`",
+     "`create_agent`"
+    ],
+    [
+     "`AgentExecutor`",
+     "(built in: a LangGraph graph)"
+    ],
+    [
+     "`{\"input\": ...}` → `[\"output\"]`",
+     "messages in, messages out"
+    ]
+   ]
+  },
+  "code": "model = init_chat_model(\"anthropic:claude-haiku-5-5\")\nquestion = \"Do you have Kindred?\"\n# BEFORE (0.x): a scratchpad prompt, an agent, an executor\nprompt = ChatPromptTemplate.from_messages([\n    (\"system\", \"You are a bookshop assistant.\"),\n    (\"human\", \"{input}\"),\n    (\"placeholder\", \"{agent_scratchpad}\"),  # the tool calls\n])\nold_agent = create_tool_calling_agent(model, [check_stock], prompt)\nexecutor = AgentExecutor(agent=old_agent, tools=[check_stock])\nprint(\"old:\", executor.invoke({\"input\": question})[\"output\"])\n# AFTER (1.x): one function, a LangGraph graph inside\nagent = create_agent(model, tools=[check_stock],\n    system_prompt=\"You are a bookshop assistant.\")\nresult = agent.invoke({\"messages\": [(\"user\", question)]})\nprint(\"new:\", result[\"messages\"][-1].text)",
+  "codeLabel": "p243_old_agents.py (shortened)",
+  "output": "> python p243_old_agents.py\nold: Yes, we have Kindred: 5 copies at 14.00 EUR.\nnew: Yes, we have Kindred: 5 copies at 14.00 EUR.",
+  "takeaways": [
+   "No scratchpad prompt.",
+   "No executor.",
+   "Messages in and out.",
+   "Middleware replaces old hooks."
+  ],
+  "tryit": "move the old agent's tools into a second create_agent."
+ },
+ {
+  "n": 244,
+  "title": "Capstone: requirements as Pydantic models",
+  "hook": "**Capstone, step 1.** The help desk starts as **types**: settings from `LUMEN_` environment variables, a request with limits, a reply that can wait for approval.",
+  "kind": "project",
+  "nokey": true,
+  "visual": {
+   "title": "The help desk's models",
+   "type": "table",
+   "head": [
+    "Model",
+    "Fields"
+   ],
+   "rows": [
+    [
+     "Settings",
+     "model, embeddings, docs_dir, max_refund_eur (50), model_call_limit"
+    ],
+    [
+     "ChatRequest",
+     "user_id (1-64 chars), message (1-2000 chars)"
+    ],
+    [
+     "ChatReply",
+     "answer, sources, waiting_for: Approval | None"
+    ],
+    [
+     "Approval / Decision",
+     "tool + args / approve + note"
+    ]
+   ]
+  },
+  "code": "class Settings(BaseModel):\n    model: str = \"anthropic:claude-haiku-5-5\"\n    embeddings: str = \"ollama:nomic-embed-text\"\n    docs_dir: Path = DOCS\n    max_refund_eur: float = Field(50.0, gt=0)  # then: manager\n    model_call_limit: int = Field(8, ge=1)\n\n    @classmethod\n    def from_env(cls) -> \"Settings\":\n        \"\"\"LUMEN_MODEL, ... override the defaults.\"\"\"\n        names = {f\"LUMEN_{n.upper()}\": n\n                 for n in cls.model_fields}\n        return cls(**{name: os.environ[env]\n                      for env, name in names.items()\n                      if env in os.environ})\n# + ChatRequest, Approval, ChatReply and Decision (the table)",
+  "codeLabel": "p244_requirements.py (shortened)",
+  "output": "> python p244_requirements.py\nmodel='anthropic:claude-haiku-5-5'\nembeddings='ollama:nomic-embed-text' ...\n{\"answer\":null,\"sources\":[],\"waiting_for\":\n{\"tool\":\"refund_order\",...}}\nrejected: ('user_id',) String should have at\nleast 1 character",
+  "callout": {
+   "type": "idea",
+   "title": "Types first",
+   "text": "The models are the contract between the agent, the API and the tests. The next steps only fill them in."
+  },
+  "takeaways": [
+   "Settings from the environment.",
+   "Limits on every input.",
+   "A reply can wait for staff.",
+   "Validation rejects bad input."
+  ],
+  "tryit": "set `LUMEN_MAX_REFUND_EUR=80` and print the settings."
+ },
+ {
+  "n": 245,
+  "title": "Capstone: RAG and tools",
+  "hook": "**Capstone, step 2.** Index the shop's pages at startup and build four tools. The **refund limit** is enforced in **code**, not in the prompt.",
+  "kind": "project",
+  "nokey": true,
+  "visual": {
+   "title": "Four tools",
+   "type": "cards",
+   "items": [
+    {
+     "icon": "1",
+     "tag": "RAG",
+     "h": "search_docs",
+     "p": "text + sources as an artifact"
+    },
+    {
+     "icon": "2",
+     "tag": "lookup",
+     "h": "check_stock",
+     "p": "title → stock and price"
+    },
+    {
+     "icon": "3",
+     "tag": "lookup",
+     "h": "order_status",
+     "p": "book, price, status"
+    },
+    {
+     "icon": "4",
+     "tag": "action",
+     "h": "refund_order",
+     "p": "refuses above 50 EUR, in code"
+    }
+   ]
+  },
+  "code": "def build_tools(settings: Settings, store) -> list:\n    @tool(response_format=\"content_and_artifact\")\n    def search_docs(query: str):\n        \"\"\"Search Lumen Books' pages: returns, shipping, ...\"\"\"\n        docs = store.similarity_search(query, k=3)\n        text = \"\\n\\n\".join(f\"[{d.metadata['source']}] \"\n                           f\"{d.page_content}\" for d in docs)\n        return text, [d.metadata[\"source\"] for d in docs]\n    # check_stock, order_status: plain lookups\n    @tool\n    def refund_order(order_id: str, reason: str) -> str:\n        \"\"\"Refund an order in full. Staff must approve it ...\"\"\"\n        order = ORDERS.get(order_id.strip(\"# \"))\n        if order[1] > settings.max_refund_eur:  # a rule, in code\n            return f\"Not refunded: {order[1]:.2f} EUR is above ...\"\n        return (f\"Refunded {order[1]:.2f} EUR for {order[0]} \"\n                f\"({reason}).\")",
+  "codeLabel": "p245_rag_tools.py (shortened)",
+  "output": "> python p245_rag_tools.py\n[returns.txt] Returns and refunds at Lumen Books\nOrder 1050: Atlas of Rare Birds, 65.00 EUR,\ndelivered on 1 December\nNot refunded: 65.00 EUR is above the 50 EUR\nlimit. The shop manager will contact the\ncustomer.",
+  "callout": {
+   "type": "warn",
+   "title": "Rules belong in code",
+   "text": "A prompt can be talked around. `if order[1] > settings.max_refund_eur` can't: the 65 EUR refund is refused whatever the model says."
+  },
+  "takeaways": [
+   "Index once, at startup.",
+   "The artifact carries the sources.",
+   "Lookups are plain functions.",
+   "Hard limits live in code."
+  ],
+  "tryit": "refund order 1043 (14.00 EUR) and read the result."
+ },
+ {
+  "n": 246,
+  "title": "Capstone: the help desk agent",
+  "hook": "**Capstone, step 3.** The help desk agent: tools, a checkpointer, **approval** before `refund_order`, a call limit, and `ask()` / `decide()` that return a `ChatReply`.",
+  "kind": "project",
+  "visual": {
+   "title": "A refund, step by step",
+   "type": "steps",
+   "items": [
+    {
+     "h": "ask()",
+     "p": "the agent wants refund_order → pause"
+    },
+    {
+     "h": "ChatReply",
+     "p": "waiting_for: refund_order, order 1042"
+    },
+    {
+     "h": "decide(approve=True)",
+     "p": "resume with the decision"
+    },
+    {
+     "h": "ChatReply",
+     "p": "the answer + sources: returns.txt"
+    }
+   ]
+  },
+  "code": "def to_reply(result: dict) -> ChatReply:\n    \"\"\"Turn the agent's result into the API's reply.\"\"\"\n    if \"__interrupt__\" in result:\n        request = result[\"__interrupt__\"][0].value[\n            \"action_requests\"][0]\n        return ChatReply(waiting_for=Approval(\n            tool=request[\"name\"], args=request[\"args\"]))\n    # ... else: the answer + the sources of this turn's searches\n\nasync def decide(helpdesk, user_id: str, decision: Decision):\n    config = {\"configurable\": {\"thread_id\": user_id}}\n    answer = ({\"type\": \"approve\"} if decision.approve\n              else {\"type\": \"reject\", \"message\": decision.note})\n    result = await helpdesk.ainvoke(\n        Command(resume={\"decisions\": [answer]}), config)\n    return to_reply(result)",
+  "codeLabel": "p246_helpdesk_agent.py (shortened)",
+  "output": "> python p246_helpdesk_agent.py\nwaiting for: tool='refund_order' args=\n{'order_id': '1042', 'reason': 'arrived\ndamaged'}\nI'm sorry your Dune arrived damaged! I've\nrefunded 18.90 EUR to your original payment\nmethod; it arrives within 5 working days.\n['returns.txt']\nThat was order 1042, your copy of Dune.",
+  "callout": {
+   "type": "idea",
+   "title": "build_helpdesk()",
+   "text": "`create_agent` with the four tools, `HumanInTheLoopMiddleware` on refund_order, `ModelCallLimitMiddleware` and a checkpointer. Tests pass their own model."
+  },
+  "takeaways": [
+   "Refunds wait for staff.",
+   "One reply type for both cases.",
+   "Sources come from artifacts.",
+   "Memory per user thread."
+  ],
+  "tryit": "reject the refund with a note and read the answer."
+ },
+ {
+  "n": 247,
+  "title": "Capstone: the API",
+  "hook": "**Capstone, step 4.** FastAPI serves the help desk: `POST /chat` for customers, `POST /approvals/{user_id}` for staff, and a **lifespan** that builds the agent once.",
+  "kind": "project",
+  "visual": {
+   "title": "Three endpoints",
+   "type": "table",
+   "head": [
+    "Endpoint",
+    "Who",
+    "Does"
+   ],
+   "rows": [
+    [
+     "POST /chat",
+     "customers",
+     "`ask()` → ChatReply"
+    ],
+    [
+     "POST /approvals/{user_id}",
+     "staff",
+     "`decide()`, or 404 if nothing waits"
+    ],
+    [
+     "GET /health",
+     "monitoring",
+     "{\"status\": \"ok\"}"
+    ]
+   ]
+  },
+  "code": "def create_app(helpdesk=None) -> FastAPI:  # tests pass a fake\n    state = {}\n    @asynccontextmanager\n    async def lifespan(app: FastAPI):  # once, at startup\n        state[\"helpdesk\"] = helpdesk or build_helpdesk(\n            Settings.from_env())\n        yield  # the server runs here\n    app = FastAPI(title=\"Lumen Books help desk\",\n                  lifespan=lifespan)\n    @app.post(\"/approvals/{user_id}\")  # staff only: add auth!\n    async def approve(user_id: str, decision: Decision):\n        config = {\"configurable\": {\"thread_id\": user_id}}\n        snapshot = await state[\"helpdesk\"].aget_state(config)\n        if not snapshot.interrupts:\n            raise HTTPException(\n                404, f\"Nothing waits for approval for {user_id}\")\n        return await decide(state[\"helpdesk\"], user_id, decision)",
+  "codeLabel": "p247_capstone_api.py (shortened)",
+  "output": "POST /chat -> 200\n{\"answer\": null, \"sources\": [], \"waiting_for\":\n{\"tool\": \"refund_order\", ...}}\nPOST /approvals/ana -> 200\n{\"answer\": \"I'm sorry your Dune arrived\ndamaged! I've refunded 18.90 EUR...\", ...}\nPOST /approvals/leo -> 404\n{\"detail\": \"Nothing waits for approval for leo\"}",
+  "takeaways": [
+   "A factory: `create_app()`.",
+   "Lifespan builds it once.",
+   "404 when nothing waits.",
+   "Protect the staff endpoint."
+  ],
+  "tryit": "add GET /approvals that lists the waiting users."
+ },
+ {
+  "n": 248,
+  "title": "Capstone: tests with fake models",
+  "hook": "**Capstone, step 5.** Test the whole API with `TestClient`, a fake tool-calling model and fake embeddings: no API key, no Ollama, under a second.",
+  "kind": "project",
+  "nokey": true,
+  "visual": {
+   "title": "Five tests",
+   "type": "table",
+   "head": [
+    "Test",
+    "Checks"
+   ],
+   "rows": [
+    [
+     "answer with sources",
+     "a search, then an answer with pages"
+    ],
+    [
+     "refund waits, then runs",
+     "waiting_for, then the answer"
+    ],
+    [
+     "refund above the limit",
+     "refused by code"
+    ],
+    [
+     "bad request",
+     "422"
+    ],
+    [
+     "nothing waiting",
+     "404"
+    ]
+   ]
+  },
+  "code": "# client_with(*replies): the real app, a fake tool-calling model\n#   and DeterministicFakeEmbedding (no API, no Ollama)\n\ndef test_refund_waits_then_runs_when_approved():\n    refund = call(\"refund_order\", order_id=\"1042\",\n                  reason=\"damaged\")\n    done = AIMessage(\"Done: 18.90 EUR is on its way.\")\n    with client_with(refund, done) as client:\n        first = client.post(\"/chat\", json={\n            \"user_id\": \"ana\", \"message\": \"Refund 1042\"}).json()\n        assert first[\"waiting_for\"][\"tool\"] == \"refund_order\"\n        assert first[\"answer\"] is None\n        second = client.post(\"/approvals/ana\",\n                             json={\"approve\": True}).json()\n    assert second[\"answer\"] == \"Done: 18.90 EUR is on its way.\"",
+  "codeLabel": "p248_capstone_test.py (shortened)",
+  "output": "> pytest p248_capstone_test.py -v\n...::test_answer_with_sources PASSED\n...::test_refund_waits_then_runs_when_approved\nPASSED\n...::test_refund_above_limit_is_refused_by_code\nPASSED\n...::test_bad_request_is_rejected PASSED\n...::test_no_approval_waiting_gives_404 PASSED\n5 passed in 0.30s",
+  "takeaways": [
+   "The real app, fake models.",
+   "Script the tool calls.",
+   "Test the approval flow.",
+   "Test errors: 422, 404."
+  ],
+  "tryit": "add a test that a rejected refund returns an answer."
+ },
+ {
+  "n": 249,
+  "title": "Capstone: evals in LangSmith",
+  "hook": "**Capstone, step 6.** Evaluate the help desk on a dataset: an **LLM judge** for correctness, a **code check** for the cited page, and a **quality gate**.",
+  "kind": "project",
+  "visual": {
+   "title": "The quality gate",
+   "type": "flow",
+   "steps": [
+    {
+     "k": "dataset",
+     "v": "lumen-helpdesk",
+     "p": "4 questions + pages"
+    },
+    {
+     "k": "correct",
+     "v": "LLM judge",
+     "p": "4/4"
+    },
+    {
+     "k": "cites_right_page",
+     "v": "code",
+     "p": "4/4"
+    },
+    {
+     "k": "gate",
+     "v": "PASSED",
+     "p": "release"
+    }
+   ]
+  },
+  "code": "def target(inputs: dict) -> dict:  # a fresh chat each time\n    config = {\"configurable\": {\"thread_id\": str(uuid.uuid4())}}\n    new = {\"messages\": [(\"user\", inputs[\"message\"])]}\n    return to_reply(helpdesk.invoke(new, config)).model_dump()\n\ndef cites_right_page(outputs: dict, reference_outputs: dict):\n    return reference_outputs[\"source\"] in outputs[\"sources\"]\n# correct(): an LLM judge (Haiku), like Prompt 231\n\nresults = evaluate(target, data=NAME,\n                   evaluators=[correct, cites_right_page],\n                   experiment_prefix=\"helpdesk-v1\")\n# totals: correct and cites_right_page, out of 4\npassed = totals[\"correct\"] == len(EXAMPLES)  # the gate\nprint(\"Quality gate:\",\n      \"PASSED\" if passed else \"FAILED: don't release\")",
+  "codeLabel": "p249_capstone_evals.py (shortened)",
+  "output": "> python p249_capstone_evals.py\n# View the evaluation results ... (a URL)\ncorrect 4/4 | cites_right_page 4/4\nQuality gate: PASSED",
+  "takeaways": [
+   "Judge the facts.",
+   "Check the citations in code.",
+   "A gate blocks bad releases.",
+   "Run it before every deploy."
+  ],
+  "tryit": "add a question the docs can't answer to the dataset."
+ },
+ {
+  "n": 250,
+  "title": "Capstone: deployment and smoke test",
+  "hook": "**Capstone, step 7.** Deploy with Docker, then run a **smoke test** against the live URL: health, an answer from the docs, speed, and a refund that waits.",
+  "kind": "project",
+  "visual": {
+   "title": "After every deployment",
+   "type": "steps",
+   "items": [
+    {
+     "h": "health",
+     "p": "GET /health → 200"
+    },
+    {
+     "h": "answers from the docs",
+     "p": "hours.txt in the sources"
+    },
+    {
+     "h": "fast enough",
+     "p": "under 15 s (3.4 s)"
+    },
+    {
+     "h": "refunds wait",
+     "p": "then reject: never refund in a test"
+    }
+   ]
+  },
+  "code": "# check(name, ok, detail): prints PASS or FAIL, keeps the result\nwith httpx.Client(base_url=BASE_URL, timeout=60) as client:\n    check(\"health\", client.get(\"/health\").status_code == 200)\n    start = time.perf_counter()\n    reply = client.post(\"/chat\", json={\"user_id\": \"smoke-test\",\n        \"message\": \"When do you open on Sunday?\"}).json()\n    seconds = time.perf_counter() - start\n    check(\"answers from the docs\", \"hours.txt\" in reply[\"sources\"])\n    check(\"fast enough\", seconds < 15, f\"({seconds:.1f} s)\")\n    reply = client.post(\"/chat\", json={\"user_id\": \"smoke-test\",\n        \"message\": \"Refund order 1043, please.\"}).json()\n    check(\"refunds wait for staff\", reply[\"waiting_for\"] is not None)\n    client.post(\"/approvals/smoke-test\",  # never refund here\n                json={\"approve\": False,\n                      \"note\": \"Smoke test: don't refund.\"})\nprint(\"Deployment OK\" if all(results) else\n      \"Deployment FAILED: roll back\")",
+  "codeLabel": "p250_smoke_check.py (shortened)",
+  "output": "> python p250_smoke_check.py http://127.0.0.1:8000\nPASS health\nPASS answers from the docs\nPASS fast enough (3.4 s)\nPASS refunds wait for staff\nDeployment OK",
+  "callout": {
+   "type": "tip",
+   "title": "You built a real product",
+   "text": "Types, RAG, tools, approval, an API, tests, evals and a deployment check: the same loop works for your own agents."
+  },
+  "takeaways": [
+   "Test the live deployment.",
+   "Check speed, not just answers.",
+   "Never trigger real refunds.",
+   "Roll back on FAIL."
+  ],
+  "tryit": "point it at your Docker container and run it."
+ }
+]

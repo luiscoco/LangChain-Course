@@ -1,0 +1,49 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><title>Prompt 46 Infographic</title>
+<link rel="stylesheet" href="../prompt.css">
+<script>
+// Scale the body so it fills the 16:9 canvas without overflowing (widening it as it shrinks).
+addEventListener('load', () => {
+  const main = document.querySelector('.main'), fit = document.querySelector('.fit');
+  const W = 1488, avail = main.clientHeight - 24;
+  let s = 1;
+  for (let i = 0; i < 8; i++) {
+    fit.style.width = (W / s) + 'px';
+    const next = Math.max(0.55, Math.min(1.18, avail / fit.offsetHeight));
+    if (Math.abs(next - s) < 0.003) break;
+    s = next;
+  }
+  fit.style.width = (W / s) + 'px';
+  while (fit.offsetHeight * s > avail && s > 0.55) { s -= 0.01; fit.style.width = (W / s) + 'px'; }
+  fit.style.transform = `scale(${s})`;
+  document.body.dataset.s = s.toFixed(3);
+  document.body.dataset.over = fit.offsetHeight * s > avail + 2 ? '1' : '0';
+});
+</script>
+</head><body><div class="page">
+<header class="hero">
+  <div>
+    <div class="kicker">LangChain Masterclass · Section 3 · <b>Prompt 46</b></div>
+    <h1>A configurable model chosen at run time</h1>
+    <div class="hook">With <code class="i">configurable_fields</code>, the model name becomes a <b>setting you pass on each call</b>. One object, and the caller picks the model.</div>
+    <div class="badges"><span class="badge kind">Concept</span><span class="badge">Section 3 · Chat Models and Messages</span><span class="badge">Lecture 24</span></div>
+  </div>
+  <div class="ask"><div class="k"><span class="who">💬</span>Prompt #46 · send this to Claude</div>
+    <p>Show me a configurable model: one init_chat_model() whose model I can choose on every call with a config, without creating a new object.</p></div>
+</header>
+<div class="main"><div class="fit"><div class="cols two"><div class="col"><div class="blk"><div class="label"><div class="num">1</div><h2>Pick the model per call</h2></div><div class="steps n4"><div class="step"><div class="sn">1</div><h3>Create once</h3><p><code class="i">configurable_fields=(&quot;model&quot;,)</code></p></div><div class="step"><div class="sn">2</div><h3>Call without config</h3><p>uses the default model</p></div><div class="step"><div class="sn">3</div><h3>Call with config</h3><p><code class="i">{&quot;configurable&quot;: {&quot;model&quot;: ...}}</code></p></div><div class="step"><div class="sn">4</div><h3>Same object</h3><p>no new model to build</p></div></div></div><div class="takeaways"><h3>Key takeaways</h3><div class="tk"><code class="i">configurable_fields</code> opens settings.</div><div class="tk">Pass them under <code class="i">&quot;configurable&quot;</code>.</div><div class="tk">No config = the default model.</div><div class="tk">One object serves every choice.</div></div></div><div class="col"><div class="blk"><div class="label"><div class="num">2</div><h2>p046_configurable_model.py (import left out)</h2></div><div class="col" style="gap:12px"><pre class="code">model = init_chat_model(<span class="st">&quot;anthropic:claude-sonnet-5-5&quot;</span>,
+                        configurable_fields=(<span class="st">&quot;model&quot;</span>,))
+
+question = <span class="st">&quot;Name one planet. One word.&quot;</span>
+print(<span class="st">&quot;default -&gt;&quot;</span>, model.invoke(question).text)
+
+<span class="kw">for</span> name <span class="kw">in</span> [<span class="st">&quot;claude-sonnet-5-5&quot;</span>, <span class="st">&quot;claude-haiku-5-5&quot;</span>]:
+    config = {<span class="st">&quot;configurable&quot;</span>: {<span class="st">&quot;model&quot;</span>: name}}
+    print(name, <span class="st">&quot;-&gt;&quot;</span>, model.invoke(question, config=config).text)</pre><pre class="out"><span class="p">&gt;</span> python p046_configurable_model.py
+default -&gt; Jupiter
+claude-sonnet-5-5 -&gt; Mars
+claude-haiku-5-5 -&gt; Mars</pre></div></div><div class="callout tip"><div class="ct">Where it helps</div>Let a user choose &quot;fast&quot; or &quot;smart&quot; in your app, or let a test switch to a cheap model, without changing any code.</div></div></div></div></div>
+<div class="foot"><span class="try"><b>Try it:</b> also make <code class="i">&quot;max_tokens&quot;</code> configurable and change it per call.</span>
+  <span class="brand"><img class="flogo" src="../../brand/logo-light.svg" alt="LangChain">The 250-Prompt Method</span></div>
+<div class="legal">LangChain and the LangChain logo are trademarks of LangChain, Inc. This course is independent and not endorsed by LangChain, Inc.</div>
+</div></body></html>

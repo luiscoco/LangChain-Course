@@ -1,0 +1,5 @@
+ChatAnthropic -> claude-haiku-5-5
+ChatAnthropic -> claude-haiku-5-5
+ChatAnthropic -> claude-haiku-5-5
+ValueError -> Unable to infer model provider for model='antropic:claude-haiku-5-5'
+ImportError -> Initializing ChatOpenAI requires the langchain-openai package

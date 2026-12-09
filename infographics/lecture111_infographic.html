@@ -1,0 +1,41 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><title>Lecture 111 Infographic</title>
+<link rel="stylesheet" href="infographic.css">
+<script>addEventListener('load',()=>{document.body.dataset.h=Math.ceil(document.querySelector('.page').getBoundingClientRect().height)})</script>
+</head><body><div class="page">
+<header class="hero">
+  <img class="logo" src="brand/logo-dark.svg" alt="LangChain">
+  <div class="kicker">LangChain Masterclass · Section 14 · Lecture 111</div>
+  <h1>Tracing your own code</h1>
+  <div class="hook"><code class="i">@traceable</code> puts <b>your own functions</b> in the trace. <b>Tags</b> and <b>metadata</b> label runs so you can filter them later.</div>
+  <div class="badges"><span class="badge">Prompt #227 · @traceable</span><span class="badge">Prompt #228 · Tags and metadata</span><span class="badge">API key + LangSmith key</span></div>
+</header>
+<section><div class="label"><div class="num">1</div><h2>Your functions in the trace</h2><span class="ptag">PROMPT #227</span></div><div class="grid2" style="grid-template-columns: 1.45fr 1fr;"><div><pre class="code"><span class="fn">@traceable</span>(run_type=<span class="st">&quot;retriever&quot;</span>)     <span class="cm"># plain Python, now in LangSmith</span>
+<span class="kw">def</span> find_books(question: <span class="ty">str</span>) -&gt; <span class="ty">list</span>[<span class="ty">str</span>]:
+    ...
+
+<span class="fn">@traceable</span>(name=<span class="st">&quot;gift-advice&quot;</span>)
+<span class="kw">def</span> gift_advice(question: <span class="ty">str</span>) -&gt; <span class="ty">str</span>:
+    books = find_books(question)
+    reply = model.invoke(<span class="st">f&quot;Books: {books}\nAnswer in one sentence: {question}&quot;</span>)
+    <span class="kw">return</span> reply.text</pre></div><pre class="out"><span class="p">&gt;</span> output
+gift-advice [chain]
+  find_books [retriever]
+  ChatAnthropic [llm]
+<span class="ok">Yes: Kindred is a gripping,</span>
+<span class="ok">moving novel, and we have 5</span>
+<span class="ok">copies at 14.00 EUR.</span></pre></div></section>
+<section><div class="label"><div class="num">2</div><h2>Label runs, then filter them</h2><span class="ptag">PROMPT #228</span></div><div class="grid2" style="grid-template-columns: 1.45fr 1fr;"><div><pre class="code">agent.invoke({<span class="st">&quot;messages&quot;</span>: [(<span class="st">&quot;user&quot;</span>, question)]}, config={
+    <span class="st">&quot;run_name&quot;</span>: <span class="st">&quot;shop-chat&quot;</span>,
+    <span class="st">&quot;tags&quot;</span>: [<span class="st">&quot;web-chat&quot;</span>, <span class="st">&quot;prompt-v2&quot;</span>],                    <span class="cm"># labels</span>
+    <span class="st">&quot;metadata&quot;</span>: {<span class="st">&quot;user_id&quot;</span>: user, <span class="st">&quot;shop&quot;</span>: <span class="st">&quot;madrid&quot;</span>},      <span class="cm"># key-value</span>
+})</pre></div><pre class="out"><span class="p">&gt;</span> output
+shop-chat | tags [&#x27;web-chat&#x27;,
+  &#x27;prompt-v2&#x27;] | user ana
+<span class="ok">  ChatAnthropic also has</span>
+<span class="ok">  &#x27;prompt-v2&#x27;: True</span></pre></div><div class="callout tip"><div class="ct">Filters in LangSmith</div><code class="i">has(tags, &quot;prompt-v2&quot;)</code> · <code class="i">and(eq(metadata_key, &quot;user_id&quot;), eq(metadata_value, &quot;ana&quot;))</code>. Tags and metadata reach <b>every child run</b>.</div></section>
+<section><div class="takeaways"><h3>Key takeaways</h3><div class="tk">@traceable: your own steps.</div><div class="tk">Nesting follows the calls.</div><div class="tk">Tags = labels; metadata = data.</div><div class="tk">Filter by user or version.</div></div></section>
+<div class="run"><h3>Run it<small>Tracing on for the tree</small></h3><ol><li><b>Prompt #227</b><code>python course_code\s14_testing\<br>p227_traceable.py</code></li><li><b>Prompt #228</b><code>python course_code\s14_testing\<br>p228_tags_metadata.py</code></li></ol></div>
+<div class="foot"><span>Try it: filter the runs of user <b>leo</b> only in LangSmith.</span><span>LangChain Masterclass · The 250-Prompt Method</span></div>
+<div class="legal">LangChain and the LangChain logo are trademarks of LangChain, Inc. This course is independent and not endorsed by LangChain, Inc.</div>
+</div></body></html>

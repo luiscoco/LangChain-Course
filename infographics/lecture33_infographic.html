@@ -1,0 +1,60 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><title>Lecture 33 Infographic</title>
+<link rel="stylesheet" href="infographic.css">
+<script>addEventListener('load',()=>{document.body.dataset.h=Math.ceil(document.querySelector('.page').getBoundingClientRect().height)})</script>
+</head><body><div class="page">
+<header class="hero">
+  <img class="logo" src="brand/logo-dark.svg" alt="LangChain">
+  <div class="kicker">LangChain Masterclass · Section 4 · Lecture 33</div>
+  <h1>Fallbacks, retries and config</h1>
+  <div class="hook">Things fail. <code class="i">with_fallbacks</code> switches to a <b>backup</b>, <code class="i">with_retry</code> <b>tries again</b>, and a <b>config</b> labels every run.</div>
+  <div class="badges"><span class="badge">Prompt #63 · with_fallbacks</span><span class="badge">Prompt #64 · with_retry</span><span class="badge">Prompt #65 · RunnableConfig</span><span class="badge">API key needed</span></div>
+</header>
+<section><div class="label"><div class="num">1</div><h2>A backup model</h2><span class="ptag">PROMPT #63</span></div><div class="grid2" style="grid-template-columns: 1.35fr 1fr;"><div><pre class="code"><span class="cm"># This model name does not exist: every call fails.</span>
+primary = init_chat_model(<span class="st">&quot;anthropic:claude-no-such-model&quot;</span>,
+                          max_retries=0)
+backup = init_chat_model(<span class="st">&quot;anthropic:claude-haiku-5-5&quot;</span>)
+
+model = primary.with_fallbacks([backup])
+
+response = model.invoke(<span class="st">&quot;Say hello in Japanese.&quot;</span>)
+print(response.text)
+print(<span class="st">&quot;Answered by:&quot;</span>, response.response_metadata[<span class="st">&quot;model_name&quot;</span>])</pre></div><pre class="out"><span class="p">&gt;</span> output
+Konnichiwa! (こんにちは)
+<span class="ok">Answered by: claude-haiku-5-5</span>
+Sayonara! (さようなら)</pre></div></section>
+<section><div class="label"><div class="num">2</div><h2>Retry a flaky step</h2><span class="ptag">PROMPT #64</span></div><div class="grid2" style="grid-template-columns: 1.3fr 1fr;"><div><pre class="code"><span class="kw">def</span> save(text: <span class="ty">str</span>) -&gt; <span class="ty">str</span>:
+    <span class="st">&quot;&quot;&quot;Pretend database: fails twice, then works.&quot;&quot;&quot;</span>
+    ...
+
+flaky_save = <span class="ty">RunnableLambda</span>(save).with_retry(
+    stop_after_attempt=3,
+    retry_if_exception_type=(<span class="ty">ConnectionError</span>,),
+)
+chain = model | <span class="ty">StrOutputParser</span>() | flaky_save</pre></div><pre class="out"><span class="p">&gt;</span> output
+<span class="err">  save attempt 1</span>
+<span class="err">  save attempt 2</span>
+  save attempt 3
+<span class="ok">saved: Fresh from the oven, warm</span>
+<span class="ok">from the heart.</span></pre></div></section>
+<section><div class="label"><div class="num">3</div><h2>Name, tag and follow every run</h2><span class="ptag">PROMPT #65</span></div><div class="grid2" style="grid-template-columns: 1.35fr 1fr;"><div><pre class="code"><span class="kw">class</span> <span class="ty">Logger</span>(<span class="ty">BaseCallbackHandler</span>):
+    <span class="kw">def</span> on_chat_model_start(self, serialized, messages, *,
+                            tags=<span class="kw">None</span>, metadata=<span class="kw">None</span>, **kw):
+        print(<span class="st">&quot;model start | tags:&quot;</span>, tags,
+              <span class="st">&quot;| user:&quot;</span>, metadata.get(<span class="st">&quot;user_id&quot;</span>))
+
+config = {<span class="st">&quot;run_name&quot;</span>: <span class="st">&quot;joke-chain&quot;</span>,
+          <span class="st">&quot;tags&quot;</span>: [<span class="st">&quot;demo&quot;</span>, <span class="st">&quot;section-4&quot;</span>],
+          <span class="st">&quot;metadata&quot;</span>: {<span class="st">&quot;user_id&quot;</span>: <span class="st">&quot;ana&quot;</span>},
+          <span class="st">&quot;callbacks&quot;</span>: [<span class="ty">Logger</span>()]}
+chain.invoke({<span class="st">&quot;topic&quot;</span>: <span class="st">&quot;penguins&quot;</span>}, config=config)</pre></div><pre class="out"><span class="p">&gt;</span> output
+model start | tags: [&#x27;seq:step:2&#x27;,
+  &#x27;demo&#x27;, &#x27;section-4&#x27;] | user: ana
+model end   | chars: 52
+<span class="ok">Why don&#x27;t penguins fly? They&#x27;re</span>
+<span class="ok">tired of winging it.</span></pre></div><div class="grid4 mt"><div class="card"><div class="tag">run_name</div><p>A readable name in traces.</p></div><div class="card"><div class="tag">tags</div><p>Labels passed down to <b>every</b> step.</p></div><div class="card"><div class="tag">metadata</div><p>User id, app version... any data.</p></div><div class="card"><div class="tag">callbacks</div><p>Code on events: start, end, error, token.</p></div></div></section>
+<section><div class="takeaways"><h3>Key takeaways</h3><div class="tk"><code class="i">.with_fallbacks([...])</code> switches to a backup.</div><div class="tk"><code class="i">max_retries=0</code> on the primary for a fast switch.</div><div class="tk"><code class="i">.with_retry()</code> retries only the errors you choose.</div><div class="tk">Tags and metadata label runs; LangSmith filters by them.</div></div></section>
+<div class="run"><h3>Run it<small>Set ANTHROPIC_API_KEY first</small></h3><ol><li><b>Prompt #63</b><code>python course_code\s04_prompts_lcel\<br>p063_with_fallbacks.py</code></li><li><b>Prompt #64</b><code>python course_code\s04_prompts_lcel\<br>p064_with_retry.py</code></li><li><b>Prompt #65</b><code>python course_code\s04_prompts_lcel\<br>p065_runnable_config.py</code></li></ol></div>
+<div class="foot"><span>Try it: set <b>stop_after_attempt=2</b> in Prompt #64. What error do you get?</span><span>LangChain Masterclass · The 250-Prompt Method</span></div>
+<div class="legal">LangChain and the LangChain logo are trademarks of LangChain, Inc. This course is independent and not endorsed by LangChain, Inc.</div>
+</div></body></html>

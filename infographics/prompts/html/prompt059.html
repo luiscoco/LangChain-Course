@@ -1,0 +1,58 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><title>Prompt 59 Infographic</title>
+<link rel="stylesheet" href="../prompt.css">
+<script>
+// Scale the body so it fills the 16:9 canvas without overflowing (widening it as it shrinks).
+addEventListener('load', () => {
+  const main = document.querySelector('.main'), fit = document.querySelector('.fit');
+  const W = 1488, avail = main.clientHeight - 24;
+  let s = 1;
+  for (let i = 0; i < 8; i++) {
+    fit.style.width = (W / s) + 'px';
+    const next = Math.max(0.55, Math.min(1.18, avail / fit.offsetHeight));
+    if (Math.abs(next - s) < 0.003) break;
+    s = next;
+  }
+  fit.style.width = (W / s) + 'px';
+  while (fit.offsetHeight * s > avail && s > 0.55) { s -= 0.01; fit.style.width = (W / s) + 'px'; }
+  fit.style.transform = `scale(${s})`;
+  document.body.dataset.s = s.toFixed(3);
+  document.body.dataset.over = fit.offsetHeight * s > avail + 2 ? '1' : '0';
+});
+</script>
+</head><body><div class="page">
+<header class="hero">
+  <div>
+    <div class="kicker">LangChain Masterclass · Section 4 · <b>Prompt 59</b></div>
+    <h1>RunnableLambda</h1>
+    <div class="hook">Any Python function with <b>one input</b> can be a step in a chain. Wrap it in <code class="i">RunnableLambda</code>, and it gets <code class="i">invoke</code>, <code class="i">batch</code> and <code class="i">stream</code> like every other step.</div>
+    <div class="badges"><span class="badge kind">Concept</span><span class="badge">Section 4 · Prompt Templates and LCEL</span><span class="badge">Lecture 31</span></div>
+  </div>
+  <div class="ask"><div class="k"><span class="who">💬</span>Prompt #59 · send this to Claude</div>
+    <p>Teach me RunnableLambda to put my own Python function inside a chain, after the model and the parser.</p></div>
+</header>
+<div class="main"><div class="fit"><div class="cols two"><div class="col"><div class="blk"><div class="label"><div class="num">1</div><h2>Your function joins the chain</h2></div><div class="flow"><div class="fbox c-slate"><div class="k">prompt</div><div class="v">PromptValue</div><p></p></div><div class="sep">→</div><div class="fbox c-blue"><div class="k">model</div><div class="v">AIMessage</div><p></p></div><div class="sep">→</div><div class="fbox c-purple"><div class="k">parser</div><div class="v">str</div><p></p></div><div class="sep">→</div><div class="fbox c-teal"><div class="k"><code class="i">add_stats</code></div><div class="v">dict</div><p>your own code: text, words, chars</p></div></div></div><div class="takeaways"><h3>Key takeaways</h3><div class="tk">Wrap a function in <code class="i">RunnableLambda</code>.</div><div class="tk">After <code class="i">|</code>, a plain function is enough.</div><div class="tk">It gets one input.</div><div class="tk">Use it to check, clean or reshape data.</div></div></div><div class="col"><div class="blk"><div class="label"><div class="num">2</div><h2>p059_runnable_lambda.py (imports left out)</h2></div><div class="col" style="gap:12px"><pre class="code"><span class="kw">def</span> add_stats(text: <span class="ty">str</span>) -&gt; <span class="ty">dict</span>:
+    <span class="kw">return</span> {<span class="st">&quot;text&quot;</span>: text, <span class="st">&quot;words&quot;</span>: len(text.split()),
+            <span class="st">&quot;chars&quot;</span>: len(text)}
+
+model = init_chat_model(<span class="st">&quot;anthropic:claude-haiku-5-5&quot;</span>)
+prompt = <span class="ty">ChatPromptTemplate</span>.from_template(
+    <span class="st">&quot;Describe {thing} in one sentence.&quot;</span>)
+
+chain = (prompt | model | <span class="ty">StrOutputParser</span>()
+         | <span class="ty">RunnableLambda</span>(add_stats))
+<span class="cm"># After a |, a plain function works too: ... | add_stats</span>
+
+result = chain.invoke({<span class="st">&quot;thing&quot;</span>: <span class="st">&quot;a rainbow&quot;</span>})
+print(result[<span class="st">&quot;text&quot;</span>])
+print(<span class="st">f&quot;{result[&#x27;words&#x27;]} words, {result[&#x27;chars&#x27;]} characters&quot;</span>)</pre><pre class="out"><span class="p">&gt;</span> python p059_runnable_lambda.py
+A rainbow is a arc of colors—red, orange,
+yellow, green, blue, and violet—that appears
+in the sky when sunlight passes through
+raindrops and is refracted, reflected, and
+dispersed into a spectrum.
+31 words, 196 characters</pre></div></div><div class="callout warn"><div class="ct">One input only</div>The function gets one argument. Need more values? Pass a dict and read its keys.</div></div></div></div></div>
+<div class="foot"><span class="try"><b>Try it:</b> add a step that turns the text to UPPER CASE.</span>
+  <span class="brand"><img class="flogo" src="../../brand/logo-light.svg" alt="LangChain">The 250-Prompt Method</span></div>
+<div class="legal">LangChain and the LangChain logo are trademarks of LangChain, Inc. This course is independent and not endorsed by LangChain, Inc.</div>
+</div></body></html>

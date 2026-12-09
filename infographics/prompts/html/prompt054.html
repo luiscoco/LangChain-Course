@@ -1,0 +1,53 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><title>Prompt 54 Infographic</title>
+<link rel="stylesheet" href="../prompt.css">
+<script>
+// Scale the body so it fills the 16:9 canvas without overflowing (widening it as it shrinks).
+addEventListener('load', () => {
+  const main = document.querySelector('.main'), fit = document.querySelector('.fit');
+  const W = 1488, avail = main.clientHeight - 24;
+  let s = 1;
+  for (let i = 0; i < 8; i++) {
+    fit.style.width = (W / s) + 'px';
+    const next = Math.max(0.55, Math.min(1.18, avail / fit.offsetHeight));
+    if (Math.abs(next - s) < 0.003) break;
+    s = next;
+  }
+  fit.style.width = (W / s) + 'px';
+  while (fit.offsetHeight * s > avail && s > 0.55) { s -= 0.01; fit.style.width = (W / s) + 'px'; }
+  fit.style.transform = `scale(${s})`;
+  document.body.dataset.s = s.toFixed(3);
+  document.body.dataset.over = fit.offsetHeight * s > avail + 2 ? '1' : '0';
+});
+</script>
+</head><body><div class="page">
+<header class="hero">
+  <div>
+    <div class="kicker">LangChain Masterclass · Section 4 · <b>Prompt 54</b></div>
+    <h1>Asking the model to say &quot;I don&#x27;t know&quot;</h1>
+    <div class="hook">A model that must answer will <b>guess</b>. Give it the facts, tell it to use <b>only</b> those, and give it an exact phrase for when the answer is not there.</div>
+    <div class="badges"><span class="badge kind">Concept</span><span class="badge">Section 4 · Prompt Templates and LCEL</span><span class="badge">Lecture 28</span></div>
+  </div>
+  <div class="ask"><div class="k"><span class="who">💬</span>Prompt #54 · send this to Claude</div>
+    <p>Show me how to make a model say &quot;I don&#x27;t know&quot; instead of guessing, with prompt wording that works. Answer only from facts I give.</p></div>
+</header>
+<div class="main"><div class="fit"><div class="cols two"><div class="col"><div class="blk"><div class="label"><div class="num">1</div><h2>The real answers</h2></div><table class="t"><tr><th>Question</th><th>In the facts?</th><th>Answer</th></tr><tr><td>When does the shop close?</td><td>yes</td><td>The shop closes at 19:00 (7:00 PM).</td></tr><tr><td>What is the owner&#x27;s name?</td><td>no</td><td>I don&#x27;t know.</td></tr><tr><td>Is there parking?</td><td>no</td><td>I don&#x27;t know.</td></tr></table></div><div class="takeaways"><h3>Key takeaways</h3><div class="tk">Give the facts in the prompt.</div><div class="tk">Say: answer ONLY from them.</div><div class="tk">Give an exact &quot;I don&#x27;t know&quot; phrase.</div><div class="tk">Test with questions it can&#x27;t answer.</div></div></div><div class="col"><div class="blk"><div class="label"><div class="num">2</div><h2>p054_i_dont_know.py (FACTS and QUESTIONS left out)</h2></div><div class="col" style="gap:12px"><pre class="code">SYSTEM = <span class="st">&quot;&quot;&quot;\
+Answer ONLY from the facts below.
+If the facts do not contain the answer,
+reply exactly: I don&#x27;t know.
+Do not guess.
+
+Facts:
+{facts}&quot;&quot;&quot;</span>
+prompt = <span class="ty">ChatPromptTemplate</span>.from_messages(
+    [(<span class="st">&quot;system&quot;</span>, SYSTEM), (<span class="st">&quot;human&quot;</span>, <span class="st">&quot;{question}&quot;</span>)])
+model = init_chat_model(<span class="st">&quot;anthropic:claude-haiku-5-5&quot;</span>)
+
+<span class="kw">for</span> question <span class="kw">in</span> QUESTIONS:
+    messages = prompt.invoke({<span class="st">&quot;facts&quot;</span>: FACTS,
+                              <span class="st">&quot;question&quot;</span>: question})
+    print(<span class="st">f&quot;{question:&lt;28} {model.invoke(messages).text}&quot;</span>)</pre></div></div><div class="callout idea"><div class="ct">An exact phrase helps your code</div>&quot;Reply exactly: I don&#x27;t know.&quot; gives one fixed answer your program can check for.</div></div></div></div></div>
+<div class="foot"><span class="try"><b>Try it:</b> add &quot;Parking: none&quot; to the facts and ask about parking again.</span>
+  <span class="brand"><img class="flogo" src="../../brand/logo-light.svg" alt="LangChain">The 250-Prompt Method</span></div>
+<div class="legal">LangChain and the LangChain logo are trademarks of LangChain, Inc. This course is independent and not endorsed by LangChain, Inc.</div>
+</div></body></html>

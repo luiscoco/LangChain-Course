@@ -1,0 +1,6 @@
+StructuredTool
+name:        word_count
+description: Count the words in a text.
+result:      4
+model asks:  {'text': 'the quick brown fox jumps?'}
+tool says:   5

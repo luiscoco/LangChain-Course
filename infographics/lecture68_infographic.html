@@ -1,0 +1,45 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><title>Lecture 68 Infographic</title>
+<link rel="stylesheet" href="infographic.css">
+<script>addEventListener('load',()=>{document.body.dataset.h=Math.ceil(document.querySelector('.page').getBoundingClientRect().height)})</script>
+</head><body><div class="page">
+<header class="hero">
+  <img class="logo" src="brand/logo-dark.svg" alt="LangChain">
+  <div class="kicker">LangChain Masterclass · Section 9 · Lecture 68</div>
+  <h1>Short-term memory with checkpointers</h1>
+  <div class="hook">A <b>checkpointer</b> saves the state after every step under a <b>thread id</b>. Send only the new message: the agent loads the history itself.</div>
+  <div class="badges"><span class="badge">Prompt #136 · InMemorySaver</span><span class="badge">Prompt #137 · One thread per user</span><span class="badge">API key needed</span></div>
+</header>
+<section><div class="label"><div class="num">1</div><h2>Only the new message</h2><span class="ptag">PROMPT #136</span></div><div class="grid2" style="grid-template-columns: 1.4fr 1fr;"><div><pre class="code">agent = create_agent(<span class="st">&quot;anthropic:claude-sonnet-5-5&quot;</span>, tools=[],
+                     checkpointer=<span class="ty">InMemorySaver</span>())   <span class="cm"># saves every step</span>
+config = {<span class="st">&quot;configurable&quot;</span>: {<span class="st">&quot;thread_id&quot;</span>: <span class="st">&quot;ana-1&quot;</span>}}  <span class="cm"># which chat</span>
+
+<span class="kw">for</span> question <span class="kw">in</span> [<span class="st">&quot;Hi, I&#x27;m Ana.&quot;</span>, <span class="st">&quot;What is my name?&quot;</span>]:
+    result = agent.invoke({<span class="st">&quot;messages&quot;</span>: [(<span class="st">&quot;user&quot;</span>, question)]}, config)
+    print(result[<span class="st">&quot;messages&quot;</span>][-1].text)
+
+state = agent.get_state(config)
+print(<span class="st">&quot;saved:&quot;</span>, len(state.values[<span class="st">&quot;messages&quot;</span>]), <span class="st">&quot;messages&quot;</span>)</pre></div><pre class="out"><span class="p">&gt;</span> output
+Nice to meet you, Ana!
+<span class="ok">Your name is Ana.</span>
+saved: 4 messages</pre></div><div class="flow mt"><div class="fbox c-slate"><div class="k">1 · load</div><div class="v">thread ana-1</div><p>the saved messages</p></div><div class="sep">→</div><div class="fbox c-purple"><div class="k">2 · add</div><div class="v">new message</div><p>only what you sent</p></div><div class="sep">→</div><div class="fbox c-blue"><div class="k">3 · run</div><div class="v">model + tools</div><p>sees the whole chat</p></div><div class="sep">→</div><div class="fbox c-teal"><div class="k">4 · save</div><div class="v">checkpoint</div><p>after every step</p></div></div></section>
+<section><div class="label"><div class="num">2</div><h2>Two users, two threads</h2><span class="ptag">PROMPT #137</span></div><div class="grid2" style="grid-template-columns: 1.4fr 1fr;"><div><pre class="code"><span class="kw">def</span> ask(thread_id: <span class="ty">str</span>, question: <span class="ty">str</span>) -&gt; <span class="kw">None</span>:
+    config = {<span class="st">&quot;configurable&quot;</span>: {<span class="st">&quot;thread_id&quot;</span>: thread_id}}
+    result = agent.invoke({<span class="st">&quot;messages&quot;</span>: [(<span class="st">&quot;user&quot;</span>, question)]}, config)
+    print(<span class="st">f&quot;[{thread_id}] {result[&#x27;messages&#x27;][-1].text}&quot;</span>)
+
+ask(<span class="st">&quot;user-ana&quot;</span>, <span class="st">&quot;Hi, I&#x27;m Ana. I love sci-fi.&quot;</span>)
+ask(<span class="st">&quot;user-leo&quot;</span>, <span class="st">&quot;Hi, I&#x27;m Leo. I love history books.&quot;</span>)
+ask(<span class="st">&quot;user-ana&quot;</span>, <span class="st">&quot;What is my name, and what do I like?&quot;</span>)
+ask(<span class="st">&quot;user-leo&quot;</span>, <span class="st">&quot;What is my name, and what do I like?&quot;</span>)</pre></div><pre class="out"><span class="p">&gt;</span> output
+[user-ana] Hi Ana!
+[user-leo] Hi Leo!
+<span class="ok">[user-ana] You&#x27;re Ana, and you</span>
+<span class="ok">  love sci-fi.</span>
+<span class="ok">[user-leo] You&#x27;re Leo, and you</span>
+<span class="ok">  love history books.</span></pre></div><div class="callout warn"><div class="ct">A thread id is a key to someone&#x27;s chat</div>Build it from <b>your login</b>. Whoever sends another thread id reads that conversation.</div></section>
+<section><div class="takeaways"><h3>Key takeaways</h3><div class="tk">A checkpointer saves each thread&#x27;s state.</div><div class="tk">Same thread id = same conversation.</div><div class="tk"><code class="i">get_state(config)</code> shows what is saved.</div><div class="tk">Thread ids come from your login.</div></div></section>
+<div class="run"><h3>Run it<small>Set ANTHROPIC_API_KEY first</small></h3><ol><li><b>Prompt #136</b><code>python course_code\s09_memory\<br>p136_checkpointer.py</code></li><li><b>Prompt #137</b><code>python course_code\s09_memory\<br>p137_threads.py</code></li></ol></div>
+<div class="foot"><span>Try it: change the thread id <b>before the second question</b>. What happens?</span><span>LangChain Masterclass · The 250-Prompt Method</span></div>
+<div class="legal">LangChain and the LangChain logo are trademarks of LangChain, Inc. This course is independent and not endorsed by LangChain, Inc.</div>
+</div></body></html>

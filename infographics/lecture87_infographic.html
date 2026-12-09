@@ -1,0 +1,48 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><title>Lecture 87 Infographic</title>
+<link rel="stylesheet" href="infographic.css">
+<script>addEventListener('load',()=>{document.body.dataset.h=Math.ceil(document.querySelector('.page').getBoundingClientRect().height)})</script>
+</head><body><div class="page">
+<header class="hero">
+  <img class="logo" src="brand/logo-dark.svg" alt="LangChain">
+  <div class="kicker">LangChain Masterclass · Section 11 · Lecture 87</div>
+  <h1>RAG with memory</h1>
+  <div class="hook">&quot;And to the Canary Islands?&quot; means nothing to a vector store. Follow-ups must become <b>standalone questions</b> before the search.</div>
+  <div class="badges"><span class="badge">Prompt #176 · Follow-ups with history</span><span class="badge">Prompt #177 · Standalone questions</span><span class="badge">Ollama + API key</span></div>
+</header>
+<section><div class="label"><div class="num">1</div><h2>An agent with memory rewrites by itself</h2><span class="ptag">PROMPT #176</span></div><div class="grid2" style="grid-template-columns: 1.4fr 1fr;"><div><pre class="code"><span class="fn">@tool</span>
+<span class="kw">def</span> search_shop_docs(query: <span class="ty">str</span>) -&gt; <span class="ty">str</span>:
+    <span class="st">&quot;&quot;&quot;Search the Lumen Books pages. Write a complete query: the
+    search does not see the conversation.&quot;&quot;&quot;</span>
+    <span class="kw">return</span> format_docs(retriever.invoke(query))
+
+agent = create_agent(<span class="st">&quot;anthropic:claude-sonnet-5-5&quot;</span>,
+                     tools=[search_shop_docs],
+                     checkpointer=<span class="ty">InMemorySaver</span>())   <span class="cm"># the history</span></pre></div><pre class="out"><span class="p">&gt;</span> output
+&gt; How much is shipping to
+  Portugal?
+  search: &#x27;shipping cost Portugal&#x27;
+&gt; And to the Canary Islands?
+<span class="ok">  search: &#x27;shipping cost Canary</span>
+<span class="ok">  Islands&#x27;</span>
+<span class="ok">  6.90 EUR, 4 to 6 working days.</span></pre></div></section>
+<section><div class="label"><div class="num">2</div><h2>A chain needs a rewrite step</h2><span class="ptag">PROMPT #177</span></div><div class="grid2" style="grid-template-columns: 1.4fr 1fr;"><div><pre class="code"><span class="kw">def</span> standalone(question: <span class="ty">str</span>) -&gt; <span class="ty">str</span>:
+    <span class="st">&quot;&quot;&quot;Turn a follow-up (&quot;And to the Canaries?&quot;) into a full question.&quot;&quot;&quot;</span>
+    <span class="kw">if</span> <span class="kw">not</span> history:
+        <span class="kw">return</span> question
+    chat = <span class="st">&quot;\n&quot;</span>.join(<span class="st">f&quot;{m.type}: {m.text}&quot;</span> <span class="kw">for</span> m <span class="kw">in</span> history[-4:])
+    <span class="kw">return</span> haiku.invoke(<span class="st">f&quot;Conversation:\n{chat}\n\nRewrite the last &quot;</span>
+        <span class="st">f&quot;question so it makes sense on its own.\n\n{question}&quot;</span>).text
+
+search = standalone(question)
+context = format_docs(retriever.invoke(search))    <span class="cm"># the FULL question</span></pre></div><pre class="out"><span class="p">&gt;</span> output
+&gt; And to the Canary Islands?
+<span class="ok">  search: &#x27;How much is shipping</span>
+<span class="ok">  to the Canary Islands?&#x27;</span>
+  6.90 EUR, with delivery in 4
+  to 6 working days.</pre></div><div class="compare mt neutral"><div class="col left"><h3>Agent + checkpointer</h3><ul><li>The agent rewrites in its tool call</li><li>History in the checkpointer</li><li>2 model calls per question</li></ul></div><div class="col right"><h3>Chain + rewrite step</h3><ul><li>A small model rewrites follow-ups</li><li>History in your own list</li><li>1 or 2 model calls</li></ul></div></div></section>
+<section><div class="takeaways"><h3>Key takeaways</h3><div class="tk">Searches need standalone questions.</div><div class="tk">An agent with memory rewrites by itself.</div><div class="tk">A chain needs a rewrite step.</div><div class="tk">Only the search uses the rewrite.</div></div></section>
+<div class="run"><h3>Run it<small>Ollama + ANTHROPIC_API_KEY</small></h3><ol><li><b>Prompt #176</b><code>python course_code\s11_rag\<br>p176_followups_agent.py</code></li><li><b>Prompt #177</b><code>python course_code\s11_rag\<br>p177_standalone_question.py</code></li></ol></div>
+<div class="foot"><span>Try it: skip the rewrite and search <b>&quot;And to the Canary Islands?&quot;</b> directly.</span><span>LangChain Masterclass · The 250-Prompt Method</span></div>
+<div class="legal">LangChain and the LangChain logo are trademarks of LangChain, Inc. This course is independent and not endorsed by LangChain, Inc.</div>
+</div></body></html>

@@ -1,0 +1,58 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><title>Prompt 209 Infographic</title>
+<link rel="stylesheet" href="../prompt.css">
+<script>
+// Scale the body so it fills the 16:9 canvas without overflowing (widening it as it shrinks).
+addEventListener('load', () => {
+  const main = document.querySelector('.main'), fit = document.querySelector('.fit');
+  const W = 1488, avail = main.clientHeight - 24;
+  let s = 1;
+  for (let i = 0; i < 8; i++) {
+    fit.style.width = (W / s) + 'px';
+    const next = Math.max(0.55, Math.min(1.18, avail / fit.offsetHeight));
+    if (Math.abs(next - s) < 0.003) break;
+    s = next;
+  }
+  fit.style.width = (W / s) + 'px';
+  while (fit.offsetHeight * s > avail && s > 0.55) { s -= 0.01; fit.style.width = (W / s) + 'px'; }
+  fit.style.transform = `scale(${s})`;
+  document.body.dataset.s = s.toFixed(3);
+  document.body.dataset.over = fit.offsetHeight * s > avail + 2 ? '1' : '0';
+});
+</script>
+</head><body><div class="page">
+<header class="hero">
+  <div>
+    <div class="kicker">LangChain Masterclass · Section 13 · <b>Prompt 209</b></div>
+    <h1>MultiServerMCPClient over stdio</h1>
+    <div class="hook">One client can start <b>several</b> local servers. Their tools arrive in one list, and the agent uses them all.</div>
+    <div class="badges"><span class="badge kind">Concept</span><span class="badge">Section 13 · Multi-Agent Systems and MCP</span><span class="badge">Lecture 103</span></div>
+  </div>
+  <div class="ask"><div class="k"><span class="who">💬</span>Prompt #209 · send this to Claude</div>
+    <p>Connect an agent to two local MCP servers over stdio, a math server and a clock server, and ask a question that needs both.</p></div>
+</header>
+<div class="main"><div class="fit"><div class="cols two"><div class="col"><div class="blk"><div class="label"><div class="num">1</div><h2>Two servers, one agent</h2></div><div class="steps n4"><div class="step"><div class="sn">1</div><h3>math_server.py</h3><p>add, multiply</p></div><div class="step"><div class="sn">2</div><h3>clock_server.py</h3><p>current_time</p></div><div class="step"><div class="sn">3</div><h3>get_tools()</h3><p>3 tools in one list</p></div><div class="step"><div class="sn">4</div><h3>the agent</h3><p>one call to each server</p></div></div></div><div class="takeaways"><h3>Key takeaways</h3><div class="tk">One dict entry per server.</div><div class="tk">stdio: the client starts it.</div><div class="tk">All tools in one list.</div><div class="tk">Use <code class="i">ainvoke</code> inside async code.</div></div></div><div class="col"><div class="blk"><div class="label"><div class="num">2</div><h2>p209_stdio_agent.py (shortened)</h2></div><div class="col" style="gap:12px"><pre class="code"><span class="kw">def</span> local(script: <span class="ty">str</span>) -&gt; <span class="ty">dict</span>:  <span class="cm"># started by the client</span>
+    <span class="kw">return</span> {<span class="st">&quot;transport&quot;</span>: <span class="st">&quot;stdio&quot;</span>, <span class="st">&quot;command&quot;</span>: sys.executable,
+            <span class="st">&quot;args&quot;</span>: [<span class="ty">str</span>(SERVERS / script)]}
+
+client = <span class="ty">MultiServerMCPClient</span>({<span class="st">&quot;math&quot;</span>: local(<span class="st">&quot;math_server.py&quot;</span>),
+                               <span class="st">&quot;clock&quot;</span>: local(<span class="st">&quot;clock_server.py&quot;</span>)})
+
+<span class="kw">async</span> <span class="kw">def</span> main() -&gt; <span class="kw">None</span>:
+    tools = <span class="kw">await</span> client.get_tools()  <span class="cm"># the tools of BOTH servers</span>
+    print(<span class="st">&quot;tools:&quot;</span>, [tool.name <span class="kw">for</span> tool <span class="kw">in</span> tools])
+    agent = create_agent(<span class="st">&quot;anthropic:claude-haiku-5-5&quot;</span>, tools=tools)
+    question = (<span class="st">&quot;What time is it in Tokyo? &quot;</span>
+                <span class="st">&quot;And how much are 3 books at 18.90 EUR?&quot;</span>)
+    result = <span class="kw">await</span> agent.ainvoke({<span class="st">&quot;messages&quot;</span>: [(<span class="st">&quot;user&quot;</span>, question)]})
+    <span class="cm"># ... print each tool call, then the answer</span></pre><pre class="out"><span class="p">&gt;</span> python p209_stdio_agent.py
+tools: [&#x27;add&#x27;, &#x27;multiply&#x27;, &#x27;current_time&#x27;]
+  current_time({&#x27;city&#x27;: &#x27;Tokyo&#x27;})
+  multiply({&#x27;a&#x27;: 3, &#x27;b&#x27;: 18.9})
+It&#x27;s currently 01:25 on Tuesday in Tokyo.
+
+Three books at 18.90 EUR come to 56.70 EUR.</pre></div></div></div></div></div></div>
+<div class="foot"><span class="try"><b>Try it:</b> ask only for the time and check which server is used.</span>
+  <span class="brand"><img class="flogo" src="../../brand/logo-light.svg" alt="LangChain">The 250-Prompt Method</span></div>
+<div class="legal">LangChain and the LangChain logo are trademarks of LangChain, Inc. This course is independent and not endorsed by LangChain, Inc.</div>
+</div></body></html>

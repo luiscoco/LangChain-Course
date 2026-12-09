@@ -1,0 +1,10 @@
+restaurant string  required 
+people     integer required 
+date       string  required 
+time       string  20:00    
+area       string  inside   ['inside', 'outside']
+  restaurant = 'Casa Lola'
+  people = 4
+  date = '2026-12-12'
+  area = 'outside'
+Booked Casa Lola: 4 people, 2026-12-12 20:00, outside.

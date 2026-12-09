@@ -1,0 +1,52 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><title>Lecture 120 Infographic</title>
+<link rel="stylesheet" href="infographic.css">
+<script>addEventListener('load',()=>{document.body.dataset.h=Math.ceil(document.querySelector('.page').getBoundingClientRect().height)})</script>
+</head><body><div class="page">
+<header class="hero">
+  <img class="logo" src="brand/logo-dark.svg" alt="LangChain">
+  <div class="kicker">LangChain Masterclass · Section 15 · Lecture 120</div>
+  <h1>Capstone part 2: test, evaluate and deploy</h1>
+  <div class="hook">Prove it works, then ship it: free <b>tests</b>, an eval <b>quality gate</b> before each release, a <b>smoke test</b> after each deployment.</div>
+  <div class="badges"><span class="badge">Prompt #248 · Tests</span><span class="badge">Prompt #249 · Evals</span><span class="badge">Prompt #250 · Deploy</span><span class="badge">Course finale</span></div>
+</header>
+<section><div class="label"><div class="num">1</div><h2>The whole app, tested for free</h2><span class="ptag">PROMPT #248</span></div><div class="grid2" style="grid-template-columns: 1.45fr 1fr;"><div><pre class="code"><span class="kw">def</span> client_with(*replies) -&gt; <span class="ty">TestClient</span>:
+    helpdesk = build_helpdesk(<span class="ty">Settings</span>(), <span class="ty">FakeToolModel</span>(messages=iter(replies)),
+                              embeddings=<span class="ty">DeterministicFakeEmbedding</span>(size=64))
+    <span class="kw">return</span> <span class="ty">TestClient</span>(create_app(helpdesk))
+
+<span class="kw">def</span> test_refund_waits_then_runs_when_approved():
+    <span class="kw">with</span> client_with(call(<span class="st">&quot;refund_order&quot;</span>, order_id=<span class="st">&quot;1042&quot;</span>, reason=<span class="st">&quot;damaged&quot;</span>),
+                     <span class="ty">AIMessage</span>(<span class="st">&quot;Done: 18.90 EUR is on its way.&quot;</span>)) <span class="kw">as</span> client:
+        first = client.post(<span class="st">&quot;/chat&quot;</span>, json={...}).json()
+        <span class="kw">assert</span> first[<span class="st">&quot;waiting_for&quot;</span>][<span class="st">&quot;tool&quot;</span>] == <span class="st">&quot;refund_order&quot;</span>
+        second = client.post(<span class="st">&quot;/approvals/ana&quot;</span>, json={<span class="st">&quot;approve&quot;</span>: <span class="kw">True</span>}).json()</pre></div><pre class="out"><span class="p">&gt;</span> output
+<span class="ok">test_answer_with_sources</span>
+<span class="ok">test_refund_waits_then_runs</span>
+<span class="ok">test_refund_above_limit...</span>
+<span class="ok">test_bad_request_is_rejected</span>
+<span class="ok">test_no_approval_waiting</span>
+<span class="ok">5 passed in 0.30s</span></pre></div></section>
+<section><div class="label"><div class="num">2</div><h2>Gate the release, check the deployment</h2><span class="ptag">PROMPT #249</span></div><div class="grid2" style="grid-template-columns: 1.45fr 1fr;"><div><pre class="code">results = evaluate(target, data=<span class="st">&quot;lumen-helpdesk&quot;</span>,            <span class="cm"># 249</span>
+                   evaluators=[correct, cites_right_page])
+passed = totals[<span class="st">&quot;correct&quot;</span>] == len(EXAMPLES)  <span class="cm"># the gate</span>
+
+<span class="kw">with</span> httpx.<span class="ty">Client</span>(base_url=BASE_URL) <span class="kw">as</span> client:             <span class="cm"># 250</span>
+    check(<span class="st">&quot;health&quot;</span>, client.get(<span class="st">&quot;/health&quot;</span>).status_code == 200)
+    reply = client.post(<span class="st">&quot;/chat&quot;</span>, json={...}).json()
+    check(<span class="st">&quot;answers from the docs&quot;</span>, <span class="st">&quot;hours.txt&quot;</span> <span class="kw">in</span> reply[<span class="st">&quot;sources&quot;</span>])</pre></div><pre class="out"><span class="p">&gt;</span> output
+correct 4/4 |
+cites_right_page 4/4
+<span class="ok">Quality gate: PASSED</span>
+
+<span class="ok">PASS health</span>
+<span class="ok">PASS answers from the docs</span>
+<span class="ok">PASS fast enough (3.4 s)</span>
+<span class="ok">PASS refunds wait for staff</span>
+<span class="ok">Deployment OK</span></pre></div></section>
+<section><div class="label"><div class="num">3</div><h2>What you can build now</h2></div><div class="road n6"><div class="stop"><div class="dot">1-5</div><div class="ico">🧱</div><p>Models, prompts, LCEL, structured output</p></div><div class="stop"><div class="dot">6-9</div><div class="ico">🤖</div><p>Tools, agents, middleware, memory</p></div><div class="stop"><div class="dot">10-11</div><div class="ico">📚</div><p>Documents and RAG</p></div><div class="stop"><div class="dot">12-13</div><div class="ico">🔀</div><p>LangGraph, multi-agent, MCP</p></div><div class="stop"><div class="dot">14</div><div class="ico">🧪</div><p>Tests, tracing, evals</p></div><div class="stop final"><div class="dot">15</div><div class="ico">🚀</div><p>APIs, deployment, the capstone</p></div></div></section>
+<section><div class="takeaways"><h3>Key takeaways</h3><div class="tk">Fake model + TestClient.</div><div class="tk">An eval gate per release.</div><div class="tk">A smoke test per deployment.</div><div class="tk">Add every bug to the dataset.</div></div></section>
+<div class="run"><h3>Run it<small>Docker + LangSmith</small></h3><ol><li><b>Prompt #248</b><code>cd course_code\s15_production<br>pytest p248_capstone_test.py -v</code></li><li><b>Prompt #249</b><code>python p249_capstone_evals.py</code></li><li><b>Prompt #250</b><code>python p250_smoke_check.py</code></li></ol></div>
+<div class="foot"><span>Try it: swap in <b>your own documents and tools</b>, and keep the gate green.</span><span>LangChain Masterclass · The 250-Prompt Method</span></div>
+<div class="legal">LangChain and the LangChain logo are trademarks of LangChain, Inc. This course is independent and not endorsed by LangChain, Inc.</div>
+</div></body></html>

@@ -1,0 +1,29 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><title>Lecture 2 Infographic</title>
+<link rel="stylesheet" href="infographic.css">
+<script>addEventListener('load',()=>{document.body.dataset.h=Math.ceil(document.querySelector('.page').getBoundingClientRect().height)})</script>
+</head><body><div class="page">
+<header class="hero">
+  <img class="logo" src="brand/logo-dark.svg" alt="LangChain">
+  <div class="kicker">LangChain Masterclass · Section 1 · Lecture 2</div>
+  <h1>What is LangChain and why it exists</h1>
+  <div class="hook">LangChain gives every LLM the <b>same interface</b>, and joins small pieces into <b>chains</b> and <b>agents</b>.</div>
+  <div class="badges"><span class="badge">Prompt #2 · prompt, model and parser</span><span class="badge">Prompt #3 · The ecosystem</span></div>
+</header>
+<section><div class="label"><div class="num">1</div><h2>One chain: prompt | model | parser</h2><span class="ptag">PROMPT #2</span></div><div class="grid2" style="grid-template-columns: 1.4fr 1fr;"><div><pre class="code">prompt = <span class="ty">ChatPromptTemplate</span>.from_messages([
+    (<span class="st">&quot;system&quot;</span>, <span class="st">&quot;Translate into {language}.&quot;</span>),
+    (<span class="st">&quot;human&quot;</span>, <span class="st">&quot;{text}&quot;</span>),
+])
+model = init_chat_model(<span class="st">&quot;anthropic:claude-sonnet-5-5&quot;</span>)
+parser = <span class="ty">StrOutputParser</span>()
+
+chain = prompt | model | parser
+print(chain.invoke({<span class="st">&quot;language&quot;</span>: <span class="st">&quot;Spanish&quot;</span>,
+                    <span class="st">&quot;text&quot;</span>: <span class="st">&quot;Good morning, how are you?&quot;</span>}))</pre></div><pre class="out"><span class="p">&gt;</span> output
+<span class="ok">Buenos días, ¿cómo estás?</span></pre></div><div class="flow mt"><div class="fbox c-purple"><div class="k">1 · Prompt</div><div class="v">ChatPromptTemplate</div><p>fills in {language} and {text}</p></div><div class="sep">→</div><div class="fbox c-blue"><div class="k">2 · Model</div><div class="v">init_chat_model</div><p>returns an AIMessage</p></div><div class="sep">→</div><div class="fbox c-teal"><div class="k">3 · Parser</div><div class="v">StrOutputParser</div><p>takes out the text: a str</p></div></div></section>
+<section><div class="label"><div class="num">2</div><h2>The LangChain family</h2><span class="ptag">PROMPT #3</span></div><div class="grid3 mt"><div class="card"><div class="tag">langchain-core</div><p>The building blocks: messages, prompts, runnables.</p></div><div class="card tint"><div class="tag">langchain</div><p>Models, tools and <code class="i">create_agent</code>. <b>This course.</b></p></div><div class="card"><div class="tag">langchain-anthropic</div><p>The connection to Claude. One package per provider.</p></div><div class="card"><div class="tag">langgraph</div><p>The engine agents run on: state, nodes, edges. <b>Section 12.</b></p></div><div class="card"><div class="tag">langsmith</div><p>Tracing and evals: see what your app did. <b>Section 14.</b></p></div><div class="card"><div class="tag">langchain-community</div><p>Hundreds of extra integrations. <b>Section 10.</b></p></div></div><div class="callout tip"><div class="ct">Install two packages to start</div><code class="i">pip install langchain langchain-anthropic</code> brings LangGraph and the LangSmith client with it.</div></section>
+<section><div class="takeaways"><h3>Key takeaways</h3><div class="tk">LangChain gives every LLM the same interface.</div><div class="tk">The basic chain is <b>prompt | model | parser</b>.</div><div class="tk"><code class="i">langchain-core</code> holds the pieces; provider packages connect models.</div><div class="tk">LangGraph runs agents; LangSmith shows what they do.</div></div></section>
+<div class="run"><h3>Run it<small>Prompt #3 needs no key</small></h3><ol><li><b>Prompt #2</b><code>python course_code\s01_welcome\<br>p002_model_prompt_parser.py</code></li><li><b>Prompt #3</b><code>python course_code\s01_welcome\<br>p003_ecosystem.py</code></li></ol></div>
+<div class="foot"><span>Try it: change <b>language</b> to French, then to emoji.</span><span>LangChain Masterclass · The 250-Prompt Method</span></div>
+<div class="legal">LangChain and the LangChain logo are trademarks of LangChain, Inc. This course is independent and not endorsed by LangChain, Inc.</div>
+</div></body></html>

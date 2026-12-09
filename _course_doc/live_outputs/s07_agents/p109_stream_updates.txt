@@ -1,0 +1,5 @@
+[model] wants add
+[tools] 7.0
+[model] wants multiply
+[tools] 35.0
+[model] (3 + 4) × 5 = **35**

@@ -1,0 +1,55 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><title>Prompt 42 Infographic</title>
+<link rel="stylesheet" href="../prompt.css">
+<script>
+// Scale the body so it fills the 16:9 canvas without overflowing (widening it as it shrinks).
+addEventListener('load', () => {
+  const main = document.querySelector('.main'), fit = document.querySelector('.fit');
+  const W = 1488, avail = main.clientHeight - 24;
+  let s = 1;
+  for (let i = 0; i < 8; i++) {
+    fit.style.width = (W / s) + 'px';
+    const next = Math.max(0.55, Math.min(1.18, avail / fit.offsetHeight));
+    if (Math.abs(next - s) < 0.003) break;
+    s = next;
+  }
+  fit.style.width = (W / s) + 'px';
+  while (fit.offsetHeight * s > avail && s > 0.55) { s -= 0.01; fit.style.width = (W / s) + 'px'; }
+  fit.style.transform = `scale(${s})`;
+  document.body.dataset.s = s.toFixed(3);
+  document.body.dataset.over = fit.offsetHeight * s > avail + 2 ? '1' : '0';
+});
+</script>
+</head><body><div class="page">
+<header class="hero">
+  <div>
+    <div class="kicker">LangChain Masterclass · Section 3 · <b>Prompt 42</b></div>
+    <h1>batch() and max_concurrency</h1>
+    <div class="hook"><code class="i">batch()</code> sends <b>a list of inputs at the same time</b> and returns the answers in the same order. <code class="i">max_concurrency</code> caps how many run at once.</div>
+    <div class="badges"><span class="badge kind">Concept</span><span class="badge">Section 3 · Chat Models and Messages</span><span class="badge">Lecture 23</span></div>
+  </div>
+  <div class="ask"><div class="k"><span class="who">💬</span>Prompt #42 · send this to Claude</div>
+    <p>Teach me model.batch() to send several prompts at once. What does max_concurrency do, and why would I limit it?</p></div>
+</header>
+<div class="main"><div class="fit"><div class="cols two"><div class="col"><div class="blk"><div class="label"><div class="num">1</div><h2>Five questions, three at a time</h2></div><div class="steps n4"><div class="step"><div class="sn">1</div><h3>Build a list</h3><p>one question per country</p></div><div class="step"><div class="sn">2</div><h3>batch(questions)</h3><p>sends them in parallel</p></div><div class="step"><div class="sn">3</div><h3>max_concurrency=3</h3><p>never more than 3 in flight</p></div><div class="step"><div class="sn">4</div><h3>Answers in order</h3><p>the list matches your inputs</p></div></div></div><div class="takeaways"><h3>Key takeaways</h3><div class="tk"><code class="i">batch()</code> runs a list in parallel.</div><div class="tk">Answers come back in input order.</div><div class="tk"><code class="i">max_concurrency</code> caps parallel calls.</div><div class="tk">Much faster than a loop of <code class="i">invoke()</code>.</div></div></div><div class="col"><div class="blk"><div class="label"><div class="num">2</div><h2>p042_batch.py (shortened)</h2></div><div class="col" style="gap:12px"><pre class="code">model = init_chat_model(<span class="st">&quot;anthropic:claude-haiku-5-5&quot;</span>)
+countries = [<span class="st">&quot;Spain&quot;</span>, <span class="st">&quot;Italy&quot;</span>, <span class="st">&quot;Japan&quot;</span>, <span class="st">&quot;Peru&quot;</span>, <span class="st">&quot;Kenya&quot;</span>]
+questions = [<span class="st">f&quot;Capital of {c}? One word.&quot;</span> <span class="kw">for</span> c <span class="kw">in</span> countries]
+
+start = time.perf_counter()
+answers = model.batch(questions,
+                      config={<span class="st">&quot;max_concurrency&quot;</span>: 3})
+
+<span class="kw">for</span> country, answer <span class="kw">in</span> zip(countries, answers):
+    print(<span class="st">f&quot;{country:&lt;6} {answer.text}&quot;</span>)
+seconds = time.perf_counter() - start
+print(<span class="st">f&quot;{len(answers)} answers in {seconds:.1f} s&quot;</span>)</pre><pre class="out"><span class="p">&gt;</span> python p042_batch.py
+Spain  Madrid
+Italy  Rome
+Japan  Tokyo
+Peru   Lima
+Kenya  Nairobi
+5 answers in 1.4 s</pre></div></div><div class="callout tip"><div class="ct">Why limit it?</div>Providers limit requests per minute. <code class="i">max_concurrency</code> keeps a big batch under that limit.</div></div></div></div></div>
+<div class="foot"><span class="try"><b>Try it:</b> time the same five questions with a plain <code class="i">for</code> loop of <code class="i">invoke()</code>.</span>
+  <span class="brand"><img class="flogo" src="../../brand/logo-light.svg" alt="LangChain">The 250-Prompt Method</span></div>
+<div class="legal">LangChain and the LangChain logo are trademarks of LangChain, Inc. This course is independent and not endorsed by LangChain, Inc.</div>
+</div></body></html>

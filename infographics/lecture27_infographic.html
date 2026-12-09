@@ -1,0 +1,49 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><title>Lecture 27 Infographic</title>
+<link rel="stylesheet" href="infographic.css">
+<script>addEventListener('load',()=>{document.body.dataset.h=Math.ceil(document.querySelector('.page').getBoundingClientRect().height)})</script>
+</head><body><div class="page">
+<header class="hero">
+  <img class="logo" src="brand/logo-dark.svg" alt="LangChain">
+  <div class="kicker">LangChain Masterclass · Section 4 · Lecture 27</div>
+  <h1>Chat history and examples in prompts</h1>
+  <div class="hook"><code class="i">MessagesPlaceholder</code> leaves a slot for a <b>whole list</b> of messages. <b>Few-shot</b> examples show the model the pattern instead of describing it.</div>
+  <div class="badges"><span class="badge">Prompt #51 · MessagesPlaceholder</span><span class="badge">Prompt #52 · Few-shot examples</span><span class="badge">API key needed</span></div>
+</header>
+<section><div class="label"><div class="num">1</div><h2>A slot for the chat history</h2><span class="ptag">PROMPT #51</span></div><div class="grid2" style="grid-template-columns: 1.4fr 1fr;"><div><pre class="code">prompt = <span class="ty">ChatPromptTemplate</span>.from_messages([
+    (<span class="st">&quot;system&quot;</span>, <span class="st">&quot;You are a friendly assistant. Be brief.&quot;</span>),
+    <span class="ty">MessagesPlaceholder</span>(<span class="st">&quot;history&quot;</span>),   <span class="cm"># a list goes here</span>
+    (<span class="st">&quot;human&quot;</span>, <span class="st">&quot;{question}&quot;</span>),
+])
+history = [<span class="ty">HumanMessage</span>(<span class="st">&quot;I&#x27;m learning LangChain.&quot;</span>),
+           <span class="ty">AIMessage</span>(<span class="st">&quot;Great choice! How can I help?&quot;</span>)]
+
+messages = prompt.invoke({<span class="st">&quot;history&quot;</span>: history,
+                          <span class="st">&quot;question&quot;</span>: <span class="st">&quot;What am I learning?&quot;</span>})
+print(len(messages.to_messages()), <span class="st">&quot;messages are sent&quot;</span>)</pre></div><pre class="out"><span class="p">&gt;</span> output
+<span class="ok">4 messages are sent</span>
+You&#x27;re learning LangChain!</pre></div><div class="flow mt"><div class="fbox c-slate"><div class="k">system</div><div class="v">the rules</div><p>one fixed message</p></div><div class="sep">→</div><div class="fbox c-purple"><div class="k">history</div><div class="v">MessagesPlaceholder</div><p><b>grows</b> with every turn (Section 9)</p></div><div class="sep">→</div><div class="fbox c-blue"><div class="k">human</div><div class="v">{question}</div><p>the new question</p></div></div></section>
+<section><div class="label"><div class="num">2</div><h2>Teach by example</h2><span class="ptag">PROMPT #52</span></div><div class="grid2" style="grid-template-columns: 1.4fr 1fr;"><div><pre class="code">examples = [{<span class="st">&quot;input&quot;</span>: <span class="st">&quot;happy&quot;</span>, <span class="st">&quot;output&quot;</span>: <span class="st">&quot;sad&quot;</span>},
+            {<span class="st">&quot;input&quot;</span>: <span class="st">&quot;tall&quot;</span>, <span class="st">&quot;output&quot;</span>: <span class="st">&quot;short&quot;</span>}]
+example_prompt = <span class="ty">ChatPromptTemplate</span>.from_messages(
+    [(<span class="st">&quot;human&quot;</span>, <span class="st">&quot;{input}&quot;</span>), (<span class="st">&quot;ai&quot;</span>, <span class="st">&quot;{output}&quot;</span>)])
+few_shot = <span class="ty">FewShotChatMessagePromptTemplate</span>(
+    examples=examples, example_prompt=example_prompt)
+
+prompt = <span class="ty">ChatPromptTemplate</span>.from_messages([
+    (<span class="st">&quot;system&quot;</span>, <span class="st">&quot;Give the opposite of the word. One word only.&quot;</span>),
+    few_shot,                <span class="cm"># human/ai, human/ai</span>
+    (<span class="st">&quot;human&quot;</span>, <span class="st">&quot;{word}&quot;</span>),
+])</pre></div><pre class="out"><span class="p">&gt;</span> output
+system Give the opposite of the word.
+human  happy
+ai     sad
+human  tall
+ai     short
+human  fast
+<span class="ok">answer slow</span></pre></div><div class="callout tip"><div class="ct">Two to five varied examples</div>Use examples when the format is hard to describe, the model adds extra words, or you classify into your own categories.</div></section>
+<section><div class="takeaways"><h3>Key takeaways</h3><div class="tk"><code class="i">MessagesPlaceholder(&quot;history&quot;)</code> inserts a list of messages.</div><div class="tk">The history slot is how chat memory works.</div><div class="tk">Few-shot examples show the pattern.</div><div class="tk">Two to five varied examples are usually enough.</div></div></section>
+<div class="run"><h3>Run it<small>Set ANTHROPIC_API_KEY first</small></h3><ol><li><b>Prompt #51</b><code>python course_code\s04_prompts_lcel\<br>p051_messages_placeholder.py</code></li><li><b>Prompt #52</b><code>python course_code\s04_prompts_lcel\<br>p052_few_shot.py</code></li></ol></div>
+<div class="foot"><span>Try it: change the examples to <b>word → emoji</b> pairs, such as &quot;sun → ☀️&quot;.</span><span>LangChain Masterclass · The 250-Prompt Method</span></div>
+<div class="legal">LangChain and the LangChain logo are trademarks of LangChain, Inc. This course is independent and not endorsed by LangChain, Inc.</div>
+</div></body></html>

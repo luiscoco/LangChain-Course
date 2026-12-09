@@ -1,0 +1,55 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><title>Lecture 23 Infographic</title>
+<link rel="stylesheet" href="infographic.css">
+<script>addEventListener('load',()=>{document.body.dataset.h=Math.ceil(document.querySelector('.page').getBoundingClientRect().height)})</script>
+</head><body><div class="page">
+<header class="hero">
+  <img class="logo" src="brand/logo-dark.svg" alt="LangChain">
+  <div class="kicker">LangChain Masterclass · Section 3 · Lecture 23</div>
+  <h1>Streaming, batching and async</h1>
+  <div class="hook"><code class="i">stream()</code> shows the answer <b>as it is written</b>, <code class="i">batch()</code> sends <b>many at once</b>, and every method has an <b>async twin</b>.</div>
+  <div class="badges"><span class="badge">Prompt #41 · stream()</span><span class="badge">Prompt #42 · batch()</span><span class="badge">Prompt #43 · ainvoke and astream</span><span class="badge">API key needed</span></div>
+</header>
+<section><div class="label"><div class="num">1</div><h2>Stream: words as they arrive</h2><span class="ptag">PROMPT #41</span></div><div class="grid2" style="grid-template-columns: 1.25fr 1fr;"><div><pre class="code">chunks = 0
+<span class="kw">for</span> chunk <span class="kw">in</span> model.stream(<span class="st">&quot;Write a haiku about Python.&quot;</span>):
+    print(chunk.text, end=<span class="st">&quot;&quot;</span>, flush=<span class="kw">True</span>)
+    chunks += 1
+
+print(<span class="st">f&quot;\n({chunks} chunks)&quot;</span>)</pre></div><pre class="out"><span class="p">&gt;</span> output
+Indented lines flow
+A snake that reads like English
+Errors hiss, then pass
+<span class="ok">(9 chunks)</span></pre></div></section>
+<section><div class="label"><div class="num">2</div><h2>Batch: many questions in parallel</h2><span class="ptag">PROMPT #42</span></div><div class="grid2" style="grid-template-columns: 1.3fr 1fr;"><div><pre class="code">countries = [<span class="st">&quot;Spain&quot;</span>, <span class="st">&quot;Italy&quot;</span>, <span class="st">&quot;Japan&quot;</span>, <span class="st">&quot;Peru&quot;</span>, <span class="st">&quot;Kenya&quot;</span>]
+questions = [<span class="st">f&quot;Capital of {c}? One word.&quot;</span> <span class="kw">for</span> c <span class="kw">in</span> countries]
+
+answers = model.batch(questions,
+                      config={<span class="st">&quot;max_concurrency&quot;</span>: 3})
+
+<span class="kw">for</span> country, answer <span class="kw">in</span> zip(countries, answers):
+    print(<span class="st">f&quot;{country:&lt;6} {answer.text}&quot;</span>)</pre></div><pre class="out"><span class="p">&gt;</span> output
+Spain  Madrid
+Italy  Rome
+Japan  Tokyo
+Peru   Lima
+Kenya  Nairobi
+<span class="ok">5 answers in 1.9 s</span></pre></div><div class="callout tip"><div class="ct">max_concurrency</div>At most 3 calls at a time; the others wait for a free slot. Answers come back <b>in the same order</b> as the questions.</div></section>
+<section><div class="label"><div class="num">3</div><h2>The async twins</h2><span class="ptag">PROMPT #43</span></div><div class="grid2" style="grid-template-columns: 1.35fr 1fr;"><div><pre class="code"><span class="kw">async</span> <span class="kw">def</span> main():
+    response = <span class="kw">await</span> model.ainvoke(<span class="st">&quot;Say hi in Italian.&quot;</span>)
+    print(response.text)
+
+    <span class="kw">async</span> <span class="kw">for</span> chunk <span class="kw">in</span> model.astream(<span class="st">&quot;Count from 1 to 5.&quot;</span>):
+        print(chunk.text, end=<span class="st">&quot;&quot;</span>, flush=<span class="kw">True</span>)
+
+    answers = <span class="kw">await</span> model.abatch([<span class="st">&quot;2 + 2?&quot;</span>, <span class="st">&quot;3 + 3?&quot;</span>])
+    print([answer.text <span class="kw">for</span> answer <span class="kw">in</span> answers])
+
+asyncio.run(main())</pre></div><pre class="out"><span class="p">&gt;</span> output
+Ciao!
+1, 2, 3, 4, 5
+[&#x27;4&#x27;, &#x27;6&#x27;]</pre></div><div class="grid4 mt"><div class="card"><div class="tag">invoke()</div><p>One question; you need the whole answer first.</p></div><div class="card"><div class="tag">stream()</div><p>A <b>person</b> reads the answer: chat apps, terminals.</p></div><div class="card"><div class="tag">batch()</div><p>Many independent questions in a script.</p></div><div class="card"><div class="tag">a...()</div><p>Async code: web servers (Section 15), <code class="i">gather</code>.</p></div></div></section>
+<section><div class="takeaways"><h3>Key takeaways</h3><div class="tk"><code class="i">stream()</code> makes an app feel fast: words appear at once.</div><div class="tk"><code class="i">batch()</code> runs requests in parallel, in order.</div><div class="tk"><code class="i">max_concurrency</code> keeps you under rate limits.</div><div class="tk"><code class="i">ainvoke</code>, <code class="i">astream</code>, <code class="i">abatch</code> for async code.</div></div></section>
+<div class="run"><h3>Run it<small>Set ANTHROPIC_API_KEY first</small></h3><ol><li><b>Prompt #41</b><code>python course_code\s03_chat_models\<br>p041_stream.py</code></li><li><b>Prompt #42</b><code>python course_code\s03_chat_models\<br>p042_batch.py</code></li><li><b>Prompt #43</b><code>python course_code\s03_chat_models\<br>p043_async.py</code></li></ol></div>
+<div class="foot"><span>Try it: time 5 questions with <b>invoke()</b> in a loop, <b>batch()</b> and <b>gather()</b>. Which wins?</span><span>LangChain Masterclass · The 250-Prompt Method</span></div>
+<div class="legal">LangChain and the LangChain logo are trademarks of LangChain, Inc. This course is independent and not endorsed by LangChain, Inc.</div>
+</div></body></html>

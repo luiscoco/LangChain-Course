@@ -1,0 +1,54 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><title>Prompt 135 Infographic</title>
+<link rel="stylesheet" href="../prompt.css">
+<script>
+// Scale the body so it fills the 16:9 canvas without overflowing (widening it as it shrinks).
+addEventListener('load', () => {
+  const main = document.querySelector('.main'), fit = document.querySelector('.fit');
+  const W = 1488, avail = main.clientHeight - 24;
+  let s = 1;
+  for (let i = 0; i < 8; i++) {
+    fit.style.width = (W / s) + 'px';
+    const next = Math.max(0.55, Math.min(1.18, avail / fit.offsetHeight));
+    if (Math.abs(next - s) < 0.003) break;
+    s = next;
+  }
+  fit.style.width = (W / s) + 'px';
+  while (fit.offsetHeight * s > avail && s > 0.55) { s -= 0.01; fit.style.width = (W / s) + 'px'; }
+  fit.style.transform = `scale(${s})`;
+  document.body.dataset.s = s.toFixed(3);
+  document.body.dataset.over = fit.offsetHeight * s > avail + 2 ? '1' : '0';
+});
+</script>
+</head><body><div class="page">
+<header class="hero">
+  <div>
+    <div class="kicker">LangChain Masterclass · Section 9 · <b>Prompt 135</b></div>
+    <h1>Passing history by hand</h1>
+    <div class="hook">The simplest memory: <b>keep the conversation in a list</b> and send all of it every time. <code class="i">result[&quot;messages&quot;]</code> already holds the history plus the new answer.</div>
+    <div class="badges"><span class="badge kind">Concept</span><span class="badge">Section 9 · Memory and Context</span><span class="badge">Lecture 67</span></div>
+  </div>
+  <div class="ask"><div class="k"><span class="who">💬</span>Prompt #135 · send this to Claude</div>
+    <p>Now give the agent memory by hand: keep the conversation in a list and send all of it with every invoke call.</p></div>
+</header>
+<div class="main"><div class="fit"><div class="cols two"><div class="col"><div class="blk"><div class="label"><div class="num">1</div><h2>The list grows</h2></div><div class="steps n4"><div class="step"><div class="sn">1</div><h3>Turn 1</h3><p>send 1 message, get back 2</p></div><div class="step"><div class="sn">2</div><h3>Keep them</h3><p><code class="i">messages = result[&quot;messages&quot;]</code></p></div><div class="step"><div class="sn">3</div><h3>Turn 2</h3><p>send 3 messages, get back 4</p></div><div class="step"><div class="sn">4</div><h3>It remembers</h3><p>Your name is Ana.</p></div></div></div><div class="takeaways"><h3>Key takeaways</h3><div class="tk">Memory = resend the history.</div><div class="tk">Keep <code class="i">result[&quot;messages&quot;]</code>.</div><div class="tk">Add the new question each turn.</div><div class="tk">Works, but you manage it all.</div></div></div><div class="col"><div class="blk"><div class="label"><div class="num">2</div><h2>p135_history_by_hand.py (imports left out)</h2></div><div class="col" style="gap:12px"><pre class="code">agent = create_agent(<span class="st">&quot;anthropic:claude-haiku-5-5&quot;</span>, tools=[])
+messages = []  <span class="cm"># the whole conversation, kept by YOU</span>
+
+<span class="kw">for</span> question <span class="kw">in</span> [<span class="st">&quot;Hi, I&#x27;m Ana.&quot;</span>, <span class="st">&quot;What is my name?&quot;</span>]:
+    messages.append((<span class="st">&quot;user&quot;</span>, question))
+    result = agent.invoke({<span class="st">&quot;messages&quot;</span>: messages})  <span class="cm"># everything</span>
+    messages = result[<span class="st">&quot;messages&quot;</span>]  <span class="cm"># plus the new answer</span>
+    print(<span class="st">f&quot;&gt; {question}\n  {messages[-1].text}&quot;</span>)
+
+print(<span class="st">&quot;messages kept:&quot;</span>, len(messages))</pre><pre class="out"><span class="p">&gt;</span> python p135_history_by_hand.py
+<span class="p">&gt;</span> Hi, I&#x27;m Ana.
+  Hi Ana, nice to meet you! How can I help
+  you today?
+<span class="p">&gt;</span> What is my name?
+  Your name is Ana, based on what you told
+  me in your first message.
+messages kept: 4</pre></div></div><div class="callout warn"><div class="ct">It grows forever</div>Every turn sends more tokens. Lecture 70 shows how to keep it short.</div></div></div></div></div>
+<div class="foot"><span class="try"><b>Try it:</b> print how many messages are sent on each turn.</span>
+  <span class="brand"><img class="flogo" src="../../brand/logo-light.svg" alt="LangChain">The 250-Prompt Method</span></div>
+<div class="legal">LangChain and the LangChain logo are trademarks of LangChain, Inc. This course is independent and not endorsed by LangChain, Inc.</div>
+</div></body></html>

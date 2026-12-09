@@ -1,0 +1,504 @@
+[
+ {
+  "n": 30,
+  "title": "init_chat_model and invoke",
+  "hook": "Two lines get you a working model: `init_chat_model()` creates it, `invoke()` asks it. But a chat model has **no memory**: each call starts from zero.",
+  "kind": "concept",
+  "visual": {
+   "title": "One call, start to finish",
+   "type": "flow",
+   "steps": [
+    {"k": "init_chat_model()", "v": "create once", "p": "`\"anthropic:claude-haiku-5-5\"`"},
+    {"k": "invoke(text)", "v": "send and wait", "p": "returns the whole answer"},
+    {"k": "AIMessage", "v": "the reply", "p": "words, ids, usage"},
+    {"k": ".text", "v": "just the words", "p": "what you print"}
+   ]
+  },
+  "code": "from langchain.chat_models import init_chat_model\n\nmodel = init_chat_model(\"anthropic:claude-haiku-5-5\")\n\nresponse = model.invoke(\n    \"My name is Ana. In one sentence, what is LangChain?\")\nprint(response.text)\n\n# No memory: every invoke() starts from zero\nresponse = model.invoke(\"What is my name?\")\nprint(response.text)",
+  "codeLabel": "p030_init_chat_model.py",
+  "output": "> python p030_init_chat_model.py\nHi Ana! LangChain is an open-source\nframework that helps developers build\napplications powered by large language\nmodels by connecting them with tools, ...\nI don't know your name. I don't have access\nto any personal information about you ...",
+  "callout": {"type": "warn", "title": "It forgot Ana", "text": "The second call knows nothing about the first. To keep a conversation, you send the earlier messages again (lecture 19)."},
+  "takeaways": [
+   "`init_chat_model()` creates the model once.",
+   "`invoke()` waits for the whole answer.",
+   "The answer is an `AIMessage`; read `.text`.",
+   "No memory between calls."
+  ],
+  "tryit": "ask a follow-up question and see that the model cannot connect it to the first."
+ },
+ {
+  "n": 31,
+  "title": "The \"provider:model\" string",
+  "hook": "The text you give `init_chat_model()` says **which provider** and **which model**. There are three ways to write it, and two mistakes everyone makes once.",
+  "kind": "concept",
+  "nokey": true,
+  "visual": {
+   "title": "Three ways, one model",
+   "type": "table",
+   "head": ["You write", "Provider comes from"],
+   "rows": [
+    ["`\"anthropic:claude-haiku-5-5\"`", "the part before `:`"],
+    ["`\"claude-haiku-5-5\", model_provider=\"anthropic\"`", "the argument"],
+    ["`\"claude-haiku-5-5\"`", "guessed from `claude-`"],
+    ["`\"antropic:...\"` (typo)", "`ValueError`"],
+    ["`\"openai:...\"` (not installed)", "`ImportError`"]
+   ]
+  },
+  "code": "a = init_chat_model(\"anthropic:claude-haiku-5-5\")\nb = init_chat_model(\"claude-haiku-5-5\",\n                    model_provider=\"anthropic\")\nc = init_chat_model(\"claude-haiku-5-5\")  # provider inferred\n\nfor model in (a, b, c):\n    print(type(model).__name__, \"->\", model.model)\n\nfor name in [\"antropic:claude-haiku-5-5\",\n             \"openai:gpt-4.1-mini\"]:\n    try:\n        init_chat_model(name)\n    except (ValueError, ImportError) as error:\n        msg = str(error).split(\". \")[0]\n        print(type(error).__name__, \"->\", msg)",
+  "codeLabel": "p031_provider_string.py (import left out)",
+  "output": "> python p031_provider_string.py\nChatAnthropic -> claude-haiku-5-5\nChatAnthropic -> claude-haiku-5-5\nChatAnthropic -> claude-haiku-5-5\nValueError -> Unable to infer model\n  provider for model='antropic:claude-...'\nImportError -> Initializing ChatOpenAI\n  requires the langchain-openai package",
+  "callout": {"type": "tip", "title": "No call, no cost", "text": "Creating a model sends nothing, so this file runs without an API key."},
+  "takeaways": [
+   "Write `\"provider:model-name\"`.",
+   "`claude-...` names find their provider alone.",
+   "A typo gives `ValueError`.",
+   "A missing package gives `ImportError`."
+  ],
+  "tryit": "write `\"anthropic:claude-haiku\"` (no version) and read the error from the API."
+ },
+ {
+  "n": 32,
+  "title": "ChatAnthropic and other provider classes",
+  "hook": "Behind `init_chat_model()` there is a **provider class** such as `ChatAnthropic`. Create it directly when you want its own settings and your editor's hints.",
+  "kind": "concept",
+  "visual": {
+   "title": "Two ways to the same model",
+   "type": "compare",
+   "mode": "neutral",
+   "left": {"h": "init_chat_model()", "items": ["one import for every provider", "switch with one string", "good default for this course"]},
+   "right": {"h": "ChatAnthropic(...)", "items": ["one class per provider", "editor shows every setting", "provider-only options"]}
+  },
+  "code": "from langchain_anthropic import ChatAnthropic\n\nmodel = ChatAnthropic(\n    model=\"claude-haiku-5-5\",\n    reasoning_effort=\"low\",  # low | medium | high | ...\n    max_tokens=200,\n)\n\nresponse = model.invoke(\n    \"Give me one tip for naming Python variables.\")\nprint(response.text)\nprint(type(model).__name__, \"->\", model.model)\n\n# Others work the same, each from its own package:\n#   from langchain_openai import ChatOpenAI",
+  "codeLabel": "p032_provider_class.py",
+  "output": "> python p032_provider_class.py\nUse descriptive names in `snake_case` that\nsay what the value represents, such as\n`customer_age` instead of `x` or `ca`.\nChatAnthropic -> claude-haiku-5-5",
+  "callout": {"type": "idea", "title": "The same object", "text": "`init_chat_model(\"anthropic:...\")` gives you a `ChatAnthropic` too: the string just picks the class for you."},
+  "takeaways": [
+   "Each provider has its own class.",
+   "`ChatAnthropic` comes from `langchain-anthropic`.",
+   "Settings are named arguments.",
+   "Both ways give the same model object."
+  ],
+  "tryit": "hover over `ChatAnthropic(` in your editor and read the settings it lists."
+ },
+ {
+  "n": 33,
+  "title": "Switching provider with one string",
+  "hook": "Because every chat model has the same methods, you can **swap the model by changing one string** and keep the rest of your code.",
+  "kind": "concept",
+  "visual": {
+   "title": "Change one line, keep the rest",
+   "type": "flow",
+   "steps": [
+    {"k": "model string", "v": "the only change", "p": "`sonnet` or `haiku`"},
+    {"k": "invoke()", "v": "same call", "p": "same question"},
+    {"k": "AIMessage", "v": "same shape", "p": "`.text`, `usage_metadata`"},
+    {"k": "compare", "v": "answer + tokens", "p": "pick the cheapest that is good enough"}
+   ]
+  },
+  "code": "question = \"Explain recursion in one sentence.\"\n\nfor name in [\"anthropic:claude-sonnet-5-5\",\n             \"anthropic:claude-haiku-5-5\"]:\n    model = init_chat_model(name)  # the only line that changes\n    response = model.invoke(question)\n    tokens = response.usage_metadata[\"total_tokens\"]\n    print(f\"{name}  ({tokens} tokens)\\n  {response.text}\")",
+  "codeLabel": "p033_switch_provider.py (import left out)",
+  "output": "> python p033_switch_provider.py\nanthropic:claude-sonnet-5-5  (71 tokens)\n  Recursion is a technique where a function\n  solves a problem by calling itself on\n  smaller versions of that problem ...\nanthropic:claude-haiku-5-5  (70 tokens)\n  Recursion is a technique where a function\n  solves a problem by calling itself on\n  smaller instances of that same problem ...",
+  "callout": {"type": "tip", "title": "Same answer, lower price", "text": "Here Haiku answers as well as Sonnet. That is why this course uses Haiku everywhere except in comparisons like this one."},
+  "takeaways": [
+   "All chat models share one interface.",
+   "Change the string, keep the code.",
+   "Compare answers and tokens side by side.",
+   "Another provider needs its package and key."
+  ],
+  "tryit": "add a third question and see where the two models start to differ."
+ },
+ {
+  "n": 34,
+  "title": "Message classes",
+  "hook": "A conversation is a **list of messages**, each with a role. Send the whole list and the model reads all of it, so it can answer about earlier turns.",
+  "kind": "concept",
+  "visual": {
+   "title": "Four kinds of message",
+   "type": "table",
+   "head": ["Class", "type", "Who writes it"],
+   "rows": [
+    ["`SystemMessage`", "system", "you: the rules and the role"],
+    ["`HumanMessage`", "human", "the user"],
+    ["`AIMessage`", "ai", "the model"],
+    ["`ToolMessage`", "tool", "your tool's result (section 6)"]
+   ]
+  },
+  "code": "messages = [\n    SystemMessage(\"You are a pirate. \"\n                  \"Answer in one short sentence.\"),\n    HumanMessage(\"My name is Ana.\"),\n    AIMessage(\"Ahoy, Ana! Welcome aboard.\"),  # an earlier answer\n    HumanMessage(\"What is my name?\"),\n]\n\nresponse = model.invoke(messages)  # reads the whole list\n\nfor message in messages + [response]:\n    print(f\"{message.type:<7} {message.text}\")",
+  "codeLabel": "p034_message_classes.py (imports and model left out)",
+  "output": "> python p034_message_classes.py\nsystem  You are a pirate. Answer in one\n        short sentence.\nhuman   My name is Ana.\nai      Ahoy, Ana! Welcome aboard.\nhuman   What is my name?\nai      Ye be Ana, matey!",
+  "callout": {"type": "idea", "title": "This is memory", "text": "The model remembers Ana only because the list carries the earlier turns. Memory in LangChain is always about what you send."},
+  "takeaways": [
+   "A chat is a list of messages.",
+   "The system message sets role and rules.",
+   "`AIMessage` holds earlier answers.",
+   "Send the whole list every time."
+  ],
+  "tryit": "remove the `AIMessage` and the first `HumanMessage` and ask again."
+ },
+ {
+  "n": 35,
+  "title": "Shortcut formats: tuples and dicts",
+  "hook": "You don't have to build message objects: a **plain string**, **(role, text) tuples** and **{role, content} dicts** all become the same messages.",
+  "kind": "concept",
+  "visual": {
+   "title": "Three formats, one result",
+   "type": "cards",
+   "items": [
+    {"icon": "\"", "tag": "string", "h": "Plain text", "p": "`\"Capital of France?\"` becomes one `HumanMessage`"},
+    {"icon": "()", "tag": "tuples", "h": "(role, text)", "p": "`(\"system\", ...)`, `(\"human\", ...)`"},
+    {"icon": "{}", "tag": "dicts", "h": "role + content", "p": "the OpenAI style: `\"user\"` means human"}
+   ]
+  },
+  "code": "as_tuples = [(\"system\", \"Answer in one word.\"),\n             (\"human\", \"Capital of France?\")]\nas_dicts = [\n    {\"role\": \"system\", \"content\": \"Answer in one word.\"},\n    {\"role\": \"user\", \"content\": \"Capital of France?\"},\n]\nfor message in convert_to_messages(as_tuples):\n    print(type(message).__name__, \"->\", message.text)\nsame = (convert_to_messages(as_tuples)\n        == convert_to_messages(as_dicts))\nprint(\"Same messages:\", same)\n\nprint(model.invoke(as_tuples).text)\nprint(model.invoke(as_dicts).text)\nprint(model.invoke(\"Capital of France? One word.\").text)",
+  "codeLabel": "p035_shortcut_formats.py (imports and model left out)",
+  "output": "> python p035_shortcut_formats.py\nSystemMessage -> Answer in one word.\nHumanMessage -> Capital of France?\nSame messages: True\nParis\nParis\nParis",
+  "callout": {"type": "tip", "title": "Pick one and stay with it", "text": "Tuples are short for examples; message classes are clearer in real apps. The model sees the same thing either way."},
+  "takeaways": [
+   "Strings, tuples and dicts all work.",
+   "`convert_to_messages()` shows the result.",
+   "`\"user\"` and `\"human\"` mean the same.",
+   "The model gets identical messages."
+  ],
+  "tryit": "add `(\"ai\", \"Paris\")` and a new question to the tuple list."
+ },
+ {
+  "n": 36,
+  "title": "Inside an AIMessage",
+  "hook": "The answer is more than words. An `AIMessage` carries **typed content blocks**, an **id**, the **provider's metadata** and the **token usage**.",
+  "kind": "concept",
+  "visual": {
+   "title": "What an AIMessage holds",
+   "type": "table",
+   "head": ["Field", "What it is"],
+   "rows": [
+    ["`.text`", "just the words"],
+    ["`.content_blocks`", "typed pieces: text, reasoning, tool calls..."],
+    ["`.id`", "a unique id for this reply"],
+    ["`.response_metadata`", "model name, stop reason"],
+    ["`.usage_metadata`", "input, output and total tokens"]
+   ]
+  },
+  "code": "model = init_chat_model(\"anthropic:claude-haiku-5-5\")\nresponse = model.invoke(\"Say hello in French.\")\n\nmeta = response.response_metadata\nprint(\"text:          \", response.text)\nprint(\"content_blocks:\", response.content_blocks)\nprint(\"id:            \", response.id)\nprint(\"model_name:    \", meta[\"model_name\"])\nprint(\"stop_reason:   \", meta[\"stop_reason\"])\nprint(\"usage_metadata:\", response.usage_metadata)",
+  "codeLabel": "p036_inside_aimessage.py (shortened)",
+  "output": "> python p036_inside_aimessage.py\ntext:           Bonjour!\ncontent_blocks: [{'type': 'text',\n                  'text': 'Bonjour!'}]\nid:             lc_run--01a2514a-dc01-...\nmodel_name:     claude-haiku-5-5\nstop_reason:    end_turn\nusage_metadata: {'input_tokens': 15,\n  'output_tokens': 8, 'total_tokens': 23, ...}",
+  "callout": {"type": "tip", "title": "Check stop_reason", "text": "`end_turn` means the model finished. `max_tokens` means it was cut off (lecture 22)."},
+  "takeaways": [
+   "`.text` is all most code needs.",
+   "`.content_blocks` work the same for every provider.",
+   "`response_metadata` comes from the provider.",
+   "`usage_metadata` counts the tokens."
+  ],
+  "tryit": "print `response.response_metadata` whole and find the model id."
+ },
+ {
+  "n": 37,
+  "title": "usage_metadata",
+  "hook": "You pay per **token**: about ¾ of a word. **Input tokens** are what you send, **output tokens** are what the model writes back. `usage_metadata` counts both.",
+  "kind": "concept",
+  "visual": {
+   "title": "Where tokens come from",
+   "type": "flow",
+   "steps": [
+    {"k": "input_tokens", "v": "what you send", "p": "system, history, question"},
+    {"k": "the model", "v": "reads and writes", "p": "thinking counts as output"},
+    {"k": "output_tokens", "v": "what comes back", "p": "usually the dearer part"},
+    {"k": "total_tokens", "v": "input + output", "p": "in every `AIMessage`"}
+   ]
+  },
+  "code": "model = init_chat_model(\"anthropic:claude-haiku-5-5\")\n\nfor prompt in [\"Hi!\", \"Write a four-line poem about the sea.\"]:\n    usage = model.invoke(prompt).usage_metadata\n    print(prompt)\n    print(\"  in\", usage[\"input_tokens\"],\n          \"out\", usage[\"output_tokens\"],\n          \"total\", usage[\"total_tokens\"])",
+  "codeLabel": "p037_usage_metadata.py (print made shorter)",
+  "output": "> python p037_usage_metadata.py\nHi!\n  in 12 out 14 total 26\nWrite a four-line poem about the sea.\n  in 21 out 55 total 76",
+  "callout": {"type": "idea", "title": "\"Hi!\" is 12 tokens?", "text": "The message format itself costs a few tokens, so even a tiny prompt has a small fixed cost."},
+  "takeaways": [
+   "A token is about ¾ of a word.",
+   "Input = what you send.",
+   "Output = what the model writes.",
+   "Read both from `usage_metadata`."
+  ],
+  "tryit": "add a long system message and watch `input_tokens` grow."
+ },
+ {
+  "n": 38,
+  "title": "Estimating the cost of a call",
+  "hook": "Cost = **input tokens × input price + output tokens × output price**, with prices given **per million tokens**. A small function turns `usage_metadata` into dollars.",
+  "kind": "concept",
+  "visual": {
+   "title": "The Rome summary, worked out",
+   "type": "table",
+   "head": ["", "Tokens", "$ per million", "Cost units"],
+   "rows": [
+    ["Input", "24", "0.10", "2.4"],
+    ["Output", "210", "0.50", "105.0"],
+    ["Total", "", "", "107.4 / 1,000,000"],
+    ["= this call", "", "", "**$0.000107**"]
+   ]
+  },
+  "code": "PRICE_IN = 0.10   # $ per million tokens, claude-haiku-5-5\nPRICE_OUT = 0.50  # check your provider's pricing page\n\ndef cost(usage: dict) -> float:\n    spent = (usage[\"input_tokens\"] * PRICE_IN\n             + usage[\"output_tokens\"] * PRICE_OUT)\n    return spent / 1_000_000\n\nmodel = init_chat_model(\"anthropic:claude-haiku-5-5\")\nresponse = model.invoke(\n    \"Summarize the history of Rome in 100 words.\")\nusage = response.usage_metadata\nprint(f\"{usage['input_tokens']} tokens in, \"\n      f\"{usage['output_tokens']} tokens out\")\nprint(f\"This call:        ${cost(usage):.6f}\")\nprint(f\"1,000 like it:    ${cost(usage) * 1000:.2f}\")",
+  "codeLabel": "p038_estimate_cost.py (shortened)",
+  "output": "> python p038_estimate_cost.py\n24 tokens in, 210 tokens out\nThis call:        $0.000107\n1,000 like it:    $0.11",
+  "callout": {"type": "warn", "title": "Prices change", "text": "They differ per model and change over time. Keep them as constants and check the provider's pricing page."},
+  "takeaways": [
+   "Prices are per million tokens.",
+   "Output tokens cost more than input.",
+   "Multiply, add, divide by 1,000,000.",
+   "Estimate before you run 1,000 calls."
+  ],
+  "tryit": "ask for 300 words instead of 100 and compare the cost."
+ },
+ {
+  "n": 39,
+  "title": "reasoning_effort and max_tokens",
+  "hook": "`reasoning_effort` sets **how much the model thinks** before it answers. `max_tokens` sets a **hard limit** on how long the answer can be.",
+  "kind": "concept",
+  "visual": {
+   "title": "Two dials",
+   "type": "compare",
+   "mode": "neutral",
+   "left": {"h": "reasoning_effort", "items": ["low | medium | high | xhigh | max", "more effort = more thinking tokens", "for tricky questions, not simple ones"]},
+   "right": {"h": "max_tokens", "items": ["the most tokens it may write", "a long answer is cut off", "`stop_reason` becomes `max_tokens`"]}
+  },
+  "code": "question = (\"A bat and a ball cost 1.10 euros. The bat costs \"\n            \"1.00 euro more than the ball. How much is the ball? \"\n            \"Answer with the number only.\")\nfor effort in (\"low\", \"high\"):\n    model = init_chat_model(\"anthropic:claude-haiku-5-5\",\n                            reasoning_effort=effort)\n    response = model.invoke(question)\n    tokens = response.usage_metadata[\"output_tokens\"]\n    print(f\"effort={effort:<4} answer={response.text!r:8} \"\n          f\"{tokens} output tokens\")\n\nshort = init_chat_model(\"anthropic:claude-haiku-5-5\",\n                        max_tokens=40, reasoning_effort=\"low\")\nresponse = short.invoke(\"Explain photosynthesis.\")\nprint(response.text)\nprint(\"stop_reason:\", response.response_metadata[\"stop_reason\"])",
+  "codeLabel": "p039_effort_max_tokens.py (shortened)",
+  "output": "> python p039_effort_max_tokens.py\neffort=low  answer='0.05'   5 output tokens\neffort=high answer='0.05'   35 output tokens\nPhotosynthesis is the process by which\nplants, algae, and some bacteria use light\nenergy to convert carbon dioxide and water\nstop_reason: max_tokens",
+  "callout": {"type": "warn", "title": "No temperature", "text": "Current Claude models reject `temperature`, `top_p` and `top_k`. Effort is the dial to turn."},
+  "takeaways": [
+   "Effort = thinking before answering.",
+   "Thinking tokens are output tokens.",
+   "`max_tokens` cuts long answers.",
+   "Check `stop_reason` for a cut."
+  ],
+  "tryit": "set `max_tokens=400` and check that `stop_reason` is `end_turn` again."
+ },
+ {
+  "n": 40,
+  "title": "timeout and max_retries",
+  "hook": "`timeout` is **how many seconds to wait** for an answer. `max_retries` is **how many more times to try** after an error. Set both in every real app.",
+  "kind": "concept",
+  "visual": {
+   "title": "Too impatient vs. sensible",
+   "type": "compare",
+   "mode": "good-bad",
+   "left": {"h": "timeout=60, max_retries=3", "items": ["waits for long answers", "retries short network errors", "good values for a real app"]},
+   "right": {"h": "timeout=0.01, max_retries=0", "items": ["gives up after 10 ms", "never tries again", "`AnthropicTimeoutError`"]}
+  },
+  "code": "# timeout: seconds to wait. max_retries: extra attempts.\nimpatient = init_chat_model(\"anthropic:claude-haiku-5-5\",\n                            timeout=0.01, max_retries=0)\ntry:\n    impatient.invoke(\"Write a long story about a dragon.\")\nexcept Exception as error:\n    print(\"Failed:\", type(error).__name__)\n\npatient = init_chat_model(\"anthropic:claude-haiku-5-5\",\n                          timeout=60, max_retries=3)\nprint(\"Answer:\", patient.invoke(\"Say OK.\").text)",
+  "codeLabel": "p040_timeout_retries.py (import left out)",
+  "output": "> python p040_timeout_retries.py\nFailed: AnthropicTimeoutError\nAnswer: OK",
+  "callout": {"type": "tip", "title": "Retries wait longer each time", "text": "The SDK waits a little longer before each retry, so a short network hiccup or a rate limit often fixes itself."},
+  "takeaways": [
+   "`timeout` = seconds to wait.",
+   "`max_retries` = extra attempts.",
+   "Too short a timeout always fails.",
+   "Try 30–60 s and 2–3 retries."
+  ],
+  "tryit": "set `timeout=2` and ask for a long story: does it finish in time?"
+ },
+ {
+  "n": 41,
+  "title": "stream()",
+  "hook": "`stream()` gives you the answer **in pieces as the model writes it**. The total time is the same, but the user sees words at once instead of a blank screen.",
+  "kind": "concept",
+  "visual": {
+   "title": "Waiting vs. watching",
+   "type": "compare",
+   "mode": "neutral",
+   "left": {"h": "invoke()", "items": ["one `AIMessage` at the end", "nothing to show while it waits", "fine for scripts"]},
+   "right": {"h": "stream()", "items": ["many small chunks", "first words in under a second", "best for chat apps"]}
+  },
+  "code": "model = init_chat_model(\"anthropic:claude-haiku-5-5\")\n\nchunks = 0\nfor chunk in model.stream(\"Write a haiku about Python.\"):\n    print(chunk.text, end=\"\", flush=True)  # as it arrives\n    chunks += 1\n\nprint(f\"\\n({chunks} chunks)\")",
+  "codeLabel": "p041_stream.py (import left out)",
+  "output": "> python p041_stream.py\nCoils of code unwind,\nindentation guides the flow,\nserpent learns to think.\n(18 chunks)",
+  "callout": {"type": "idea", "title": "A generator again", "text": "`stream()` is a generator, like the one you wrote in lecture 15: a `for` loop asks for one chunk at a time."},
+  "takeaways": [
+   "`stream()` yields chunks.",
+   "Print with `end=\"\"` and `flush=True`.",
+   "Same total time, faster feeling.",
+   "Use it whenever a person is waiting."
+  ],
+  "tryit": "print `repr(chunk.text)` to see how big each chunk is."
+ },
+ {
+  "n": 42,
+  "title": "batch() and max_concurrency",
+  "hook": "`batch()` sends **a list of inputs at the same time** and returns the answers in the same order. `max_concurrency` caps how many run at once.",
+  "kind": "concept",
+  "visual": {
+   "title": "Five questions, three at a time",
+   "type": "steps",
+   "items": [
+    {"h": "Build a list", "p": "one question per country"},
+    {"h": "batch(questions)", "p": "sends them in parallel"},
+    {"h": "max_concurrency=3", "p": "never more than 3 in flight"},
+    {"h": "Answers in order", "p": "the list matches your inputs"}
+   ]
+  },
+  "code": "model = init_chat_model(\"anthropic:claude-haiku-5-5\")\ncountries = [\"Spain\", \"Italy\", \"Japan\", \"Peru\", \"Kenya\"]\nquestions = [f\"Capital of {c}? One word.\" for c in countries]\n\nstart = time.perf_counter()\nanswers = model.batch(questions,\n                      config={\"max_concurrency\": 3})\n\nfor country, answer in zip(countries, answers):\n    print(f\"{country:<6} {answer.text}\")\nseconds = time.perf_counter() - start\nprint(f\"{len(answers)} answers in {seconds:.1f} s\")",
+  "codeLabel": "p042_batch.py (shortened)",
+  "output": "> python p042_batch.py\nSpain  Madrid\nItaly  Rome\nJapan  Tokyo\nPeru   Lima\nKenya  Nairobi\n5 answers in 1.4 s",
+  "callout": {"type": "tip", "title": "Why limit it?", "text": "Providers limit requests per minute. `max_concurrency` keeps a big batch under that limit."},
+  "takeaways": [
+   "`batch()` runs a list in parallel.",
+   "Answers come back in input order.",
+   "`max_concurrency` caps parallel calls.",
+   "Much faster than a loop of `invoke()`."
+  ],
+  "tryit": "time the same five questions with a plain `for` loop of `invoke()`."
+ },
+ {
+  "n": 43,
+  "title": "ainvoke and astream",
+  "hook": "Every method has an **async twin** with an `a` in front. Use them inside `async` code, such as a web server, so one slow call doesn't block the others.",
+  "kind": "concept",
+  "visual": {
+   "title": "Sync and async twins",
+   "type": "table",
+   "head": ["Normal", "Async", "Use with"],
+   "rows": [
+    ["`invoke()`", "`await ainvoke()`", "one answer"],
+    ["`stream()`", "`async for ... astream()`", "chunks"],
+    ["`batch()`", "`await abatch()`", "a list"]
+   ]
+  },
+  "code": "model = init_chat_model(\"anthropic:claude-haiku-5-5\")\n\nasync def main():\n    response = await model.ainvoke(\"Say hi in Italian.\")\n    print(response.text)\n\n    async for chunk in model.astream(\"Count from 1 to 5.\"):\n        print(chunk.text, end=\"\", flush=True)\n    print()\n\n    answers = await model.abatch([\"2 + 2?\", \"3 + 3?\"])\n    print([answer.text for answer in answers])\n\nasyncio.run(main())",
+  "codeLabel": "p043_async.py (imports left out)",
+  "output": "> python p043_async.py\nCiao!\n1, 2, 3, 4, 5\n['2 + 2 = 4', '3 + 3 = **6**']",
+  "callout": {"type": "idea", "title": "When to go async", "text": "In a plain script, the normal methods are simpler. In FastAPI and other async apps (section 15), use the `a` versions."},
+  "takeaways": [
+   "Async names start with `a`.",
+   "`await` them inside `async def`.",
+   "`asyncio.run()` starts the program.",
+   "Use async in web servers."
+  ],
+  "tryit": "run two `ainvoke()` calls together with `asyncio.gather()`."
+ },
+ {
+  "n": 44,
+  "title": "ChatOllama for local models",
+  "hook": "`ChatOllama` runs a model **on your own computer** through Ollama. It has the same methods as a cloud model, so the rest of your code stays the same.",
+  "kind": "concept",
+  "visual": {
+   "title": "Local vs. cloud",
+   "type": "compare",
+   "mode": "neutral",
+   "left": {"h": "Local (Ollama)", "items": ["free and private", "works offline", "smaller, weaker models", "needs RAM and a good CPU/GPU"]},
+   "right": {"h": "Cloud (Claude)", "items": ["strongest models", "nothing to install but a package", "pay per token", "data goes to the provider"]}
+  },
+  "code": "from langchain_ollama import ChatOllama\n\nlocal = ChatOllama(model=\"llama3.2\")  # free, private, offline\ncloud = init_chat_model(\"anthropic:claude-haiku-5-5\")\n# by string too:  init_chat_model(\"ollama:llama3.2\")\n\nquestion = \"What is a virtual environment? One sentence.\"\nfor name, model in [(\"local\", local), (\"cloud\", cloud)]:\n    print(f\"{name}: {model.invoke(question).text}\")",
+  "codeLabel": "p044_chat_ollama.py",
+  "output": "> python p044_chat_ollama.py\nlocal: A virtual environment is an isolated\n       Python setup for one project.\ncloud: A virtual environment is a\n       self-contained folder with its own\n       Python and packages, so each project's\n       dependencies stay separate.",
+  "callout": {"type": "tip", "title": "What to install", "text": "Ollama from ollama.com, then `ollama pull llama3.2` and `pip install langchain-ollama`."},
+  "takeaways": [
+   "`ChatOllama` talks to a local Ollama.",
+   "Same methods as every chat model.",
+   "Free and private, but less capable.",
+   "Pull a model before you use it."
+  ],
+  "tryit": "run `ollama list` to see which models you already have."
+ },
+ {
+  "n": 45,
+  "title": "GenericFakeChatModel for free runs",
+  "hook": "A **fake model** plays back answers you wrote, in order. No API key, no cost, the same answer every time: perfect for tests and for trying code.",
+  "kind": "concept",
+  "nokey": true,
+  "visual": {
+   "title": "It plays back a list",
+   "type": "flow",
+   "steps": [
+    {"k": "messages=iter([...])", "v": "your answers", "p": "`AIMessage`s, in order"},
+    {"k": "invoke() #1", "v": "answer 1", "p": "whatever you ask"},
+    {"k": "invoke() #2", "v": "answer 2", "p": "the next one"},
+    {"k": "invoke() #3", "v": "StopIteration", "p": "the list is empty"}
+   ]
+  },
+  "code": "from langchain_core.language_models.fake_chat_models import (\n    GenericFakeChatModel)\n\nmodel = GenericFakeChatModel(messages=iter([\n    AIMessage(\"Hello! I am a fake model.\"),\n    AIMessage(\"I answer in order, whatever you ask.\"),\n]))\n\nprint(model.invoke(\"Who are you?\").text)\nprint(model.invoke(\"What is 2 + 2?\").text)\ntry:\n    model.invoke(\"One more?\")\nexcept StopIteration:\n    print(\"No answers left.\")",
+  "codeLabel": "p045_fake_model.py",
+  "output": "> python p045_fake_model.py\nHello! I am a fake model.\nI answer in order, whatever you ask.\nNo answers left.",
+  "callout": {"type": "idea", "title": "Coming back in section 14", "text": "Tests use fake models so they are fast, free and give the same result on every run."},
+  "takeaways": [
+   "A fake model needs no key.",
+   "It ignores the question.",
+   "Answers come out in order.",
+   "Empty list = `StopIteration`."
+  ],
+  "tryit": "use `itertools.cycle([...])` instead of `iter()` so it never runs out."
+ },
+ {
+  "n": 46,
+  "title": "A configurable model chosen at run time",
+  "hook": "With `configurable_fields`, the model name becomes a **setting you pass on each call**. One object, and the caller picks the model.",
+  "kind": "concept",
+  "visual": {
+   "title": "Pick the model per call",
+   "type": "steps",
+   "items": [
+    {"h": "Create once", "p": "`configurable_fields=(\"model\",)`"},
+    {"h": "Call without config", "p": "uses the default model"},
+    {"h": "Call with config", "p": "`{\"configurable\": {\"model\": ...}}`"},
+    {"h": "Same object", "p": "no new model to build"}
+   ]
+  },
+  "code": "model = init_chat_model(\"anthropic:claude-sonnet-5-5\",\n                        configurable_fields=(\"model\",))\n\nquestion = \"Name one planet. One word.\"\nprint(\"default ->\", model.invoke(question).text)\n\nfor name in [\"claude-sonnet-5-5\", \"claude-haiku-5-5\"]:\n    config = {\"configurable\": {\"model\": name}}\n    print(name, \"->\", model.invoke(question, config=config).text)",
+  "codeLabel": "p046_configurable_model.py (import left out)",
+  "output": "> python p046_configurable_model.py\ndefault -> Jupiter\nclaude-sonnet-5-5 -> Mars\nclaude-haiku-5-5 -> Mars",
+  "callout": {"type": "tip", "title": "Where it helps", "text": "Let a user choose \"fast\" or \"smart\" in your app, or let a test switch to a cheap model, without changing any code."},
+  "takeaways": [
+   "`configurable_fields` opens settings.",
+   "Pass them under `\"configurable\"`.",
+   "No config = the default model.",
+   "One object serves every choice."
+  ],
+  "tryit": "also make `\"max_tokens\"` configurable and change it per call."
+ },
+ {
+  "n": 47,
+  "title": "InMemoryRateLimiter and caching",
+  "hook": "A **rate limiter** spaces your calls so you stay under the provider's limits. A **cache** answers a repeated question from memory: instant and free.",
+  "kind": "concept",
+  "visual": {
+   "title": "Two helpers",
+   "type": "cards",
+   "items": [
+    {"icon": "⏱", "tag": "rate_limiter", "h": "InMemoryRateLimiter", "p": "`requests_per_second=0.5`: one call every 2 s"},
+    {"icon": "⚡", "tag": "set_llm_cache", "h": "InMemoryCache", "p": "same input again = answer from memory, 0 tokens"}
+   ]
+  },
+  "code": "limiter = InMemoryRateLimiter(requests_per_second=0.5)\nmodel = init_chat_model(\"anthropic:claude-haiku-5-5\",\n                        rate_limiter=limiter)\nstart = time.perf_counter()\nfor n in range(1, 4):\n    model.invoke(f\"Fun fact number {n} about octopuses.\")\n    t = time.perf_counter() - start\n    print(f\"call {n} done at {t:.1f} s\")\n\nset_llm_cache(InMemoryCache())\nfast = init_chat_model(\"anthropic:claude-haiku-5-5\")\nfor attempt in (\"first\", \"second\"):\n    start = time.perf_counter()\n    fast.invoke(\"What is the capital of Australia?\")\n    t = time.perf_counter() - start\n    print(f\"{attempt} call: {t:.2f} s\")",
+  "codeLabel": "p047_rate_limit_cache.py (shortened)",
+  "output": "> python p047_rate_limit_cache.py\ncall 1 done at 2.8 s\ncall 2 done at 4.9 s\ncall 3 done at 7.0 s\nfirst call: 1.05 s\nsecond call: 0.00 s",
+  "callout": {"type": "warn", "title": "Only exact repeats", "text": "The cache matches the exact same messages and settings. \"Capital of Australia?\" is a different question."},
+  "takeaways": [
+   "A rate limiter spaces calls out.",
+   "Pass it as `rate_limiter=`.",
+   "`set_llm_cache()` turns caching on.",
+   "Cached answers cost nothing."
+  ],
+  "tryit": "change one letter in the second question and time it again."
+ },
+ {
+  "n": 48,
+  "title": "Sending an image with content blocks",
+  "hook": "A message can hold **several content blocks**: text **and** images. Put the picture in a block, from a file in base64 or from a URL, and ask about it.",
+  "kind": "concept",
+  "visual": {
+   "title": "Text and image blocks",
+   "type": "cards",
+   "items": [
+    {"icon": "T", "tag": "text", "h": "The question", "p": "`{\"type\": \"text\", \"text\": ...}`"},
+    {"icon": "▣", "tag": "image", "h": "From a file", "p": "`\"base64\": ...`, `\"mime_type\": \"image/png\"`"},
+    {"icon": "⇗", "tag": "image", "h": "From the web", "p": "`{\"type\": \"image\", \"url\": \"https://...\"}`"}
+   ]
+  },
+  "code": "image_file = Path(__file__).with_name(\"shop_sign.png\")\ndata = base64.b64encode(image_file.read_bytes()).decode()\n\nmessage = HumanMessage(content=[\n    {\"type\": \"text\", \"text\": \"What does this sign say? \"\n        \"At what time does the shop close on Saturday?\"},\n    {\"type\": \"image\", \"base64\": data,\n     \"mime_type\": \"image/png\"},\n    # from the web: {\"type\": \"image\", \"url\": \"https://...\"}\n])\n\nmodel = init_chat_model(\"anthropic:claude-haiku-5-5\")\nprint(model.invoke([message]).text)",
+  "codeLabel": "p048_image_input.py (imports left out)",
+  "output": "> python p048_image_input.py\nThe sign reads **\"LUMEN BOOKS\"** with the\nsubtitle \"New & second-hand books · Café.\"\n\nOn Saturday, the shop closes at **14:00**\n(2:00 PM). It's open 10:00 – 14:00 that day.",
+  "callout": {"type": "tip", "title": "Images cost tokens", "text": "A picture counts as input tokens, roughly by its size. Resize big photos before you send them."},
+  "takeaways": [
+   "`content` can be a list of blocks.",
+   "Text and image blocks mix freely.",
+   "Files go in as base64.",
+   "Web images go in as a URL."
+  ],
+  "tryit": "ask a second question about the sign, sending the image again."
+ }
+]

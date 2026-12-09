@@ -1,0 +1,53 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><title>Lecture 48 Infographic</title>
+<link rel="stylesheet" href="infographic.css">
+<script>addEventListener('load',()=>{document.body.dataset.h=Math.ceil(document.querySelector('.page').getBoundingClientRect().height)})</script>
+</head><body><div class="page">
+<header class="hero">
+  <img class="logo" src="brand/logo-dark.svg" alt="LangChain">
+  <div class="kicker">LangChain Masterclass · Section 6 · Lecture 48</div>
+  <h1>Tool errors and async tools</h1>
+  <div class="hook">Don&#x27;t crash: send the <b>error back</b> and the model <b>fixes its call</b>. Async tools run <b>parallel tool calls</b> at the same time.</div>
+  <div class="badges"><span class="badge">Prompt #94 · Errors to the model</span><span class="badge">Prompt #95 · Async tools</span><span class="badge">API key needed</span></div>
+</header>
+<section><div class="label"><div class="num">1</div><h2>The model fixes its own mistake</h2><span class="ptag">PROMPT #94</span></div><div class="grid2" style="grid-template-columns: 1.4fr 1fr;"><div><pre class="code">STOCK = {<span class="st">&quot;mug-blue&quot;</span>: 14, <span class="st">&quot;mug-white&quot;</span>: 0, <span class="st">&quot;tshirt-m&quot;</span>: 31}
+
+<span class="fn">@tool</span>
+<span class="kw">def</span> get_stock(product_id: <span class="ty">str</span>) -&gt; <span class="ty">int</span>:
+    <span class="st">&quot;&quot;&quot;Get the number of units in stock for one product id.&quot;&quot;&quot;</span>
+    <span class="kw">if</span> product_id <span class="kw">not</span> <span class="kw">in</span> STOCK:
+        <span class="cm"># Written for the model: what is wrong, how to fix it</span>
+        <span class="kw">raise</span> <span class="ty">ToolException</span>(<span class="st">f&quot;Unknown product id {product_id!r}. &quot;</span>
+                            <span class="st">f&quot;Valid ids: {&#x27;, &#x27;.join(STOCK)}&quot;</span>)
+    <span class="kw">return</span> STOCK[product_id]
+
+get_stock.handle_tool_error = <span class="kw">True</span>   <span class="cm"># send it, don&#x27;t crash</span></pre></div><pre class="out"><span class="p">&gt;</span> output
+<span class="err">{&#x27;product_id&#x27;: &#x27;blue mug&#x27;} -&gt; error</span>
+<span class="err">  Unknown product id &#x27;blue mug&#x27;.</span>
+<span class="err">  Valid ids: mug-blue, mug-white,</span>
+<span class="err">  tshirt-m</span>
+<span class="ok">{&#x27;product_id&#x27;: &#x27;mug-blue&#x27;} -&gt; success</span>
+<span class="ok">  14</span>
+answer: We have 14 blue mugs
+in stock.</pre></div><div class="callout warn"><div class="ct">The model reads your errors</div>Say what went wrong and how to fix it. Never put <b>secrets</b>, stack traces or internal paths in them.</div></section>
+<section><div class="label"><div class="num">2</div><h2>Three calls at the same time</h2><span class="ptag">PROMPT #95</span></div><div class="grid2" style="grid-template-columns: 1.4fr 1fr;"><div><pre class="code"><span class="fn">@tool</span>
+<span class="kw">async</span> <span class="kw">def</span> delivery_days(city: <span class="ty">str</span>) -&gt; <span class="ty">str</span>:
+    <span class="st">&quot;&quot;&quot;Get the delivery time in days to one city.&quot;&quot;&quot;</span>
+    <span class="kw">await</span> asyncio.sleep(1)       <span class="cm"># a slow API call</span>
+    <span class="kw">return</span> <span class="st">f&quot;{city}: {len(city) % 4 + 2} days&quot;</span>
+
+ai_message = <span class="kw">await</span> model_with_tools.ainvoke(
+    <span class="st">&quot;Check the delivery time to Lisbon, Oslo and Athens.&quot;</span>)
+
+results = <span class="kw">await</span> asyncio.gather(
+    *(delivery_days.ainvoke(call)
+      <span class="kw">for</span> call <span class="kw">in</span> ai_message.tool_calls))</pre></div><pre class="out"><span class="p">&gt;</span> output
+tool calls in one message: 3
+[&#x27;Lisbon: 4 days&#x27;, &#x27;Oslo: 2 days&#x27;,
+ &#x27;Athens: 4 days&#x27;]
+<span class="ok">took 1.0 s, not 3 s</span></pre></div></section>
+<section><div class="takeaways"><h3>Key takeaways</h3><div class="tk"><code class="i">ToolException</code> + <code class="i">handle_tool_error = True</code>.</div><div class="tk">The error becomes a ToolMessage with status error.</div><div class="tk">Good errors let the model fix its own call.</div><div class="tk">Async tools + <code class="i">gather</code> run parallel calls at once.</div></div></section>
+<div class="run"><h3>Run it<small>Set ANTHROPIC_API_KEY first</small></h3><ol><li><b>Prompt #94</b><code>python course_code\s06_tools\<br>p094_tool_errors.py</code></li><li><b>Prompt #95</b><code>python course_code\s06_tools\<br>p095_async_tools.py</code></li></ol></div>
+<div class="foot"><span>Try it: change the error to just <b>&quot;Error.&quot;</b>. Can the model still fix its call?</span><span>LangChain Masterclass · The 250-Prompt Method</span></div>
+<div class="legal">LangChain and the LangChain logo are trademarks of LangChain, Inc. This course is independent and not endorsed by LangChain, Inc.</div>
+</div></body></html>

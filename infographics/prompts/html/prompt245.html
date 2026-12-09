@@ -1,0 +1,60 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><title>Prompt 245 Infographic</title>
+<link rel="stylesheet" href="../prompt.css">
+<script>
+// Scale the body so it fills the 16:9 canvas without overflowing (widening it as it shrinks).
+addEventListener('load', () => {
+  const main = document.querySelector('.main'), fit = document.querySelector('.fit');
+  const W = 1488, avail = main.clientHeight - 24;
+  let s = 1;
+  for (let i = 0; i < 8; i++) {
+    fit.style.width = (W / s) + 'px';
+    const next = Math.max(0.55, Math.min(1.18, avail / fit.offsetHeight));
+    if (Math.abs(next - s) < 0.003) break;
+    s = next;
+  }
+  fit.style.width = (W / s) + 'px';
+  while (fit.offsetHeight * s > avail && s > 0.55) { s -= 0.01; fit.style.width = (W / s) + 'px'; }
+  fit.style.transform = `scale(${s})`;
+  document.body.dataset.s = s.toFixed(3);
+  document.body.dataset.over = fit.offsetHeight * s > avail + 2 ? '1' : '0';
+});
+</script>
+</head><body><div class="page">
+<header class="hero">
+  <div>
+    <div class="kicker">LangChain Masterclass · Section 15 · <b>Prompt 245</b></div>
+    <h1>Capstone: RAG and tools</h1>
+    <div class="hook"><b>Capstone, step 2.</b> Index the shop&#x27;s pages at startup and build four tools. The <b>refund limit</b> is enforced in <b>code</b>, not in the prompt.</div>
+    <div class="badges"><span class="badge kind">Project</span><span class="badge">Section 15 · Production and Capstone Project</span><span class="badge">Lecture 119</span><span class="badge free">No API key needed</span></div>
+  </div>
+  <div class="ask"><div class="k"><span class="who">💬</span>Prompt #245 · send this to Claude</div>
+    <p>Capstone, step 2: index the shop&#x27;s customer pages in a vector store at startup, and build four tools: search_docs that returns its sources as an artifact, check_stock, order_status, and refund_order that refuses refunds above the limit in code.</p></div>
+</header>
+<div class="main"><div class="fit"><div class="cols two"><div class="col"><div class="blk"><div class="label"><div class="num">1</div><h2>Four tools</h2></div><div class="grid4"><div class="card"><div class="icon">1</div><div class="tag">RAG</div><h3>search_docs</h3><p>text + sources as an artifact</p></div><div class="card"><div class="icon">2</div><div class="tag">lookup</div><h3>check_stock</h3><p>title → stock and price</p></div><div class="card"><div class="icon">3</div><div class="tag">lookup</div><h3>order_status</h3><p>book, price, status</p></div><div class="card"><div class="icon">4</div><div class="tag">action</div><h3>refund_order</h3><p>refuses above 50 EUR, in code</p></div></div></div><div class="takeaways"><h3>Key takeaways</h3><div class="tk">Index once, at startup.</div><div class="tk">The artifact carries the sources.</div><div class="tk">Lookups are plain functions.</div><div class="tk">Hard limits live in code.</div></div></div><div class="col"><div class="blk"><div class="label"><div class="num">2</div><h2>p245_rag_tools.py (shortened)</h2></div><div class="col" style="gap:12px"><pre class="code"><span class="kw">def</span> build_tools(settings: <span class="ty">Settings</span>, store) -&gt; <span class="ty">list</span>:
+    <span class="fn">@tool</span>(response_format=<span class="st">&quot;content_and_artifact&quot;</span>)
+    <span class="kw">def</span> search_docs(query: <span class="ty">str</span>):
+        <span class="st">&quot;&quot;&quot;Search Lumen Books&#x27; pages: returns, shipping, ...&quot;&quot;&quot;</span>
+        docs = store.similarity_search(query, k=3)
+        text = <span class="st">&quot;\n\n&quot;</span>.join(<span class="st">f&quot;[{d.metadata[&#x27;source&#x27;]}] &quot;</span>
+                           <span class="st">f&quot;{d.page_content}&quot;</span> <span class="kw">for</span> d <span class="kw">in</span> docs)
+        <span class="kw">return</span> text, [d.metadata[<span class="st">&quot;source&quot;</span>] <span class="kw">for</span> d <span class="kw">in</span> docs]
+    <span class="cm"># check_stock, order_status: plain lookups</span>
+    <span class="fn">@tool</span>
+    <span class="kw">def</span> refund_order(order_id: <span class="ty">str</span>, reason: <span class="ty">str</span>) -&gt; <span class="ty">str</span>:
+        <span class="st">&quot;&quot;&quot;Refund an order in full. Staff must approve it ...&quot;&quot;&quot;</span>
+        order = ORDERS.get(order_id.strip(<span class="st">&quot;# &quot;</span>))
+        <span class="kw">if</span> order[1] &gt; settings.max_refund_eur:  <span class="cm"># a rule, in code</span>
+            <span class="kw">return</span> <span class="st">f&quot;Not refunded: {order[1]:.2f} EUR is above ...&quot;</span>
+        <span class="kw">return</span> (<span class="st">f&quot;Refunded {order[1]:.2f} EUR for {order[0]} &quot;</span>
+                <span class="st">f&quot;({reason}).&quot;</span>)</pre><pre class="out"><span class="p">&gt;</span> python p245_rag_tools.py
+[returns.txt] Returns and refunds at Lumen Books
+Order 1050: Atlas of Rare Birds, 65.00 EUR,
+delivered on 1 December
+Not refunded: 65.00 EUR is above the 50 EUR
+limit. The shop manager will contact the
+customer.</pre></div></div><div class="callout warn"><div class="ct">Rules belong in code</div>A prompt can be talked around. <code class="i">if order[1] &gt; settings.max_refund_eur</code> can&#x27;t: the 65 EUR refund is refused whatever the model says.</div></div></div></div></div>
+<div class="foot"><span class="try"><b>Try it:</b> refund order 1043 (14.00 EUR) and read the result.</span>
+  <span class="brand"><img class="flogo" src="../../brand/logo-light.svg" alt="LangChain">The 250-Prompt Method</span></div>
+<div class="legal">LangChain and the LangChain logo are trademarks of LangChain, Inc. This course is independent and not endorsed by LangChain, Inc.</div>
+</div></body></html>

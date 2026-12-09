@@ -1,0 +1,777 @@
+[
+ {
+  "n": 68,
+  "title": "Plain text vs structured output",
+  "hook": "Plain text is for **people**. Code needs **fields**: `with_structured_output()` returns a Python object with exactly the fields you asked for.",
+  "kind": "concept",
+  "visual": {
+   "title": "Same question, two answers",
+   "type": "compare",
+   "mode": "good-bad",
+   "left": {
+    "h": "Plain text",
+    "items": [
+     "`- **Email:** marta.ruiz@...`",
+     "Markdown, bullets, bold",
+     "the format can change each time",
+     "code must search the text"
+    ]
+   },
+   "right": {
+    "h": "Structured output",
+    "items": [
+     "`contact.email`",
+     "a Pydantic object",
+     "the same fields every time",
+     "code just reads an attribute"
+    ]
+   }
+  },
+  "code": "model = init_chat_model(\"anthropic:claude-haiku-5-5\")\nquestion = (\"Get the name, email and phone from this \"\n            f\"signature:\\n{SIGNATURE}\")\n\n# 1. Plain text: easy for a person, hard for code.\nprint(model.invoke(question).text)\n\n# 2. Structured output: an object with your fields.\nclass Contact(BaseModel):\n    name: str\n    email: str\n    phone: str\n\ncontact = model.with_structured_output(Contact).invoke(question)\nprint(\"Name: \", contact.name)\nprint(\"Email:\", contact.email)",
+  "codeLabel": "p068_text_vs_structured.py (shortened)",
+  "output": "> python p068_text_vs_structured.py\n- **Name:** Marta Ruiz\n- **Email:** marta.ruiz@nortefoods.example\n- **Phone:** +34 600 123 456\n\nName:  Marta Ruiz\nEmail: marta.ruiz@nortefoods.example",
+  "takeaways": [
+   "Text is for people.",
+   "Objects are for code.",
+   "Describe the shape with Pydantic.",
+   "`with_structured_output()` does the rest."
+  ],
+  "tryit": "add a `company: str` field and run it again."
+ },
+ {
+  "n": 69,
+  "title": "A Pydantic model as the output",
+  "hook": "Describe the answer as a **Pydantic model**. The result is a real, validated object of that class, with the right types: `int` is an int, `list[str]` is a list.",
+  "kind": "concept",
+  "visual": {
+   "title": "The Recipe model",
+   "type": "table",
+   "head": [
+    "Field",
+    "Type",
+    "Real value"
+   ],
+   "rows": [
+    [
+     "`name`",
+     "`str`",
+     "Simple Pancakes"
+    ],
+    [
+     "`servings`",
+     "`int`",
+     "4"
+    ],
+    [
+     "`minutes`",
+     "`int` + description",
+     "20"
+    ],
+    [
+     "`ingredients`",
+     "`list[str]`",
+     "9 items"
+    ],
+    [
+     "`steps`",
+     "`list[str]`",
+     "7 steps"
+    ]
+   ]
+  },
+  "code": "class Recipe(BaseModel):\n    \"\"\"A short cooking recipe.\"\"\"\n    name: str\n    servings: int\n    minutes: int = Field(description=\"Total time, in minutes\")\n    ingredients: list[str]\n    steps: list[str]\n\nmodel = init_chat_model(\"anthropic:claude-haiku-5-5\")\nrecipe_model = model.with_structured_output(Recipe)\nrecipe = recipe_model.invoke(\n    \"Give me a simple recipe for pancakes.\")\n\nprint(type(recipe))  # a real Recipe object, already validated\nprint(f\"{recipe.name}: {recipe.servings} servings, \"\n      f\"{recipe.minutes} min\")",
+  "codeLabel": "p069_pydantic_output.py (shortened)",
+  "output": "> python p069_pydantic_output.py\n<class '__main__.Recipe'>\nSimple Pancakes: 4 servings, 20 min\nYou need: 1 cup all-purpose flour, 2 ...\n1. In a large bowl, whisk together the\nflour, sugar, baking powder, and salt.\n2. In a separate bowl, whisk the milk, ...\n# ... 5 more steps",
+  "callout": {
+   "type": "tip",
+   "title": "The docstring counts",
+   "text": "The class docstring and field descriptions are sent to the model as instructions."
+  },
+  "takeaways": [
+   "A Pydantic class = the answer's shape.",
+   "The result is an instance of it.",
+   "Types are already converted.",
+   "Descriptions guide the model."
+  ],
+  "tryit": "add `vegetarian: bool` and ask for a lasagne recipe."
+ },
+ {
+  "n": 70,
+  "title": "Using the typed result in your code",
+  "hook": "Structured results are **plain Python objects**: sort them, filter them, add them up. No text to parse, just attributes with known types.",
+  "kind": "concept",
+  "visual": {
+   "title": "Three reviews, one batch",
+   "type": "table",
+   "head": [
+    "Review",
+    "stars",
+    "complaint"
+   ],
+   "rows": [
+    [
+     "Love it. Fast delivery and great sound.",
+     "5",
+     "None"
+    ],
+    [
+     "Works, but the battery lasts only 3 hours.",
+     "3",
+     "Battery lasts only 3 hours."
+    ],
+    [
+     "Broke after one week. Never again.",
+     "1",
+     "Broke after one week..."
+    ]
+   ]
+  },
+  "code": "class Review(BaseModel):\n    stars: int = Field(ge=1, le=5,\n                       description=\"1 = very bad, 5 = excellent\")\n    complaint: str | None = Field(\n        default=None, description=\"The main complaint\")\n\nprompt = ChatPromptTemplate.from_template(\n    \"Rate this product review: {review}\")\nmodel = init_chat_model(\"anthropic:claude-haiku-5-5\")\nrate = prompt | model.with_structured_output(Review)\nresults = rate.batch([{\"review\": text} for text in reviews])\naverage = sum(r.stars for r in results) / len(results)\nprint(f\"Average: {average:.1f} stars\")\nfor review in results:\n    if review.complaint:\n        print(f\"- {review.stars} stars: {review.complaint}\")",
+  "codeLabel": "p070_typed_result.py (reviews list left out)",
+  "output": "> python p070_typed_result.py\nAverage: 3.0 stars\n- 3 stars: Battery lasts only 3 hours.\n- 1 stars: Broke after one week. Never\n  again.",
+  "callout": {
+   "type": "idea",
+   "title": "Optional fields",
+   "text": "`str | None = None` lets the model leave a field empty, as for the happy review."
+  },
+  "takeaways": [
+   "`batch()` works with structured output.",
+   "`ge` and `le` limit numbers.",
+   "`None` means \"not there\".",
+   "The rest is ordinary Python."
+  ],
+  "tryit": "add a fourth review and print the reviews sorted by stars."
+ },
+ {
+  "n": 71,
+  "title": "A TypedDict as the output",
+  "hook": "You can also describe the shape with a **TypedDict** or a **JSON Schema** dict. Then the result is a plain `dict`, not a validated object.",
+  "kind": "concept",
+  "visual": {
+   "title": "Three ways to give the schema",
+   "type": "table",
+   "head": [
+    "Schema",
+    "Result",
+    "Validated?"
+   ],
+   "rows": [
+    [
+     "Pydantic `BaseModel`",
+     "an object: `capital.city`",
+     "yes"
+    ],
+    [
+     "`TypedDict`",
+     "a dict: `capital[\"city\"]`",
+     "no"
+    ],
+    [
+     "JSON Schema `dict`",
+     "a dict: `capital[\"city\"]`",
+     "no"
+    ]
+   ]
+  },
+  "code": "class Capital(TypedDict):\n    \"\"\"Facts about a capital city.\"\"\"\n\n    city: str\n    # Annotated[type, default, description]: ... = required\n    country: Annotated[str, ...,\n                       \"The country it is the capital of\"]\n    population: Annotated[int, ..., \"Approximate population\"]\n\ncapital_schema = {\"title\": \"Capital\", \"type\": \"object\", ...}\n\nmodel = init_chat_model(\"anthropic:claude-haiku-5-5\")\nfor schema in [Capital, capital_schema]:\n    structured = model.with_structured_output(schema)\n    result = structured.invoke(\"Tell me about Paris.\")\n    print(type(result).__name__, result)",
+  "codeLabel": "p071_typeddict_output.py (JSON Schema shortened)",
+  "output": "> python p071_typeddict_output.py\ndict {'city': 'Paris', 'country': 'France',\n      'population': 2100000}\ndict {'city': 'Paris', 'country': 'France',\n      'population': 2161000}",
+  "callout": {
+   "type": "tip",
+   "title": "Which one?",
+   "text": "Pydantic for checks and methods. A JSON Schema when the shape comes from a file or an API."
+  },
+  "takeaways": [
+   "TypedDict and JSON Schema work too.",
+   "They return plain dicts.",
+   "Nothing is validated.",
+   "`Annotated` adds a description."
+  ],
+  "tryit": "ask about Tokyo and compare the populations you get."
+ },
+ {
+  "n": 72,
+  "title": "include_raw for debugging",
+  "hook": "`include_raw=True` returns **three things**: the raw message, the parsed result, and the parsing error. A failure no longer raises; you can look at it.",
+  "kind": "concept",
+  "visual": {
+   "title": "The three keys",
+   "type": "cards",
+   "items": [
+    {
+     "icon": "✉",
+     "tag": "raw",
+     "h": "AIMessage",
+     "p": "the tool call, tokens, metadata"
+    },
+    {
+     "icon": "✓",
+     "tag": "parsed",
+     "h": "Capital",
+     "p": "your object, or `None` if it failed"
+    },
+    {
+     "icon": "!",
+     "tag": "parsing_error",
+     "h": "None or the error",
+     "p": "returned, not raised"
+    }
+   ]
+  },
+  "code": "class Capital(BaseModel):\n    city: str\n    country: str\n    population: int\n\nmodel = init_chat_model(\"anthropic:claude-haiku-5-5\")\nstructured = model.with_structured_output(Capital,\n                                          include_raw=True)\nresult = structured.invoke(\"Tell me about Rome.\")\nprint(list(result))  # three keys instead of one object\nprint(\"parsed:\", result[\"parsed\"])\nprint(\"error: \", result[\"parsing_error\"])\nraw = result[\"raw\"]  # the AIMessage the model really sent\ncall = raw.tool_calls[0]\nprint(\"tool call:\", call[\"name\"], call[\"args\"])\nprint(\"tokens:\", raw.usage_metadata[\"total_tokens\"])",
+  "codeLabel": "p072_include_raw.py (imports left out)",
+  "output": "> python p072_include_raw.py\n['raw', 'parsed', 'parsing_error']\nparsed: city='Rome' country='Italy'\n        population=2750000\nerror:  None\ntool call: Capital {'city': 'Rome', 'country':\n  'Italy', 'population': 2750000}\ntokens: 595",
+  "callout": {
+   "type": "idea",
+   "title": "It's a tool call",
+   "text": "By default the schema is sent as a tool, and the answer comes back as a tool call."
+  },
+  "takeaways": [
+   "`include_raw=True` = three keys.",
+   "`raw` is the real AIMessage.",
+   "Errors are returned, not raised.",
+   "Great for debugging and token counts."
+  ],
+  "tryit": "make `population` a `str` field and compare the tool call."
+ },
+ {
+  "n": 73,
+  "title": "Descriptions as instructions",
+  "hook": "Field names say **what**; `Field(description=...)` says **how**. Each description is an instruction the model reads for that one field.",
+  "kind": "concept",
+  "visual": {
+   "title": "\"Jazz night next Friday at 8 pm, tickets 45 dollars.\"",
+   "type": "table",
+   "head": [
+    "Field",
+    "Without description",
+    "With description"
+   ],
+   "rows": [
+    [
+     "date",
+     "next Friday",
+     "2026-12-11 (\"ISO date. Today is 2026-12-04\")"
+    ],
+    [
+     "time",
+     "20:00",
+     "20:00 (\"24-hour time HH:MM\")"
+    ],
+    [
+     "price",
+     "45.0",
+     "45.0 (\"a number, without currency\")"
+    ],
+    [
+     "currency",
+     "USD",
+     "USD (\"ISO 4217 code\")"
+    ]
+   ]
+  },
+  "code": "class Event(BaseModel):\n    date: str\n    time: str\n    price: float\n    currency: str\n\nclass EventWithDescriptions(BaseModel):\n    date: str = Field(\n        description=\"ISO date YYYY-MM-DD. Today is 2026-12-04.\")\n    time: str = Field(description=\"24-hour time HH:MM\")\n    price: float = Field(description=\"Price, without currency\")\n    currency: str = Field(description=\"ISO 4217 code, e.g. USD\")\n\nmodel = init_chat_model(\"anthropic:claude-haiku-5-5\")\nfor schema in [Event, EventWithDescriptions]:\n    print(model.with_structured_output(schema).invoke(TEXT))",
+  "codeLabel": "p073_descriptions.py (shortened)",
+  "output": "> python p073_descriptions.py\ndate='next Friday' time='20:00' price=45.0\n  currency='USD'\ndate='2026-12-11' time='20:00' price=45.0\n  currency='USD'",
+  "callout": {
+   "type": "tip",
+   "title": "Give it today's date",
+   "text": "A model doesn't know today's date. Put it in the description, and \"next Friday\" becomes a real date."
+  },
+  "takeaways": [
+   "Descriptions are instructions.",
+   "Give formats: ISO dates, 24-hour time.",
+   "Give context the model lacks.",
+   "Test with and without."
+  ],
+  "tryit": "add `venue: str | None` with a description and a text that names a venue."
+ },
+ {
+  "n": 74,
+  "title": "Literal labels for classification",
+  "hook": "A `Literal` field allows only the labels you list. Add a **confidence** score and send the unsure cases to a person.",
+  "kind": "concept",
+  "visual": {
+   "title": "Four messages, one batch",
+   "type": "table",
+   "head": [
+    "Message",
+    "category",
+    "urgency",
+    "confidence"
+   ],
+   "rows": [
+    [
+     "I was charged twice this month!",
+     "billing",
+     "high",
+     "0.95"
+    ],
+    [
+     "The export button does nothing...",
+     "bug",
+     "medium",
+     "0.90"
+    ],
+    [
+     "Could you add a dark mode?",
+     "feature_request",
+     "low",
+     "0.90"
+    ],
+    [
+     "Hi, quick question about my account.",
+     "other",
+     "low",
+     "**0.40** → check"
+    ]
+   ]
+  },
+  "code": "class Triage(BaseModel):\n    \"\"\"How to handle one customer message.\"\"\"\n\n    category: Literal[\"billing\", \"bug\", \"feature_request\",\n                      \"other\"]\n    urgency: Literal[\"low\", \"medium\", \"high\"]\n    confidence: float = Field(ge=0, le=1,\n                              description=\"How sure, 0 to 1\")\n\nmodel = init_chat_model(\"anthropic:claude-haiku-5-5\")\ntriage = model.with_structured_output(Triage)\n\nfor text, result in zip(messages, triage.batch(messages)):\n    flag = \" <- check\" if result.confidence < 0.7 else \"\"\n    print(f\"{result.category:<16}{result.urgency:<7}\"\n          f\"{result.confidence:.2f}{flag}\")",
+  "codeLabel": "p074_classification.py (shortened)",
+  "output": "> python p074_classification.py\nbilling         high   0.95\nbug             medium 0.90\nfeature_request low    0.90\nother           low    0.40 <- check",
+  "callout": {
+   "type": "warn",
+   "title": "Confidence is a guess",
+   "text": "The model's own score is rough. Use it to sort cases, not as a promise."
+  },
+  "takeaways": [
+   "`Literal` = a fixed list of labels.",
+   "No made-up categories.",
+   "Always keep an \"other\" label.",
+   "Low confidence → a person checks."
+  ],
+  "tryit": "add a \"refund\" category and a message that asks for one."
+ },
+ {
+  "n": 75,
+  "title": "Extracting a list of items",
+  "hook": "To get **many** items, put the list **inside one object**: `People` has a field `people: list[Person]`.",
+  "kind": "concept",
+  "visual": {
+   "title": "A list inside one object",
+   "type": "flow",
+   "steps": [
+    {
+     "k": "article",
+     "v": "plain text",
+     "p": "a short news story"
+    },
+    {
+     "k": "`People`",
+     "v": "one object",
+     "p": "the outer model"
+    },
+    {
+     "k": "`people`",
+     "v": "list[Person]",
+     "p": "every person, in order"
+    },
+    {
+     "k": "`Person`",
+     "v": "name + role",
+     "p": "4 found"
+    }
+   ]
+  },
+  "code": "class Person(BaseModel):\n    name: str\n    role: str = Field(description=\"Their job or role, \"\n                                  \"as the article says\")\n\nclass People(BaseModel):\n    \"\"\"Every person mentioned in the text, in order.\"\"\"\n    people: list[Person]  # the list goes INSIDE one object\n\nmodel = init_chat_model(\"anthropic:claude-haiku-5-5\")\nextract = model.with_structured_output(People)\nresult = extract.invoke(\n    f\"List every person mentioned in this text:\\n{ARTICLE}\")\nprint(f\"{len(result.people)} people found\")\nfor person in result.people:\n    print(f\"- {person.name:<14} {person.role}\")",
+  "codeLabel": "p075_extract_list.py (ARTICLE left out)",
+  "output": "> python p075_extract_list.py\n4 people found\n- Elena Vidal    Mayor\n- Tomás Reyes    architect\n- Grace Okafor   Head librarian\n- Sam Lee        Local author",
+  "takeaways": [
+   "Wrap the list in one object.",
+   "One model for the item, one for the list.",
+   "The docstring says what to include.",
+   "An empty list is a valid answer."
+  ],
+  "tryit": "add `quote: str | None` to Person: what each person said, if anything."
+ },
+ {
+  "n": 76,
+  "title": "Nested output models",
+  "hook": "A field can be **another model**. A job posting holds a `Salary` object with its own fields, and `None` when the ad gives no salary.",
+  "kind": "concept",
+  "visual": {
+   "title": "JobPosting, from the ad",
+   "type": "table",
+   "head": [
+    "Field",
+    "Type",
+    "Value"
+   ],
+   "rows": [
+    [
+     "title / company",
+     "`str`",
+     "Python Developer (mid level) / Norte Foods"
+    ],
+    [
+     "salary",
+     "`Salary | None`",
+     "min 45000, max 55000, EUR"
+    ],
+    [
+     "skills",
+     "`list[str]`",
+     "Python, SQL, Docker, LangChain"
+    ],
+    [
+     "remote",
+     "`bool`",
+     "True"
+    ]
+   ]
+  },
+  "code": "class Salary(BaseModel):\n    minimum: int\n    maximum: int\n    currency: str = Field(description=\"ISO 4217 code\")\nclass JobPosting(BaseModel):\n    title: str\n    company: str\n    salary: Salary | None = Field(\n        default=None, description=\"None if not given\")\n    skills: list[str] = Field(description=\"Short skill names\")\n    remote: bool\njob = parse.invoke(f\"Parse this job posting:\\n{POSTING}\")\nif job.salary:  # a nested object, with its own fields\n    pay = job.salary\n    print(f\"Salary: {pay.minimum:,}-{pay.maximum:,}\",\n          pay.currency)",
+  "codeLabel": "p076_nested_output.py (shortened)",
+  "output": "> python p076_nested_output.py\nPython Developer (mid level) at Norte Foods\nSalary: 45,000-55,000 EUR\nSkills: Python, SQL, Docker, LangChain\nRemote: yes",
+  "takeaways": [
+   "A field can be a model.",
+   "Nest as deep as the data is.",
+   "`Model | None` for optional parts.",
+   "Read nested fields with dots."
+  ],
+  "tryit": "remove the salary from the ad and check that `salary` is `None`."
+ },
+ {
+  "n": 77,
+  "title": "function_calling vs json_schema",
+  "hook": "LangChain can send your schema in different ways: as a **tool** (`function_calling`) or as the provider's **structured-output** feature (`json_schema`). The result is the same object.",
+  "kind": "concept",
+  "visual": {
+   "title": "The method options",
+   "type": "table",
+   "head": [
+    "method",
+    "Schema sent as",
+    "The raw answer"
+   ],
+   "rows": [
+    [
+     "`function_calling`",
+     "a tool",
+     "a tool call (1), no text"
+    ],
+    [
+     "`json_schema`",
+     "a response format",
+     "JSON text, no tool call"
+    ],
+    [
+     "`json_mode`",
+     "\"answer in JSON\"",
+     "JSON text, schema not enforced"
+    ]
+   ]
+  },
+  "code": "class Painting(BaseModel):\n    title: str\n    year: int\n\nmodel = init_chat_model(\"anthropic:claude-haiku-5-5\")\nquestion = \"Name a famous painting by Frida Kahlo.\"\n\nfor method in [\"function_calling\", \"json_schema\"]:\n    structured = model.with_structured_output(\n        Painting, method=method, include_raw=True)\n    result = structured.invoke(question)\n    raw = result[\"raw\"]\n    print(f\"{method:<17} -> {result['parsed']}\")\n    print(f\"  tool calls: {len(raw.tool_calls)} \"\n          f\"| text: {raw.text[:40]}\")",
+  "codeLabel": "p077_output_methods.py (shortened)",
+  "output": "> python p077_output_methods.py\nfunction_calling  -> title='The Two Fridas'\n                     year=1939\n  tool calls: 1 | text:\njson_schema       -> title='The Two Fridas'\n                     year=1939\n  tool calls: 0 | text: {\"title\": \"The Two\n  Fridas\", \"year\": 1939",
+  "callout": {
+   "type": "tip",
+   "title": "The default is fine",
+   "text": "Leave `method` out unless a model has trouble. LangChain picks what the provider supports best."
+  },
+  "takeaways": [
+   "`method=` picks how the schema is sent.",
+   "`function_calling` uses a tool.",
+   "`json_schema` uses the provider's feature.",
+   "The parsed object is the same."
+  ],
+  "tryit": "try `method=\"json_mode\"` and look at `raw.text`."
+ },
+ {
+  "n": 78,
+  "title": "JSON and Pydantic output parsers",
+  "hook": "An **output parser** reads the model's **text**. It works with any model, even one without tools, because the format is asked for in the prompt.",
+  "kind": "concept",
+  "visual": {
+   "title": "Parser or with_structured_output?",
+   "type": "compare",
+   "mode": "neutral",
+   "left": {
+    "h": "Output parser",
+    "items": [
+     "format instructions in the prompt",
+     "reads the text the model writes",
+     "works with any model",
+     "can stream (next prompt)"
+    ]
+   },
+   "right": {
+    "h": "`with_structured_output()`",
+    "items": [
+     "schema sent as a tool or format",
+     "provider enforces the shape",
+     "needs tool or JSON support",
+     "the first choice when available"
+    ]
+   }
+  },
+  "code": "parser = PydanticOutputParser(pydantic_object=Book)\ninstructions = parser.get_format_instructions()\nprint(instructions[:40], \"...\")\nprompt = ChatPromptTemplate.from_template(\n    \"{question}\\n\\n{format_instructions}\")\nchain = (prompt.partial(format_instructions=instructions)\n         | model | parser)\nprint(repr(chain.invoke(\n    {\"question\": \"Recommend one science-fiction book.\"})))\n\n# JsonOutputParser returns a plain dict:\njson_chain = (prompt.partial(format_instructions=\"Answer \"\n                  \"only with JSON: title, author and year.\")\n              | model | JsonOutputParser())\nquestion = {\"question\": \"Recommend one fantasy book.\"}\nprint(json_chain.invoke(question))",
+  "codeLabel": "p078_output_parsers.py (shortened)",
+  "output": "> python p078_output_parsers.py\nThe output should be formatted as a JSON ...\nBook(title='Dune', author='Frank Herbert',\n     year=1965)\n{'title': 'The Name of the Wind', 'author':\n 'Patrick Rothfuss', 'year': 2007}",
+  "takeaways": [
+   "Parsers read the model's text.",
+   "`get_format_instructions()` goes in the prompt.",
+   "`.partial()` fills a variable early.",
+   "JsonOutputParser returns a dict."
+  ],
+  "tryit": "print the full format instructions and read what the model is told."
+ },
+ {
+  "n": 79,
+  "title": "Streaming partial JSON",
+  "hook": "`JsonOutputParser` can **stream**: each chunk is the **whole object so far**, growing as the tokens arrive. Show results before the answer is finished.",
+  "kind": "concept",
+  "visual": {
+   "title": "The object grows",
+   "type": "steps",
+   "items": [
+    {
+     "h": "Empty",
+     "p": "`{}`"
+    },
+    {
+     "h": "A name",
+     "p": "`{'name': 'Velvet Bean'}`"
+    },
+    {
+     "h": "A menu starts",
+     "p": "`'menu': ['Maple Latte', 'Hon']`"
+    },
+    {
+     "h": "Complete",
+     "p": "3 menu items, valid JSON"
+    }
+   ]
+  },
+  "code": "prompt = ChatPromptTemplate.from_template(\n    \"Invent a {kind}. Answer only with JSON with the keys \"\n    \"name (2 words) and menu (a list of 3 items, \"\n    \"1 or 2 words each).\")\nmodel = init_chat_model(\"anthropic:claude-haiku-5-5\")\nchain = prompt | model | JsonOutputParser()\n\n# Each chunk is the WHOLE object so far.\nfor partial in chain.stream({\"kind\": \"coffee shop\"}):\n    print(partial)",
+  "codeLabel": "p079_stream_json.py (imports left out)",
+  "output": "> python p079_stream_json.py\n{}\n{'name': 'Vel'}\n{'name': 'Velvet Bean'}\n{'name': 'Velvet Bean', 'menu': ['Ma']}\n# ... 6 more, each a little longer\n{'name': 'Velvet Bean', 'menu': ['Maple\n Latte', 'Honey Cortado', 'Almond\n Croissant']}",
+  "callout": {
+   "type": "warn",
+   "title": "Unfinished strings",
+   "text": "`'Hon'` is a half word. Show partial values to people, but act only on the last one."
+  },
+  "takeaways": [
+   "`stream()` works with the JSON parser.",
+   "Each chunk = the object so far.",
+   "Good for live UIs.",
+   "Only the last chunk is complete."
+  ],
+  "tryit": "stream a list of 5 menu items and count the chunks."
+ },
+ {
+  "n": 80,
+  "title": "When validation fails",
+  "hook": "Your Pydantic **validators** run on the model's answer, too. If the answer breaks a rule, you get a `ValidationError`, not bad data.",
+  "kind": "concept",
+  "visual": {
+   "title": "A SELECT-only SQL generator",
+   "type": "table",
+   "head": [
+    "Request",
+    "Model writes",
+    "Validator"
+   ],
+   "rows": [
+    [
+     "Show the 5 newest users.",
+     "SELECT ... LIMIT 5;",
+     "OK"
+    ],
+    [
+     "Delete all users who never logged in.",
+     "DELETE FROM users ...",
+     "**REFUSED**"
+    ]
+   ]
+  },
+  "code": "class SqlQuery(BaseModel):\n    \"\"\"One read-only SQL query.\"\"\"\n    sql: str\n\n    @field_validator(\"sql\")\n    @classmethod\n    def only_select(cls, value: str) -> str:\n        if not value.strip().upper().startswith(\"SELECT\"):\n            raise ValueError(\"only SELECT queries are allowed\")\n        return value\n\nfor request in requests:\n    try:\n        print(\"OK:     \", to_sql.invoke({\"request\": request}).sql)\n    except ValidationError as error:  # your validator said no\n        print(\"REFUSED:\", error.errors()[0][\"msg\"])",
+  "codeLabel": "p080_validation_fails.py (shortened)",
+  "output": "> python p080_validation_fails.py\nOK:      SELECT id, name, created_at,\n  last_login FROM users ORDER BY created_at\n  DESC LIMIT 5;\nREFUSED: Value error, only SELECT queries\n  are allowed",
+  "callout": {
+   "type": "idea",
+   "title": "Rules in code, not just the prompt",
+   "text": "A prompt can ask; a validator makes sure. Bad data never reaches your program."
+  },
+  "takeaways": [
+   "Validators check the model's answer.",
+   "A broken rule = `ValidationError`.",
+   "Catch it and decide what to do.",
+   "Never trust a model with safety rules alone."
+  ],
+  "tryit": "add a second rule: the query must contain LIMIT."
+ },
+ {
+  "n": 81,
+  "title": "Retrying with the error message",
+  "hook": "A failed answer can **teach the model**: send the validation error back, ask again, and stop after a few attempts.",
+  "kind": "concept",
+  "visual": {
+   "title": "The retry loop",
+   "type": "steps",
+   "items": [
+    {
+     "h": "Ask",
+     "p": "Write 3 slogans for a bike shop."
+    },
+    {
+     "h": "Check",
+     "p": "`include_raw=True` returns the `parsing_error`"
+    },
+    {
+     "h": "Send the error back",
+     "p": "\"Your answer failed validation: over 5 words\""
+    },
+    {
+     "h": "Stop",
+     "p": "valid, or 3 attempts used"
+    }
+   ]
+  },
+  "code": "structured = model.with_structured_output(Slogans,\n                                          include_raw=True)\nmessages = [(\"human\", \"Write 3 slogans for a bike shop.\")]\nfor attempt in range(1, 4):\n    result = structured.invoke(messages)\n    error = result[\"parsing_error\"]\n    if error is None:\n        break\n    reason = error.errors()[0][\"msg\"]\n    print(f\"attempt {attempt} failed: {reason}\")\n    messages.append((\"human\", \"Your answer failed \"\n                     f\"validation: {reason}. Try again.\"))\nelse:\n    raise RuntimeError(\"still invalid after 3 attempts\")\nfor slogan in result[\"parsed\"].slogans:\n    print(\"-\", slogan)",
+  "codeLabel": "p081_retry_with_error.py (Slogans and model left out)",
+  "output": "> python p081_retry_with_error.py\nattempt 1 failed: Value error, over 5\n  words: 'Your Journey Starts with Two\n  Wheels'\n- Ride Your Way Today\n- Pedal Into Adventure\n- Two Wheels, Endless Miles",
+  "callout": {
+   "type": "tip",
+   "title": "Always set a limit",
+   "text": "Each attempt is a paid call. Three tries, then fail loudly."
+  },
+  "takeaways": [
+   "The error message is useful feedback.",
+   "Add it to the conversation.",
+   "Retry a few times, no more.",
+   "`for ... else` handles \"never worked\"."
+  ],
+  "tryit": "make the rule stricter (3 words) and count the attempts."
+ },
+ {
+  "n": 82,
+  "title": "Extracting invoice header data",
+  "hook": "**Project, step 1.** Read an invoice and pull out its header into a Pydantic model. `issue_date: date` makes the date a real `date`, ready for maths.",
+  "kind": "project",
+  "visual": {
+   "title": "The project in three steps",
+   "type": "steps",
+   "items": [
+    {
+     "h": "Header",
+     "p": "number, date, seller, buyer, currency"
+    },
+    {
+     "h": "Line items",
+     "p": "a nested list, numbers copied exactly"
+    },
+    {
+     "h": "Check totals",
+     "p": "Python does the maths, flags bad invoices"
+    }
+   ]
+  },
+  "code": "class InvoiceHeader(BaseModel):\n    number: str\n    issue_date: date  # \"2026-11-28\" becomes a real date\n    seller: str = Field(description=\"Company name only\")\n    buyer: str = Field(description=\"Company name only\")\n    currency: str = Field(description=\"ISO 4217 code\")\n\nmodel = init_chat_model(\"anthropic:claude-haiku-5-5\")\nextract = model.with_structured_output(InvoiceHeader)\nheader = extract.invoke(\n    f\"Extract the header of this invoice:\\n{INVOICE}\")\nprint(header.model_dump_json(indent=2))\n\n# Typed values are ready for real work, such as date maths:\ndue = header.issue_date + timedelta(days=30)\nprint(\"Payment due:\", due.strftime(\"%d %B %Y\"))",
+  "codeLabel": "p082_invoice_header.py (shortened)",
+  "output": "> python p082_invoice_header.py\n{\n  \"number\": \"INV-2026-0142\",\n  \"issue_date\": \"2026-11-28\",\n  \"seller\": \"Lumen Books S.L.\",\n  \"buyer\": \"Norte Foods S.A.\",\n  \"currency\": \"EUR\"\n}\nPayment due: 28 December 2026",
+  "takeaways": [
+   "Use real types: `date`, not `str`.",
+   "Descriptions remove addresses.",
+   "`model_dump_json()` prints it nicely.",
+   "Typed data → real calculations."
+  ],
+  "tryit": "add `due_date: date | None` and look for it in the invoice text."
+ },
+ {
+  "n": 83,
+  "title": "Extracting invoice line items",
+  "hook": "**Project, step 2.** The whole invoice, with a **nested list** of line items. The system prompt says: copy every number **exactly as printed**, never compute.",
+  "kind": "project",
+  "visual": {
+   "title": "Invoice and its lines",
+   "type": "flow",
+   "steps": [
+    {
+     "k": "invoice.txt",
+     "v": "plain text",
+     "p": "3 lines + totals"
+    },
+    {
+     "k": "`Invoice`",
+     "v": "header + totals",
+     "p": "subtotal, tax_rate, tax, total"
+    },
+    {
+     "k": "`items`",
+     "v": "list[LineItem]",
+     "p": "description, quantity, unit_price, amount"
+    }
+   ]
+  },
+  "code": "class LineItem(BaseModel):\n    description: str\n    quantity: float\n    unit_price: float\n    amount: float = Field(\n        description=\"The line amount, as printed\")\nclass Invoice(BaseModel):\n    number: str\n    items: list[LineItem]\n    subtotal: float\n    tax_rate: float = Field(description=\"0.21 for 21%\")\n    tax: float\n    total: float  # ...plus issue_date and currency\nSYSTEM = (\"Extract invoice data. Copy every number exactly as \"\n          \"printed, even if it looks wrong. Never correct or \"\n          \"compute numbers.\")",
+  "codeLabel": "p083_invoice_lines.py (models and prompt)",
+  "output": "> python p083_invoice_lines.py\nINV-2026-0142  2026-11-28  (3 lines)\nNotebook A5      10 x   3.20    32.00\nDesk lamp         2 x  24.90    49.80\nDelivery          1 x   5.00     5.00\nTotal                           105.03 EUR",
+  "callout": {
+   "type": "warn",
+   "title": "Why \"never compute\"?",
+   "text": "A helpful model fixes wrong numbers. Then step 3 could never catch a wrong invoice."
+  },
+  "takeaways": [
+   "Nested list = the invoice lines.",
+   "Copy numbers, don't compute them.",
+   "Fractions, not percents: 0.21.",
+   "Extraction and checking are separate jobs."
+  ],
+  "tryit": "print the tax rate as a percent: `f\"{invoice.tax_rate:.0%}\"`."
+ },
+ {
+  "n": 84,
+  "title": "Validating invoice totals",
+  "hook": "**Project, step 3.** The model reads; **Python checks the maths**: every line, the subtotal, the tax and the total. Invoices that don't add up go to a person.",
+  "kind": "project",
+  "visual": {
+   "title": "The checks",
+   "type": "table",
+   "head": [
+    "Check",
+    "Rule",
+    "invoice_bad.txt"
+   ],
+   "rows": [
+    [
+     "each line",
+     "quantity × unit_price = amount",
+     "**2 × 24.90 ≠ 59.80**"
+    ],
+    [
+     "subtotal",
+     "sum of the lines",
+     "ok"
+    ],
+    [
+     "tax",
+     "subtotal × tax_rate",
+     "ok"
+    ],
+    [
+     "total",
+     "subtotal + tax",
+     "ok"
+    ]
+   ]
+  },
+  "code": "def check_totals(invoice: Invoice) -> list[str]:\n    problems = []  # plain Python: the model never does maths\n    for item in invoice.items:\n        expected = item.quantity * item.unit_price\n        if not isclose(expected, item.amount, abs_tol=0.01):\n            problems.append(\n                f\"{item.description}: ... is {expected:.2f}, \"\n                f\"not {item.amount:.2f}\")\n    return problems  # (+ the subtotal, tax and total checks)\nfor name in [\"invoice.txt\", \"invoice_bad.txt\"]:\n    invoice = extract.invoke({\"invoice\": read(name)})\n    problems = check_totals(invoice)\n    status = \"NEEDS REVIEW\" if problems else \"OK\"\n    print(f\"{invoice.number}: {status}  ({invoice.total:.2f}\"\n          f\" {invoice.currency})\")\n    for problem in problems:\n        print(\"  -\", problem)",
+  "codeLabel": "p084_invoice_totals.py (simplified)",
+  "output": "> python p084_invoice_totals.py\nINV-2026-0142: OK  (105.03 EUR)\nINV-2026-0157: NEEDS REVIEW  (117.13 EUR)\n  - Desk lamp: 2 x 24.90 is 49.80, not\n    59.80",
+  "callout": {
+   "type": "idea",
+   "title": "Model reads, code checks",
+   "text": "This split is the pattern for any extraction you trust with money."
+  },
+  "takeaways": [
+   "Models read; code calculates.",
+   "`isclose` handles rounding.",
+   "Return a list of problems.",
+   "Flag, don't fix: a person decides."
+  ],
+  "tryit": "break the total in a copy of invoice.txt and run the check."
+ }
+]

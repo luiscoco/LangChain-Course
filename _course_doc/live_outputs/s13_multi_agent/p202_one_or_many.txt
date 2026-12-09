@@ -1,0 +1,4 @@
+> A bot that answers questions about opening hours and shipping.
+  0/4 yes -> one agent. A bot answering questions about opening hours and shipping is a single, narrow-scope task with a small set of data sources and no obvious need for many tools, separate rule domains, parallel workstreams, or restricted access tiers.
+> An assistant for orders, returns, the catalogue, author events and staff rotas.
+  4/4 yes -> several agents. The project spans five distinct domains (orders, returns, catalogue, author events, staff rotas), each with its own tools and rules, which would likely require well over ten tools, can be developed and run in parallel, and involves staff data that should be restricted from customer-facing functions.

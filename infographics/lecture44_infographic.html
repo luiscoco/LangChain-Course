@@ -1,0 +1,57 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><title>Lecture 44 Infographic</title>
+<link rel="stylesheet" href="infographic.css">
+<script>addEventListener('load',()=>{document.body.dataset.h=Math.ceil(document.querySelector('.page').getBoundingClientRect().height)})</script>
+</head><body><div class="page">
+<header class="hero">
+  <img class="logo" src="brand/logo-dark.svg" alt="LangChain">
+  <div class="kicker">LangChain Masterclass · Section 6 · Lecture 44</div>
+  <h1>Your first tool with @tool</h1>
+  <div class="hook"><code class="i">@tool</code> turns a Python function into a tool. The <b>name</b>, <b>docstring</b> and <b>type hints</b> become what the model reads.</div>
+  <div class="badges"><span class="badge">Prompt #86 · @tool</span><span class="badge">Prompt #87 · The tool schema</span><span class="badge">No API key needed</span></div>
+</header>
+<section><div class="label"><div class="num">1</div><h2>A function becomes a tool</h2><span class="ptag">PROMPT #86</span></div><div class="grid2" style="grid-template-columns: 1.3fr 1fr;"><div><pre class="code"><span class="kw">from</span> langchain.tools <span class="kw">import</span> tool
+
+<span class="fn">@tool</span>
+<span class="kw">def</span> word_count(text: <span class="ty">str</span>) -&gt; <span class="ty">int</span>:
+    <span class="st">&quot;&quot;&quot;Count the words in a text.&quot;&quot;&quot;</span>
+    <span class="kw">return</span> len(text.split())
+
+print(type(word_count).__name__)
+print(<span class="st">&quot;name:       &quot;</span>, word_count.name)
+print(<span class="st">&quot;description:&quot;</span>, word_count.description)
+
+<span class="cm"># A tool is a Runnable: test it yourself</span>
+print(<span class="st">&quot;result:     &quot;</span>, word_count.invoke(
+    {<span class="st">&quot;text&quot;</span>: <span class="st">&quot;Tools are just functions&quot;</span>}))</pre></div><pre class="out"><span class="p">&gt;</span> output
+StructuredTool
+name:        word_count
+description: Count the words in a text.
+<span class="ok">result:      4</span></pre></div></section>
+<section><div class="label"><div class="num">2</div><h2>What the model receives</h2><span class="ptag">PROMPT #87</span></div><div class="grid2" style="grid-template-columns: 1.3fr 1fr;"><div><pre class="code"><span class="fn">@tool</span>(parse_docstring=<span class="kw">True</span>)
+<span class="kw">def</span> shipping_cost(weight_kg: <span class="ty">float</span>,
+                  express: <span class="ty">bool</span> = <span class="kw">False</span>) -&gt; <span class="ty">float</span>:
+    <span class="st">&quot;&quot;&quot;Calculate the shipping cost of a parcel in euros.
+
+    Args:
+        weight_kg: The weight of the parcel in kilograms.
+        express: True for next-day delivery.
+    &quot;&quot;&quot;</span>
+    ...
+
+schema = shipping_cost.tool_call_schema.model_json_schema()</pre></div><pre class="out"><span class="p">&gt;</span> output
+&quot;weight_kg&quot;: {
+  &quot;description&quot;: &quot;The weight of
+    the parcel in kilograms.&quot;,
+  &quot;type&quot;: &quot;number&quot; },
+&quot;express&quot;: {
+  &quot;default&quot;: false,
+  &quot;description&quot;: &quot;True for
+    next-day delivery.&quot;,
+  &quot;type&quot;: &quot;boolean&quot; }
+<span class="ok">required: [&#x27;weight_kg&#x27;]</span></pre></div><table class="t mt"><tr><th>In your function</th><th>What the model receives</th></tr><tr><td>The function name</td><td>The tool name.</td></tr><tr><td>The docstring</td><td>The description: what it does, <b>when</b> to use it.</td></tr><tr><td><code class="i">weight_kg: float</code></td><td>A required <code class="i">number</code>.</td></tr><tr><td><code class="i">express: bool = False</code></td><td>An optional <code class="i">boolean</code> with a default.</td></tr><tr><td><code class="i">Args:</code> + <code class="i">parse_docstring=True</code></td><td>A description for <b>each parameter</b>.</td></tr></table></section>
+<section><div class="takeaways"><h3>Key takeaways</h3><div class="tk"><code class="i">@tool</code> turns a function into a tool.</div><div class="tk">Name, docstring and hints become the schema.</div><div class="tk">Test a tool with <code class="i">invoke</code> first: free and fast.</div><div class="tk">Return short, clear values: they become text.</div></div></section>
+<div class="run"><h3>Run it<small>No key needed: no model call</small></h3><ol><li><b>Prompt #86</b><code>python course_code\s06_tools\<br>p086_tool_decorator.py</code></li><li><b>Prompt #87</b><code>python course_code\s06_tools\<br>p087_tool_schema.py</code></li></ol></div>
+<div class="foot"><span>Try it: write a <code class="i">days_until(date)</code> tool and print its <b>schema</b>.</span><span>LangChain Masterclass · The 250-Prompt Method</span></div>
+<div class="legal">LangChain and the LangChain logo are trademarks of LangChain, Inc. This course is independent and not endorsed by LangChain, Inc.</div>
+</div></body></html>

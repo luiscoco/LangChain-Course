@@ -1,0 +1,7 @@
+system Give the opposite of the word. One word only.
+human  happy
+ai     sad
+human  tall
+ai     short
+human  fast
+answer slow

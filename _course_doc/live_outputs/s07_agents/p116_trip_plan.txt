@@ -1,0 +1,26 @@
+{
+  "city": "Tokyo",
+  "local_time": "2026-12-08 01:15 (Asia/Tokyo)",
+  "weather": "11.0 °C, light rain",
+  "budget": "600.00 EUR = 104,586 JPY",
+  "days": [
+    {
+      "day": 1,
+      "plan": "Morning: Visit Senso-ji Temple and wander Nakamise shopping street in Asakusa. Afternoon: Take a river cruise or walk along the Sumida River. Evening: Dinner in Asakusa with yakitori or ramen."
+    },
+    {
+      "day": 2,
+      "plan": "Morning: Explore Meiji Shrine and the quiet Yoyogi Park paths. Afternoon: Browse Harajuku and Omotesando boutiques and cafes. Evening: See the neon of Shibuya Crossing and Shibuya Sky if the rain clears."
+    },
+    {
+      "day": 3,
+      "plan": "Morning: Visit the Tsukiji Outer Market for breakfast and street snacks. Afternoon: Tour the Imperial Palace East Gardens. Evening: Explore Ginza's shops and grab a late dinner."
+    }
+  ],
+  "packing": [
+    "Compact umbrella or rain jacket",
+    "Warm layers for 11 °C weather",
+    "Comfortable waterproof walking shoes",
+    "Small crossbody bag for daytime travel"
+  ]
+}

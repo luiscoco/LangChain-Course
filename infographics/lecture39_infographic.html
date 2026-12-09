@@ -1,0 +1,55 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><title>Lecture 39 Infographic</title>
+<link rel="stylesheet" href="infographic.css">
+<script>addEventListener('load',()=>{document.body.dataset.h=Math.ceil(document.querySelector('.page').getBoundingClientRect().height)})</script>
+</head><body><div class="page">
+<header class="hero">
+  <img class="logo" src="brand/logo-dark.svg" alt="LangChain">
+  <div class="kicker">LangChain Masterclass · Section 5 · Lecture 39</div>
+  <h1>Lists and nested outputs</h1>
+  <div class="hook">Real data has <b>many items</b> and <b>levels</b>. Wrap a list in one object, put models inside models: the model fills the whole tree in <b>one call</b>.</div>
+  <div class="badges"><span class="badge">Prompt #75 · A list of items</span><span class="badge">Prompt #76 · Nested models</span><span class="badge">API key needed</span></div>
+</header>
+<section><div class="label"><div class="num">1</div><h2>Every person in an article</h2><span class="ptag">PROMPT #75</span></div><div class="grid2" style="grid-template-columns: 1.4fr 1fr;"><div><pre class="code"><span class="kw">class</span> <span class="ty">Person</span>(<span class="ty">BaseModel</span>):
+    name: <span class="ty">str</span>
+    role: <span class="ty">str</span> = <span class="ty">Field</span>(description=<span class="st">&quot;Their job or role&quot;</span>)
+
+<span class="kw">class</span> <span class="ty">People</span>(<span class="ty">BaseModel</span>):
+    <span class="st">&quot;&quot;&quot;Every person mentioned in the text.&quot;&quot;&quot;</span>
+
+    people: <span class="ty">list</span>[<span class="ty">Person</span>]   <span class="cm"># the list goes INSIDE one object</span>
+
+extract = model.with_structured_output(<span class="ty">People</span>)
+result = extract.invoke(
+    <span class="st">f&quot;List every person mentioned in this text:\n{ARTICLE}&quot;</span>)
+<span class="kw">for</span> person <span class="kw">in</span> result.people:
+    print(<span class="st">f&quot;- {person.name:&lt;14} {person.role}&quot;</span>)</pre></div><pre class="out"><span class="p">&gt;</span> output
+4 people found
+<span class="ok">- Elena Vidal    Mayor</span>
+<span class="ok">- Tomás Reyes    Architect</span>
+<span class="ok">- Grace Okafor   Head librarian</span>
+<span class="ok">- Sam Lee        Local author</span></pre></div></section>
+<section><div class="label"><div class="num">2</div><h2>A job posting with a nested salary</h2><span class="ptag">PROMPT #76</span></div><div class="grid2" style="grid-template-columns: 1.4fr 1fr;"><div><pre class="code"><span class="kw">class</span> <span class="ty">Salary</span>(<span class="ty">BaseModel</span>):
+    minimum: <span class="ty">int</span>
+    maximum: <span class="ty">int</span>
+    currency: <span class="ty">str</span> = <span class="ty">Field</span>(description=<span class="st">&quot;ISO 4217 code&quot;</span>)
+
+<span class="kw">class</span> <span class="ty">JobPosting</span>(<span class="ty">BaseModel</span>):
+    title: <span class="ty">str</span>
+    company: <span class="ty">str</span>
+    salary: <span class="ty">Salary</span> | <span class="kw">None</span> = <span class="ty">Field</span>(
+        default=<span class="kw">None</span>, description=<span class="st">&quot;None if not given&quot;</span>)
+    skills: <span class="ty">list</span>[<span class="ty">str</span>]
+    remote: <span class="ty">bool</span>
+
+job = model.with_structured_output(<span class="ty">JobPosting</span>).invoke(...)</pre></div><pre class="out"><span class="p">&gt;</span> output
+<span class="ok">Python Developer at Norte Foods</span>
+<span class="ok">Salary: 45,000-55,000 EUR</span>
+<span class="ok">Skills: Python, SQL, Docker,</span>
+<span class="ok">  LangChain</span>
+<span class="ok">Remote: yes</span></pre></div><div class="flow mt"><div class="fbox c-blue"><div class="k">JobPosting</div><div class="v">title, company</div><p>plain fields</p></div><div class="sep">→</div><div class="fbox c-purple"><div class="k">nested</div><div class="v">salary</div><p>a <b>Salary</b> model, or None</p></div><div class="sep">→</div><div class="fbox c-teal"><div class="k">list</div><div class="v">skills</div><p><code class="i">list[str]</code></p></div><div class="sep">→</div><div class="fbox c-green"><div class="k">yes / no</div><div class="v">remote</div><p><code class="i">bool</code></p></div></div><div class="callout tip"><div class="ct">Optional means honest</div>Without <code class="i">| None</code>, a missing salary forces the model to <b>invent</b> one. With it, the model can say &quot;not given&quot;.</div></section>
+<section><div class="takeaways"><h3>Key takeaways</h3><div class="tk">The answer is always one object.</div><div class="tk">Put lists inside it: <code class="i">people: list[Person]</code>.</div><div class="tk">Models can contain models, as deep as you need.</div><div class="tk">Optional fields stop the model from inventing data.</div></div></section>
+<div class="run"><h3>Run it<small>Set ANTHROPIC_API_KEY first</small></h3><ol><li><b>Prompt #75</b><code>python course_code\<br>s05_structured_output\<br>p075_extract_list.py</code></li><li><b>Prompt #76</b><code>python course_code\<br>s05_structured_output\<br>p076_nested_output.py</code></li></ol></div>
+<div class="foot"><span>Try it: build a <b>quiz generator</b>: 5 questions, each with 4 options and the correct answer.</span><span>LangChain Masterclass · The 250-Prompt Method</span></div>
+<div class="legal">LangChain and the LangChain logo are trademarks of LangChain, Inc. This course is independent and not endorsed by LangChain, Inc.</div>
+</div></body></html>

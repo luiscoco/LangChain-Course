@@ -1,0 +1,80 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><title>Lecture 42 Infographic</title>
+<link rel="stylesheet" href="infographic.css">
+<script>addEventListener('load',()=>{document.body.dataset.h=Math.ceil(document.querySelector('.page').getBoundingClientRect().height)})</script>
+</head><body><div class="page">
+<header class="hero">
+  <img class="logo" src="brand/logo-dark.svg" alt="LangChain">
+  <div class="kicker">LangChain Masterclass · Section 5 · Lecture 42</div>
+  <h1>Project: invoice data extractor</h1>
+  <div class="hook">Read an invoice, get a typed <code class="i">Invoice</code> with its lines, and <b>check the maths in Python</b>. The model reads; <b>your code counts</b>.</div>
+  <div class="badges"><span class="badge">Prompt #82 · Header</span><span class="badge">Prompt #83 · Line items</span><span class="badge">Prompt #84 · Totals check</span><span class="badge">API key needed</span></div>
+</header>
+<section><div class="label"><div class="num">1</div><h2>The plan</h2></div><div class="flow mt"><div class="fbox c-slate"><div class="k">input</div><div class="v">invoice.txt</div><p>text from a document</p></div><div class="sep">→</div><div class="fbox c-blue"><div class="k">#82</div><div class="v">header</div><p>number, a real <b>date</b>, seller, buyer</p></div><div class="sep">→</div><div class="fbox c-purple"><div class="k">#83</div><div class="v">line items</div><p>a nested <code class="i">list[LineItem]</code></p></div><div class="sep">→</div><div class="fbox c-green"><div class="k">#84</div><div class="v">check totals</div><p>plain Python, then <b>OK</b> or <b>review</b></p></div></div></section>
+<section><div class="label"><div class="num">2</div><h2>Header with a real date</h2><span class="ptag">PROMPT #82</span></div><div class="grid2" style="grid-template-columns: 1.35fr 1fr;"><div><pre class="code"><span class="kw">class</span> <span class="ty">InvoiceHeader</span>(<span class="ty">BaseModel</span>):
+    number: <span class="ty">str</span>
+    issue_date: date      <span class="cm"># &quot;2026-11-28&quot; becomes a real date</span>
+    seller: <span class="ty">str</span> = <span class="ty">Field</span>(description=<span class="st">&quot;Company name only&quot;</span>)
+    buyer: <span class="ty">str</span> = <span class="ty">Field</span>(description=<span class="st">&quot;Company name only&quot;</span>)
+    currency: <span class="ty">str</span> = <span class="ty">Field</span>(description=<span class="st">&quot;ISO 4217 code&quot;</span>)
+
+header = extract.invoke(
+    <span class="st">f&quot;Extract the header of this invoice:\n{INVOICE}&quot;</span>)
+print(header.model_dump_json(indent=2))
+
+due = header.issue_date + timedelta(days=30)
+print(<span class="st">&quot;Payment due:&quot;</span>, due.strftime(<span class="st">&quot;%d %B %Y&quot;</span>))</pre></div><pre class="out"><span class="p">&gt;</span> output
+{
+  &quot;number&quot;: &quot;INV-2026-0142&quot;,
+  &quot;issue_date&quot;: &quot;2026-11-28&quot;,
+  &quot;seller&quot;: &quot;Lumen Books S.L.&quot;,
+  &quot;buyer&quot;: &quot;Norte Foods S.A.&quot;,
+  &quot;currency&quot;: &quot;EUR&quot;
+}
+<span class="ok">Payment due: 28 December 2026</span></pre></div></section>
+<section><div class="label"><div class="num">3</div><h2>Line items: copy, never correct</h2><span class="ptag">PROMPT #83</span></div><div class="grid2" style="grid-template-columns: 1.35fr 1fr;"><div><pre class="code"><span class="kw">class</span> <span class="ty">LineItem</span>(<span class="ty">BaseModel</span>):
+    description: <span class="ty">str</span>
+    quantity: <span class="ty">float</span>
+    unit_price: <span class="ty">float</span>
+    amount: <span class="ty">float</span> = <span class="ty">Field</span>(description=<span class="st">&quot;As printed&quot;</span>)
+
+<span class="kw">class</span> <span class="ty">Invoice</span>(<span class="ty">BaseModel</span>):
+    number: <span class="ty">str</span>
+    issue_date: date
+    items: <span class="ty">list</span>[<span class="ty">LineItem</span>]
+    subtotal: <span class="ty">float</span>
+    tax_rate: <span class="ty">float</span> = <span class="ty">Field</span>(description=<span class="st">&quot;0.21 for 21%&quot;</span>)
+    tax: <span class="ty">float</span>
+    total: <span class="ty">float</span>
+
+<span class="cm"># system: &quot;Copy every number exactly as printed,</span>
+<span class="cm">#          even if it looks wrong.&quot;</span></pre></div><pre class="out"><span class="p">&gt;</span> output
+INV-2026-0142  2026-11-28  (3 lines)
+Notebook A5   10 x  3.20   32.00
+Desk lamp      2 x 24.90   49.80
+Delivery       1 x  5.00    5.00
+<span class="ok">Total                105.03 EUR</span></pre></div></section>
+<section><div class="label"><div class="num">4</div><h2>Check the totals in Python</h2><span class="ptag">PROMPT #84</span></div><div class="grid2" style="grid-template-columns: 1.4fr 1fr;"><div><pre class="code"><span class="kw">def</span> check_totals(invoice: <span class="ty">Invoice</span>) -&gt; <span class="ty">list</span>[<span class="ty">str</span>]:
+    problems = []
+    <span class="kw">for</span> item <span class="kw">in</span> invoice.items:
+        expected = item.quantity * item.unit_price
+        <span class="kw">if</span> <span class="kw">not</span> isclose(expected, item.amount, abs_tol=0.01):
+            problems.append(<span class="st">f&quot;{item.description}: ...&quot;</span>)
+    <span class="cm"># ...and the subtotal, the tax and the total</span>
+    <span class="kw">return</span> problems
+
+<span class="kw">for</span> name <span class="kw">in</span> [<span class="st">&quot;invoice.txt&quot;</span>, <span class="st">&quot;invoice_bad.txt&quot;</span>]:
+    invoice = extract.invoke({<span class="st">&quot;invoice&quot;</span>: read(name)})
+    problems = check_totals(invoice)
+    print(invoice.number,
+          <span class="st">&quot;NEEDS REVIEW&quot;</span> <span class="kw">if</span> problems <span class="kw">else</span> <span class="st">&quot;OK&quot;</span>)</pre></div><pre class="out"><span class="p">&gt;</span> output
+<span class="ok">INV-2026-0142: OK  (105.03 EUR)</span>
+<span class="err">INV-2026-0157: NEEDS REVIEW</span>
+<span class="err">  (117.13 EUR)</span>
+<span class="err">  - Desk lamp: 2 x 24.90 is 49.80,</span>
+<span class="err">    not 59.80</span></pre></div><div class="callout idea"><div class="ct">Why not retry?</div>The error is in the <b>document</b>, not in the model. Retrying can&#x27;t fix it, and a model that &quot;fixes&quot; it hides the supplier&#x27;s mistake. <b>Flag it for a person.</b></div></section>
+<section><div class="takeaways"><h3>Key takeaways</h3><div class="tk">Extract with the model; check with code.</div><div class="tk">Typed fields such as <code class="i">date</code> are ready to use.</div><div class="tk">Tell the model to copy, not correct.</div><div class="tk">Flag bad source data for a person.</div></div></section>
+<div class="run"><h3>Run it<small>Set ANTHROPIC_API_KEY first</small></h3><ol><li><b>Prompt #82</b><code>python course_code\<br>s05_structured_output\<br>p082_invoice_header.py</code></li><li><b>Prompt #83</b><code>python course_code\<br>s05_structured_output\<br>p083_invoice_lines.py</code></li><li><b>Prompt #84</b><code>python course_code\<br>s05_structured_output\<br>p084_invoice_totals.py</code></li></ol></div>
+<div class="foot"><span>Try it: build a <b>receipt extractor</b>: a <code class="i">Receipt</code> model, totalled in Python.</span><span>LangChain Masterclass · The 250-Prompt Method</span></div>
+<div class="legal">LangChain and the LangChain logo are trademarks of LangChain, Inc. This course is independent and not endorsed by LangChain, Inc.</div>
+</div></body></html>

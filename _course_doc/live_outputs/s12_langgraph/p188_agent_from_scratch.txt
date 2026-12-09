@@ -1,0 +1,7 @@
+human Where is order 1042, and when do you open on Sunday?
+ai    order_status({'order_id': '1042'}), opening_hours({'day': 'Sunday'})
+tool  shipped on 2 December, arrives on Friday
+tool  10:00 to 14:00
+ai    Order 1042 shipped on 2 December and is due to arrive on Friday.
+
+On Sunday, Lumen Books opens at 10:00 and closes at 14:00.

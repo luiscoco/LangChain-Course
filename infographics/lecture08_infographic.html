@@ -1,0 +1,38 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><title>Lecture 8 Infographic</title>
+<link rel="stylesheet" href="infographic.css">
+<script>addEventListener('load',()=>{document.body.dataset.h=Math.ceil(document.querySelector('.page').getBoundingClientRect().height)})</script>
+</head><body><div class="page">
+<header class="hero">
+  <img class="logo" src="brand/logo-dark.svg" alt="LangChain">
+  <div class="kicker">LangChain Masterclass · Section 1 · Lecture 8</div>
+  <h1>Course resources and how to get help</h1>
+  <div class="hook">You will get stuck sometimes. Know <b>where the files are</b>, <b>where the answers are</b>, and <b>how to ask</b>.</div>
+  <div class="badges"><span class="badge">Prompt #12 · A code explainer</span><span class="badge">API key needed</span></div>
+</header>
+<section><div class="label"><div class="num">1</div><h2>Where to find answers</h2></div><div class="grid3 mt"><div class="card"><div class="icon">📘</div><h3>docs.langchain.com</h3><p>The official docs for LangChain, LangGraph and LangSmith, with current <b>1.x</b> code.</p></div><div class="card"><div class="icon">💬</div><h3>The course Q&amp;A</h3><p>Questions about a lecture. Include the full error and the command you ran.</p></div><div class="card"><div class="icon">🤖</div><h3>Your AI assistant</h3><p>Explaining code, errors and concepts. Paste the code and the full error.</p></div></div><div class="callout warn"><div class="ct">Watch out for old LangChain code</div>Old tutorials show <code class="i">LLMChain</code>, <code class="i">initialize_agent</code> or <code class="i">from langchain.llms import ...</code>. Ask: &quot;Show me the LangChain 1.x way.&quot;</div></section>
+<section><div class="label"><div class="num">2</div><h2>A LangChain script that explains code</h2><span class="ptag">PROMPT #12</span></div><div class="grid2" style="grid-template-columns: 1.35fr 1fr;"><div><pre class="code">model = init_chat_model(<span class="st">&quot;anthropic:claude-sonnet-5-5&quot;</span>)
+
+TUTOR = (<span class="st">&quot;You are a patient Python tutor. Explain &quot;</span>
+         <span class="st">&quot;LangChain code to a beginner ...&quot;</span>)
+
+code = <span class="ty">Path</span>(sys.argv[1]).read_text(encoding=<span class="st">&quot;utf-8&quot;</span>)
+response = model.invoke([
+    (<span class="st">&quot;system&quot;</span>, TUTOR),
+    (<span class="st">&quot;human&quot;</span>, <span class="st">f&quot;Explain this code:\n\n{code}&quot;</span>),
+])
+print(response.text)</pre></div><pre class="out"><span class="p">&gt;</span> output
+This script builds a small agent
+that can roll a die.
+
+1. @tool turns the roll_dice
+   function into a tool...
+...
+<span class="ok">Question: what would the agent do</span>
+<span class="ok">if you asked &quot;What is 2 + 2?&quot;</span></pre></div></section>
+<section><div class="label"><div class="num">3</div><h2>How to ask a good help question</h2></div><div class="steps5 mt"><div class="card"><div class="sn">1</div><p>Say what you <b>wanted</b> to happen.</p></div><div class="card"><div class="sn">2</div><p>Paste the <b>smallest code</b> that shows it.</p></div><div class="card"><div class="sn">3</div><p>Paste the <b>full</b> error, not the last line.</p></div><div class="card"><div class="sn">4</div><p>Give your <b>versions</b>: Python and langchain.</p></div><div class="card"><div class="sn">5</div><p><b>Remove your API key</b> from all of it.</p></div></div></section>
+<section><div class="takeaways"><h3>Key takeaways</h3><div class="tk">Every prompt has its own file in <code class="i">course_code</code>.</div><div class="tk">docs.langchain.com is the source of truth for 1.x.</div><div class="tk">Ask for &quot;the LangChain 1.x way&quot; when code looks old.</div><div class="tk">Goal + code + full error + versions = a good question.</div></div></section>
+<div class="run"><h3>Run it<small>Set ANTHROPIC_API_KEY first</small></h3><ol><li><b>Prompt #12</b><code>python course_code\s01_welcome\p012_code_explainer.py<br>course_code\s01_welcome\p005_agent_loop.py</code></li></ol></div>
+<div class="foot"><span>Try it: change <b>TUTOR</b> to answer in Spanish and explain Prompt #2.</span><span>LangChain Masterclass · The 250-Prompt Method</span></div>
+<div class="legal">LangChain and the LangChain logo are trademarks of LangChain, Inc. This course is independent and not endorsed by LangChain, Inc.</div>
+</div></body></html>

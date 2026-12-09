@@ -1,0 +1,61 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><title>Prompt 97 Infographic</title>
+<link rel="stylesheet" href="../prompt.css">
+<script>
+// Scale the body so it fills the 16:9 canvas without overflowing (widening it as it shrinks).
+addEventListener('load', () => {
+  const main = document.querySelector('.main'), fit = document.querySelector('.fit');
+  const W = 1488, avail = main.clientHeight - 24;
+  let s = 1;
+  for (let i = 0; i < 8; i++) {
+    fit.style.width = (W / s) + 'px';
+    const next = Math.max(0.55, Math.min(1.18, avail / fit.offsetHeight));
+    if (Math.abs(next - s) < 0.003) break;
+    s = next;
+  }
+  fit.style.width = (W / s) + 'px';
+  while (fit.offsetHeight * s > avail && s > 0.55) { s -= 0.01; fit.style.width = (W / s) + 'px'; }
+  fit.style.transform = `scale(${s})`;
+  document.body.dataset.s = s.toFixed(3);
+  document.body.dataset.over = fit.offsetHeight * s > avail + 2 ? '1' : '0';
+});
+</script>
+</head><body><div class="page">
+<header class="hero">
+  <div>
+    <div class="kicker">LangChain Masterclass · Section 6 · <b>Prompt 97</b></div>
+    <h1>A toolkit: tools that share a connection</h1>
+    <div class="hook">A <b>toolkit</b> is a group of tools that share something, such as one database connection. Ours lists tables, describes a table and runs read-only SELECTs.</div>
+    <div class="badges"><span class="badge kind">Concept</span><span class="badge">Section 6 · Tools</span><span class="badge">Lecture 49</span></div>
+  </div>
+  <div class="ask"><div class="k"><span class="who">💬</span>Prompt #97 · send this to Claude</div>
+    <p>Explain toolkits. Build a small toolkit class whose tools share one SQLite connection: list tables, describe a table and run a SELECT. Let the model use it.</p></div>
+</header>
+<div class="main"><div class="fit"><div class="cols two"><div class="col"><div class="blk"><div class="label"><div class="num">1</div><h2>ShopDatabaseToolkit</h2></div><div class="grid3"><div class="card"><div class="icon">☰</div><div class="tag">tool 1</div><h3>list_tables</h3><p>the tables in the database</p></div><div class="card"><div class="icon">▦</div><div class="tag">tool 2</div><h3>describe_table</h3><p>columns: call before writing SQL</p></div><div class="card"><div class="icon">▶</div><div class="tag">tool 3</div><h3>run_select</h3><p>SELECT only, or an error</p></div></div></div><div class="takeaways"><h3>Key takeaways</h3><div class="tk">A toolkit = tools that share state.</div><div class="tk"><code class="i">get_tools()</code> returns the list.</div><div class="tk">The model explores before it queries.</div><div class="tk">Guard writes in code: SELECT only.</div></div></div><div class="col"><div class="blk"><div class="label"><div class="num">2</div><h2>p097_toolkit.py (one of the three tools shown)</h2></div><div class="col" style="gap:12px"><pre class="code"><span class="kw">class</span> <span class="ty">ShopDatabaseToolkit</span>:
+    <span class="st">&quot;&quot;&quot;Several tools that use the same database connection.&quot;&quot;&quot;</span>
+    <span class="kw">def</span> __init__(self, connection: sqlite3.<span class="ty">Connection</span>):
+        self.db = connection
+
+    <span class="kw">def</span> get_tools(self):
+        db = self.db
+
+        <span class="fn">@tool</span>
+        <span class="kw">def</span> run_select(sql: <span class="ty">str</span>) -&gt; <span class="ty">str</span>:
+            <span class="st">&quot;&quot;&quot;Run one read-only SELECT query, return the rows.&quot;&quot;&quot;</span>
+            <span class="kw">if</span> <span class="kw">not</span> sql.strip().upper().startswith(<span class="st">&quot;SELECT&quot;</span>):
+                <span class="kw">return</span> <span class="st">&quot;Error: only SELECT queries are allowed.&quot;</span>
+            <span class="kw">return</span> <span class="ty">str</span>(db.execute(sql).fetchall())
+
+        <span class="kw">return</span> [list_tables, describe_table, run_select]</pre><pre class="out"><span class="p">&gt;</span> python p097_toolkit.py
+  list_tables({})
+  describe_table({&#x27;table&#x27;: &#x27;products&#x27;})
+  run_select({&#x27;sql&#x27;: &#x27;SELECT ... stock = 0&#x27;})
+  run_select({&#x27;sql&#x27;: &#x27;SELECT ... LIMIT 1;&#x27;})
+Two products are out of stock (stock = 0):
+- **Sticker**, $2.00
+- **White mug**, $9.50
+<span class="dim"># ... cheapest: the Sticker, out of stock</span></pre></div></div><div class="callout idea"><div class="ct">Why no langchain-community?</div>Its SQL toolkit works too, but 15 lines of your own make every step visible.</div></div></div></div></div>
+<div class="foot"><span class="try"><b>Try it:</b> ask &quot;What is our total stock value?&quot; and read the SQL.</span>
+  <span class="brand"><img class="flogo" src="../../brand/logo-light.svg" alt="LangChain">The 250-Prompt Method</span></div>
+<div class="legal">LangChain and the LangChain logo are trademarks of LangChain, Inc. This course is independent and not endorsed by LangChain, Inc.</div>
+</div></body></html>

@@ -1,0 +1,53 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><title>Prompt 28 Infographic</title>
+<link rel="stylesheet" href="../prompt.css">
+<script>
+// Scale the body so it fills the 16:9 canvas without overflowing (widening it as it shrinks).
+addEventListener('load', () => {
+  const main = document.querySelector('.main'), fit = document.querySelector('.fit');
+  const W = 1488, avail = main.clientHeight - 24;
+  let s = 1;
+  for (let i = 0; i < 8; i++) {
+    fit.style.width = (W / s) + 'px';
+    const next = Math.max(0.55, Math.min(1.18, avail / fit.offsetHeight));
+    if (Math.abs(next - s) < 0.003) break;
+    s = next;
+  }
+  fit.style.width = (W / s) + 'px';
+  while (fit.offsetHeight * s > avail && s > 0.55) { s -= 0.01; fit.style.width = (W / s) + 'px'; }
+  fit.style.transform = `scale(${s})`;
+  document.body.dataset.s = s.toFixed(3);
+  document.body.dataset.over = fit.offsetHeight * s > avail + 2 ? '1' : '0';
+});
+</script>
+</head><body><div class="page">
+<header class="hero">
+  <div>
+    <div class="kicker">LangChain Masterclass · Section 2 · <b>Prompt 28</b></div>
+    <h1>async def and await</h1>
+    <div class="hook"><code class="i">async def</code> makes a function that can <b>pause while it waits</b>. While one model call waits for the network, Python can do other work.</div>
+    <div class="badges"><span class="badge kind">Concept</span><span class="badge">Section 2 · Python Foundations for LangChain</span><span class="badge">Lecture 16</span></div>
+  </div>
+  <div class="ask"><div class="k"><span class="who">💬</span>Prompt #28 · send this to Claude</div>
+    <p>Explain async def, await and asyncio.run() to a beginner. Why would I use async code when calling an LLM? Use a real model call with ainvoke.</p></div>
+</header>
+<div class="main"><div class="fit"><div class="cols two"><div class="col"><div class="blk"><div class="label"><div class="num">1</div><h2>The four pieces</h2></div><div class="steps n4"><div class="step"><div class="sn">1</div><h3>async def</h3><p>makes a coroutine</p></div><div class="step"><div class="sn">2</div><h3>await</h3><p>pauses until the answer arrives</p></div><div class="step"><div class="sn">3</div><h3>asyncio.run()</h3><p>starts the event loop</p></div><div class="step"><div class="sn">4</div><h3>ainvoke</h3><p>the async twin of <code class="i">invoke</code></p></div></div></div><div class="takeaways"><h3>Key takeaways</h3><div class="tk"><code class="i">async def</code> creates a coroutine.</div><div class="tk"><code class="i">await</code> pauses it without blocking others.</div><div class="tk"><code class="i">asyncio.run()</code> runs the top coroutine.</div><div class="tk">Every LangChain runnable has <code class="i">ainvoke</code>.</div></div></div><div class="col"><div class="blk"><div class="label"><div class="num">2</div><h2>p028_async_await.py (imports left out)</h2></div><div class="col" style="gap:12px"><pre class="code">model = init_chat_model(<span class="st">&quot;anthropic:claude-haiku-5-5&quot;</span>)
+
+<span class="kw">async</span> <span class="kw">def</span> ask_model(question: <span class="ty">str</span>) -&gt; <span class="ty">str</span>:
+    reply = <span class="kw">await</span> model.ainvoke(question)  <span class="cm"># wait here</span>
+    <span class="kw">return</span> reply.text
+
+<span class="kw">async</span> <span class="kw">def</span> main():
+    q = <span class="st">&quot;What is LangChain? Answer in one sentence.&quot;</span>
+    print(<span class="kw">await</span> ask_model(q))
+
+asyncio.run(main())  <span class="cm"># starts the event loop</span></pre><pre class="out"><span class="p">&gt;</span> python p028_async_await.py
+LangChain is an open-source framework that
+simplifies building applications powered by
+large language models by providing tools
+for chaining together prompts, models, data
+sources, and external tools.</pre></div></div><div class="callout tip"><div class="ct">Why async?</div>Web servers such as FastAPI (Section 15) handle many users at once, so they need calls that do not block.</div></div></div></div></div>
+<div class="foot"><span class="try"><b>Try it:</b> call <code class="i">ask_model(...)</code> without <code class="i">await</code> and print what you get.</span>
+  <span class="brand"><img class="flogo" src="../../brand/logo-light.svg" alt="LangChain">The 250-Prompt Method</span></div>
+<div class="legal">LangChain and the LangChain logo are trademarks of LangChain, Inc. This course is independent and not endorsed by LangChain, Inc.</div>
+</div></body></html>

@@ -1,0 +1,59 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><title>Prompt 101 Infographic</title>
+<link rel="stylesheet" href="../prompt.css">
+<script>
+// Scale the body so it fills the 16:9 canvas without overflowing (widening it as it shrinks).
+addEventListener('load', () => {
+  const main = document.querySelector('.main'), fit = document.querySelector('.fit');
+  const W = 1488, avail = main.clientHeight - 24;
+  let s = 1;
+  for (let i = 0; i < 8; i++) {
+    fit.style.width = (W / s) + 'px';
+    const next = Math.max(0.55, Math.min(1.18, avail / fit.offsetHeight));
+    if (Math.abs(next - s) < 0.003) break;
+    s = next;
+  }
+  fit.style.width = (W / s) + 'px';
+  while (fit.offsetHeight * s > avail && s > 0.55) { s -= 0.01; fit.style.width = (W / s) + 'px'; }
+  fit.style.transform = `scale(${s})`;
+  document.body.dataset.s = s.toFixed(3);
+  document.body.dataset.over = fit.offsetHeight * s > avail + 2 ? '1' : '0';
+});
+</script>
+</head><body><div class="page">
+<header class="hero">
+  <div>
+    <div class="kicker">LangChain Masterclass · Section 7 · <b>Prompt 101</b></div>
+    <h1>create_agent with a model and tools</h1>
+    <div class="hook"><code class="i">create_agent()</code> puts a model, your tools and the <b>tool-calling loop</b> into one object. Ask it a question; it runs tools until it can answer.</div>
+    <div class="badges"><span class="badge kind">Concept</span><span class="badge">Section 7 · Agents with create_agent</span><span class="badge">Lecture 51</span></div>
+  </div>
+  <div class="ask"><div class="k"><span class="who">💬</span>Prompt #101 · send this to Claude</div>
+    <p>Teach me create_agent: build an agent with a model string and two tools, and ask it a question that needs both tools.</p></div>
+</header>
+<div class="main"><div class="fit"><div class="cols two"><div class="col"><div class="blk"><div class="label"><div class="num">1</div><h2>What create_agent replaces</h2></div><div class="compare neutral"><div class="col left"><h3>By hand (Lecture 45)</h3><ul><li><code class="i">bind_tools()</code></li><li>a <code class="i">while</code> loop</li><li>run each tool call</li><li>append ToolMessages, ask again</li></ul></div><div class="col right"><h3><code class="i">create_agent()</code></h3><ul><li>a model string + a tools list</li><li>the loop is built in</li><li><code class="i">invoke({&quot;messages&quot;: [...]})</code></li><li>returns the final state</li></ul></div></div></div><div class="takeaways"><h3>Key takeaways</h3><div class="tk"><code class="i">create_agent(model, tools=[...])</code>.</div><div class="tk">The input is a dict with <code class="i">messages</code>.</div><div class="tk">The agent runs the tool loop.</div><div class="tk">The answer is the last message.</div></div></div><div class="col"><div class="blk"><div class="label"><div class="num">2</div><h2>p101_first_agent.py (simplified)</h2></div><div class="col" style="gap:12px"><pre class="code"><span class="fn">@tool</span>
+<span class="kw">def</span> search_books(topic: <span class="ty">str</span>) -&gt; <span class="ty">str</span>:
+    <span class="st">&quot;&quot;&quot;Find book titles about a topic, e.g. space.&quot;&quot;&quot;</span>
+    found = [t <span class="kw">for</span> t, b <span class="kw">in</span> BOOKS.items() <span class="kw">if</span> b[<span class="st">&quot;topic&quot;</span>] == topic]
+    <span class="kw">return</span> <span class="st">&quot;, &quot;</span>.join(found) <span class="kw">or</span> <span class="st">&quot;No books found.&quot;</span>
+<span class="fn">@tool</span>
+<span class="kw">def</span> get_price(title: <span class="ty">str</span>) -&gt; <span class="ty">str</span>:
+    <span class="st">&quot;&quot;&quot;Get the price of one book, in euros.&quot;&quot;&quot;</span>
+    book = BOOKS.get(title)
+    <span class="kw">return</span> <span class="st">f&quot;{book[&#x27;price&#x27;]:.2f} EUR&quot;</span> <span class="kw">if</span> book <span class="kw">else</span> <span class="st">&quot;Unknown.&quot;</span>
+
+agent = create_agent(<span class="st">&quot;anthropic:claude-haiku-5-5&quot;</span>,
+                     tools=[search_books, get_price])
+question = <span class="st">&quot;Recommend a book about space and tell me its price.&quot;</span>
+result = agent.invoke({<span class="st">&quot;messages&quot;</span>: [(<span class="st">&quot;user&quot;</span>, question)]})
+print(result[<span class="st">&quot;messages&quot;</span>][-1].text)</pre><pre class="out"><span class="p">&gt;</span> python p101_first_agent.py
+I recommend ***Cosmos***. It costs
+**€14.90**.
+
+If you&#x27;d prefer something lighter, the
+search also returned *The Martian*, but I
+haven&#x27;t checked its price.</pre></div></div></div></div></div></div>
+<div class="foot"><span class="try"><b>Try it:</b> ask for the cheapest space book and watch which tools it calls.</span>
+  <span class="brand"><img class="flogo" src="../../brand/logo-light.svg" alt="LangChain">The 250-Prompt Method</span></div>
+<div class="legal">LangChain and the LangChain logo are trademarks of LangChain, Inc. This course is independent and not endorsed by LangChain, Inc.</div>
+</div></body></html>

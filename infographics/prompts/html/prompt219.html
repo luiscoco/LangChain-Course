@@ -1,0 +1,57 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><title>Prompt 219 Infographic</title>
+<link rel="stylesheet" href="../prompt.css">
+<script>
+// Scale the body so it fills the 16:9 canvas without overflowing (widening it as it shrinks).
+addEventListener('load', () => {
+  const main = document.querySelector('.main'), fit = document.querySelector('.fit');
+  const W = 1488, avail = main.clientHeight - 24;
+  let s = 1;
+  for (let i = 0; i < 8; i++) {
+    fit.style.width = (W / s) + 'px';
+    const next = Math.max(0.55, Math.min(1.18, avail / fit.offsetHeight));
+    if (Math.abs(next - s) < 0.003) break;
+    s = next;
+  }
+  fit.style.width = (W / s) + 'px';
+  while (fit.offsetHeight * s > avail && s > 0.55) { s -= 0.01; fit.style.width = (W / s) + 'px'; }
+  fit.style.transform = `scale(${s})`;
+  document.body.dataset.s = s.toFixed(3);
+  document.body.dataset.over = fit.offsetHeight * s > avail + 2 ? '1' : '0';
+});
+</script>
+</head><body><div class="page">
+<header class="hero">
+  <div>
+    <div class="kicker">LangChain Masterclass · Section 14 · <b>Prompt 219</b></div>
+    <h1>Scripting tool calls in a fake model</h1>
+    <div class="hook"><code class="i">GenericFakeChatModel</code> can&#x27;t take tools. A small <code class="i">fake_model</code> that <b>can</b> lets you script a tool call, then an answer, and test a whole agent.</div>
+    <div class="badges"><span class="badge kind">Concept</span><span class="badge">Section 14 · Testing, Evals and LangSmith</span><span class="badge">Lecture 107</span><span class="badge free">No API key needed</span></div>
+  </div>
+  <div class="ask"><div class="k"><span class="who">💬</span>Prompt #219 · send this to Claude</div>
+    <p>GenericFakeChatModel can&#x27;t take tools. Make a fake model that can, script a tool call and then an answer, and test my agent and a with_structured_output classifier with it.</p></div>
+</header>
+<div class="main"><div class="fit"><div class="cols two"><div class="col"><div class="blk"><div class="label"><div class="num">1</div><h2>A scripted agent run</h2></div><div class="steps n4"><div class="step"><div class="sn">1</div><h3>1st model call</h3><p><code class="i">tool_call(&quot;check_stock&quot;, title=&quot;Dune&quot;)</code></p></div><div class="step"><div class="sn">2</div><h3>the real tool</h3><p>&quot;Dune: 3 in stock, 18.90 EUR&quot;</p></div><div class="step"><div class="sn">3</div><h3>2nd model call</h3><p>AIMessage(&quot;Yes! Dune is in stock...&quot;)</p></div><div class="step"><div class="sn">4</div><h3>assert</h3><p>the answer and the tool result</p></div></div></div><div class="takeaways"><h3>Key takeaways</h3><div class="tk">Script tool calls, then answers.</div><div class="tk">The real tools still run.</div><div class="tk">Structured output is a tool call too.</div><div class="tk">No network, no key.</div></div></div><div class="col"><div class="blk"><div class="label"><div class="num">2</div><h2>p219_tool_calls_test.py (shortened)</h2></div><div class="col" style="gap:12px"><pre class="code"><span class="kw">def</span> test_plain_fake_cannot_take_tools():
+    fake = <span class="ty">GenericFakeChatModel</span>(messages=iter([]))
+    <span class="kw">with</span> pytest.raises(<span class="ty">NotImplementedError</span>):
+        fake.bind_tools([check_stock])
+
+<span class="kw">def</span> test_agent_calls_a_tool_then_answers():
+    model = fake_model(
+        tool_call(<span class="st">&quot;check_stock&quot;</span>, title=<span class="st">&quot;Dune&quot;</span>),  <span class="cm"># 1st: a tool</span>
+        <span class="ty">AIMessage</span>(<span class="st">&quot;Yes! Dune is in stock at 18.90 EUR.&quot;</span>))
+    result = build_agent(model).invoke(
+        {<span class="st">&quot;messages&quot;</span>: [(<span class="st">&quot;user&quot;</span>, <span class="st">&quot;Do you have Dune?&quot;</span>)]})
+    tool_result = result[<span class="st">&quot;messages&quot;</span>][2].content
+    <span class="kw">assert</span> tool_result == <span class="st">&quot;Dune: 3 in stock, 18.90 EUR&quot;</span>
+
+<span class="cm"># test_structured_output_with_a_fake: Category is a tool call</span></pre><pre class="out"><span class="p">&gt;</span> pytest p219_tool_calls_test.py -v
+...::test_plain_fake_cannot_take_tools PASSED
+...::test_agent_calls_a_tool_then_answers
+PASSED
+...::test_structured_output_with_a_fake PASSED
+3 passed in 0.07s</pre></div></div><div class="callout idea"><div class="ct">fakes.py</div><code class="i">fake_model</code> is <code class="i">GenericFakeChatModel</code> plus a <code class="i">bind_tools</code> that returns itself; <code class="i">tool_call()</code> builds an AIMessage with one tool call.</div></div></div></div></div>
+<div class="foot"><span class="try"><b>Try it:</b> script two tool calls before the answer.</span>
+  <span class="brand"><img class="flogo" src="../../brand/logo-light.svg" alt="LangChain">The 250-Prompt Method</span></div>
+<div class="legal">LangChain and the LangChain logo are trademarks of LangChain, Inc. This course is independent and not endorsed by LangChain, Inc.</div>
+</div></body></html>

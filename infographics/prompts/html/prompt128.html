@@ -1,0 +1,55 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><title>Prompt 128 Infographic</title>
+<link rel="stylesheet" href="../prompt.css">
+<script>
+// Scale the body so it fills the 16:9 canvas without overflowing (widening it as it shrinks).
+addEventListener('load', () => {
+  const main = document.querySelector('.main'), fit = document.querySelector('.fit');
+  const W = 1488, avail = main.clientHeight - 24;
+  let s = 1;
+  for (let i = 0; i < 8; i++) {
+    fit.style.width = (W / s) + 'px';
+    const next = Math.max(0.55, Math.min(1.18, avail / fit.offsetHeight));
+    if (Math.abs(next - s) < 0.003) break;
+    s = next;
+  }
+  fit.style.width = (W / s) + 'px';
+  while (fit.offsetHeight * s > avail && s > 0.55) { s -= 0.01; fit.style.width = (W / s) + 'px'; }
+  fit.style.transform = `scale(${s})`;
+  document.body.dataset.s = s.toFixed(3);
+  document.body.dataset.over = fit.offsetHeight * s > avail + 2 ? '1' : '0';
+});
+</script>
+</head><body><div class="page">
+<header class="hero">
+  <div>
+    <div class="kicker">LangChain Masterclass · Section 8 · <b>Prompt 128</b></div>
+    <h1>ModelFallbackMiddleware</h1>
+    <div class="hook"><code class="i">ModelFallbackMiddleware</code> tries <b>other models in order</b> when the model call fails, so a provider outage doesn&#x27;t stop your agent.</div>
+    <div class="badges"><span class="badge kind">Concept</span><span class="badge">Section 8 · Middleware and Human in the Loop</span><span class="badge">Lecture 64</span></div>
+  </div>
+  <div class="ask"><div class="k"><span class="who">💬</span>Prompt #128 · send this to Claude</div>
+    <p>Show me ModelFallbackMiddleware: the main model fails on every call, and the agent answers with Haiku instead. Print which model answered.</p></div>
+</header>
+<div class="main"><div class="fit"><div class="cols two"><div class="col"><div class="blk"><div class="label"><div class="num">1</div><h2>One failing model, one backup</h2></div><div class="flow"><div class="fbox c-slate"><div class="k">primary</div><div class="v">claude-no-such-model</div><p>fails on every call</p></div><div class="sep">→</div><div class="fbox c-blue"><div class="k">middleware</div><div class="v">catches the error</div><p>tries the next model</p></div><div class="sep">→</div><div class="fbox c-purple"><div class="k">fallback</div><div class="v">claude-haiku-5-5</div><p>answers</p></div></div></div><div class="takeaways"><h3>Key takeaways</h3><div class="tk">Fallbacks for agents, as middleware.</div><div class="tk">Give several models, tried in order.</div><div class="tk">Can be another provider.</div><div class="tk">Same idea as <code class="i">with_fallbacks</code> (Lecture 33).</div></div></div><div class="col"><div class="blk"><div class="label"><div class="num">2</div><h2>p128_model_fallback.py (imports left out)</h2></div><div class="col" style="gap:12px"><pre class="code"><span class="cm"># This model name does not exist: every call to it fails.</span>
+primary = init_chat_model(<span class="st">&quot;anthropic:claude-no-such-model&quot;</span>,
+                          max_retries=0)
+
+agent = create_agent(
+    primary, tools=[],
+    <span class="cm"># Tried in order when the model call fails:</span>
+    middleware=[<span class="ty">ModelFallbackMiddleware</span>(
+        <span class="st">&quot;anthropic:claude-haiku-5-5&quot;</span>)],
+)
+question = {<span class="st">&quot;messages&quot;</span>: [(<span class="st">&quot;user&quot;</span>, <span class="st">&quot;Say hello in Italian.&quot;</span>)]}
+result = agent.invoke(question)
+answer = result[<span class="st">&quot;messages&quot;</span>][-1]
+print(answer.text)
+print(<span class="st">&quot;answered by:&quot;</span>, answer.response_metadata.get(<span class="st">&quot;model_name&quot;</span>))</pre><pre class="out"><span class="p">&gt;</span> python p128_model_fallback.py
+Ciao! (or &quot;Buongiorno&quot; for a more formal
+greeting)
+answered by: claude-haiku-5-5</pre></div></div></div></div></div></div>
+<div class="foot"><span class="try"><b>Try it:</b> put two broken models before Haiku in the list.</span>
+  <span class="brand"><img class="flogo" src="../../brand/logo-light.svg" alt="LangChain">The 250-Prompt Method</span></div>
+<div class="legal">LangChain and the LangChain logo are trademarks of LangChain, Inc. This course is independent and not endorsed by LangChain, Inc.</div>
+</div></body></html>

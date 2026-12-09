@@ -1,0 +1,57 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><title>Prompt 126 Infographic</title>
+<link rel="stylesheet" href="../prompt.css">
+<script>
+// Scale the body so it fills the 16:9 canvas without overflowing (widening it as it shrinks).
+addEventListener('load', () => {
+  const main = document.querySelector('.main'), fit = document.querySelector('.fit');
+  const W = 1488, avail = main.clientHeight - 24;
+  let s = 1;
+  for (let i = 0; i < 8; i++) {
+    fit.style.width = (W / s) + 'px';
+    const next = Math.max(0.55, Math.min(1.18, avail / fit.offsetHeight));
+    if (Math.abs(next - s) < 0.003) break;
+    s = next;
+  }
+  fit.style.width = (W / s) + 'px';
+  while (fit.offsetHeight * s > avail && s > 0.55) { s -= 0.01; fit.style.width = (W / s) + 'px'; }
+  fit.style.transform = `scale(${s})`;
+  document.body.dataset.s = s.toFixed(3);
+  document.body.dataset.over = fit.offsetHeight * s > avail + 2 ? '1' : '0';
+});
+</script>
+</head><body><div class="page">
+<header class="hero">
+  <div>
+    <div class="kicker">LangChain Masterclass · Section 8 · <b>Prompt 126</b></div>
+    <h1>SummarizationMiddleware</h1>
+    <div class="hook">Long chats cost more every turn. <code class="i">SummarizationMiddleware</code> replaces old messages with a <b>summary</b> written by a cheap model, and keeps the last few as they are.</div>
+    <div class="badges"><span class="badge kind">Concept</span><span class="badge">Section 8 · Middleware and Human in the Loop</span><span class="badge">Lecture 63</span></div>
+  </div>
+  <div class="ask"><div class="k"><span class="who">💬</span>Prompt #126 · send this to Claude</div>
+    <p>Show me SummarizationMiddleware: a long trip conversation is summarized by Haiku when it reaches 8 messages, keeping the last 2. Show what is left in the state.</p></div>
+</header>
+<div class="main"><div class="fit"><div class="cols two"><div class="col"><div class="blk"><div class="label"><div class="num">1</div><h2>11 messages in, 4 after the run</h2></div><div class="flow"><div class="fbox c-slate"><div class="k">trigger</div><div class="v">8+ messages</div><p><code class="i">trigger=(&quot;messages&quot;, 8)</code></p></div><div class="sep">→</div><div class="fbox c-blue"><div class="k">summary</div><div class="v">1 message</div><p>written by Haiku</p></div><div class="sep">→</div><div class="fbox c-purple"><div class="k">keep</div><div class="v">last 2</div><p><code class="i">keep=(&quot;messages&quot;, 2)</code></p></div><div class="sep">→</div><div class="fbox c-teal"><div class="k">answer</div><div class="v">still knows it all</div><p>Tokyo, Kyoto, Kanazawa</p></div></div></div><div class="takeaways"><h3>Key takeaways</h3><div class="tk">Summaries keep long chats cheap.</div><div class="tk"><code class="i">trigger</code> = when to summarize.</div><div class="tk"><code class="i">keep</code> = recent messages kept as-is.</div><div class="tk">Use a cheap model for summaries.</div></div></div><div class="col"><div class="blk"><div class="label"><div class="num">2</div><h2>p126_summarization.py (conversation left out)</h2></div><div class="col" style="gap:12px"><pre class="code">agent = create_agent(
+    <span class="st">&quot;anthropic:claude-haiku-5-5&quot;</span>, tools=[],
+    middleware=[<span class="ty">SummarizationMiddleware</span>(
+        model=<span class="st">&quot;anthropic:claude-haiku-5-5&quot;</span>,  <span class="cm"># writes the summary</span>
+        trigger=(<span class="st">&quot;messages&quot;</span>, 8),  <span class="cm"># summarize at 8+ messages</span>
+        keep=(<span class="st">&quot;messages&quot;</span>, 2),     <span class="cm"># keep the last 2 as they are</span>
+    )],
+)
+result = agent.invoke({<span class="st">&quot;messages&quot;</span>: conversation})  <span class="cm"># 11 messages</span>
+messages = result[<span class="st">&quot;messages&quot;</span>]
+print(<span class="st">f&quot;messages: {len(conversation)} in, {len(messages)} after&quot;</span>)
+print(<span class="st">&quot;first message now:&quot;</span>, messages[0].text[:70], <span class="st">&quot;...&quot;</span>)
+print(<span class="st">&quot;answer:&quot;</span>, messages[-1].text)</pre><pre class="out"><span class="p">&gt;</span> python p126_summarization.py
+messages: 11 in, 4 after the run
+first message now: Here is a summary of the
+conversation to date: ## SESSION INTENT ...
+answer: We decided on a 10-day April trip
+for two to Tokyo, Kyoto, and Kanazawa, with
+Osaka dropped to avoid crowds, on a budget
+of about 4,000 euros.</pre></div></div></div></div></div></div>
+<div class="foot"><span class="try"><b>Try it:</b> trigger on tokens instead: <code class="i">trigger=(&quot;tokens&quot;, 300)</code>.</span>
+  <span class="brand"><img class="flogo" src="../../brand/logo-light.svg" alt="LangChain">The 250-Prompt Method</span></div>
+<div class="legal">LangChain and the LangChain logo are trademarks of LangChain, Inc. This course is independent and not endorsed by LangChain, Inc.</div>
+</div></body></html>

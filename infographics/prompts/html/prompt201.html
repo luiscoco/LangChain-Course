@@ -1,0 +1,57 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><title>Prompt 201 Infographic</title>
+<link rel="stylesheet" href="../prompt.css">
+<script>
+// Scale the body so it fills the 16:9 canvas without overflowing (widening it as it shrinks).
+addEventListener('load', () => {
+  const main = document.querySelector('.main'), fit = document.querySelector('.fit');
+  const W = 1488, avail = main.clientHeight - 24;
+  let s = 1;
+  for (let i = 0; i < 8; i++) {
+    fit.style.width = (W / s) + 'px';
+    const next = Math.max(0.55, Math.min(1.18, avail / fit.offsetHeight));
+    if (Math.abs(next - s) < 0.003) break;
+    s = next;
+  }
+  fit.style.width = (W / s) + 'px';
+  while (fit.offsetHeight * s > avail && s > 0.55) { s -= 0.01; fit.style.width = (W / s) + 'px'; }
+  fit.style.transform = `scale(${s})`;
+  document.body.dataset.s = s.toFixed(3);
+  document.body.dataset.over = fit.offsetHeight * s > avail + 2 ? '1' : '0';
+});
+</script>
+</head><body><div class="page">
+<header class="hero">
+  <div>
+    <div class="kicker">LangChain Masterclass · Section 12 · <b>Prompt 201</b></div>
+    <h1>LangGraph Studio with langgraph dev</h1>
+    <div class="hook"><code class="i">langgraph dev</code> serves your graph locally and opens <b>LangGraph Studio</b>: draw the graph, send messages, and step through every node.</div>
+    <div class="badges"><span class="badge kind">Concept</span><span class="badge">Section 12 · LangGraph: Stateful Workflows</span><span class="badge">Lecture 98</span></div>
+  </div>
+  <div class="ask"><div class="k"><span class="who">💬</span>Prompt #201 · send this to Claude</div>
+    <p>Open my agent graph from Prompt #188 in LangGraph Studio: write langgraph.json, a module that exposes the compiled graph, and the commands to start langgraph dev.</p></div>
+</header>
+<div class="main"><div class="fit"><div class="cols two"><div class="col"><div class="blk"><div class="label"><div class="num">1</div><h2>From graph to Studio</h2></div><div class="steps n4"><div class="step"><div class="sn">1</div><h3>langgraph.json</h3><p>&quot;shop_agent&quot;: &quot;./p201_studio.py:graph&quot;</p></div><div class="step"><div class="sn">2</div><h3>p201_studio.py</h3><p>exposes the compiled graph</p></div><div class="step"><div class="sn">3</div><h3>pip install</h3><p>&quot;langgraph-cli[inmem]&quot;</p></div><div class="step"><div class="sn">4</div><h3>langgraph dev</h3><p>a local API + Studio in the browser</p></div></div></div><div class="takeaways"><h3>Key takeaways</h3><div class="tk"><code class="i">langgraph.json</code> names the graph.</div><div class="tk"><code class="i">langgraph dev</code> starts the server.</div><div class="tk">Studio draws and runs it.</div><div class="tk">Step through each node.</div></div></div><div class="col"><div class="blk"><div class="label"><div class="num">2</div><h2>p201_studio.py + langgraph.json</h2></div><div class="col" style="gap:12px"><pre class="code"><span class="cm"># p201_studio.py</span>
+<span class="kw">from</span> p188_agent_from_scratch <span class="kw">import</span> builder
+
+graph = builder.compile()  <span class="cm"># no checkpointer: the server adds one</span>
+
+<span class="kw">if</span> __name__ == <span class="st">&quot;__main__&quot;</span>:
+    graph.get_graph().print_ascii()  <span class="cm"># the same graph Studio draws</span>
+
+<span class="cm"># langgraph.json, in the same folder</span>
+{
+  <span class="st">&quot;dependencies&quot;</span>: [<span class="st">&quot;.&quot;</span>],
+  <span class="st">&quot;graphs&quot;</span>: {
+    <span class="st">&quot;shop_agent&quot;</span>: <span class="st">&quot;./p201_studio.py:graph&quot;</span>
+  }
+}</pre><pre class="out"><span class="p">&gt;</span> langgraph dev
+Welcome to LangGraph
+- API: http://127.0.0.1:2024
+- Studio UI: https://smith.langchain.com/
+  studio/?baseUrl=http://127.0.0.1:2024
+- API Docs: http://127.0.0.1:2024/docs</pre></div></div><div class="callout tip"><div class="ct">No checkpointer here</div>The dev server adds its own persistence. Compiling with your own checkpointer would clash with it.</div></div></div></div></div>
+<div class="foot"><span class="try"><b>Try it:</b> add the p190 chatbot as a second graph in langgraph.json.</span>
+  <span class="brand"><img class="flogo" src="../../brand/logo-light.svg" alt="LangChain">The 250-Prompt Method</span></div>
+<div class="legal">LangChain and the LangChain logo are trademarks of LangChain, Inc. This course is independent and not endorsed by LangChain, Inc.</div>
+</div></body></html>

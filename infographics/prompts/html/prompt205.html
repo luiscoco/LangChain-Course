@@ -1,0 +1,61 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><title>Prompt 205 Infographic</title>
+<link rel="stylesheet" href="../prompt.css">
+<script>
+// Scale the body so it fills the 16:9 canvas without overflowing (widening it as it shrinks).
+addEventListener('load', () => {
+  const main = document.querySelector('.main'), fit = document.querySelector('.fit');
+  const W = 1488, avail = main.clientHeight - 24;
+  let s = 1;
+  for (let i = 0; i < 8; i++) {
+    fit.style.width = (W / s) + 'px';
+    const next = Math.max(0.55, Math.min(1.18, avail / fit.offsetHeight));
+    if (Math.abs(next - s) < 0.003) break;
+    s = next;
+  }
+  fit.style.width = (W / s) + 'px';
+  while (fit.offsetHeight * s > avail && s > 0.55) { s -= 0.01; fit.style.width = (W / s) + 'px'; }
+  fit.style.transform = `scale(${s})`;
+  document.body.dataset.s = s.toFixed(3);
+  document.body.dataset.over = fit.offsetHeight * s > avail + 2 ? '1' : '0';
+});
+</script>
+</head><body><div class="page">
+<header class="hero">
+  <div>
+    <div class="kicker">LangChain Masterclass · Section 13 · <b>Prompt 205</b></div>
+    <h1>Structured results from subagents</h1>
+    <div class="hook">Give the subagent a <code class="i">response_format</code> and it returns <b>data</b>, not prose. The supervisor then works with exact numbers.</div>
+    <div class="badges"><span class="badge kind">Concept</span><span class="badge">Section 13 · Multi-Agent Systems and MCP</span><span class="badge">Lecture 100</span></div>
+  </div>
+  <div class="ask"><div class="k"><span class="who">💬</span>Prompt #205 · send this to Claude</div>
+    <p>Give the catalogue subagent a response_format, so it returns a StockReport with exact numbers, and let the supervisor decide what to tell a customer who wants 5 copies.</p></div>
+</header>
+<div class="main"><div class="fit"><div class="cols two"><div class="col"><div class="blk"><div class="label"><div class="num">1</div><h2>StockReport</h2></div><table class="t"><tr><th>Field</th><th>Type</th><th>Value for Dune</th></tr><tr><td><code class="i">title</code></td><td>str</td><td>Dune</td></tr><tr><td><code class="i">copies</code></td><td>int</td><td>3 (all shops)</td></tr><tr><td><code class="i">shops</code></td><td>list[str]</td><td>Madrid, Valencia</td></tr><tr><td><code class="i">price_eur</code></td><td>float</td><td>18.9</td></tr></table></div><div class="takeaways"><h3>Key takeaways</h3><div class="tk"><code class="i">response_format</code> on the subagent.</div><div class="tk">Return JSON to the supervisor.</div><div class="tk">Numbers stay exact.</div><div class="tk">The supervisor does the reasoning.</div></div></div><div class="col"><div class="blk"><div class="label"><div class="num">2</div><h2>p205_structured_subagent.py (shortened)</h2></div><div class="col" style="gap:12px"><pre class="code"><span class="kw">class</span> <span class="ty">StockReport</span>(<span class="ty">BaseModel</span>):
+    title: <span class="ty">str</span>
+    copies: <span class="ty">int</span>  <span class="cm"># in all shops together</span>
+    shops: <span class="ty">list</span>[<span class="ty">str</span>]
+    price_eur: <span class="ty">float</span>
+catalogue_agent = create_agent(
+    <span class="st">&quot;anthropic:claude-haiku-5-5&quot;</span>, tools=[search_books],
+    response_format=<span class="ty">StockReport</span>,  <span class="cm"># data, not prose</span>
+    system_prompt=<span class="st">&quot;Look up the book and report its stock.&quot;</span>)
+
+<span class="fn">@tool</span>
+<span class="kw">def</span> check_stock(title: <span class="ty">str</span>) -&gt; <span class="ty">str</span>:
+    <span class="st">&quot;&quot;&quot;Get stock and price of a book from the catalogue agent.&quot;&quot;&quot;</span>
+    new = {<span class="st">&quot;messages&quot;</span>: [(<span class="st">&quot;user&quot;</span>, title)]}
+    report = catalogue_agent.invoke(new)[<span class="st">&quot;structured_response&quot;</span>]
+    print(<span class="st">f&quot;  catalogue -&gt; {report!r}&quot;</span>)
+    <span class="kw">return</span> report.model_dump_json()  <span class="cm"># exact numbers</span></pre><pre class="out"><span class="p">&gt;</span> python p205_structured_subagent.py
+<span class="p">&gt;</span> Can I buy 5 copies of Dune for my book club?
+  catalogue -&gt; StockReport(title=&#x27;Dune&#x27;,
+  copies=3, shops=[&#x27;Madrid&#x27;, &#x27;Valencia&#x27;],
+  price_eur=18.9)
+We have 3 copies of *Dune* in stock, across
+our Madrid and Valencia shops, so we can&#x27;t
+cover 5 right now. Each copy is €18.90. ...</pre></div></div></div></div></div></div>
+<div class="foot"><span class="try"><b>Try it:</b> ask for 2 copies and compare the answer.</span>
+  <span class="brand"><img class="flogo" src="../../brand/logo-light.svg" alt="LangChain">The 250-Prompt Method</span></div>
+<div class="legal">LangChain and the LangChain logo are trademarks of LangChain, Inc. This course is independent and not endorsed by LangChain, Inc.</div>
+</div></body></html>

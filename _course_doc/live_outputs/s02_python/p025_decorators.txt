@@ -1,0 +1,5 @@
+HELLO, ANA
+StructuredTool
+42
+Model asks: multiply {'a': 17, 'b': 23}
+Tool result: 391

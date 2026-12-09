@@ -1,0 +1,55 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><title>Prompt 243 Infographic</title>
+<link rel="stylesheet" href="../prompt.css">
+<script>
+// Scale the body so it fills the 16:9 canvas without overflowing (widening it as it shrinks).
+addEventListener('load', () => {
+  const main = document.querySelector('.main'), fit = document.querySelector('.fit');
+  const W = 1488, avail = main.clientHeight - 24;
+  let s = 1;
+  for (let i = 0; i < 8; i++) {
+    fit.style.width = (W / s) + 'px';
+    const next = Math.max(0.55, Math.min(1.18, avail / fit.offsetHeight));
+    if (Math.abs(next - s) < 0.003) break;
+    s = next;
+  }
+  fit.style.width = (W / s) + 'px';
+  while (fit.offsetHeight * s > avail && s > 0.55) { s -= 0.01; fit.style.width = (W / s) + 'px'; }
+  fit.style.transform = `scale(${s})`;
+  document.body.dataset.s = s.toFixed(3);
+  document.body.dataset.over = fit.offsetHeight * s > avail + 2 ? '1' : '0';
+});
+</script>
+</head><body><div class="page">
+<header class="hero">
+  <div>
+    <div class="kicker">LangChain Masterclass · Section 15 · <b>Prompt 243</b></div>
+    <h1>From old agents to create_agent</h1>
+    <div class="hook">An old <code class="i">AgentExecutor</code> needed a scratchpad prompt, an agent and an executor. In 1.x, <b>one</b> <code class="i">create_agent</code> call does it, with a LangGraph graph inside.</div>
+    <div class="badges"><span class="badge kind">Concept</span><span class="badge">Section 15 · Production and Capstone Project</span><span class="badge">Lecture 118</span></div>
+  </div>
+  <div class="ask"><div class="k"><span class="who">💬</span>Prompt #243 · send this to Claude</div>
+    <p>Convert an old AgentExecutor with create_tool_calling_agent and an agent_scratchpad prompt into a LangChain 1.x create_agent, and run both on the same question.</p></div>
+</header>
+<div class="main"><div class="fit"><div class="cols two"><div class="col"><div class="blk"><div class="label"><div class="num">1</div><h2>Three pieces become one</h2></div><table class="t"><tr><th>0.x</th><th>1.x</th></tr><tr><td>prompt with <code class="i">{agent_scratchpad}</code></td><td><code class="i">system_prompt=...</code></td></tr><tr><td><code class="i">create_tool_calling_agent</code></td><td><code class="i">create_agent</code></td></tr><tr><td><code class="i">AgentExecutor</code></td><td>(built in: a LangGraph graph)</td></tr><tr><td><code class="i">{&quot;input&quot;: ...}</code> → <code class="i">[&quot;output&quot;]</code></td><td>messages in, messages out</td></tr></table></div><div class="takeaways"><h3>Key takeaways</h3><div class="tk">No scratchpad prompt.</div><div class="tk">No executor.</div><div class="tk">Messages in and out.</div><div class="tk">Middleware replaces old hooks.</div></div></div><div class="col"><div class="blk"><div class="label"><div class="num">2</div><h2>p243_old_agents.py (shortened)</h2></div><div class="col" style="gap:12px"><pre class="code">model = init_chat_model(<span class="st">&quot;anthropic:claude-haiku-5-5&quot;</span>)
+question = <span class="st">&quot;Do you have Kindred?&quot;</span>
+<span class="cm"># BEFORE (0.x): a scratchpad prompt, an agent, an executor</span>
+prompt = <span class="ty">ChatPromptTemplate</span>.from_messages([
+    (<span class="st">&quot;system&quot;</span>, <span class="st">&quot;You are a bookshop assistant.&quot;</span>),
+    (<span class="st">&quot;human&quot;</span>, <span class="st">&quot;{input}&quot;</span>),
+    (<span class="st">&quot;placeholder&quot;</span>, <span class="st">&quot;{agent_scratchpad}&quot;</span>),  <span class="cm"># the tool calls</span>
+])
+old_agent = create_tool_calling_agent(model, [check_stock], prompt)
+executor = <span class="ty">AgentExecutor</span>(agent=old_agent, tools=[check_stock])
+print(<span class="st">&quot;old:&quot;</span>, executor.invoke({<span class="st">&quot;input&quot;</span>: question})[<span class="st">&quot;output&quot;</span>])
+<span class="cm"># AFTER (1.x): one function, a LangGraph graph inside</span>
+agent = create_agent(model, tools=[check_stock],
+    system_prompt=<span class="st">&quot;You are a bookshop assistant.&quot;</span>)
+result = agent.invoke({<span class="st">&quot;messages&quot;</span>: [(<span class="st">&quot;user&quot;</span>, question)]})
+print(<span class="st">&quot;new:&quot;</span>, result[<span class="st">&quot;messages&quot;</span>][-1].text)</pre><pre class="out"><span class="p">&gt;</span> python p243_old_agents.py
+old: Yes, we have Kindred: 5 copies at 14.00 EUR.
+new: Yes, we have Kindred: 5 copies at 14.00 EUR.</pre></div></div></div></div></div></div>
+<div class="foot"><span class="try"><b>Try it:</b> move the old agent&#x27;s tools into a second create_agent.</span>
+  <span class="brand"><img class="flogo" src="../../brand/logo-light.svg" alt="LangChain">The 250-Prompt Method</span></div>
+<div class="legal">LangChain and the LangChain logo are trademarks of LangChain, Inc. This course is independent and not endorsed by LangChain, Inc.</div>
+</div></body></html>

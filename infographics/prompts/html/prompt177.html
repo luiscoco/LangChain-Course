@@ -1,0 +1,61 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><title>Prompt 177 Infographic</title>
+<link rel="stylesheet" href="../prompt.css">
+<script>
+// Scale the body so it fills the 16:9 canvas without overflowing (widening it as it shrinks).
+addEventListener('load', () => {
+  const main = document.querySelector('.main'), fit = document.querySelector('.fit');
+  const W = 1488, avail = main.clientHeight - 24;
+  let s = 1;
+  for (let i = 0; i < 8; i++) {
+    fit.style.width = (W / s) + 'px';
+    const next = Math.max(0.55, Math.min(1.18, avail / fit.offsetHeight));
+    if (Math.abs(next - s) < 0.003) break;
+    s = next;
+  }
+  fit.style.width = (W / s) + 'px';
+  while (fit.offsetHeight * s > avail && s > 0.55) { s -= 0.01; fit.style.width = (W / s) + 'px'; }
+  fit.style.transform = `scale(${s})`;
+  document.body.dataset.s = s.toFixed(3);
+  document.body.dataset.over = fit.offsetHeight * s > avail + 2 ? '1' : '0';
+});
+</script>
+</head><body><div class="page">
+<header class="hero">
+  <div>
+    <div class="kicker">LangChain Masterclass · Section 11 · <b>Prompt 177</b></div>
+    <h1>Standalone follow-up questions</h1>
+    <div class="hook">A two-step chain has no agent to fill the gaps. So <b>rewrite</b> each follow-up into a <b>standalone</b> question first, then search with it.</div>
+    <div class="badges"><span class="badge kind">Concept</span><span class="badge">Section 11 · RAG: Chat with Your Documents</span><span class="badge">Lecture 87</span></div>
+  </div>
+  <div class="ask"><div class="k"><span class="who">💬</span>Prompt #177 · send this to Claude</div>
+    <p>Add memory to a two-step RAG chain: rewrite each follow-up into a standalone question with Haiku, search with it, and answer with the history.</p></div>
+</header>
+<div class="main"><div class="fit"><div class="cols two"><div class="col"><div class="blk"><div class="label"><div class="num">1</div><h2>Rewrite, search, answer</h2></div><div class="flow"><div class="fbox c-slate"><div class="k">follow-up</div><div class="v">&quot;And to the Canary Islands?&quot;</div><p>makes no sense alone</p></div><div class="sep">→</div><div class="fbox c-blue"><div class="k">rewrite</div><div class="v">Haiku + last 4 messages</div><p>&quot;...shipping to the Canary Islands?&quot;</p></div><div class="sep">→</div><div class="fbox c-purple"><div class="k">search</div><div class="v">the full question</div><p>finds the right chunk</p></div><div class="sep">→</div><div class="fbox c-teal"><div class="k">answer</div><div class="v">with the history</div><p>6.90 EUR</p></div></div></div><div class="takeaways"><h3>Key takeaways</h3><div class="tk">Search with the rewritten question.</div><div class="tk">Answer with the real history.</div><div class="tk">Skip the rewrite on turn 1.</div><div class="tk">One extra small model call.</div></div></div><div class="col"><div class="blk"><div class="label"><div class="num">2</div><h2>p177_standalone_question.py (shortened)</h2></div><div class="col" style="gap:12px"><pre class="code"><span class="kw">def</span> standalone(question: <span class="ty">str</span>) -&gt; <span class="ty">str</span>:
+    <span class="kw">if</span> <span class="kw">not</span> history:  <span class="cm"># turn 1 needs no rewrite</span>
+        <span class="kw">return</span> question
+    chat = <span class="st">&quot;\n&quot;</span>.join(<span class="st">f&quot;{m.type}: {m.text}&quot;</span> <span class="kw">for</span> m <span class="kw">in</span> history[-4:])
+    <span class="kw">return</span> rewriter.invoke(
+        <span class="st">f&quot;Conversation:\n{chat}\n\nRewrite the last question so &quot;</span>
+        <span class="st">&quot;it makes sense on its own. Reply with the question only.&quot;</span>
+        <span class="st">f&quot;\n\n{question}&quot;</span>).text
+
+<span class="kw">for</span> question <span class="kw">in</span> [<span class="st">&quot;How much is shipping to Portugal?&quot;</span>,
+                 <span class="st">&quot;And to the Canary Islands?&quot;</span>]:
+    search = standalone(question)
+    context = format_docs(retriever.invoke(search))
+    prompt = <span class="st">f&quot;&lt;documents&gt;\n{context}\n&lt;/documents&gt;\n\n{question}&quot;</span>
+    answer = model.invoke([*history, <span class="ty">HumanMessage</span>(prompt)]).text
+    history += [<span class="ty">HumanMessage</span>(question), <span class="ty">AIMessage</span>(answer)]</pre><pre class="out"><span class="p">&gt;</span> python p177_standalone_question.py
+<span class="p">&gt;</span> How much is shipping to Portugal?
+  search: &#x27;How much is shipping to Portugal?&#x27;
+  Shipping to Portugal costs 5.90 EUR and
+  takes 3 working days.
+<span class="p">&gt;</span> And to the Canary Islands?
+  search: &#x27;How much is shipping to the Canary Islands?&#x27;
+  Shipping to the Canary Islands costs 6.90
+  EUR, with delivery in 4 to 6 working days.</pre></div></div></div></div></div></div>
+<div class="foot"><span class="try"><b>Try it:</b> ask &quot;What about returns?&quot; as a third turn.</span>
+  <span class="brand"><img class="flogo" src="../../brand/logo-light.svg" alt="LangChain">The 250-Prompt Method</span></div>
+<div class="legal">LangChain and the LangChain logo are trademarks of LangChain, Inc. This course is independent and not endorsed by LangChain, Inc.</div>
+</div></body></html>

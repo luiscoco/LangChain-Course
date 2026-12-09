@@ -1,0 +1,62 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><title>Prompt 241 Infographic</title>
+<link rel="stylesheet" href="../prompt.css">
+<script>
+// Scale the body so it fills the 16:9 canvas without overflowing (widening it as it shrinks).
+addEventListener('load', () => {
+  const main = document.querySelector('.main'), fit = document.querySelector('.fit');
+  const W = 1488, avail = main.clientHeight - 24;
+  let s = 1;
+  for (let i = 0; i < 8; i++) {
+    fit.style.width = (W / s) + 'px';
+    const next = Math.max(0.55, Math.min(1.18, avail / fit.offsetHeight));
+    if (Math.abs(next - s) < 0.003) break;
+    s = next;
+  }
+  fit.style.width = (W / s) + 'px';
+  while (fit.offsetHeight * s > avail && s > 0.55) { s -= 0.01; fit.style.width = (W / s) + 'px'; }
+  fit.style.transform = `scale(${s})`;
+  document.body.dataset.s = s.toFixed(3);
+  document.body.dataset.over = fit.offsetHeight * s > avail + 2 ? '1' : '0';
+});
+</script>
+</head><body><div class="page">
+<header class="hero">
+  <div>
+    <div class="kicker">LangChain Masterclass · Section 15 · <b>Prompt 241</b></div>
+    <h1>The production checklist</h1>
+    <div class="hook">Run a <b>pre-flight check</b> before every deployment: the key, the image, the packages, tracing, a database and a health endpoint.</div>
+    <div class="badges"><span class="badge kind">Concept</span><span class="badge">Section 15 · Production and Capstone Project</span><span class="badge">Lecture 117</span></div>
+  </div>
+  <div class="ask"><div class="k"><span class="who">💬</span>Prompt #241 · send this to Claude</div>
+    <p>Write a pre-flight checklist script I run before every deployment: API key from the environment, no .env in the image, pinned packages, tracing on, a persistent database, and a health endpoint. Include a check that the API key really works.</p></div>
+</header>
+<div class="main"><div class="fit"><div class="cols two"><div class="col"><div class="blk"><div class="label"><div class="num">1</div><h2>Before you deploy</h2></div><div class="grid4"><div class="card"><div class="icon">1</div><div class="tag">secrets</div><h3>Key from the env</h3><p>and it really works</p></div><div class="card"><div class="icon">2</div><div class="tag">image</div><h3>No .env, pinned</h3><p>reproducible builds</p></div><div class="card"><div class="icon">3</div><div class="tag">observe</div><h3>Tracing on</h3><p>LANGSMITH_TRACING=true</p></div><div class="card"><div class="icon">4</div><div class="tag">state</div><h3>A real database</h3><p>chats survive a restart</p></div></div></div><div class="takeaways"><h3>Key takeaways</h3><div class="tk">Automate the checklist.</div><div class="tk">Test the key for real.</div><div class="tk">No secrets in the image.</div><div class="tk">Fix every [ ] first.</div></div></div><div class="col"><div class="blk"><div class="label"><div class="num">2</div><h2>p241_checklist.py (shortened)</h2></div><div class="col" style="gap:12px"><pre class="code"><span class="kw">def</span> key_works() -&gt; <span class="ty">bool</span>:
+    <span class="kw">try</span>:  <span class="cm"># one tiny real call: a bad key fails here</span>
+        model = init_chat_model(<span class="st">&quot;anthropic:claude-haiku-5-5&quot;</span>,
+                                max_tokens=5)
+        model.invoke(<span class="st">&quot;Say OK.&quot;</span>)
+        <span class="kw">return</span> <span class="kw">True</span>
+    <span class="kw">except</span> <span class="ty">Exception</span>:
+        <span class="kw">return</span> <span class="kw">False</span>
+
+CHECKS = [
+    (<span class="st">&quot;API key comes from the environment&quot;</span>,
+     <span class="ty">bool</span>(os.getenv(<span class="st">&quot;ANTHROPIC_API_KEY&quot;</span>))),
+    (<span class="st">&quot;The API key works (one tiny call)&quot;</span>, key_works()),
+    <span class="cm"># ... 5 more: .env, pinned, tracing, database, /health</span>
+]
+<span class="kw">for</span> name, ok <span class="kw">in</span> CHECKS:
+    print(<span class="st">&quot;[x]&quot;</span> <span class="kw">if</span> ok <span class="kw">else</span> <span class="st">&quot;[ ]&quot;</span>, name)</pre><pre class="out"><span class="p">&gt;</span> python p241_checklist.py
+[x] API key comes from the environment
+[x] The API key works (one tiny call)
+[x] No .env file copied into the image
+[x] Every package version is pinned
+[ ] Tracing is on (LANGSMITH_TRACING)
+[ ] Conversations survive a restart (DATABASE_URL)
+[x] A /health endpoint exists
+2 item(s) to fix first.</pre></div></div></div></div></div></div>
+<div class="foot"><span class="try"><b>Try it:</b> set <code class="i">LANGSMITH_TRACING=true</code> and run it again.</span>
+  <span class="brand"><img class="flogo" src="../../brand/logo-light.svg" alt="LangChain">The 250-Prompt Method</span></div>
+<div class="legal">LangChain and the LangChain logo are trademarks of LangChain, Inc. This course is independent and not endorsed by LangChain, Inc.</div>
+</div></body></html>

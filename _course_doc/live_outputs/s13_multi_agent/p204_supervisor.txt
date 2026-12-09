@@ -1,0 +1,6 @@
+> Do you have Dune in stock? And where is my order 1042?
+  -> catalogue: Is Dune (Frank Herbert) currently in stock? Please give current availability and the price if available.
+  -> orders: What is the current status of order number 1042? Please include shipping status and expected delivery date if available.
+Yes, *Dune* by Frank Herbert is in stock at €18.90, with 2 copies in Madrid and 1 in Valencia.
+
+Order 1042 has shipped. It left on 2 December and is expected to arrive on Friday. I don't have an exact delivery date, carrier, or tracking number for it.

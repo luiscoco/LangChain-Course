@@ -1,0 +1,48 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><title>Lecture 26 Infographic</title>
+<link rel="stylesheet" href="infographic.css">
+<script>addEventListener('load',()=>{document.body.dataset.h=Math.ceil(document.querySelector('.page').getBoundingClientRect().height)})</script>
+</head><body><div class="page">
+<header class="hero">
+  <img class="logo" src="brand/logo-dark.svg" alt="LangChain">
+  <div class="kicker">LangChain Masterclass · Section 4 · Lecture 26</div>
+  <h1>Prompt templates</h1>
+  <div class="hook">A <b>template</b> is a prompt with blanks like <code class="i">{topic}</code>. Write the wording once, test it, and reuse it with <b>any data</b>.</div>
+  <div class="badges"><span class="badge">Prompt #49 · PromptTemplate</span><span class="badge">Prompt #50 · ChatPromptTemplate</span></div>
+</header>
+<section><div class="label"><div class="num">1</div><h2>A text template</h2><span class="ptag">PROMPT #49</span></div><div class="grid2" style="grid-template-columns: 1.25fr 1fr;"><div><pre class="code">template = <span class="ty">PromptTemplate</span>.from_template(
+    <span class="st">&quot;Write a {length} poem about {topic}.&quot;</span>)
+print(template.input_variables)
+
+prompt = template.invoke({<span class="st">&quot;length&quot;</span>: <span class="st">&quot;two-line&quot;</span>,
+                          <span class="st">&quot;topic&quot;</span>: <span class="st">&quot;coffee&quot;</span>})
+print(prompt.to_string())
+print(template.format(length=<span class="st">&quot;short&quot;</span>, topic=<span class="st">&quot;rain&quot;</span>))
+
+template.invoke({<span class="st">&quot;topic&quot;</span>: <span class="st">&quot;coffee&quot;</span>})   <span class="cm"># forgot one!</span></pre></div><pre class="out"><span class="p">&gt;</span> output
+[&#x27;length&#x27;, &#x27;topic&#x27;]
+<span class="ok">Write a two-line poem about coffee.</span>
+<span class="ok">Write a short poem about rain.</span>
+<span class="err">KeyError: Input to PromptTemplate</span>
+<span class="err">is missing variables {&#x27;length&#x27;}</span></pre></div><div class="callout tip"><div class="ct">Need real curly braces?</div>Write them double: <code class="i">{{</code> and <code class="i">}}</code>, for example to show JSON inside a prompt.</div></section>
+<section><div class="label"><div class="num">2</div><h2>A chat template: variables in any message</h2><span class="ptag">PROMPT #50</span></div><div class="grid2" style="grid-template-columns: 1.25fr 1fr;"><div><pre class="code">prompt = <span class="ty">ChatPromptTemplate</span>.from_messages([
+    (<span class="st">&quot;system&quot;</span>, <span class="st">&quot;You are a {role}. &quot;</span>
+               <span class="st">&quot;Answer in at most {words} words.&quot;</span>),
+    (<span class="st">&quot;human&quot;</span>, <span class="st">&quot;{question}&quot;</span>),
+])
+messages = prompt.invoke({
+    <span class="st">&quot;role&quot;</span>: <span class="st">&quot;friendly chef&quot;</span>, <span class="st">&quot;words&quot;</span>: 25,
+    <span class="st">&quot;question&quot;</span>: <span class="st">&quot;How do I boil an egg?&quot;</span>,
+})
+print(model.invoke(messages).text)</pre></div><pre class="out"><span class="p">&gt;</span> output
+system  You are a friendly chef.
+        Answer in at most 25 words.
+human   How do I boil an egg?
+<span class="ok">answer  Boil it 7 min for a soft</span>
+<span class="ok">        yolk or 10 for firm, then</span>
+<span class="ok">        cool it in cold water.</span></pre></div><div class="compare mt neutral"><div class="col left"><h3>PromptTemplate</h3><ul><li>Builds <b>one text</b></li><li><code class="i">format()</code> gives a string</li><li>Simple, single-message prompts</li></ul></div><div class="col right"><h3>ChatPromptTemplate</h3><ul><li>Builds a <b>list of messages</b></li><li>System + human + history</li><li>What chat models want: <b>most of this course</b></li></ul></div></div></section>
+<section><div class="takeaways"><h3>Key takeaways</h3><div class="tk">A template is a prompt with <code class="i">{variables}</code>.</div><div class="tk"><code class="i">invoke()</code> fills it; <code class="i">input_variables</code> lists the blanks.</div><div class="tk">A missing variable raises a clear <code class="i">KeyError</code>.</div><div class="tk">Chat templates put variables in any message.</div></div></section>
+<div class="run"><h3>Run it<small>Prompt #49 needs no key</small></h3><ol><li><b>Prompt #49</b><code>python course_code\s04_prompts_lcel\<br>p049_prompt_template.py</code></li><li><b>Prompt #50</b><code>python course_code\s04_prompts_lcel\<br>p050_chat_prompt_template.py</code></li></ol></div>
+<div class="foot"><span>Try it: write a template for a <b>strict Python tutor</b>, then ask your AI assistant to improve it.</span><span>LangChain Masterclass · The 250-Prompt Method</span></div>
+<div class="legal">LangChain and the LangChain logo are trademarks of LangChain, Inc. This course is independent and not endorsed by LangChain, Inc.</div>
+</div></body></html>

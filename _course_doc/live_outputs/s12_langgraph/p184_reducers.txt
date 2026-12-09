@@ -1,0 +1,3 @@
+status  shipped
+log     ['ordered', 'packed', 'shipped']
+recent  ['ordered', 'packed', 'shipped']

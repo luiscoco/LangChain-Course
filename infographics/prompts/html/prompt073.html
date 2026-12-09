@@ -1,0 +1,57 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><title>Prompt 73 Infographic</title>
+<link rel="stylesheet" href="../prompt.css">
+<script>
+// Scale the body so it fills the 16:9 canvas without overflowing (widening it as it shrinks).
+addEventListener('load', () => {
+  const main = document.querySelector('.main'), fit = document.querySelector('.fit');
+  const W = 1488, avail = main.clientHeight - 24;
+  let s = 1;
+  for (let i = 0; i < 8; i++) {
+    fit.style.width = (W / s) + 'px';
+    const next = Math.max(0.55, Math.min(1.18, avail / fit.offsetHeight));
+    if (Math.abs(next - s) < 0.003) break;
+    s = next;
+  }
+  fit.style.width = (W / s) + 'px';
+  while (fit.offsetHeight * s > avail && s > 0.55) { s -= 0.01; fit.style.width = (W / s) + 'px'; }
+  fit.style.transform = `scale(${s})`;
+  document.body.dataset.s = s.toFixed(3);
+  document.body.dataset.over = fit.offsetHeight * s > avail + 2 ? '1' : '0';
+});
+</script>
+</head><body><div class="page">
+<header class="hero">
+  <div>
+    <div class="kicker">LangChain Masterclass · Section 5 · <b>Prompt 73</b></div>
+    <h1>Descriptions as instructions</h1>
+    <div class="hook">Field names say <b>what</b>; <code class="i">Field(description=...)</code> says <b>how</b>. Each description is an instruction the model reads for that one field.</div>
+    <div class="badges"><span class="badge kind">Concept</span><span class="badge">Section 5 · Structured Output</span><span class="badge">Lecture 38</span></div>
+  </div>
+  <div class="ask"><div class="k"><span class="who">💬</span>Prompt #73 · send this to Claude</div>
+    <p>Show me how Field(description=...) improves extraction, with a side-by-side test of the same fields with and without descriptions.</p></div>
+</header>
+<div class="main"><div class="fit"><div class="cols two"><div class="col"><div class="blk"><div class="label"><div class="num">1</div><h2>&quot;Jazz night next Friday at 8 pm, tickets 45 dollars.&quot;</h2></div><table class="t"><tr><th>Field</th><th>Without description</th><th>With description</th></tr><tr><td>date</td><td>next Friday</td><td>2026-12-11 (&quot;ISO date. Today is 2026-12-04&quot;)</td></tr><tr><td>time</td><td>20:00</td><td>20:00 (&quot;24-hour time HH:MM&quot;)</td></tr><tr><td>price</td><td>45.0</td><td>45.0 (&quot;a number, without currency&quot;)</td></tr><tr><td>currency</td><td>USD</td><td>USD (&quot;ISO 4217 code&quot;)</td></tr></table></div><div class="takeaways"><h3>Key takeaways</h3><div class="tk">Descriptions are instructions.</div><div class="tk">Give formats: ISO dates, 24-hour time.</div><div class="tk">Give context the model lacks.</div><div class="tk">Test with and without.</div></div></div><div class="col"><div class="blk"><div class="label"><div class="num">2</div><h2>p073_descriptions.py (shortened)</h2></div><div class="col" style="gap:12px"><pre class="code"><span class="kw">class</span> <span class="ty">Event</span>(<span class="ty">BaseModel</span>):
+    date: <span class="ty">str</span>
+    time: <span class="ty">str</span>
+    price: <span class="ty">float</span>
+    currency: <span class="ty">str</span>
+
+<span class="kw">class</span> <span class="ty">EventWithDescriptions</span>(<span class="ty">BaseModel</span>):
+    date: <span class="ty">str</span> = <span class="ty">Field</span>(
+        description=<span class="st">&quot;ISO date YYYY-MM-DD. Today is 2026-12-04.&quot;</span>)
+    time: <span class="ty">str</span> = <span class="ty">Field</span>(description=<span class="st">&quot;24-hour time HH:MM&quot;</span>)
+    price: <span class="ty">float</span> = <span class="ty">Field</span>(description=<span class="st">&quot;Price, without currency&quot;</span>)
+    currency: <span class="ty">str</span> = <span class="ty">Field</span>(description=<span class="st">&quot;ISO 4217 code, e.g. USD&quot;</span>)
+
+model = init_chat_model(<span class="st">&quot;anthropic:claude-haiku-5-5&quot;</span>)
+<span class="kw">for</span> schema <span class="kw">in</span> [<span class="ty">Event</span>, <span class="ty">EventWithDescriptions</span>]:
+    print(model.with_structured_output(schema).invoke(TEXT))</pre><pre class="out"><span class="p">&gt;</span> python p073_descriptions.py
+date=&#x27;next Friday&#x27; time=&#x27;20:00&#x27; price=45.0
+  currency=&#x27;USD&#x27;
+date=&#x27;2026-12-11&#x27; time=&#x27;20:00&#x27; price=45.0
+  currency=&#x27;USD&#x27;</pre></div></div><div class="callout tip"><div class="ct">Give it today&#x27;s date</div>A model doesn&#x27;t know today&#x27;s date. Put it in the description, and &quot;next Friday&quot; becomes a real date.</div></div></div></div></div>
+<div class="foot"><span class="try"><b>Try it:</b> add <code class="i">venue: str | None</code> with a description and a text that names a venue.</span>
+  <span class="brand"><img class="flogo" src="../../brand/logo-light.svg" alt="LangChain">The 250-Prompt Method</span></div>
+<div class="legal">LangChain and the LangChain logo are trademarks of LangChain, Inc. This course is independent and not endorsed by LangChain, Inc.</div>
+</div></body></html>

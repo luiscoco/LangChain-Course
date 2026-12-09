@@ -1,0 +1,56 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><title>Prompt 57 Infographic</title>
+<link rel="stylesheet" href="../prompt.css">
+<script>
+// Scale the body so it fills the 16:9 canvas without overflowing (widening it as it shrinks).
+addEventListener('load', () => {
+  const main = document.querySelector('.main'), fit = document.querySelector('.fit');
+  const W = 1488, avail = main.clientHeight - 24;
+  let s = 1;
+  for (let i = 0; i < 8; i++) {
+    fit.style.width = (W / s) + 'px';
+    const next = Math.max(0.55, Math.min(1.18, avail / fit.offsetHeight));
+    if (Math.abs(next - s) < 0.003) break;
+    s = next;
+  }
+  fit.style.width = (W / s) + 'px';
+  while (fit.offsetHeight * s > avail && s > 0.55) { s -= 0.01; fit.style.width = (W / s) + 'px'; }
+  fit.style.transform = `scale(${s})`;
+  document.body.dataset.s = s.toFixed(3);
+  document.body.dataset.over = fit.offsetHeight * s > avail + 2 ? '1' : '0';
+});
+</script>
+</head><body><div class="page">
+<header class="hero">
+  <div>
+    <div class="kicker">LangChain Masterclass · Section 4 · <b>Prompt 57</b></div>
+    <h1>RunnablePassthrough and assign</h1>
+    <div class="hook"><code class="i">RunnablePassthrough</code> passes its input on unchanged. <code class="i">.assign()</code> <b>keeps</b> the input and <b>adds</b> new keys, computed from it.</div>
+    <div class="badges"><span class="badge kind">Concept</span><span class="badge">Section 4 · Prompt Templates and LCEL</span><span class="badge">Lecture 30</span></div>
+  </div>
+  <div class="ask"><div class="k"><span class="who">💬</span>Prompt #57 · send this to Claude</div>
+    <p>Teach me RunnablePassthrough and .assign() to pass data through a chain and add new keys to it.</p></div>
+</header>
+<div class="main"><div class="fit"><div class="cols two"><div class="col"><div class="blk"><div class="label"><div class="num">1</div><h2>The dict grows at each step</h2></div><div class="flow"><div class="fbox c-slate"><div class="k">input</div><div class="v">{text}</div><p>the long text</p></div><div class="sep">→</div><div class="fbox c-blue"><div class="k"><code class="i">.assign(summary=...)</code></div><div class="v">{text, summary}</div><p>runs the summarize chain</p></div><div class="sep">→</div><div class="fbox c-purple"><div class="k"><code class="i">.assign(words=...)</code></div><div class="v">{text, summary, words}</div><p>a lambda counts words</p></div></div></div><div class="takeaways"><h3>Key takeaways</h3><div class="tk">Passthrough = input, unchanged.</div><div class="tk"><code class="i">.assign()</code> adds keys, keeps the rest.</div><div class="tk">A key can come from a chain or a lambda.</div><div class="tk">Chain <code class="i">.assign()</code> calls one after another.</div></div></div><div class="col"><div class="blk"><div class="label"><div class="num">2</div><h2>p057_passthrough_assign.py (shortened)</h2></div><div class="col" style="gap:12px"><pre class="code">model = init_chat_model(<span class="st">&quot;anthropic:claude-haiku-5-5&quot;</span>)
+prompt = <span class="ty">ChatPromptTemplate</span>.from_template(
+    <span class="st">&quot;Summarize in at most 10 words: {text}&quot;</span>)
+summarize = prompt | model | <span class="ty">StrOutputParser</span>()
+
+print(<span class="ty">RunnablePassthrough</span>().invoke({<span class="st">&quot;text&quot;</span>: <span class="st">&quot;hi&quot;</span>}))
+
+chain = (<span class="ty">RunnablePassthrough</span>.assign(summary=summarize)
+         .assign(words=<span class="kw">lambda</span> data: len(data[<span class="st">&quot;summary&quot;</span>].split())))
+
+TEXT = (<span class="st">&quot;LangChain is a framework that connects language &quot;</span>
+        <span class="st">&quot;models to tools, data and other models.&quot;</span>)
+result = chain.invoke({<span class="st">&quot;text&quot;</span>: TEXT})
+print(<span class="ty">list</span>(result))
+print(result[<span class="st">&quot;summary&quot;</span>], <span class="st">f&quot;({result[&#x27;words&#x27;]} words)&quot;</span>)</pre><pre class="out"><span class="p">&gt;</span> python p057_passthrough_assign.py
+{&#x27;text&#x27;: &#x27;hi&#x27;}
+[&#x27;text&#x27;, &#x27;summary&#x27;, &#x27;words&#x27;]
+LangChain is a framework linking language
+models to tools, data, and models. (12 words)</pre></div></div><div class="callout idea"><div class="ct">The model counts badly</div>&quot;At most 10 words&quot; came back as 12. Count in code, as <code class="i">words</code> does, when it matters.</div></div></div></div></div>
+<div class="foot"><span class="try"><b>Try it:</b> add a third key, <code class="i">chars</code>, with the length of the summary.</span>
+  <span class="brand"><img class="flogo" src="../../brand/logo-light.svg" alt="LangChain">The 250-Prompt Method</span></div>
+<div class="legal">LangChain and the LangChain logo are trademarks of LangChain, Inc. This course is independent and not endorsed by LangChain, Inc.</div>
+</div></body></html>

@@ -1,0 +1,53 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><title>Prompt 33 Infographic</title>
+<link rel="stylesheet" href="../prompt.css">
+<script>
+// Scale the body so it fills the 16:9 canvas without overflowing (widening it as it shrinks).
+addEventListener('load', () => {
+  const main = document.querySelector('.main'), fit = document.querySelector('.fit');
+  const W = 1488, avail = main.clientHeight - 24;
+  let s = 1;
+  for (let i = 0; i < 8; i++) {
+    fit.style.width = (W / s) + 'px';
+    const next = Math.max(0.55, Math.min(1.18, avail / fit.offsetHeight));
+    if (Math.abs(next - s) < 0.003) break;
+    s = next;
+  }
+  fit.style.width = (W / s) + 'px';
+  while (fit.offsetHeight * s > avail && s > 0.55) { s -= 0.01; fit.style.width = (W / s) + 'px'; }
+  fit.style.transform = `scale(${s})`;
+  document.body.dataset.s = s.toFixed(3);
+  document.body.dataset.over = fit.offsetHeight * s > avail + 2 ? '1' : '0';
+});
+</script>
+</head><body><div class="page">
+<header class="hero">
+  <div>
+    <div class="kicker">LangChain Masterclass · Section 3 · <b>Prompt 33</b></div>
+    <h1>Switching provider with one string</h1>
+    <div class="hook">Because every chat model has the same methods, you can <b>swap the model by changing one string</b> and keep the rest of your code.</div>
+    <div class="badges"><span class="badge kind">Concept</span><span class="badge">Section 3 · Chat Models and Messages</span><span class="badge">Lecture 18</span></div>
+  </div>
+  <div class="ask"><div class="k"><span class="who">💬</span>Prompt #33 · send this to Claude</div>
+    <p>Run the same question on two different models by changing only the model string, and compare the answers and the token usage.</p></div>
+</header>
+<div class="main"><div class="fit"><div class="cols two"><div class="col"><div class="blk"><div class="label"><div class="num">1</div><h2>Change one line, keep the rest</h2></div><div class="flow"><div class="fbox c-slate"><div class="k">model string</div><div class="v">the only change</div><p><code class="i">sonnet</code> or <code class="i">haiku</code></p></div><div class="sep">→</div><div class="fbox c-blue"><div class="k">invoke()</div><div class="v">same call</div><p>same question</p></div><div class="sep">→</div><div class="fbox c-purple"><div class="k">AIMessage</div><div class="v">same shape</div><p><code class="i">.text</code>, <code class="i">usage_metadata</code></p></div><div class="sep">→</div><div class="fbox c-teal"><div class="k">compare</div><div class="v">answer + tokens</div><p>pick the cheapest that is good enough</p></div></div></div><div class="takeaways"><h3>Key takeaways</h3><div class="tk">All chat models share one interface.</div><div class="tk">Change the string, keep the code.</div><div class="tk">Compare answers and tokens side by side.</div><div class="tk">Another provider needs its package and key.</div></div></div><div class="col"><div class="blk"><div class="label"><div class="num">2</div><h2>p033_switch_provider.py (import left out)</h2></div><div class="col" style="gap:12px"><pre class="code">question = <span class="st">&quot;Explain recursion in one sentence.&quot;</span>
+
+<span class="kw">for</span> name <span class="kw">in</span> [<span class="st">&quot;anthropic:claude-sonnet-5-5&quot;</span>,
+             <span class="st">&quot;anthropic:claude-haiku-5-5&quot;</span>]:
+    model = init_chat_model(name)  <span class="cm"># the only line that changes</span>
+    response = model.invoke(question)
+    tokens = response.usage_metadata[<span class="st">&quot;total_tokens&quot;</span>]
+    print(<span class="st">f&quot;{name}  ({tokens} tokens)\n  {response.text}&quot;</span>)</pre><pre class="out"><span class="p">&gt;</span> python p033_switch_provider.py
+anthropic:claude-sonnet-5-5  (71 tokens)
+  Recursion is a technique where a function
+  solves a problem by calling itself on
+  smaller versions of that problem ...
+anthropic:claude-haiku-5-5  (70 tokens)
+  Recursion is a technique where a function
+  solves a problem by calling itself on
+  smaller instances of that same problem ...</pre></div></div><div class="callout tip"><div class="ct">Same answer, lower price</div>Here Haiku answers as well as Sonnet. That is why this course uses Haiku everywhere except in comparisons like this one.</div></div></div></div></div>
+<div class="foot"><span class="try"><b>Try it:</b> add a third question and see where the two models start to differ.</span>
+  <span class="brand"><img class="flogo" src="../../brand/logo-light.svg" alt="LangChain">The 250-Prompt Method</span></div>
+<div class="legal">LangChain and the LangChain logo are trademarks of LangChain, Inc. This course is independent and not endorsed by LangChain, Inc.</div>
+</div></body></html>

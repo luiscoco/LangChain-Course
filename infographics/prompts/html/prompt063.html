@@ -1,0 +1,59 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><title>Prompt 63 Infographic</title>
+<link rel="stylesheet" href="../prompt.css">
+<script>
+// Scale the body so it fills the 16:9 canvas without overflowing (widening it as it shrinks).
+addEventListener('load', () => {
+  const main = document.querySelector('.main'), fit = document.querySelector('.fit');
+  const W = 1488, avail = main.clientHeight - 24;
+  let s = 1;
+  for (let i = 0; i < 8; i++) {
+    fit.style.width = (W / s) + 'px';
+    const next = Math.max(0.55, Math.min(1.18, avail / fit.offsetHeight));
+    if (Math.abs(next - s) < 0.003) break;
+    s = next;
+  }
+  fit.style.width = (W / s) + 'px';
+  while (fit.offsetHeight * s > avail && s > 0.55) { s -= 0.01; fit.style.width = (W / s) + 'px'; }
+  fit.style.transform = `scale(${s})`;
+  document.body.dataset.s = s.toFixed(3);
+  document.body.dataset.over = fit.offsetHeight * s > avail + 2 ? '1' : '0';
+});
+</script>
+</head><body><div class="page">
+<header class="hero">
+  <div>
+    <div class="kicker">LangChain Masterclass · Section 4 · <b>Prompt 63</b></div>
+    <h1>with_fallbacks</h1>
+    <div class="hook"><code class="i">.with_fallbacks([backup])</code> tries the first model and, <b>if it fails</b>, the next one. Your chain keeps working when a provider is down.</div>
+    <div class="badges"><span class="badge kind">Concept</span><span class="badge">Section 4 · Prompt Templates and LCEL</span><span class="badge">Lecture 33</span></div>
+  </div>
+  <div class="ask"><div class="k"><span class="who">💬</span>Prompt #63 · send this to Claude</div>
+    <p>Teach me .with_fallbacks() so a chain switches to a second model if the first one fails. Simulate a failure of the first model.</p></div>
+</header>
+<div class="main"><div class="fit"><div class="cols two"><div class="col"><div class="blk"><div class="label"><div class="num">1</div><h2>What happens on each call</h2></div><div class="steps n4"><div class="step"><div class="sn">1</div><h3>Try the primary</h3><p><code class="i">claude-no-such-model</code>: an error</p></div><div class="step"><div class="sn">2</div><h3>Catch the error</h3><p>no retries: <code class="i">max_retries=0</code></p></div><div class="step"><div class="sn">3</div><h3>Try the backup</h3><p><code class="i">claude-haiku-5-5</code> answers</p></div><div class="step"><div class="sn">4</div><h3>Same result type</h3><p>the chain never knows</p></div></div></div><div class="takeaways"><h3>Key takeaways</h3><div class="tk"><code class="i">with_fallbacks</code> takes a list.</div><div class="tk">They are tried in order.</div><div class="tk">A backup can be another provider.</div><div class="tk">Works on models and whole chains.</div></div></div><div class="col"><div class="blk"><div class="label"><div class="num">2</div><h2>p063_with_fallbacks.py (imports left out)</h2></div><div class="col" style="gap:12px"><pre class="code"><span class="cm"># The first model name does not exist, so it always fails.</span>
+primary = init_chat_model(<span class="st">&quot;anthropic:claude-no-such-model&quot;</span>,
+                          max_retries=0)
+backup = init_chat_model(<span class="st">&quot;anthropic:claude-haiku-5-5&quot;</span>)
+
+model = primary.with_fallbacks([backup])
+
+response = model.invoke(<span class="st">&quot;Say hello in Japanese.&quot;</span>)
+print(response.text)
+print(<span class="st">&quot;Answered by:&quot;</span>, response.response_metadata[<span class="st">&quot;model_name&quot;</span>])
+
+<span class="cm"># Fallbacks work inside chains too:</span>
+chain = (<span class="ty">ChatPromptTemplate</span>.from_template(<span class="st">&quot;{q}&quot;</span>)
+         | model | <span class="ty">StrOutputParser</span>())
+print(chain.invoke({<span class="st">&quot;q&quot;</span>: <span class="st">&quot;Say goodbye in Japanese.&quot;</span>}))</pre><pre class="out"><span class="p">&gt;</span> python p063_with_fallbacks.py
+Hello in Japanese is **こんにちは** (konnichiwa).
+Answered by: claude-haiku-5-5
+Common ways to say goodbye in Japanese:
+
+- **さようなら** (sayōnara): &quot;Goodbye&quot; ...
+- **じゃあね** (jā ne): &quot;See you&quot; ...
+<span class="dim"># ... 3 more ways</span></pre></div></div><div class="callout warn"><div class="ct">Set max_retries=0 on the primary</div>Or it retries the failing model first, and the backup answers only seconds later.</div></div></div></div></div>
+<div class="foot"><span class="try"><b>Try it:</b> put a second broken model in the list before the backup.</span>
+  <span class="brand"><img class="flogo" src="../../brand/logo-light.svg" alt="LangChain">The 250-Prompt Method</span></div>
+<div class="legal">LangChain and the LangChain logo are trademarks of LangChain, Inc. This course is independent and not endorsed by LangChain, Inc.</div>
+</div></body></html>

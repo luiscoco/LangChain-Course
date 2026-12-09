@@ -1,0 +1,54 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><title>Lecture 97 Infographic</title>
+<link rel="stylesheet" href="infographic.css">
+<script>addEventListener('load',()=>{document.body.dataset.h=Math.ceil(document.querySelector('.page').getBoundingClientRect().height)})</script>
+</head><body><div class="page">
+<header class="hero">
+  <img class="logo" src="brand/logo-dark.svg" alt="LangChain">
+  <div class="kicker">LangChain Masterclass · Section 12 · Lecture 97</div>
+  <h1>Subgraphs, parallel branches and Send</h1>
+  <div class="hook">A compiled graph can be a <b>node</b>. Nodes without an edge between them run <b>in parallel</b>. <code class="i">Send</code> starts one run <b>per item</b>.</div>
+  <div class="badges"><span class="badge">Prompt #196 · Subgraphs</span><span class="badge">Prompt #197 · Fan-out, fan-in</span><span class="badge">Prompt #198 · Send</span><span class="badge">API key for #196, #198</span></div>
+</header>
+<section><div class="label"><div class="num">1</div><h2>A graph inside a graph</h2><span class="ptag">PROMPT #196</span></div><div class="grid2" style="grid-template-columns: 1.4fr 1fr;"><div><pre class="code">review = review_builder.compile()      <span class="cm"># spelling -&gt; tone</span>
+
+builder.add_node(write)
+builder.add_node(<span class="st">&quot;review&quot;</span>, review)     <span class="cm"># a compiled graph is a node</span>
+builder.add_edge(START, <span class="st">&quot;write&quot;</span>)
+builder.add_edge(<span class="st">&quot;write&quot;</span>, <span class="st">&quot;review&quot;</span>)
+
+graph.stream(inputs, stream_mode=<span class="st">&quot;updates&quot;</span>, subgraphs=<span class="kw">True</span>)</pre></div><pre class="out"><span class="p">&gt;</span> output
+parent  {&#x27;write&#x27;: &#x27;Good news!!!
+  You will recieve...&#x27;}
+inside  {&#x27;spelling&#x27;: &#x27;...receive&#x27;}
+inside  {&#x27;tone&#x27;: &#x27;Good news! ...&#x27;}
+<span class="ok">parent  {&#x27;review&#x27;: &#x27;Good news!</span>
+<span class="ok">  You will receive your order</span>
+<span class="ok">  soon: it ships today.&#x27;}</span></pre></div></section>
+<section><div class="label"><div class="num">2</div><h2>Three checks at the same time</h2><span class="ptag">PROMPT #197</span></div><div class="grid2" style="grid-template-columns: 1.4fr 1fr;"><div><pre class="code"><span class="kw">class</span> <span class="ty">State</span>(<span class="ty">TypedDict</span>):
+    checks: <span class="ty">Annotated</span>[<span class="ty">list</span>[<span class="ty">str</span>], operator.add]  <span class="cm"># parallel writes joined</span>
+
+<span class="kw">for</span> check <span class="kw">in</span> [stock, price, reviews]:            <span class="cm"># 0.5 s each</span>
+    builder.add_node(check)
+    builder.add_edge(START, check.__name__)      <span class="cm"># fan-out</span>
+builder.add_edge([<span class="st">&quot;stock&quot;</span>, <span class="st">&quot;price&quot;</span>, <span class="st">&quot;reviews&quot;</span>], <span class="st">&quot;combine&quot;</span>)  <span class="cm"># fan-in</span></pre></div><pre class="out"><span class="p">&gt;</span> output
+price: 18.90 EUR; reviews:
+  4.6 / 5; stock: 3 copies
+<span class="ok">0.5 seconds, not 1.5</span></pre></div></section>
+<section><div class="label"><div class="num">3</div><h2>Map-reduce: one Send per review</h2><span class="ptag">PROMPT #198</span></div><div class="grid2" style="grid-template-columns: 1.4fr 1fr;"><div><pre class="code"><span class="kw">def</span> fan_out(state: <span class="ty">State</span>) -&gt; <span class="ty">list</span>[<span class="ty">Send</span>]:         <span class="cm"># map</span>
+    <span class="kw">return</span> [<span class="ty">Send</span>(<span class="st">&quot;summarize&quot;</span>, {<span class="st">&quot;review&quot;</span>: text})
+            <span class="kw">for</span> text <span class="kw">in</span> state[<span class="st">&quot;reviews&quot;</span>]]
+
+builder.add_conditional_edges(START, fan_out, [<span class="st">&quot;summarize&quot;</span>])
+builder.add_edge(<span class="st">&quot;summarize&quot;</span>, <span class="st">&quot;verdict&quot;</span>)         <span class="cm"># reduce</span></pre></div><pre class="out"><span class="p">&gt;</span> output
+summaries: [&#x27;Gripping, rich
+  world&#x27;, &#x27;Slow, then
+  brilliant&#x27;, &#x27;Long, great
+  characters&#x27;]
+<span class="ok">verdict: A rich, rewarding</span>
+<span class="ok">  read, if you are patient.</span></pre></div></section>
+<section><div class="takeaways"><h3>Key takeaways</h3><div class="tk">A compiled graph can be a node.</div><div class="tk">Parallel nodes need a reducer.</div><div class="tk">A list in add_edge waits for all.</div><div class="tk">Send: one run per item.</div></div></section>
+<div class="run"><h3>Run it<small>#197 needs no key</small></h3><ol><li><b>Prompt #196</b><code>python course_code\s12_langgraph\<br>p196_subgraphs.py</code></li><li><b>Prompt #197</b><code>python course_code\s12_langgraph\<br>p197_fan_out_in.py</code></li><li><b>Prompt #198</b><code>python course_code\s12_langgraph\<br>p198_send.py</code></li></ol></div>
+<div class="foot"><span>Try it: remove the reducer from <b>checks</b> and read the error.</span><span>LangChain Masterclass · The 250-Prompt Method</span></div>
+<div class="legal">LangChain and the LangChain logo are trademarks of LangChain, Inc. This course is independent and not endorsed by LangChain, Inc.</div>
+</div></body></html>

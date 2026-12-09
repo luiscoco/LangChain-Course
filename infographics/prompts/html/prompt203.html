@@ -1,0 +1,56 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><title>Prompt 203 Infographic</title>
+<link rel="stylesheet" href="../prompt.css">
+<script>
+// Scale the body so it fills the 16:9 canvas without overflowing (widening it as it shrinks).
+addEventListener('load', () => {
+  const main = document.querySelector('.main'), fit = document.querySelector('.fit');
+  const W = 1488, avail = main.clientHeight - 24;
+  let s = 1;
+  for (let i = 0; i < 8; i++) {
+    fit.style.width = (W / s) + 'px';
+    const next = Math.max(0.55, Math.min(1.18, avail / fit.offsetHeight));
+    if (Math.abs(next - s) < 0.003) break;
+    s = next;
+  }
+  fit.style.width = (W / s) + 'px';
+  while (fit.offsetHeight * s > avail && s > 0.55) { s -= 0.01; fit.style.width = (W / s) + 'px'; }
+  fit.style.transform = `scale(${s})`;
+  document.body.dataset.s = s.toFixed(3);
+  document.body.dataset.over = fit.offsetHeight * s > avail + 2 ? '1' : '0';
+});
+</script>
+</head><body><div class="page">
+<header class="hero">
+  <div>
+    <div class="kicker">LangChain Masterclass · Section 13 · <b>Prompt 203</b></div>
+    <h1>The multi-agent patterns compared</h1>
+    <div class="hook">Every tool schema is sent with <b>every</b> model call. Twelve tools in one agent cost far more tokens per call than a supervisor with three.</div>
+    <div class="badges"><span class="badge kind">Concept</span><span class="badge">Section 13 · Multi-Agent Systems and MCP</span><span class="badge">Lecture 99</span></div>
+  </div>
+  <div class="ask"><div class="k"><span class="who">💬</span>Prompt #203 · send this to Claude</div>
+    <p>Show me in numbers why one big agent gets expensive: count the tokens the tool schemas add to every model call, for one agent with 12 tools and for a supervisor with three specialists. Count the tokens for real with the provider&#x27;s token-counting API.</p></div>
+</header>
+<div class="main"><div class="fit"><div class="cols two"><div class="col"><div class="blk"><div class="label"><div class="num">1</div><h2>Input tokens per call, counted by the API</h2></div><table class="t"><tr><th>Setup</th><th>Tools per call</th><th>Input tokens</th></tr><tr><td>one agent</td><td>12</td><td>1437</td></tr><tr><td>supervisor</td><td>3 (one per team)</td><td>597</td></tr><tr><td>one specialist</td><td>4 (orders only)</td><td>678</td></tr></table></div><div class="takeaways"><h3>Key takeaways</h3><div class="tk">Tool schemas cost tokens on every call.</div><div class="tk">Fewer tools per call: cheaper.</div><div class="tk">Fewer tools: easier choices.</div><div class="tk">Measure before you split.</div></div></div><div class="col"><div class="blk"><div class="label"><div class="num">2</div><h2>p203_patterns_compared.py (shortened)</h2></div><div class="col" style="gap:12px"><pre class="code"><span class="cm"># TEAMS: orders, catalogue and events, 4 tool names each</span>
+<span class="cm"># make_tool(name, team): a dummy tool with a one-line description</span>
+model = init_chat_model(<span class="st">&quot;anthropic:claude-haiku-5-5&quot;</span>)
+QUESTION = [<span class="ty">HumanMessage</span>(<span class="st">&quot;Where is my order 1042?&quot;</span>)]
+
+<span class="kw">def</span> tokens(tools: <span class="ty">list</span>[<span class="ty">StructuredTool</span>]) -&gt; <span class="ty">int</span>:
+    <span class="st">&quot;&quot;&quot;Input tokens of one call: real, counted by the API.&quot;&quot;&quot;</span>
+    <span class="kw">return</span> model.get_num_tokens_from_messages(QUESTION, tools=tools)
+all_tools = [make_tool(n, team) <span class="kw">for</span> team, names <span class="kw">in</span> TEAMS.items()
+             <span class="kw">for</span> n <span class="kw">in</span> names]
+supervisor_tools = [make_tool(<span class="st">f&quot;ask_{t}&quot;</span>, t) <span class="kw">for</span> t <span class="kw">in</span> TEAMS]
+specialist_tools = [make_tool(n, <span class="st">&quot;orders&quot;</span>) <span class="kw">for</span> n <span class="kw">in</span> TEAMS[<span class="st">&quot;orders&quot;</span>]]
+<span class="kw">for</span> label, tools <span class="kw">in</span> [(<span class="st">&quot;one agent:&quot;</span>, all_tools),
+                     (<span class="st">&quot;supervisor:&quot;</span>, supervisor_tools),
+                     (<span class="st">&quot;specialist:&quot;</span>, specialist_tools)]:
+    print(<span class="st">f&quot;{label:12} {len(tools):2} tools, {tokens(tools)} tokens&quot;</span>)</pre><pre class="out"><span class="p">&gt;</span> python p203_patterns_compared.py
+one agent:   12 tools, 1437 tokens
+supervisor:   3 tools, 597 tokens
+specialist:   4 tools, 678 tokens</pre></div></div><div class="callout tip"><div class="ct">Counting is free</div><code class="i">get_num_tokens_from_messages</code> calls Anthropic&#x27;s token-counting API: real numbers, and no model answer to pay for.</div></div></div></div></div>
+<div class="foot"><span class="try"><b>Try it:</b> add 8 more tools to one team and count again.</span>
+  <span class="brand"><img class="flogo" src="../../brand/logo-light.svg" alt="LangChain">The 250-Prompt Method</span></div>
+<div class="legal">LangChain and the LangChain logo are trademarks of LangChain, Inc. This course is independent and not endorsed by LangChain, Inc.</div>
+</div></body></html>

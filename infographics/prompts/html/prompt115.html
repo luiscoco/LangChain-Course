@@ -1,0 +1,61 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><title>Prompt 115 Infographic</title>
+<link rel="stylesheet" href="../prompt.css">
+<script>
+// Scale the body so it fills the 16:9 canvas without overflowing (widening it as it shrinks).
+addEventListener('load', () => {
+  const main = document.querySelector('.main'), fit = document.querySelector('.fit');
+  const W = 1488, avail = main.clientHeight - 24;
+  let s = 1;
+  for (let i = 0; i < 8; i++) {
+    fit.style.width = (W / s) + 'px';
+    const next = Math.max(0.55, Math.min(1.18, avail / fit.offsetHeight));
+    if (Math.abs(next - s) < 0.003) break;
+    s = next;
+  }
+  fit.style.width = (W / s) + 'px';
+  while (fit.offsetHeight * s > avail && s > 0.55) { s -= 0.01; fit.style.width = (W / s) + 'px'; }
+  fit.style.transform = `scale(${s})`;
+  document.body.dataset.s = s.toFixed(3);
+  document.body.dataset.over = fit.offsetHeight * s > avail + 2 ? '1' : '0';
+});
+</script>
+</head><body><div class="page">
+<header class="hero">
+  <div>
+    <div class="kicker">LangChain Masterclass · Section 7 · <b>Prompt 115</b></div>
+    <h1>Weather, currency and time-zone tools</h1>
+    <div class="hook"><b>Project, step 1.</b> Three tools on free APIs (weather, local time, currency) that share one <code class="i">find_city()</code> helper. Test each alone, then check the model <b>picks</b> the right one.</div>
+    <div class="badges"><span class="badge kind">Project</span><span class="badge">Section 7 · Agents with create_agent</span><span class="badge">Lecture 58</span></div>
+  </div>
+  <div class="ask"><div class="k"><span class="who">💬</span>Prompt #115 · send this to Claude</div>
+    <p>Project, step 1: three tools for a trip planner (weather, local time and currency) on free APIs, sharing one city-lookup helper. Test them without a model. Then check with one model call that the model picks the right tool.</p></div>
+</header>
+<div class="main"><div class="fit"><div class="cols two"><div class="col"><div class="blk"><div class="label"><div class="num">1</div><h2>The trip planner, in three steps</h2></div><div class="steps n3"><div class="step"><div class="sn">1</div><h3>Three tools</h3><p>weather, local time, currency</p></div><div class="step"><div class="sn">2</div><h3>A planner agent</h3><p>system prompt + TripPlan response_format</p></div><div class="step"><div class="sn">3</div><h3>Run it live</h3><p>stream the tool results, print the plan</p></div></div></div><div class="takeaways"><h3>Key takeaways</h3><div class="tk">Share helpers between tools.</div><div class="tk">Helpers are not tools.</div><div class="tk">Test every tool with no model.</div><div class="tk">One call checks the tool choice.</div></div></div><div class="col"><div class="blk"><div class="label"><div class="num">2</div><h2>p115_trip_tools.py (helper + one of three tools)</h2></div><div class="col" style="gap:12px"><pre class="code"><span class="kw">def</span> find_city(city: <span class="ty">str</span>) -&gt; <span class="ty">dict</span>:  <span class="cm"># a helper, not a tool</span>
+    places = httpx.get(GEOCODING, timeout=10,
+                       params={<span class="st">&quot;name&quot;</span>: city, <span class="st">&quot;count&quot;</span>: 1}).json()
+    <span class="kw">if</span> <span class="kw">not</span> places.get(<span class="st">&quot;results&quot;</span>):
+        <span class="kw">raise</span> <span class="ty">ToolException</span>(<span class="st">f&quot;City {city!r} not found.&quot;</span>)
+    <span class="kw">return</span> places[<span class="st">&quot;results&quot;</span>][0]
+<span class="fn">@tool</span>
+<span class="kw">def</span> local_time(city: <span class="ty">str</span>) -&gt; <span class="ty">str</span>:
+    <span class="st">&quot;&quot;&quot;Get the current local date and time in a city.&quot;&quot;&quot;</span>
+    place = find_city(city)
+    data = httpx.get(FORECAST, timeout=10, params={
+        <span class="st">&quot;latitude&quot;</span>: place[<span class="st">&quot;latitude&quot;</span>],
+        <span class="st">&quot;longitude&quot;</span>: place[<span class="st">&quot;longitude&quot;</span>],
+        <span class="st">&quot;current&quot;</span>: <span class="st">&quot;temperature_2m&quot;</span>, <span class="st">&quot;timezone&quot;</span>: <span class="st">&quot;auto&quot;</span>}).json()
+    when = data[<span class="st">&quot;current&quot;</span>][<span class="st">&quot;time&quot;</span>].replace(<span class="st">&quot;T&quot;</span>, <span class="st">&quot; &quot;</span>)
+    <span class="kw">return</span> <span class="st">f&quot;{place[&#x27;name&#x27;]}: {when} ({data[&#x27;timezone&#x27;]})&quot;</span></pre><pre class="out"><span class="p">&gt;</span> python p115_trip_tools.py
+Tokyo: 10.8 °C, partly cloudy
+Tokyo: 2026-12-08 05:45 (Asia/Tokyo)
+600.00 EUR = 104,586 JPY
+City &#x27;Hogwarts&#x27; not found. Check the
+spelling.
+model picks: [(&#x27;convert_currency&#x27;,
+  {&#x27;amount&#x27;: 600, &#x27;from_currency&#x27;: &#x27;EUR&#x27;,
+  &#x27;to_currency&#x27;: &#x27;JPY&#x27;})]</pre></div></div><div class="callout tip"><div class="ct">One cheap check</div>Before building the agent, one model call shows whether it picks the right tool.</div></div></div></div></div>
+<div class="foot"><span class="try"><b>Try it:</b> test <code class="i">local_time</code> for a city in another hemisphere.</span>
+  <span class="brand"><img class="flogo" src="../../brand/logo-light.svg" alt="LangChain">The 250-Prompt Method</span></div>
+<div class="legal">LangChain and the LangChain logo are trademarks of LangChain, Inc. This course is independent and not endorsed by LangChain, Inc.</div>
+</div></body></html>

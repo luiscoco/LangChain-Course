@@ -1,0 +1,60 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><title>Prompt 140 Infographic</title>
+<link rel="stylesheet" href="../prompt.css">
+<script>
+// Scale the body so it fills the 16:9 canvas without overflowing (widening it as it shrinks).
+addEventListener('load', () => {
+  const main = document.querySelector('.main'), fit = document.querySelector('.fit');
+  const W = 1488, avail = main.clientHeight - 24;
+  let s = 1;
+  for (let i = 0; i < 8; i++) {
+    fit.style.width = (W / s) + 'px';
+    const next = Math.max(0.55, Math.min(1.18, avail / fit.offsetHeight));
+    if (Math.abs(next - s) < 0.003) break;
+    s = next;
+  }
+  fit.style.width = (W / s) + 'px';
+  while (fit.offsetHeight * s > avail && s > 0.55) { s -= 0.01; fit.style.width = (W / s) + 'px'; }
+  fit.style.transform = `scale(${s})`;
+  document.body.dataset.s = s.toFixed(3);
+  document.body.dataset.over = fit.offsetHeight * s > avail + 2 ? '1' : '0';
+});
+</script>
+</head><body><div class="page">
+<header class="hero">
+  <div>
+    <div class="kicker">LangChain Masterclass · Section 9 · <b>Prompt 140</b></div>
+    <h1>trim_messages</h1>
+    <div class="hook"><code class="i">trim_messages</code> keeps only the <b>end</b> of a chat, up to a token budget. Use it in middleware so the model sees a short window, while the saved history stays whole.</div>
+    <div class="badges"><span class="badge kind">Concept</span><span class="badge">Section 9 · Memory and Context</span><span class="badge">Lecture 70</span></div>
+  </div>
+  <div class="ask"><div class="k"><span class="who">💬</span>Prompt #140 · send this to Claude</div>
+    <p>Show me trim_messages: keep only the last 60 tokens of a chat, starting on a user message. Then use it in a @wrap_model_call middleware so the model only sees the end of the chat.</p></div>
+</header>
+<div class="main"><div class="fit"><div class="cols two"><div class="col"><div class="blk"><div class="label"><div class="num">1</div><h2>The settings</h2></div><table class="t"><tr><th>Setting</th><th>Value</th><th>Meaning</th></tr><tr><td><code class="i">max_tokens</code></td><td>60</td><td>keep about 60 tokens</td></tr><tr><td><code class="i">strategy</code></td><td>&quot;last&quot;</td><td>from the end</td></tr><tr><td><code class="i">token_counter</code></td><td>&quot;approximate&quot;</td><td>fast: counts characters</td></tr><tr><td><code class="i">start_on</code></td><td>&quot;human&quot;</td><td>never start with an AI message</td></tr></table></div><div class="takeaways"><h3>Key takeaways</h3><div class="tk">Keep the end of the chat.</div><div class="tk">Budget in tokens.</div><div class="tk">Start on a human message.</div><div class="tk">Trim the request, not the saved state.</div></div></div><div class="col"><div class="blk"><div class="label"><div class="num">2</div><h2>p140_trim_messages.py (history left out)</h2></div><div class="col" style="gap:12px"><pre class="code"><span class="kw">def</span> last_part(messages):
+    <span class="kw">return</span> trim_messages(messages, max_tokens=60, strategy=<span class="st">&quot;last&quot;</span>,
+                         token_counter=<span class="st">&quot;approximate&quot;</span>,
+                         start_on=<span class="st">&quot;human&quot;</span>)
+
+<span class="fn">@wrap_model_call</span>
+<span class="kw">def</span> short_window(request, handler):
+    <span class="st">&quot;&quot;&quot;The model sees the last messages; the history is kept.&quot;&quot;&quot;</span>
+    short = last_part(request.messages)
+    print(<span class="st">f&quot;  model sees {len(short)} of {len(request.messages)}&quot;</span>)
+    <span class="kw">return</span> handler(request.override(messages=short))
+
+agent = create_agent(<span class="st">&quot;anthropic:claude-haiku-5-5&quot;</span>, tools=[],
+                     middleware=[short_window])
+question = (<span class="st">&quot;user&quot;</span>, <span class="st">&quot;What is my name?&quot;</span>)
+result = agent.invoke({<span class="st">&quot;messages&quot;</span>: history + [question]})</pre><pre class="out"><span class="p">&gt;</span> python p140_trim_messages.py
+  kept: human: I&#x27;m looking for a gift for...
+  kept: ai: Nice! What does he like to read?
+  kept: human: History, especially ancient...
+  kept: ai: Then try SPQR by Mary Beard.
+  model sees 3 of 7 messages
+I don&#x27;t know your name. I only have what
+you&#x27;ve shared in this conversation, ...</pre></div></div><div class="callout warn"><div class="ct">Trimming forgets</div>&quot;Hi, I&#x27;m Ana&quot; was cut, so the model lost the name. Summarize (next prompt) to keep facts.</div></div></div></div></div>
+<div class="foot"><span class="try"><b>Try it:</b> raise <code class="i">max_tokens</code> to 200 and ask the name again.</span>
+  <span class="brand"><img class="flogo" src="../../brand/logo-light.svg" alt="LangChain">The 250-Prompt Method</span></div>
+<div class="legal">LangChain and the LangChain logo are trademarks of LangChain, Inc. This course is independent and not endorsed by LangChain, Inc.</div>
+</div></body></html>

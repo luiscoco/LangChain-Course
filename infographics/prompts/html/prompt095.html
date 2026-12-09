@@ -1,0 +1,56 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><title>Prompt 95 Infographic</title>
+<link rel="stylesheet" href="../prompt.css">
+<script>
+// Scale the body so it fills the 16:9 canvas without overflowing (widening it as it shrinks).
+addEventListener('load', () => {
+  const main = document.querySelector('.main'), fit = document.querySelector('.fit');
+  const W = 1488, avail = main.clientHeight - 24;
+  let s = 1;
+  for (let i = 0; i < 8; i++) {
+    fit.style.width = (W / s) + 'px';
+    const next = Math.max(0.55, Math.min(1.18, avail / fit.offsetHeight));
+    if (Math.abs(next - s) < 0.003) break;
+    s = next;
+  }
+  fit.style.width = (W / s) + 'px';
+  while (fit.offsetHeight * s > avail && s > 0.55) { s -= 0.01; fit.style.width = (W / s) + 'px'; }
+  fit.style.transform = `scale(${s})`;
+  document.body.dataset.s = s.toFixed(3);
+  document.body.dataset.over = fit.offsetHeight * s > avail + 2 ? '1' : '0';
+});
+</script>
+</head><body><div class="page">
+<header class="hero">
+  <div>
+    <div class="kicker">LangChain Masterclass · Section 6 · <b>Prompt 95</b></div>
+    <h1>Async tools</h1>
+    <div class="hook">Tools can be <code class="i">async</code>. When one message holds <b>several tool calls</b>, run them <b>at the same time</b> with <code class="i">ainvoke()</code> and <code class="i">asyncio.gather()</code>.</div>
+    <div class="badges"><span class="badge kind">Concept</span><span class="badge">Section 6 · Tools</span><span class="badge">Lecture 48</span></div>
+  </div>
+  <div class="ask"><div class="k"><span class="who">💬</span>Prompt #95 · send this to Claude</div>
+    <p>Show me an async tool, and how to run several tool calls from one AIMessage at the same time with ainvoke and asyncio.gather.</p></div>
+</header>
+<div class="main"><div class="fit"><div class="cols two"><div class="col"><div class="blk"><div class="label"><div class="num">1</div><h2>Three calls, one second</h2></div><div class="compare"><div class="col left"><h3>One after another</h3><ul><li>Lisbon: 1 s</li><li>Oslo: 1 s</li><li>Athens: 1 s</li><li>about 3 s</li></ul></div><div class="col right"><h3><code class="i">asyncio.gather()</code></h3><ul><li>all three start together</li><li>each waits 1 s</li><li>they finish together</li><li>1.1 s</li></ul></div></div></div><div class="takeaways"><h3>Key takeaways</h3><div class="tk"><code class="i">async def</code> tools work with <code class="i">@tool</code>.</div><div class="tk">Use <code class="i">ainvoke()</code> inside async code.</div><div class="tk"><code class="i">gather()</code> runs calls together.</div><div class="tk">Great for slow APIs.</div></div></div><div class="col"><div class="blk"><div class="label"><div class="num">2</div><h2>p095_async_tools.py (shortened)</h2></div><div class="col" style="gap:12px"><pre class="code"><span class="fn">@tool</span>
+<span class="kw">async</span> <span class="kw">def</span> delivery_days(city: <span class="ty">str</span>) -&gt; <span class="ty">str</span>:
+    <span class="st">&quot;&quot;&quot;Get the delivery time in days to one city.&quot;&quot;&quot;</span>
+    <span class="kw">await</span> asyncio.sleep(1)  <span class="cm"># pretend this is a slow API call</span>
+    <span class="kw">return</span> <span class="st">f&quot;{city}: {len(city) % 4 + 2} days&quot;</span>
+<span class="kw">async</span> <span class="kw">def</span> main():
+    model = init_chat_model(<span class="st">&quot;anthropic:claude-haiku-5-5&quot;</span>)
+    model = model.bind_tools([delivery_days])
+    ai_message = <span class="kw">await</span> model.ainvoke(
+        <span class="st">&quot;Check the delivery time to Lisbon, Oslo and Athens.&quot;</span>)
+    start = time.perf_counter()
+    results = <span class="kw">await</span> asyncio.gather(
+        *(delivery_days.ainvoke(c) <span class="kw">for</span> c <span class="kw">in</span> ai_message.tool_calls))
+    print([r.content <span class="kw">for</span> r <span class="kw">in</span> results])
+    print(<span class="st">f&quot;took {time.perf_counter() - start:.1f} s&quot;</span>)
+asyncio.run(main())</pre><pre class="out"><span class="p">&gt;</span> python p095_async_tools.py
+[&#x27;Lisbon: 4 days&#x27;, &#x27;Oslo: 2 days&#x27;,
+ &#x27;Athens: 4 days&#x27;]
+took 1.1 s</pre></div></div></div></div></div></div>
+<div class="foot"><span class="try"><b>Try it:</b> add a fourth city and check the time is still about 1 s.</span>
+  <span class="brand"><img class="flogo" src="../../brand/logo-light.svg" alt="LangChain">The 250-Prompt Method</span></div>
+<div class="legal">LangChain and the LangChain logo are trademarks of LangChain, Inc. This course is independent and not endorsed by LangChain, Inc.</div>
+</div></body></html>

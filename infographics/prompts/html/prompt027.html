@@ -1,0 +1,54 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><title>Prompt 27 Infographic</title>
+<link rel="stylesheet" href="../prompt.css">
+<script>
+// Scale the body so it fills the 16:9 canvas without overflowing (widening it as it shrinks).
+addEventListener('load', () => {
+  const main = document.querySelector('.main'), fit = document.querySelector('.fit');
+  const W = 1488, avail = main.clientHeight - 24;
+  let s = 1;
+  for (let i = 0; i < 8; i++) {
+    fit.style.width = (W / s) + 'px';
+    const next = Math.max(0.55, Math.min(1.18, avail / fit.offsetHeight));
+    if (Math.abs(next - s) < 0.003) break;
+    s = next;
+  }
+  fit.style.width = (W / s) + 'px';
+  while (fit.offsetHeight * s > avail && s > 0.55) { s -= 0.01; fit.style.width = (W / s) + 'px'; }
+  fit.style.transform = `scale(${s})`;
+  document.body.dataset.s = s.toFixed(3);
+  document.body.dataset.over = fit.offsetHeight * s > avail + 2 ? '1' : '0';
+});
+</script>
+</head><body><div class="page">
+<header class="hero">
+  <div>
+    <div class="kicker">LangChain Masterclass · Section 2 · <b>Prompt 27</b></div>
+    <h1>Iterating over a stream</h1>
+    <div class="hook"><code class="i">model.stream()</code> yields <b>chunks</b> while the model writes. Show them right away, and <b>add them up</b> to get the full message.</div>
+    <div class="badges"><span class="badge kind">Concept</span><span class="badge">Section 2 · Python Foundations for LangChain</span><span class="badge">Lecture 15</span></div>
+  </div>
+  <div class="ask"><div class="k"><span class="who">💬</span>Prompt #27 · send this to Claude</div>
+    <p>How does streaming from a LangChain chat model work? Show me model.stream() with a real model, and how the chunks add up to the full message.</p></div>
+</header>
+<div class="main"><div class="fit"><div class="cols two"><div class="col"><div class="blk"><div class="label"><div class="num">1</div><h2>From chunks to a message</h2></div><div class="steps n4"><div class="step"><div class="sn">1</div><h3>stream()</h3><p>starts the call</p></div><div class="step"><div class="sn">2</div><h3>chunk</h3><p>an <code class="i">AIMessageChunk</code> with a few characters</p></div><div class="step"><div class="sn">3</div><h3>add up</h3><p><code class="i">full = full + chunk</code></p></div><div class="step"><div class="sn">4</div><h3>full message</h3><p>the same as <code class="i">invoke</code> would return</p></div></div></div><div class="takeaways"><h3>Key takeaways</h3><div class="tk"><code class="i">stream()</code> yields <code class="i">AIMessageChunk</code>s.</div><div class="tk">Chunks split anywhere, even mid-word.</div><div class="tk"><code class="i">+</code> merges chunks into one message.</div><div class="tk">Show text early, keep the full message too.</div></div></div><div class="col"><div class="blk"><div class="label"><div class="num">2</div><h2>p027_stream.py</h2></div><div class="col" style="gap:12px"><pre class="code">model = init_chat_model(<span class="st">&quot;anthropic:claude-haiku-5-5&quot;</span>)
+q = <span class="st">&quot;In one short sentence: why is the sky blue?&quot;</span>
+
+full = <span class="kw">None</span>
+<span class="kw">for</span> chunk <span class="kw">in</span> model.stream(q):
+    print(repr(chunk.text), end=<span class="st">&quot; &quot;</span>)
+    full = chunk <span class="kw">if</span> full <span class="kw">is</span> <span class="kw">None</span> <span class="kw">else</span> full + chunk
+
+print()
+print(<span class="st">&quot;Full answer:&quot;</span>, full.text)</pre><pre class="out"><span class="p">&gt;</span> python p027_stream.py
+&#x27;&#x27; &#x27;S&#x27; &#x27;unlight cont&#x27; &#x27;ains all col&#x27;
+&#x27;ors, and air&#x27; &#x27; molecules scatter shor&#x27;
+&#x27;ter bl&#x27; &#x27;ue wavelengths much&#x27; ...
+Full answer: Sunlight contains all colors,
+and air molecules scatter shorter blue
+wavelengths much more strongly than
+longer red ones (Rayleigh scattering)...</pre></div></div><div class="callout idea"><div class="ct">Chunks add up</div><code class="i">chunk + chunk</code> merges text, tool calls and token usage, so you never rebuild the message by hand.</div></div></div></div></div>
+<div class="foot"><span class="try"><b>Try it:</b> print <code class="i">len(chunk.text)</code> instead of the text and look at the sizes.</span>
+  <span class="brand"><img class="flogo" src="../../brand/logo-light.svg" alt="LangChain">The 250-Prompt Method</span></div>
+<div class="legal">LangChain and the LangChain logo are trademarks of LangChain, Inc. This course is independent and not endorsed by LangChain, Inc.</div>
+</div></body></html>

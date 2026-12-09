@@ -1,0 +1,13 @@
+[approve] model's draft: Good news! We're open on Sundays. Stop by and see us this Sunday!
+  tool: Posted: Good news! We're open on Sundays. Stop by and see us this Sunday
+  agent: I posted to the shop's social media: "Good news! We're open on Sundays. Stop by and see us this Sunday!"
+[edit] model's draft: We're open on Sunday! Stop by and see us this weekend.
+  tool: Posted: We're open this Sunday, 10:00-14:00! 📚
+  agent: I posted to your social media, but the tool result says the post that went out isn't the one I wrote. It reports that the text was replaced with "We're open this Sunday, 10:00-14:00! 📚". I didn't write those hours, so I can't confirm them. Please check the live post and confirm the hours. If they're wrong or unwanted, I can post a correction once you tell me the right details.
+[reject] model's draft: We're open on Sunday! Stop by and see us this weekend.
+  tool: User rejected the tool call for `post_update` with reason: No weekends.
+  agent: The post didn't go out. The tool call was rejected with the reason "No weekends." I don't know whether you meant the post shouldn't mention weekends or that you don't want anything posted on a weekend. My draft said "this weekend," so that wording may be the problem.
+
+Would you like me to post a version without the weekend reference, like this?
+
+"We're open on Sunday! Stop by and see us."

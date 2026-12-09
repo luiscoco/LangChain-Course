@@ -1,0 +1,6 @@
+  check_stock -> Dune: 3 in stock, 18.90 EUR
+  check_stock -> Emma: 0 in stock, 9.50 EUR
+Yes to Dune, no to Emma:
+
+- **Dune**: In stock, 3 copies available at €18.90.
+- **Emma**: Currently out of stock. The price is €9.50 if you'd like to be notified when it's back, or I can check a different edition for you.

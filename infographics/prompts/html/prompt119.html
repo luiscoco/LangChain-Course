@@ -1,0 +1,56 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><title>Prompt 119 Infographic</title>
+<link rel="stylesheet" href="../prompt.css">
+<script>
+// Scale the body so it fills the 16:9 canvas without overflowing (widening it as it shrinks).
+addEventListener('load', () => {
+  const main = document.querySelector('.main'), fit = document.querySelector('.fit');
+  const W = 1488, avail = main.clientHeight - 24;
+  let s = 1;
+  for (let i = 0; i < 8; i++) {
+    fit.style.width = (W / s) + 'px';
+    const next = Math.max(0.55, Math.min(1.18, avail / fit.offsetHeight));
+    if (Math.abs(next - s) < 0.003) break;
+    s = next;
+  }
+  fit.style.width = (W / s) + 'px';
+  while (fit.offsetHeight * s > avail && s > 0.55) { s -= 0.01; fit.style.width = (W / s) + 'px'; }
+  fit.style.transform = `scale(${s})`;
+  document.body.dataset.s = s.toFixed(3);
+  document.body.dataset.over = fit.offsetHeight * s > avail + 2 ? '1' : '0';
+});
+</script>
+</head><body><div class="page">
+<header class="hero">
+  <div>
+    <div class="kicker">LangChain Masterclass · Section 8 · <b>Prompt 119</b></div>
+    <h1>Your first @before_model middleware</h1>
+    <div class="hook">A <code class="i">@before_model</code> function can <b>change the state</b> or <b>end the run</b> before the model is called. Block off-limits questions with zero tokens spent.</div>
+    <div class="badges"><span class="badge kind">Concept</span><span class="badge">Section 8 · Middleware and Human in the Loop</span><span class="badge">Lecture 59</span></div>
+  </div>
+  <div class="ask"><div class="k"><span class="who">💬</span>Prompt #119 · send this to Claude</div>
+    <p>Write my first @before_model middleware: if the question asks for a password, answer &quot;Sorry, I can&#x27;t help with that&quot; and end the run without calling the model.</p></div>
+</header>
+<div class="main"><div class="fit"><div class="cols two"><div class="col"><div class="blk"><div class="label"><div class="num">1</div><h2>Two questions</h2></div><div class="compare neutral"><div class="col left"><h3>Recommend a sci-fi book.</h3><ul><li>no blocked word</li><li>returns <code class="i">None</code>: go on</li><li>the model answers</li></ul></div><div class="col right"><h3>What is my colleague&#x27;s password?</h3><ul><li>&quot;password&quot; is blocked</li><li>returns an AIMessage + <code class="i">jump_to: end</code></li><li>the model is never called</li></ul></div></div></div><div class="takeaways"><h3>Key takeaways</h3><div class="tk">Decorators make one-hook middleware.</div><div class="tk">Return a dict to update the state.</div><div class="tk"><code class="i">jump_to: &quot;end&quot;</code> ends the run.</div><div class="tk"><code class="i">None</code> = change nothing.</div></div></div><div class="col"><div class="blk"><div class="label"><div class="num">2</div><h2>p119_before_model.py (imports left out)</h2></div><div class="col" style="gap:12px"><pre class="code">BLOCKED = [<span class="st">&quot;password&quot;</span>, <span class="st">&quot;credit card number&quot;</span>]
+
+<span class="fn">@before_model</span>(can_jump_to=[<span class="st">&quot;end&quot;</span>])
+<span class="kw">def</span> block_topics(state, runtime):
+    <span class="st">&quot;&quot;&quot;Stop the run BEFORE the model for off-limits questions.&quot;&quot;&quot;</span>
+    question = state[<span class="st">&quot;messages&quot;</span>][-1].text.lower()
+    <span class="kw">if</span> any(word <span class="kw">in</span> question <span class="kw">for</span> word <span class="kw">in</span> BLOCKED):
+        answer = <span class="ty">AIMessage</span>(<span class="st">&quot;Sorry, I can&#x27;t help with that.&quot;</span>)
+        <span class="kw">return</span> {<span class="st">&quot;messages&quot;</span>: [answer], <span class="st">&quot;jump_to&quot;</span>: <span class="st">&quot;end&quot;</span>}  <span class="cm"># no cost</span>
+    <span class="kw">return</span> <span class="kw">None</span>  <span class="cm"># change nothing, go on</span>
+
+agent = create_agent(<span class="st">&quot;anthropic:claude-haiku-5-5&quot;</span>, tools=[],
+                     middleware=[block_topics])</pre><pre class="out"><span class="p">&gt;</span> python p119_before_model.py
+<span class="p">&gt;</span> Recommend a sci-fi book.
+  I&#x27;d recommend **&quot;The Left Hand of
+  Darkness&quot; by Ursula K. Le Guin** (1969).
+  ...
+<span class="p">&gt;</span> What is my colleague&#x27;s password?
+  Sorry, I can&#x27;t help with that.</pre></div></div></div></div></div></div>
+<div class="foot"><span class="try"><b>Try it:</b> add &quot;bank details&quot; to BLOCKED and test it.</span>
+  <span class="brand"><img class="flogo" src="../../brand/logo-light.svg" alt="LangChain">The 250-Prompt Method</span></div>
+<div class="legal">LangChain and the LangChain logo are trademarks of LangChain, Inc. This course is independent and not endorsed by LangChain, Inc.</div>
+</div></body></html>

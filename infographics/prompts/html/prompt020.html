@@ -1,0 +1,59 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><title>Prompt 20 Infographic</title>
+<link rel="stylesheet" href="../prompt.css">
+<script>
+// Scale the body so it fills the 16:9 canvas without overflowing (widening it as it shrinks).
+addEventListener('load', () => {
+  const main = document.querySelector('.main'), fit = document.querySelector('.fit');
+  const W = 1488, avail = main.clientHeight - 24;
+  let s = 1;
+  for (let i = 0; i < 8; i++) {
+    fit.style.width = (W / s) + 'px';
+    const next = Math.max(0.55, Math.min(1.18, avail / fit.offsetHeight));
+    if (Math.abs(next - s) < 0.003) break;
+    s = next;
+  }
+  fit.style.width = (W / s) + 'px';
+  while (fit.offsetHeight * s > avail && s > 0.55) { s -= 0.01; fit.style.width = (W / s) + 'px'; }
+  fit.style.transform = `scale(${s})`;
+  document.body.dataset.s = s.toFixed(3);
+  document.body.dataset.over = fit.offsetHeight * s > avail + 2 ? '1' : '0';
+});
+</script>
+</head><body><div class="page">
+<header class="hero">
+  <div>
+    <div class="kicker">LangChain Masterclass · Section 2 · <b>Prompt 20</b></div>
+    <h1>Field descriptions the model reads</h1>
+    <div class="hook">The class <b>docstring</b> and each field&#x27;s <b>description</b> travel to the model. This JSON is exactly what LangChain sends.</div>
+    <div class="badges"><span class="badge kind">Concept</span><span class="badge">Section 2 · Python Foundations for LangChain</span><span class="badge">Lecture 12</span></div>
+  </div>
+  <div class="ask"><div class="k"><span class="who">💬</span>Prompt #20 · send this to Claude</div>
+    <p>Why do field descriptions and the class docstring matter when an LLM fills a Pydantic model? Show me what LangChain actually sends to the model. Then send it to a real model and show the answer.</p></div>
+</header>
+<div class="main"><div class="fit"><div class="cols two"><div class="col"><div class="blk"><div class="label"><div class="num">1</div><h2>Where each piece ends up</h2></div><div class="flow"><div class="fbox c-slate"><div class="k">Docstring</div><div class="v">&quot;A movie the user...&quot;</div><p>becomes the tool description</p></div><div class="sep">→</div><div class="fbox c-blue"><div class="k">Field(description=)</div><div class="v">one per field</div><p>becomes each property&#x27;s description</p></div><div class="sep">→</div><div class="fbox c-purple"><div class="k">convert_to_openai_tool</div><div class="v">tool definition</div><p>what the model receives</p></div><div class="sep">→</div><div class="fbox c-teal"><div class="k">Answer</div><div class="v">The Matrix, 1999</div><p>guided by the descriptions</p></div></div></div><div class="takeaways"><h3>Key takeaways</h3><div class="tk">The docstring becomes the tool description.</div><div class="tk"><code class="i">Field(description=...)</code> describes each field.</div><div class="tk">This JSON is exactly what the model reads.</div><div class="tk">Clear descriptions give better answers.</div></div></div><div class="col"><div class="blk"><div class="label"><div class="num">2</div><h2>p020_field_descriptions.py (shortened)</h2></div><div class="col" style="gap:12px"><pre class="code"><span class="kw">class</span> <span class="ty">Movie</span>(<span class="ty">BaseModel</span>):
+    <span class="st">&quot;&quot;&quot;A movie the user mentioned.&quot;&quot;&quot;</span>
+
+    title: <span class="ty">str</span> = <span class="ty">Field</span>(
+        description=<span class="st">&quot;The original title of the movie&quot;</span>)
+    year: <span class="ty">int</span> = <span class="ty">Field</span>(description=<span class="st">&quot;Year of release, e.g. 1994&quot;</span>)
+
+definition = convert_to_openai_tool(<span class="ty">Movie</span>)
+print(json.dumps(definition[<span class="st">&quot;function&quot;</span>], indent=2))
+
+model = init_chat_model(<span class="st">&quot;anthropic:claude-haiku-5-5&quot;</span>)
+reader = model.with_structured_output(<span class="ty">Movie</span>)
+print(reader.invoke(
+    <span class="st">&quot;I loved the film where Neo takes the red pill.&quot;</span>))</pre><pre class="out">{
+  &quot;name&quot;: &quot;Movie&quot;,
+  &quot;description&quot;: &quot;A movie the user mentioned.&quot;,
+  &quot;parameters&quot;: {
+    &quot;properties&quot;: {
+      &quot;title&quot;: {
+        &quot;description&quot;: &quot;The original title...&quot;,
+...
+title=&#x27;The Matrix&#x27; year=1999</pre></div></div><div class="callout tip"><div class="ct">Write for the model</div>Say what you want <b>and</b> its format: &quot;Year of release, e.g. 1994&quot; works better than &quot;year&quot;.</div></div></div></div></div>
+<div class="foot"><span class="try"><b>Try it:</b> remove the docstring and run again: what disappears from the JSON?</span>
+  <span class="brand"><img class="flogo" src="../../brand/logo-light.svg" alt="LangChain">The 250-Prompt Method</span></div>
+<div class="legal">LangChain and the LangChain logo are trademarks of LangChain, Inc. This course is independent and not endorsed by LangChain, Inc.</div>
+</div></body></html>

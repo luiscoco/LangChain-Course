@@ -1,0 +1,2 @@
+date='next Friday' time='20:00' price=45.0 currency='USD'
+date='2026-12-11' time='20:00' price=45.0 currency='USD'

@@ -1,0 +1,9 @@
+shop-chat [chain] 2.03 s
+  model [chain] 0.98 s
+    ChatAnthropic [llm] 0.97 s | tokens 556 in, 97 out
+  tools [chain] 0.07 s
+    check_stock [tool] 0.00 s
+  tools [chain] 0.06 s
+    order_status [tool] 0.00 s
+  model [chain] 0.88 s
+    ChatAnthropic [llm] 0.88 s | tokens 745 in, 53 out

@@ -1,0 +1,22 @@
+{
+  "name": "Movie",
+  "description": "A movie the user mentioned.",
+  "parameters": {
+    "properties": {
+      "title": {
+        "description": "The original title of the movie",
+        "type": "string"
+      },
+      "year": {
+        "description": "Year of release, e.g. 1994",
+        "type": "integer"
+      }
+    },
+    "required": [
+      "title",
+      "year"
+    ],
+    "type": "object"
+  }
+}
+title='The Matrix' year=1999

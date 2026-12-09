@@ -1,0 +1,2 @@
+Python used: C:\LCE learning\LangChain\.venv\Scripts\python.exe
+Virtual environment active: True

@@ -1,0 +1,62 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><title>Prompt 231 Infographic</title>
+<link rel="stylesheet" href="../prompt.css">
+<script>
+// Scale the body so it fills the 16:9 canvas without overflowing (widening it as it shrinks).
+addEventListener('load', () => {
+  const main = document.querySelector('.main'), fit = document.querySelector('.fit');
+  const W = 1488, avail = main.clientHeight - 24;
+  let s = 1;
+  for (let i = 0; i < 8; i++) {
+    fit.style.width = (W / s) + 'px';
+    const next = Math.max(0.55, Math.min(1.18, avail / fit.offsetHeight));
+    if (Math.abs(next - s) < 0.003) break;
+    s = next;
+  }
+  fit.style.width = (W / s) + 'px';
+  while (fit.offsetHeight * s > avail && s > 0.55) { s -= 0.01; fit.style.width = (W / s) + 'px'; }
+  fit.style.transform = `scale(${s})`;
+  document.body.dataset.s = s.toFixed(3);
+  document.body.dataset.over = fit.offsetHeight * s > avail + 2 ? '1' : '0';
+});
+</script>
+</head><body><div class="page">
+<header class="hero">
+  <div>
+    <div class="kicker">LangChain Masterclass · Section 14 · <b>Prompt 231</b></div>
+    <h1>An LLM-as-a-judge evaluator</h1>
+    <div class="hook">When the words can differ but the <b>facts</b> must match, let a second model <b>judge</b>: it compares each answer with the reference and explains its grade.</div>
+    <div class="badges"><span class="badge kind">Concept</span><span class="badge">Section 14 · Testing, Evals and LangSmith</span><span class="badge">Lecture 113</span></div>
+  </div>
+  <div class="ask"><div class="k"><span class="who">💬</span>Prompt #231 · send this to Claude</div>
+    <p>Write an LLM-as-a-judge evaluator: a second Claude model compares each answer with the reference answer and returns correct true or false with one sentence of reasoning.</p></div>
+</header>
+<div class="main"><div class="fit"><div class="cols two"><div class="col"><div class="blk"><div class="label"><div class="num">1</div><h2>Code check or LLM judge?</h2></div><div class="compare neutral"><div class="col left"><h3>Code evaluator</h3><ul><li>&quot;sold out&quot; in the answer?</li><li>free and exact</li><li>fails on synonyms</li></ul></div><div class="col right"><h3>LLM judge</h3><ul><li>same facts as the reference?</li><li>a model call per example</li><li>&quot;out of stock&quot; = &quot;sold out&quot;</li></ul></div></div></div><div class="takeaways"><h3>Key takeaways</h3><div class="tk">A judge compares facts.</div><div class="tk">Structured output: a typed grade.</div><div class="tk">The comment explains it.</div><div class="tk">Costs one call per example.</div></div></div><div class="col"><div class="blk"><div class="label"><div class="num">2</div><h2>p231_llm_judge.py (shortened)</h2></div><div class="col" style="gap:12px"><pre class="code"><span class="kw">class</span> <span class="ty">Grade</span>(<span class="ty">BaseModel</span>):
+    reasoning: <span class="ty">str</span> = <span class="ty">Field</span>(
+        description=<span class="st">&quot;One sentence: why this grade.&quot;</span>)
+    correct: <span class="ty">bool</span> = <span class="ty">Field</span>(
+        description=<span class="st">&quot;True if the answer has the same facts as &quot;</span>
+                    <span class="st">&quot;the reference. Wording may differ.&quot;</span>)
+judge = init_chat_model(<span class="st">&quot;anthropic:claude-haiku-5-5&quot;</span>)
+judge = judge.with_structured_output(<span class="ty">Grade</span>)
+<span class="cm"># JUDGE_PROMPT: the question, the reference and the answer</span>
+
+<span class="kw">def</span> correct(inputs, outputs, reference_outputs) -&gt; <span class="ty">dict</span>:
+    grade = judge.invoke(JUDGE_PROMPT.format(
+        question=inputs[<span class="st">&quot;question&quot;</span>],
+        reference=reference_outputs[<span class="st">&quot;answer&quot;</span>],
+        answer=outputs[<span class="st">&quot;answer&quot;</span>]))
+    <span class="kw">return</span> {<span class="st">&quot;key&quot;</span>: <span class="st">&quot;correct&quot;</span>, <span class="st">&quot;score&quot;</span>: grade.correct,
+            <span class="st">&quot;comment&quot;</span>: grade.reasoning}</pre><pre class="out"><span class="p">&gt;</span> python p231_llm_judge.py
+PASS Do you have Dune?
+     Same price and in stock, as in the
+     reference.
+PASS Is Emma in stock?
+     &#x27;Out of stock&#x27; means the same as &#x27;sold
+     out&#x27;.
+PASS Where is my order 1042?
+<span class="dim"># ... 2 more PASS, each with a reason</span></pre></div></div><div class="callout tip"><div class="ct">Reasoning first</div>Put <code class="i">reasoning</code> before <code class="i">correct</code> in the schema: the judge explains, then decides, and you can read why it failed.</div></div></div></div></div>
+<div class="foot"><span class="try"><b>Try it:</b> make the judge also grade the tone, from 1 to 5.</span>
+  <span class="brand"><img class="flogo" src="../../brand/logo-light.svg" alt="LangChain">The 250-Prompt Method</span></div>
+<div class="legal">LangChain and the LangChain logo are trademarks of LangChain, Inc. This course is independent and not endorsed by LangChain, Inc.</div>
+</div></body></html>

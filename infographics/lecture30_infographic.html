@@ -1,0 +1,47 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><title>Lecture 30 Infographic</title>
+<link rel="stylesheet" href="infographic.css">
+<script>addEventListener('load',()=>{document.body.dataset.h=Math.ceil(document.querySelector('.page').getBoundingClientRect().height)})</script>
+</head><body><div class="page">
+<header class="hero">
+  <img class="logo" src="brand/logo-dark.svg" alt="LangChain">
+  <div class="kicker">LangChain Masterclass · Section 4 · Lecture 30</div>
+  <h1>Passing data through a chain</h1>
+  <div class="hook"><code class="i">.assign()</code> <b>keeps</b> the input and adds new keys. <code class="i">RunnableParallel</code> runs <b>branches at the same time</b> and returns one dict.</div>
+  <div class="badges"><span class="badge">Prompt #57 · RunnablePassthrough and assign</span><span class="badge">Prompt #58 · RunnableParallel</span><span class="badge">API key needed</span></div>
+</header>
+<section><div class="label"><div class="num">1</div><h2>Keep the input, add keys</h2><span class="ptag">PROMPT #57</span></div><div class="grid2" style="grid-template-columns: 1.3fr 1fr;"><div><pre class="code">summarize = prompt | model | <span class="ty">StrOutputParser</span>()
+
+print(<span class="ty">RunnablePassthrough</span>().invoke({<span class="st">&quot;text&quot;</span>: <span class="st">&quot;hi&quot;</span>}))
+
+chain = (<span class="ty">RunnablePassthrough</span>.assign(summary=summarize)
+         .assign(words=<span class="kw">lambda</span> d: len(d[<span class="st">&quot;summary&quot;</span>].split())))
+
+result = chain.invoke({<span class="st">&quot;text&quot;</span>: <span class="st">&quot;LangChain is a framework...&quot;</span>})
+print(<span class="ty">list</span>(result))
+print(result[<span class="st">&quot;summary&quot;</span>], <span class="st">f&quot;({result[&#x27;words&#x27;]} words)&quot;</span>)</pre></div><pre class="out"><span class="p">&gt;</span> output
+{&#x27;text&#x27;: &#x27;hi&#x27;}
+<span class="ok">[&#x27;text&#x27;, &#x27;summary&#x27;, &#x27;words&#x27;]</span>
+LangChain connects language models
+to tools and data. (8 words)</pre></div><div class="flow mt"><div class="fbox c-slate"><div class="k">input</div><div class="v">{text}</div><p>what you pass in</p></div><div class="sep">→</div><div class="fbox c-purple"><div class="k">.assign(summary=...)</div><div class="v">{text, summary}</div><p>a chain reads the whole dict</p></div><div class="sep">→</div><div class="fbox c-teal"><div class="k">.assign(words=...)</div><div class="v">{text, summary, words}</div><p>a lambda reads earlier keys</p></div></div></section>
+<section><div class="label"><div class="num">2</div><h2>Two branches at the same time</h2><span class="ptag">PROMPT #58</span></div><div class="grid2" style="grid-template-columns: 1.3fr 1fr;"><div><pre class="code">joke = <span class="ty">ChatPromptTemplate</span>.from_template(
+    <span class="st">&quot;Tell a one-line joke about {topic}.&quot;</span>)
+poem = <span class="ty">ChatPromptTemplate</span>.from_template(
+    <span class="st">&quot;Write a two-line poem about {topic}.&quot;</span>)
+
+both = <span class="ty">RunnableParallel</span>(joke=joke | model | parser,
+                        poem=poem | model | parser)
+
+result = both.invoke({<span class="st">&quot;topic&quot;</span>: <span class="st">&quot;cats&quot;</span>})
+print(<span class="st">&quot;JOKE:&quot;</span>, result[<span class="st">&quot;joke&quot;</span>])
+print(<span class="st">&quot;POEM:&quot;</span>, result[<span class="st">&quot;poem&quot;</span>])</pre></div><pre class="out"><span class="p">&gt;</span> output
+JOKE: My cat only works on the
+keyboard: it&#x27;s a purr-grammer.
+POEM: Soft paws on the windowsill,
+the whole world waits, and so does she.
+<span class="ok">Both in 1.1 s</span></pre></div><table class="t mt"><tr><th>Tool</th><th>Output</th></tr><tr><td><code class="i">RunnablePassthrough()</code></td><td>The input, unchanged.</td></tr><tr><td><code class="i">RunnablePassthrough.assign(k=...)</code></td><td>The input dict <b>plus</b> the key <code class="i">k</code>.</td></tr><tr><td><code class="i">RunnableParallel(a=..., b=...)</code></td><td>A <b>new</b> dict with only <code class="i">a</code> and <code class="i">b</code>.</td></tr><tr><td><code class="i">{&quot;a&quot;: ..., &quot;b&quot;: ...}</code> in a chain</td><td>Becomes a <code class="i">RunnableParallel</code> for you.</td></tr></table></section>
+<section><div class="takeaways"><h3>Key takeaways</h3><div class="tk"><code class="i">.assign()</code> keeps the input and adds keys.</div><div class="tk">Each new key can read the earlier ones.</div><div class="tk"><code class="i">RunnableParallel</code> runs branches at the same time.</div><div class="tk">Two calls in parallel take about the time of one.</div></div></section>
+<div class="run"><h3>Run it<small>Set ANTHROPIC_API_KEY first</small></h3><ol><li><b>Prompt #57</b><code>python course_code\s04_prompts_lcel\<br>p057_passthrough_assign.py</code></li><li><b>Prompt #58</b><code>python course_code\s04_prompts_lcel\<br>p058_runnable_parallel.py</code></li></ol></div>
+<div class="foot"><span>Try it: add a third branch, a <b>haiku</b>, to Prompt #58. Does the time grow?</span><span>LangChain Masterclass · The 250-Prompt Method</span></div>
+<div class="legal">LangChain and the LangChain logo are trademarks of LangChain, Inc. This course is independent and not endorsed by LangChain, Inc.</div>
+</div></body></html>

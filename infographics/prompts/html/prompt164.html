@@ -1,0 +1,61 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><title>Prompt 164 Infographic</title>
+<link rel="stylesheet" href="../prompt.css">
+<script>
+// Scale the body so it fills the 16:9 canvas without overflowing (widening it as it shrinks).
+addEventListener('load', () => {
+  const main = document.querySelector('.main'), fit = document.querySelector('.fit');
+  const W = 1488, avail = main.clientHeight - 24;
+  let s = 1;
+  for (let i = 0; i < 8; i++) {
+    fit.style.width = (W / s) + 'px';
+    const next = Math.max(0.55, Math.min(1.18, avail / fit.offsetHeight));
+    if (Math.abs(next - s) < 0.003) break;
+    s = next;
+  }
+  fit.style.width = (W / s) + 'px';
+  while (fit.offsetHeight * s > avail && s > 0.55) { s -= 0.01; fit.style.width = (W / s) + 'px'; }
+  fit.style.transform = `scale(${s})`;
+  document.body.dataset.s = s.toFixed(3);
+  document.body.dataset.over = fit.offsetHeight * s > avail + 2 ? '1' : '0';
+});
+</script>
+</head><body><div class="page">
+<header class="hero">
+  <div>
+    <div class="kicker">LangChain Masterclass · Section 10 · <b>Prompt 164</b></div>
+    <h1>Source and page metadata</h1>
+    <div class="hook">Chunks <b>keep the metadata</b> of their document: source, page, audience. Use it to show the user a <b>citation</b> like &quot;handbook.pdf, page 2&quot;.</div>
+    <div class="badges"><span class="badge kind">Concept</span><span class="badge">Section 10 · Documents, Embeddings and Vector Stores</span><span class="badge">Lecture 81</span><span class="badge free">No API key needed</span></div>
+  </div>
+  <div class="ask"><div class="k"><span class="who">💬</span>Prompt #164 · send this to Claude</div>
+    <p>Show me that chunks keep their source and page metadata, and print each search result with a short citation such as &quot;handbook.pdf, page 2&quot;.</p></div>
+</header>
+<div class="main"><div class="fit"><div class="cols two"><div class="col"><div class="blk"><div class="label"><div class="num">1</div><h2>From metadata to a citation</h2></div><div class="flow"><div class="fbox c-slate"><div class="k">chunk</div><div class="v">metadata</div><p>source, page, audience</p></div><div class="sep">→</div><div class="fbox c-blue"><div class="k"><code class="i">cite()</code></div><div class="v">file + page</div><p>page only for PDFs</p></div><div class="sep">→</div><div class="fbox c-purple"><div class="k">result</div><div class="v">[handbook.pdf, page 2]</div><p>Refunds above 50 EUR...</p></div></div></div><div class="takeaways"><h3>Key takeaways</h3><div class="tk">Splitters copy metadata to chunks.</div><div class="tk">PDF pages give page numbers.</div><div class="tk">Citations build trust.</div><div class="tk">Section 11 cites in answers.</div></div></div><div class="col"><div class="blk"><div class="label"><div class="num">2</div><h2>p164_metadata.py (imports left out)</h2></div><div class="col" style="gap:12px"><pre class="code">chunks = load_chunks()  <span class="cm"># every chunk keeps its document&#x27;s metadata</span>
+print(<span class="st">&quot;a text chunk:&quot;</span>, chunks[0].metadata)
+print(<span class="st">&quot;a PDF chunk: &quot;</span>, chunks[-1].metadata)
+
+store = <span class="ty">InMemoryVectorStore</span>.from_documents(
+    chunks, init_embeddings(EMBEDDINGS))
+
+<span class="kw">def</span> cite(metadata: <span class="ty">dict</span>) -&gt; <span class="ty">str</span>:
+    page = <span class="st">&quot;&quot;</span>
+    <span class="kw">if</span> <span class="st">&quot;page&quot;</span> <span class="kw">in</span> metadata:
+        page = <span class="st">f&quot;, page {metadata[&#x27;page&#x27;]}&quot;</span>
+    <span class="kw">return</span> metadata[<span class="st">&quot;source&quot;</span>] + page
+
+<span class="kw">for</span> doc <span class="kw">in</span> store.similarity_search(<span class="st">&quot;Who must approve a big refund?&quot;</span>,
+                                   k=2):
+    text = <span class="st">&quot; &quot;</span>.join(doc.page_content.split())
+    print(<span class="st">f&quot;[{cite(doc.metadata)}] {text[:50]}...&quot;</span>)</pre><pre class="out"><span class="p">&gt;</span> python p164_metadata.py
+a text chunk: {&#x27;source&#x27;: &#x27;hours.txt&#x27;,
+  &#x27;audience&#x27;: &#x27;customers&#x27;, &#x27;start_index&#x27;: 0}
+a PDF chunk:  {&#x27;source&#x27;: &#x27;handbook.pdf&#x27;,
+  &#x27;page&#x27;: 3, &#x27;audience&#x27;: &#x27;staff&#x27;, ...}
+[handbook.pdf, page 2] method. Refunds above
+  50 EUR Any refund above 50 E...
+[returns.txt] Refunds go back to the ...</pre></div></div></div></div></div></div>
+<div class="foot"><span class="try"><b>Try it:</b> add the <code class="i">start_index</code> to the citation.</span>
+  <span class="brand"><img class="flogo" src="../../brand/logo-light.svg" alt="LangChain">The 250-Prompt Method</span></div>
+<div class="legal">LangChain and the LangChain logo are trademarks of LangChain, Inc. This course is independent and not endorsed by LangChain, Inc.</div>
+</div></body></html>

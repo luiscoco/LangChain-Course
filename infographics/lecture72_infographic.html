@@ -1,0 +1,51 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><title>Lecture 72 Infographic</title>
+<link rel="stylesheet" href="infographic.css">
+<script>addEventListener('load',()=>{document.body.dataset.h=Math.ceil(document.querySelector('.page').getBoundingClientRect().height)})</script>
+</head><body><div class="page">
+<header class="hero">
+  <img class="logo" src="brand/logo-dark.svg" alt="LangChain">
+  <div class="kicker">LangChain Masterclass · Section 9 · Lecture 72</div>
+  <h1>Custom agent state</h1>
+  <div class="hook">The state holds the messages <b>and your own keys</b>. With a checkpointer they are <b>saved</b> in the thread; tools change them with <code class="i">Command</code>.</div>
+  <div class="badges"><span class="badge">Prompt #144 · state_schema</span><span class="badge">Prompt #145 · Tools that update state</span><span class="badge">API key needed</span></div>
+</header>
+<section><div class="label"><div class="num">1</div><h2>A reading list in the state</h2><span class="ptag">PROMPT #144</span></div><div class="grid2" style="grid-template-columns: 1.4fr 1fr;"><div><pre class="code"><span class="kw">class</span> <span class="ty">ReaderState</span>(<span class="ty">AgentState</span>):       <span class="cm"># messages + your own keys</span>
+    reading_list: <span class="ty">list</span>[<span class="ty">str</span>]
+
+<span class="fn">@dynamic_prompt</span>
+<span class="kw">def</span> with_reading_list(request: <span class="ty">ModelRequest</span>) -&gt; <span class="ty">str</span>:
+    books = request.state.get(<span class="st">&quot;reading_list&quot;</span>, [])
+    <span class="kw">return</span> <span class="st">f&quot;You are a book advisor. Reading list: {&#x27;, &#x27;.join(books)}.&quot;</span>
+
+agent = create_agent(..., state_schema=<span class="ty">ReaderState</span>,
+                     middleware=[with_reading_list],
+                     checkpointer=<span class="ty">InMemorySaver</span>())
+agent.invoke({<span class="st">&quot;messages&quot;</span>: [(<span class="st">&quot;user&quot;</span>, <span class="st">&quot;What should I read next?&quot;</span>)],
+              <span class="st">&quot;reading_list&quot;</span>: [<span class="st">&quot;Dune&quot;</span>, <span class="st">&quot;Foundation&quot;</span>]}, config)</pre></div><pre class="out"><span class="p">&gt;</span> output
+<span class="ok">1: You liked Dune and Foundation,</span>
+<span class="ok">  so try Hyperion.</span>
+<span class="ok">2: Foundation (1951) is older</span>
+<span class="ok">  than Dune (1965).</span>
+saved: [&#x27;Dune&#x27;, &#x27;Foundation&#x27;]</pre></div><table class="t mt"><tr><th></th><th>Context</th><th>State</th></tr><tr><td>Comes from</td><td>Your app, each call</td><td>Input, tools, middleware</td></tr><tr><td>Saved in the thread</td><td>No</td><td>Yes</td></tr><tr><td>Tools can change it</td><td>No</td><td>Yes, with <code class="i">Command</code></td></tr><tr><td>Good for</td><td>User id, language</td><td>Cart, reading list</td></tr></table></section>
+<section><div class="label"><div class="num">2</div><h2>A custom reducer for add and remove</h2><span class="ptag">PROMPT #145</span></div><div class="grid2" style="grid-template-columns: 1.4fr 1fr;"><div><pre class="code"><span class="kw">def</span> apply_changes(books: <span class="ty">list</span>[<span class="ty">str</span>], changes: <span class="ty">list</span>[<span class="ty">str</span>]) -&gt; <span class="ty">list</span>[<span class="ty">str</span>]:
+    books = <span class="ty">list</span>(books)
+    <span class="kw">for</span> change <span class="kw">in</span> changes:        <span class="cm"># &quot;+Dune&quot; adds, &quot;-Dune&quot; removes</span>
+        title = change[1:]
+        <span class="kw">if</span> change.startswith(<span class="st">&quot;+&quot;</span>) <span class="kw">and</span> title <span class="kw">not</span> <span class="kw">in</span> books:
+            books.append(title)
+        <span class="kw">elif</span> change.startswith(<span class="st">&quot;-&quot;</span>) <span class="kw">and</span> title <span class="kw">in</span> books:
+            books.remove(title)
+    <span class="kw">return</span> books
+
+<span class="kw">class</span> <span class="ty">ReaderState</span>(<span class="ty">AgentState</span>):
+    reading_list: <span class="ty">Annotated</span>[<span class="ty">list</span>[<span class="ty">str</span>], apply_changes]</pre></div><pre class="out"><span class="p">&gt;</span> output
+&gt; Add Dune and Cosmos.
+  list: [&#x27;Dune&#x27;, &#x27;Cosmos&#x27;]
+&gt; Swap Dune for Sapiens.
+<span class="ok">  list: [&#x27;Cosmos&#x27;, &#x27;Sapiens&#x27;]</span></pre></div><div class="callout idea"><div class="ct">A reducer is any (old, update) -&gt; new function</div><code class="i">operator.add</code> can only add. Here both calls of the swap ran <b>in parallel</b> and none was lost.</div></section>
+<section><div class="takeaways"><h3>Key takeaways</h3><div class="tk"><code class="i">state_schema</code> adds your own keys.</div><div class="tk">They are saved in the thread.</div><div class="tk"><code class="i">request.state</code> and <code class="i">runtime.state</code> read them.</div><div class="tk">A reducer merges parallel updates.</div></div></section>
+<div class="run"><h3>Run it<small>Set ANTHROPIC_API_KEY first</small></h3><ol><li><b>Prompt #144</b><code>python course_code\s09_memory\<br>p144_state_schema.py</code></li><li><b>Prompt #145</b><code>python course_code\s09_memory\<br>p145_tools_update_state.py</code></li></ol></div>
+<div class="foot"><span>Try it: add a <code class="i">show_list</code> tool that reads <code class="i">runtime.state[&quot;reading_list&quot;]</code>.</span><span>LangChain Masterclass · The 250-Prompt Method</span></div>
+<div class="legal">LangChain and the LangChain logo are trademarks of LangChain, Inc. This course is independent and not endorsed by LangChain, Inc.</div>
+</div></body></html>

@@ -1,0 +1,6 @@
+> My parcel hasn't arrived yet.
+  [orders] Orders team: we're checking where your parcel is.
+> The book I got has a torn cover.
+  [returns] Returns team: here is your free return label.
+> Can I host my book club in your shop?
+  [other] Thanks! A person will answer within 24 hours.

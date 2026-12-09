@@ -1,0 +1,3 @@
+default -> Jupiter
+claude-sonnet-5-5 -> Mars
+claude-haiku-5-5 -> Mars

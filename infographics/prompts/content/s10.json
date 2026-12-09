@@ -1,0 +1,770 @@
+[
+ {
+  "n": 149,
+  "title": "The five steps of RAG",
+  "hook": "**RAG** (retrieval-augmented generation): find the few pieces of **your** documents that matter for a question, and let the model answer **from them**.",
+  "kind": "concept",
+  "visual": {
+   "title": "Five steps, then the answer",
+   "type": "flow",
+   "steps": [
+    {
+     "k": "1 load",
+     "v": "4 files",
+     "p": "the shop's pages"
+    },
+    {
+     "k": "2 split",
+     "v": "13 chunks",
+     "p": "300 characters each"
+    },
+    {
+     "k": "3+4 embed, store",
+     "v": "vectors",
+     "p": "text → numbers"
+    },
+    {
+     "k": "5 retrieve",
+     "v": "2 chunks",
+     "p": "closest in meaning"
+    },
+    {
+     "k": "answer",
+     "v": "the model",
+     "p": "from those chunks only"
+    }
+   ]
+  },
+  "code": "texts = [p.read_text(encoding=\"utf-8\") for p in DATA.glob(\"*.txt\")]\n\nsplitter = RecursiveCharacterTextSplitter(chunk_size=300)\nchunks = splitter.create_documents(texts)\n\nembeddings = init_embeddings(\"ollama:nomic-embed-text\")\nstore = InMemoryVectorStore.from_documents(chunks, embeddings)\n\nfound = store.similarity_search(question, k=2)\nprint(len(texts), \"files ->\", len(chunks), \"chunks ->\",\n      len(found), \"found\")\n\ncontext = \"\\n\\n\".join(doc.page_content for doc in found)\nmodel = init_chat_model(\"anthropic:claude-haiku-5-5\")\nanswer = model.invoke(f\"Answer using only this text:\\n{context}\"\n                      f\"\\n\\nQuestion: {question}\")\nprint(answer.text)",
+  "codeLabel": "p149_rag_steps.py (shortened)",
+  "output": "> python p149_rag_steps.py\n4 files -> 13 chunks -> 2 found\nDelivery to Portugal takes 3 working days,\nand shipping costs 5.90 EUR.",
+  "takeaways": [
+   "Retrieve first, then generate.",
+   "Small chunks, only the useful ones.",
+   "Embeddings find meaning, not words.",
+   "Section 11 builds it properly."
+  ],
+  "tryit": "ask about something the files don't cover and read the answer."
+ },
+ {
+  "n": 150,
+  "title": "RAG without vectors: a keyword search",
+  "hook": "Retrieval doesn't need vectors. A **keyword search** finds the paragraph that shares the most words with the question, until the user says it differently.",
+  "kind": "concept",
+  "visual": {
+   "title": "Same meaning, different words",
+   "type": "compare",
+   "mode": "good-bad",
+   "left": {
+    "h": "Can I return a book?",
+    "items": [
+     "shares \"return\", \"book\"",
+     "finds the returns paragraph",
+     "correct answer"
+    ]
+   },
+   "right": {
+    "h": "Can I send a book back?",
+    "items": [
+     "no \"return\" in the question",
+     "finds the damaged-books paragraph",
+     "a wrong, narrow answer"
+    ]
+   }
+  },
+  "code": "def words(text: str) -> set[str]:\n    return {w for w in re.findall(r\"[a-z]+\", text.lower())\n            if w not in STOP}\n\ndef keyword_search(question: str, k: int = 1) -> list[str]:\n    \"\"\"The paragraphs sharing the most words with the question.\"\"\"\n    asked = words(question)\n    ranked = sorted(paragraphs, reverse=True,\n                    key=lambda p: len(asked & words(p)))\n    return ranked[:k]\n\nmodel = init_chat_model(\"anthropic:claude-haiku-5-5\")\nfor question in [\"Can I return a book?\", \"Can I send a book back?\"]:\n    found = keyword_search(question)\n    answer = model.invoke(\"Answer using only this text:\\n\"\n                          f\"{found[0]}\\n\\nQuestion: {question}\")",
+  "codeLabel": "p150_keyword_search.py (shortened)",
+  "output": "> python p150_keyword_search.py\n> Can I return a book?\n  found: You can return any printed book...\n  Yes, you can return a printed book within\n  30 days of purchase. ...\n> Can I send a book back?\n  found: If a book arrives damaged or with...\n  The text doesn't say whether you can send\n  a book back in general. ...",
+  "callout": {
+   "type": "idea",
+   "title": "Why embeddings?",
+   "text": "\"Send back\" and \"return\" share no words but mean the same. Embeddings (Lecture 77) catch that."
+  },
+  "takeaways": [
+   "Retrieval = find the right text.",
+   "Keywords miss synonyms.",
+   "A wrong find = a wrong answer.",
+   "The model can only use what it gets."
+  ],
+  "tryit": "add \"send\" and \"back\" handling: does a synonym list scale?"
+ },
+ {
+  "n": 151,
+  "title": "The Document object",
+  "hook": "LangChain passes text around as **Documents**: `page_content` (the text), `metadata` (where it came from) and an optional `id`.",
+  "kind": "concept",
+  "visual": {
+   "title": "A Document",
+   "type": "table",
+   "head": [
+    "Field",
+    "Example",
+    "Used for"
+   ],
+   "rows": [
+    [
+     "`page_content`",
+     "Returns are free within 30 days.",
+     "the text the model reads"
+    ],
+    [
+     "`metadata`",
+     "source, topic",
+     "citations and filters"
+    ],
+    [
+     "`id`",
+     "returns-1",
+     "updates and deletes"
+    ]
+   ]
+  },
+  "code": "doc = Document(\n    page_content=\"Returns are free within 30 days.\",  # the text\n    metadata={\"source\": \"returns.txt\", \"topic\": \"returns\"},\n    id=\"returns-1\",                                   # optional\n)\nprint(\"text:    \", doc.page_content)\nprint(\"metadata:\", doc.metadata)\nprint(\"id:      \", doc.id)\n\nnotes = [\"We open at 10:00.\", \"Click and collect is free.\"]\ndocs = [Document(text, metadata={\"source\": \"faq\"}) for text in notes]\n\ncontext = \"\\n\".join(d.page_content for d in [doc, *docs])\nmodel = init_chat_model(\"anthropic:claude-haiku-5-5\")\nquestion = \"Can I return a book I bought 3 weeks ago? One sentence.\"\nreply = model.invoke(f\"Answer only from these notes:\\n{context}\\n\\n\"\n                     + question)",
+  "codeLabel": "p151_document.py (shortened)",
+  "output": "> python p151_document.py\ntext:     Returns are free within 30 days.\nmetadata: {'source': 'returns.txt', 'topic':\n  'returns'}\nid:       returns-1\n2 documents, sources: ['faq', 'faq']\nYes, returns are free within 30 days, so a\nbook bought 3 weeks ago is still eligible.",
+  "takeaways": [
+   "Document = text + metadata.",
+   "Loaders, splitters and stores use it.",
+   "Metadata says where text came from.",
+   "The id helps you update it later."
+  ],
+  "tryit": "add an `updated: \"2026-12\"` key to the metadata and print it."
+ },
+ {
+  "n": 152,
+  "title": "Loading text, PDF and web pages",
+  "hook": "A **loader** turns a file or page into Documents. Three small loaders: a text file, a PDF with **one Document per page**, and a web page cleaned with BeautifulSoup.",
+  "kind": "concept",
+  "visual": {
+   "title": "Three sources",
+   "type": "table",
+   "head": [
+    "Source",
+    "Tool",
+    "Result"
+   ],
+   "rows": [
+    [
+     "returns.txt",
+     "`read_text()`",
+     "1 Document, 915 characters"
+    ],
+    [
+     "handbook.pdf",
+     "pypdf `PdfReader`",
+     "3 Documents, metadata `page`"
+    ],
+    [
+     "a Wikipedia page",
+     "httpx + BeautifulSoup",
+     "1 Document, 26,411 characters"
+    ]
+   ]
+  },
+  "code": "def load_pdf(path: Path) -> list[Document]:\n    \"\"\"One Document per page, so we can cite the page later.\"\"\"\n    reader = PdfReader(path)\n    return [Document(page.extract_text(),\n                     metadata={\"source\": path.name, \"page\": number})\n            for number, page in enumerate(reader.pages, start=1)]\n\ndef load_web(url: str) -> Document:\n    response = httpx.get(url, headers={\"User-Agent\": \"course-demo\"},\n                         follow_redirects=True, timeout=20)\n    soup = BeautifulSoup(response.text, \"html.parser\")\n    main = soup.find(\"main\") or soup  # the article, not the menus\n    return Document(main.get_text(\" \", strip=True),\n                    metadata={\"source\": url,\n                              \"title\": soup.title.get_text()})",
+  "codeLabel": "p152_loaders.py (two of the three loaders)",
+  "output": "> python p152_loaders.py\nreturns.txt: 915 characters\nhandbook.pdf: 3 pages, page 2 starts with\n  'Returns: what staff must do'\nweb: 'Retrieval-augmented generation -\n  Wikipedia', 26411 characters\nmodel: Retrieval-augmented generation (RAG)\nis a technique that lets large language\nmodels retrieve and incorporate ...",
+  "callout": {
+   "type": "tip",
+   "title": "Keep it short",
+   "text": "26,411 characters is a lot of tokens. The demo sends only the first 3,000 to the model."
+  },
+  "takeaways": [
+   "Loaders return Documents.",
+   "PDFs: one Document per page.",
+   "Web pages: strip the menus.",
+   "Metadata keeps the source."
+  ],
+  "tryit": "load another Wikipedia page and compare the lengths."
+ },
+ {
+  "n": 153,
+  "title": "Your own loader with BaseLoader",
+  "hook": "Write a loader for **your** format: subclass `BaseLoader`, implement `lazy_load()` to yield Documents, and you get `load()` for free.",
+  "kind": "concept",
+  "visual": {
+   "title": "faq.csv → Documents",
+   "type": "flow",
+   "steps": [
+    {
+     "k": "a CSV row",
+     "v": "question, answer, category",
+     "p": ""
+    },
+    {
+     "k": "`lazy_load()`",
+     "v": "yields a Document",
+     "p": "one at a time"
+    },
+    {
+     "k": "page_content",
+     "v": "Q: ... A: ...",
+     "p": ""
+    },
+    {
+     "k": "metadata",
+     "v": "source, category",
+     "p": "filter on it later"
+    }
+   ]
+  },
+  "code": "class FaqLoader(BaseLoader):\n    \"\"\"One Document per FAQ row; the category in the metadata.\"\"\"\n\n    def __init__(self, path: Path):\n        self.path = path\n\n    def lazy_load(self) -> Iterator[Document]:  # one at a time\n        with self.path.open(encoding=\"utf-8\", newline=\"\") as file:\n            for row in csv.DictReader(file):\n                yield Document(\n                    f\"Q: {row['question']}\\nA: {row['answer']}\",\n                    metadata={\"source\": self.path.name,\n                              \"category\": row[\"category\"]})\n\ndocs = FaqLoader(DATA / \"faq.csv\").load()  # load() comes free\nprint(f\"{len(docs)} documents\")",
+  "codeLabel": "p153_custom_loader.py (the loader)",
+  "output": "> python p153_custom_loader.py\n6 documents\nQ: Can I order a book you don't have?\nA: Yes. Special orders arrive in 3 to 5\nworking days and you pay when you pick ...\n{'source': 'faq.csv', 'category': 'orders'}\nabout orders: 3\nmodel: The FAQ doesn't say how to track an\norder, so please contact the store ...",
+  "callout": {
+   "type": "idea",
+   "title": "An honest \"I don't know\"",
+   "text": "The FAQ has no tracking answer, and the model says so instead of inventing one."
+  },
+  "takeaways": [
+   "Subclass `BaseLoader`.",
+   "Implement `lazy_load()` with `yield`.",
+   "`load()` comes for free.",
+   "Put filterable data in metadata."
+  ],
+  "tryit": "add a tracking question to faq.csv and ask again."
+ },
+ {
+  "n": 154,
+  "title": "RecursiveCharacterTextSplitter",
+  "hook": "Big texts go in **chunks**. `RecursiveCharacterTextSplitter` cuts at paragraphs first, then lines, then spaces, so chunks stay readable.",
+  "kind": "concept",
+  "visual": {
+   "title": "returns.txt: 915 characters → 5 chunks",
+   "type": "table",
+   "head": [
+    "Start",
+    "Chars",
+    "Begins with",
+    "Title from Haiku"
+   ],
+   "rows": [
+    [
+     "0",
+     "226",
+     "Returns and refunds at Lumen Books...",
+     "Returns and Refunds Policy"
+    ],
+    [
+     "228",
+     "230",
+     "Refunds go back to the original...",
+     "Refund and Exchange Policy"
+    ],
+    [
+     "460",
+     "160",
+     "E-books and audiobooks cannot...",
+     "Digital Download Policy"
+    ],
+    [
+     "622",
+     "158",
+     "If a book arrives damaged...",
+     "Damaged Book Replacement Policy"
+    ]
+   ]
+  },
+  "code": "splitter = RecursiveCharacterTextSplitter(\n    chunk_size=250,         # at most 250 characters per chunk\n    chunk_overlap=0,        # no repeated text between chunks\n    add_start_index=True,   # remember where each chunk starts\n)\n# It cuts at \"\\n\\n\" first, then \"\\n\", then \" \", then anywhere.\nchunks = splitter.create_documents(\n    [text], metadatas=[{\"source\": \"returns.txt\"}])\nprint(f\"{len(text)} characters -> {len(chunks)} chunks\")\n\nmodel = init_chat_model(\"anthropic:claude-haiku-5-5\")\nprompts = [f\"A plain-text title, at most 5 words, for:\\n\"\n           f\"{c.page_content}\" for c in chunks[:4]]\nfor number, reply in enumerate(model.batch(prompts), start=1):\n    print(f\"  chunk {number}: {reply.text.strip()}\")",
+  "codeLabel": "p154_recursive_splitter.py (shortened)",
+  "output": "> python p154_recursive_splitter.py\n915 characters -> 5 chunks\n  [start   0, 226 chars] Returns and ...\n  [start 228, 230 chars] Refunds go ...\n  ...\n  chunk 1: Returns and Refunds Policy\n  chunk 2: Refund and Exchange Policy\n  chunk 3: Digital Download Policy\n  chunk 4: Damaged Book Replacement Policy",
+  "takeaways": [
+   "Split big texts into chunks.",
+   "Paragraphs first, then smaller cuts.",
+   "`add_start_index` keeps the position.",
+   "`batch()` handles chunks in parallel."
+  ],
+  "tryit": "set `chunk_size=500` and count the chunks."
+ },
+ {
+  "n": 155,
+  "title": "Choosing chunk_size and chunk_overlap",
+  "hook": "Small chunks are precise but lose context; big chunks keep context but bring noise. **Overlap** repeats the end of one chunk at the start of the next.",
+  "kind": "concept",
+  "nokey": true,
+  "visual": {
+   "title": "Same 7 documents, four settings",
+   "type": "table",
+   "head": [
+    "chunk_size",
+    "overlap",
+    "Chunks",
+    "Average"
+   ],
+   "rows": [
+    [
+     "100",
+     "0",
+     "63",
+     "69 chars"
+    ],
+    [
+     "300",
+     "0",
+     "20",
+     "220 chars"
+    ],
+    [
+     "300",
+     "100",
+     "23",
+     "221 chars"
+    ],
+    [
+     "1000",
+     "0",
+     "7",
+     "632 chars"
+    ]
+   ]
+  },
+  "code": "docs = load_documents()  # 4 text files + 3 handbook pages\n\nfor size, overlap in [(100, 0), (300, 0), (300, 100), (1000, 0)]:\n    splitter = RecursiveCharacterTextSplitter(\n        chunk_size=size, chunk_overlap=overlap)\n    chunks = splitter.split_documents(docs)\n    average = sum(len(c.page_content) for c in chunks) / len(chunks)\n    print(f\"size {size:4}, overlap {overlap:3}: {len(chunks):3} \"\n          f\"chunks, average {average:3.0f} characters\")\n\n# Overlap: the end of one chunk is repeated in the next.\nsplitter = RecursiveCharacterTextSplitter(chunk_size=70,\n                                          chunk_overlap=20)\nfor chunk in splitter.split_text(paragraph)[:2]:\n    print(f\"  {chunk!r}\")",
+  "codeLabel": "p155_chunk_size.py (imports left out)",
+  "output": "> python p155_chunk_size.py\n...\n  'You can return any printed book within\n  30 days of purchase. The book'\n  'purchase. The book must be unread and in\n  the same condition as when'",
+  "callout": {
+   "type": "tip",
+   "title": "A good start",
+   "text": "Try 300 to 1,000 characters with 10-20% overlap, then test with real questions."
+  },
+  "takeaways": [
+   "Bigger chunks = fewer, longer pieces.",
+   "Overlap keeps sentences together.",
+   "No size fits every document.",
+   "Test with your real questions."
+  ],
+  "tryit": "try `(500, 50)` and compare the count and average."
+ },
+ {
+  "n": 156,
+  "title": "Creating embeddings",
+  "hook": "An **embedding** turns text into a list of numbers that captures its **meaning**. `init_embeddings()` works like `init_chat_model()`: `\"provider:model\"`.",
+  "kind": "concept",
+  "nokey": true,
+  "visual": {
+   "title": "Text in, vector out",
+   "type": "flow",
+   "steps": [
+    {
+     "k": "text",
+     "v": "Can I return a book?",
+     "p": ""
+    },
+    {
+     "k": "model",
+     "v": "nomic-embed-text",
+     "p": "free, local (Ollama)"
+    },
+    {
+     "k": "vector",
+     "v": "768 numbers",
+     "p": "[0.412, 1.127, -3.751, ...]"
+    }
+   ]
+  },
+  "code": "# Like init_chat_model, but for embedding models.\nembeddings = init_embeddings(\"ollama:nomic-embed-text\")  # free\n\nvector = embeddings.embed_query(\"Can I return a book?\")  # one text\nprint(\"numbers in one vector:\", len(vector))\nprint(\"the first five:\", [round(n, 3) for n in vector[:5]])\n\nvectors = embeddings.embed_documents([  # many texts in one call\n    \"Returns are free within 30 days.\",\n    \"Delivery to Portugal takes 3 working days.\",\n])\nprint(\"documents embedded:\", len(vectors), \"x\", len(vectors[0]))",
+  "codeLabel": "p156_embeddings.py (import left out)",
+  "output": "> python p156_embeddings.py\nnumbers in one vector: 768\nthe first five: [0.412, 1.127, -3.751, -0.86,\n  0.394]\ndocuments embedded: 2 x 768 numbers",
+  "callout": {
+   "type": "tip",
+   "title": "Install Ollama",
+   "text": "`ollama pull nomic-embed-text` once. Then embeddings cost nothing and stay on your PC."
+  },
+  "takeaways": [
+   "Embedding = text → numbers.",
+   "Similar meaning = similar vectors.",
+   "`embed_query` for one, `embed_documents` for many.",
+   "Same model for questions and docs."
+  ],
+  "tryit": "embed your own name and print the vector length."
+ },
+ {
+  "n": 157,
+  "title": "Comparing sentences by similarity",
+  "hook": "Two vectors pointing the same way mean similar texts. **Cosine similarity** turns that into a score: near 1 = same meaning, near 0 = unrelated.",
+  "kind": "concept",
+  "nokey": true,
+  "visual": {
+   "title": "Closest to \"Can I return a book?\"",
+   "type": "table",
+   "head": [
+    "Score",
+    "Sentence"
+   ],
+   "rows": [
+    [
+     "**0.84**",
+     "How do I send a book back?"
+    ],
+    [
+     "0.71",
+     "Refunds take 5 working days."
+    ],
+    [
+     "0.62",
+     "Can I return a cat to the shelter?"
+    ],
+    [
+     "0.48",
+     "Is the shop open on Sunday?"
+    ]
+   ]
+  },
+  "code": "query = np.array(embeddings.embed_query(question))\nvectors = np.array(embeddings.embed_documents(sentences))\n\ndef cosine(a: np.ndarray, b: np.ndarray) -> float:\n    \"\"\"1.0 = same direction (same meaning); near 0 = unrelated.\"\"\"\n    return float(a @ b / (np.linalg.norm(a) * np.linalg.norm(b)))\n\nscores = [cosine(query, vector) for vector in vectors]\nprint(f\"closest to {question!r}:\")\nfor score, sentence in sorted(zip(scores, sentences), reverse=True):\n    print(f\"  {score:.2f}  {sentence}\")",
+  "codeLabel": "p157_similarity.py (setup left out)",
+  "output": "> python p157_similarity.py\nclosest to 'Can I return a book?':\n  0.84  How do I send a book back?\n  0.71  Refunds take 5 working days.\n  0.62  Can I return a cat to the shelter?\n  0.48  Is the shop open on Sunday?",
+  "callout": {
+   "type": "idea",
+   "title": "Meaning beats words",
+   "text": "\"Send a book back\" shares no key word but wins. \"Return a cat\" shares one and loses."
+  },
+  "takeaways": [
+   "Cosine similarity compares meaning.",
+   "Higher = closer.",
+   "Synonyms score high.",
+   "This is what vector stores do."
+  ],
+  "tryit": "add \"Do you take books back?\" and see where it lands."
+ },
+ {
+  "n": 158,
+  "title": "InMemoryVectorStore",
+  "hook": "A **vector store** keeps chunks **and** their vectors, and finds the closest ones to a question. `InMemoryVectorStore` is the simplest: everything in memory.",
+  "kind": "concept",
+  "nokey": true,
+  "visual": {
+   "title": "Add, then search",
+   "type": "steps",
+   "items": [
+    {
+     "h": "Create",
+     "p": "with an embeddings model"
+    },
+    {
+     "h": "add_documents()",
+     "p": "embeds and keeps 20 chunks"
+    },
+    {
+     "h": "similarity_search()",
+     "p": "embeds the question, compares"
+    },
+    {
+     "h": "Top k",
+     "p": "the 3 closest chunks"
+    }
+   ]
+  },
+  "code": "chunks = load_chunks()  # the shop's pages and handbook (lumen.py)\n\nstore = InMemoryVectorStore(embedding=init_embeddings(EMBEDDINGS))\nids = store.add_documents(chunks)  # embeds and keeps the vectors\nprint(f\"stored {len(ids)} chunks\")\n\nfor doc in store.similarity_search(\"Can I send a book back?\", k=3):\n    print(\"-\", preview(doc, 55))",
+  "codeLabel": "p158_in_memory_store.py (imports left out)",
+  "output": "> python p158_in_memory_store.py\nstored 20 chunks\n- [returns.txt] Returns and refunds at ...\n- [returns.txt] If a book arrives damaged ...\n- [handbook.pdf] Returns: what staff must ...",
+  "callout": {
+   "type": "warn",
+   "title": "Gone when the program ends",
+   "text": "Every run embeds everything again. Lecture 79 saves the vectors to disk."
+  },
+  "takeaways": [
+   "A store keeps chunks + vectors.",
+   "`add_documents()` embeds for you.",
+   "`similarity_search(q, k)` finds the closest.",
+   "Results are Documents."
+  ],
+  "tryit": "search \"opening hours\" and check the sources."
+ },
+ {
+  "n": 159,
+  "title": "similarity_search with scores",
+  "hook": "`similarity_search_with_score` adds a **score** to each result. Low scores reveal a question your documents **can't answer**.",
+  "kind": "concept",
+  "nokey": true,
+  "visual": {
+   "title": "A good question and an unrelated one",
+   "type": "table",
+   "head": [
+    "Question",
+    "Best score",
+    "Found"
+   ],
+   "rows": [
+    [
+     "Can I send a book back?",
+     "**0.78**",
+     "returns.txt"
+    ],
+    [
+     "Who won the 2022 World Cup?",
+     "0.41",
+     "loyalty.txt (unrelated)"
+    ]
+   ]
+  },
+  "code": "store = InMemoryVectorStore.from_documents(\n    load_chunks(), init_embeddings(EMBEDDINGS))\n\nfor question in [\"Can I send a book back?\",\n                 \"Who won the 2022 World Cup?\"]:\n    print(f\"> {question}\")\n    # A score per result: cosine similarity, higher = closer.\n    for doc, score in store.similarity_search_with_score(question,\n                                                         k=2):\n        print(f\"  {score:.2f} {preview(doc, 44)}\")",
+  "codeLabel": "p159_search_with_scores.py (imports left out)",
+  "output": "> python p159_search_with_scores.py\n> Can I send a book back?\n  0.78 [returns.txt] Returns and refunds ...\n  0.74 [returns.txt] If a book arrives ...\n> Who won the 2022 World Cup?\n  0.41 [loyalty.txt] Members also get ...\n  0.39 [hours.txt] Opening hours and ...",
+  "callout": {
+   "type": "idea",
+   "title": "Search always returns something",
+   "text": "k=2 means 2 results, even if both are useless. Scores let you notice."
+  },
+  "takeaways": [
+   "Scores show how close a match is.",
+   "Unrelated questions score low.",
+   "Search never returns \"nothing\".",
+   "Thresholds come in Lecture 80."
+  ],
+  "tryit": "ask \"Do you sell coffee?\" and read the scores."
+ },
+ {
+  "n": 160,
+  "title": "Chroma on disk",
+  "hook": "**Chroma** saves the vectors in a folder. Embed the documents **once**; later runs just load and search.",
+  "kind": "concept",
+  "nokey": true,
+  "visual": {
+   "title": "Run the file twice",
+   "type": "compare",
+   "mode": "neutral",
+   "left": {
+    "h": "First run",
+    "items": [
+     "the folder is empty",
+     "embedded and saved 20 chunks",
+     "0.22, 0.26"
+    ]
+   },
+   "right": {
+    "h": "Second run",
+    "items": [
+     "loaded 20 chunks from disk",
+     "nothing to embed",
+     "0.22, 0.26: same results"
+    ]
+   }
+  },
+  "code": "store = Chroma(\n    collection_name=\"lumen\",\n    embedding_function=init_embeddings(EMBEDDINGS),\n    persist_directory=str(Path(__file__).with_name(\"chroma_db\")),\n    collection_metadata={\"hnsw:space\": \"cosine\"},\n)\nsaved = len(store.get()[\"ids\"])\nif saved == 0:  # first run: embed the documents once\n    chunks = load_chunks()\n    ids = [f\"chunk-{i}\" for i in range(len(chunks))]\n    store.add_documents(chunks, ids=ids)\n    print(f\"first run: embedded and saved {len(chunks)} chunks\")\nelse:\n    print(f\"loaded {saved} chunks from disk: nothing to embed\")",
+  "codeLabel": "p160_chroma.py (the search left out)",
+  "output": "> python p160_chroma.py\nfirst run: embedded and saved 20 chunks\n  0.22 [returns.txt] Returns and refunds ...\n  0.26 [returns.txt] If a book arrives ...\n> python p160_chroma.py\nloaded 20 chunks from disk: nothing to embed\n  0.22 [returns.txt] Returns and refunds ...\n  0.26 [returns.txt] If a book arrives ...",
+  "callout": {
+   "type": "warn",
+   "title": "Chroma's score is a distance",
+   "text": "Lower = closer. InMemoryVectorStore gives similarity, where higher = closer."
+  },
+  "takeaways": [
+   "`persist_directory` = saved to disk.",
+   "Embed once, search many times.",
+   "Give chunks ids to update them.",
+   "Check which way the score goes."
+  ],
+  "tryit": "delete the chroma_db folder and run it again."
+ },
+ {
+  "n": 161,
+  "title": "Production stores such as PGVector",
+  "hook": "For a real app, keep vectors in your **database**. `PGVectorStore` (langchain-postgres) has the **same methods**: only the setup changes.",
+  "kind": "concept",
+  "nokey": true,
+  "visual": {
+   "title": "Which store?",
+   "type": "table",
+   "head": [
+    "Store",
+    "Lives in",
+    "Good for"
+   ],
+   "rows": [
+    [
+     "InMemoryVectorStore",
+     "memory",
+     "demos, tests"
+    ],
+    [
+     "Chroma",
+     "a local folder",
+     "one machine, prototypes"
+    ],
+    [
+     "PGVectorStore",
+     "PostgreSQL",
+     "production, many users"
+    ]
+   ]
+  },
+  "code": "PG_URL = os.getenv(\"PG_URL\")  # never write passwords in the code\n\nengine = PGEngine.from_connection_string(url=PG_URL)\nengine.init_vectorstore_table(table_name=\"lumen_chunks\",\n                              vector_size=768,  # nomic-embed-text\n                              overwrite_existing=True)\nstore = PGVectorStore.create_sync(\n    engine=engine, table_name=\"lumen_chunks\",\n    embedding_service=init_embeddings(EMBEDDINGS))\n\nstore.add_documents(load_chunks())  # the same methods as before\nfor doc in store.similarity_search(\"Can I send a book back?\", k=2):\n    print(\"-\", preview(doc, 55))",
+  "codeLabel": "p161_pgvector.py (simplified)",
+  "output": "> python p161_pgvector.py\n- [returns.txt] Returns and refunds at ...\n- [returns.txt] If a book arrives damaged ...",
+  "callout": {
+   "type": "tip",
+   "title": "Try it with Docker",
+   "text": "The lesson starts PostgreSQL with pgvector in one `docker run` command."
+  },
+  "takeaways": [
+   "Same API, different storage.",
+   "Connection strings from env vars.",
+   "`vector_size` must match the model.",
+   "Postgres: backups, scale, SQL."
+  ],
+  "tryit": "run it twice: what does `overwrite_existing=True` do?"
+ },
+ {
+  "n": 162,
+  "title": "as_retriever and k",
+  "hook": "A **retriever** is the search turned into a Runnable: a question in, Documents out. It works with `invoke`, `batch` and chains.",
+  "kind": "concept",
+  "nokey": true,
+  "visual": {
+   "title": "Store vs retriever",
+   "type": "compare",
+   "mode": "neutral",
+   "left": {
+    "h": "Vector store",
+    "items": [
+     "stores and searches",
+     "`similarity_search(q, k=2)`",
+     "many methods"
+    ]
+   },
+   "right": {
+    "h": "Retriever",
+    "items": [
+     "only retrieves",
+     "`retriever.invoke(q)`",
+     "a Runnable: batch, chains"
+    ]
+   }
+  },
+  "code": "store = InMemoryVectorStore.from_documents(\n    load_chunks(), init_embeddings(EMBEDDINGS))\n\nretriever = store.as_retriever(search_kwargs={\"k\": 2})\n\ndocs = retriever.invoke(\"Can I send a book back?\")\nfor doc in docs:\n    print(\"-\", preview(doc, 55))\n\nquestions = [\"Is the shop open on Sunday?\",\n             \"How much is shipping to Portugal?\"]\nfor question, found in zip(questions, retriever.batch(questions)):\n    print(f\"{question} -> {[d.metadata['source'] for d in found]}\")",
+  "codeLabel": "p162_retriever.py (imports left out)",
+  "output": "> python p162_retriever.py\n- [returns.txt] Returns and refunds at ...\n- [returns.txt] If a book arrives damaged ...\nIs the shop open on Sunday? -> ['hours.txt',\n  'hours.txt']\nHow much is shipping to Portugal? ->\n  ['shipping.txt', 'shipping.txt']",
+  "takeaways": [
+   "`as_retriever()` wraps the store.",
+   "`search_kwargs` sets k.",
+   "A retriever is a Runnable.",
+   "Chains use retrievers (Section 11)."
+  ],
+  "tryit": "set k=4 and compare the sources."
+ },
+ {
+  "n": 163,
+  "title": "MMR and score thresholds",
+  "hook": "**MMR** picks results that are relevant **and** different from each other. A **score threshold** returns only close-enough chunks: maybe none.",
+  "kind": "concept",
+  "nokey": true,
+  "visual": {
+   "title": "Three retriever settings",
+   "type": "table",
+   "head": [
+    "search_type",
+    "Settings",
+    "Result"
+   ],
+   "rows": [
+    [
+     "similarity",
+     "k=3",
+     "3 shipping chunks"
+    ],
+    [
+     "mmr",
+     "k=3, fetch_k=10, lambda_mult=0.5",
+     "2 shipping + 1 returns"
+    ],
+    [
+     "similarity_score_threshold",
+     "score_threshold=0.5",
+     "3 chunks / World Cup: **0**"
+    ]
+   ]
+  },
+  "code": "similar = store.as_retriever(search_kwargs={\"k\": 3})\ndiverse = store.as_retriever(search_type=\"mmr\", search_kwargs={\n    \"k\": 3, \"fetch_k\": 10,   # pick 3 out of the 10 most similar\n    \"lambda_mult\": 0.5})     # 1 = only similarity, 0 = variety\n\nchroma = Chroma.from_documents(\n    chunks, embeddings, collection_name=\"lumen-mmr\",\n    collection_metadata={\"hnsw:space\": \"cosine\"})\nstrict = chroma.as_retriever(\n    search_type=\"similarity_score_threshold\",\n    search_kwargs={\"score_threshold\": 0.5, \"k\": 3})\nfor q in [question, \"Who won the 2022 World Cup?\"]:\n    print(f\"threshold 0.5: {q} -> {len(strict.invoke(q))} chunks\")",
+  "codeLabel": "p163_mmr_threshold.py (shortened)",
+  "output": "> python p163_mmr_threshold.py\n# similarity: 3 chunks from shipping.txt\n# mmr: 2 from shipping.txt, 1 from returns.txt\nthreshold 0.5: How much does shipping cost?\n  -> 3 chunks\nthreshold 0.5: Who won the 2022 World Cup?\n  -> 0 chunks",
+  "callout": {
+   "type": "tip",
+   "title": "Zero is a good answer",
+   "text": "No chunks means your app can say \"I don't know\" instead of guessing."
+  },
+  "takeaways": [
+   "MMR adds variety.",
+   "`fetch_k` = candidates to pick from.",
+   "Thresholds can return nothing.",
+   "Chroma supports thresholds."
+  ],
+  "tryit": "set `lambda_mult` to 0.1 and see the variety grow."
+ },
+ {
+  "n": 164,
+  "title": "Source and page metadata",
+  "hook": "Chunks **keep the metadata** of their document: source, page, audience. Use it to show the user a **citation** like \"handbook.pdf, page 2\".",
+  "kind": "concept",
+  "nokey": true,
+  "visual": {
+   "title": "From metadata to a citation",
+   "type": "flow",
+   "steps": [
+    {
+     "k": "chunk",
+     "v": "metadata",
+     "p": "source, page, audience"
+    },
+    {
+     "k": "`cite()`",
+     "v": "file + page",
+     "p": "page only for PDFs"
+    },
+    {
+     "k": "result",
+     "v": "[handbook.pdf, page 2]",
+     "p": "Refunds above 50 EUR..."
+    }
+   ]
+  },
+  "code": "chunks = load_chunks()  # every chunk keeps its document's metadata\nprint(\"a text chunk:\", chunks[0].metadata)\nprint(\"a PDF chunk: \", chunks[-1].metadata)\n\nstore = InMemoryVectorStore.from_documents(\n    chunks, init_embeddings(EMBEDDINGS))\n\ndef cite(metadata: dict) -> str:\n    page = \"\"\n    if \"page\" in metadata:\n        page = f\", page {metadata['page']}\"\n    return metadata[\"source\"] + page\n\nfor doc in store.similarity_search(\"Who must approve a big refund?\",\n                                   k=2):\n    text = \" \".join(doc.page_content.split())\n    print(f\"[{cite(doc.metadata)}] {text[:50]}...\")",
+  "codeLabel": "p164_metadata.py (imports left out)",
+  "output": "> python p164_metadata.py\na text chunk: {'source': 'hours.txt',\n  'audience': 'customers', 'start_index': 0}\na PDF chunk:  {'source': 'handbook.pdf',\n  'page': 3, 'audience': 'staff', ...}\n[handbook.pdf, page 2] method. Refunds above\n  50 EUR Any refund above 50 E...\n[returns.txt] Refunds go back to the ...",
+  "takeaways": [
+   "Splitters copy metadata to chunks.",
+   "PDF pages give page numbers.",
+   "Citations build trust.",
+   "Section 11 cites in answers."
+  ],
+  "tryit": "add the `start_index` to the citation."
+ },
+ {
+  "n": 165,
+  "title": "Filtering by metadata",
+  "hook": "A **filter** limits the search to chunks whose metadata matches: same question, different answers for **customers** and **staff**.",
+  "kind": "concept",
+  "nokey": true,
+  "visual": {
+   "title": "\"What should I do with a damaged book?\"",
+   "type": "table",
+   "head": [
+    "Filter",
+    "Top result"
+   ],
+   "rows": [
+    [
+     "audience = customers",
+     "[returns.txt] If a book arrives damaged..."
+    ],
+    [
+     "audience = staff",
+     "[handbook.pdf] ...Refunds above 50 EUR..."
+    ]
+   ]
+  },
+  "code": "store = InMemoryVectorStore.from_documents(chunks, embeddings)\nfor audience in [\"customers\", \"staff\"]:\n    # InMemoryVectorStore: a function, Document -> bool\n    found = store.similarity_search(\n        question, k=1,\n        filter=lambda doc: doc.metadata[\"audience\"] == audience)\n    print(f\"{audience}:\", preview(found[0]))\n\n# Chroma (and most stores): a dict, run inside the database.\nchroma = Chroma.from_documents(chunks, embeddings,\n                               collection_name=\"lumen-filter\")\nfound = chroma.similarity_search(question, k=1,\n                                 filter={\"audience\": \"customers\"})\nprint(\"chroma, customers only:\", found[0].metadata[\"source\"])",
+  "codeLabel": "p165_filter.py (setup left out)",
+  "output": "> python p165_filter.py\ncustomers: [returns.txt] If a book arrives\n  damaged or with missing pages, w...\nstaff: [handbook.pdf] method. Refunds above\n  50 EUR Any refund above 50 E...\nchroma, customers only: returns.txt",
+  "callout": {
+   "type": "warn",
+   "title": "Filters are for access, too",
+   "text": "Customers must never see staff-only chunks. Filter in code, never in the prompt."
+  },
+  "takeaways": [
+   "Filter on metadata before ranking.",
+   "In-memory: a Python function.",
+   "Chroma: a dict.",
+   "Use filters for permissions."
+  ],
+  "tryit": "filter on `source == \"shipping.txt\"` and ask about returns."
+ }
+]

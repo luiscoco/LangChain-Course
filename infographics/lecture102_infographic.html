@@ -1,0 +1,35 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><title>Lecture 102 Infographic</title>
+<link rel="stylesheet" href="infographic.css">
+<script>addEventListener('load',()=>{document.body.dataset.h=Math.ceil(document.querySelector('.page').getBoundingClientRect().height)})</script>
+</head><body><div class="page">
+<header class="hero">
+  <img class="logo" src="brand/logo-dark.svg" alt="LangChain">
+  <div class="kicker">LangChain Masterclass · Section 13 · Lecture 102</div>
+  <h1>What MCP is and why it matters</h1>
+  <div class="hook"><b>MCP</b> is one standard for offering tools to AI apps. A <b>server</b> offers tools; any <b>client</b> can use them, in any language.</div>
+  <div class="badges"><span class="badge">Prompt #208 · Servers, clients, tools</span><span class="badge">No API key needed</span></div>
+</header>
+<section><div class="label"><div class="num">1</div><h2>Start a server, list its tools, call one</h2><span class="ptag">PROMPT #208</span></div><div class="grid2" style="grid-template-columns: 1.4fr 1fr;"><div><pre class="code">client = <span class="ty">MultiServerMCPClient</span>({
+    <span class="st">&quot;math&quot;</span>: {<span class="st">&quot;transport&quot;</span>: <span class="st">&quot;stdio&quot;</span>,       <span class="cm"># the client starts the server</span>
+             <span class="st">&quot;command&quot;</span>: sys.executable,
+             <span class="st">&quot;args&quot;</span>: [<span class="ty">str</span>(SERVERS / <span class="st">&quot;math_server.py&quot;</span>)]},
+})
+
+<span class="kw">async</span> <span class="kw">def</span> main() -&gt; <span class="kw">None</span>:
+    tools = <span class="kw">await</span> client.get_tools()     <span class="cm"># MCP tools -&gt; LangChain tools</span>
+    <span class="kw">for</span> tool <span class="kw">in</span> tools:
+        print(<span class="st">f&quot;{tool.name}{list(tool.args)}: {tool.description}&quot;</span>)
+    blocks = <span class="kw">await</span> multiply.ainvoke({<span class="st">&quot;a&quot;</span>: 18.9, <span class="st">&quot;b&quot;</span>: 2})
+    print(blocks[0][<span class="st">&quot;text&quot;</span>])
+
+asyncio.run(main())</pre></div><pre class="out"><span class="p">&gt;</span> output
+add[&#x27;a&#x27;, &#x27;b&#x27;]: Add two numbers.
+multiply[&#x27;a&#x27;, &#x27;b&#x27;]: Multiply
+  two numbers.
+<span class="ok">multiply(18.9, 2) -&gt; 37.8</span></pre></div><div class="flow mt"><div class="fbox c-orange"><div class="k">server</div><div class="v">math_server.py</div><p>offers tools</p></div><div class="sep">→</div><div class="fbox c-slate"><div class="k">transport</div><div class="v">stdio / HTTP</div><p>local or remote</p></div><div class="sep">→</div><div class="fbox c-teal"><div class="k">client</div><div class="v">MultiServerMCPClient</div><p>lists and calls</p></div><div class="sep">→</div><div class="fbox c-purple"><div class="k">agent</div><div class="v">create_agent</div><p>normal tools</p></div></div><div class="callout warn"><div class="ct">Only servers you trust</div>A stdio server runs as a program on your computer, and its tool descriptions go into your prompt.</div></section>
+<section><div class="takeaways"><h3>Key takeaways</h3><div class="tk">Write a tool once, use it everywhere.</div><div class="tk">Server offers, client uses.</div><div class="tk">get_tools() gives LangChain tools.</div><div class="tk">MCP is async: ainvoke.</div></div></section>
+<div class="run"><h3>Run it<small>pip install langchain-mcp-adapters mcp</small></h3><ol><li><b>Prompt #208</b><code>python course_code\s13_multi_agent\<br>p208_mcp_tools.py</code></li></ol></div>
+<div class="foot"><span>Try it: add a <b>subtract</b> tool to the server: no client change needed.</span><span>LangChain Masterclass · The 250-Prompt Method</span></div>
+<div class="legal">LangChain and the LangChain logo are trademarks of LangChain, Inc. This course is independent and not endorsed by LangChain, Inc.</div>
+</div></body></html>

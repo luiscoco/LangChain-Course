@@ -1,0 +1,55 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><title>Lecture 12 Infographic</title>
+<link rel="stylesheet" href="infographic.css">
+<script>addEventListener('load',()=>{document.body.dataset.h=Math.ceil(document.querySelector('.page').getBoundingClientRect().height)})</script>
+</head><body><div class="page">
+<header class="hero">
+  <img class="logo" src="brand/logo-dark.svg" alt="LangChain">
+  <div class="kicker">LangChain Masterclass · Section 2 · Lecture 12</div>
+  <h1>Field: defaults, constraints and descriptions</h1>
+  <div class="hook"><code class="i">Field()</code> adds defaults, limits and a <b>description</b>. The description is the part <b>the model reads</b>.</div>
+  <div class="badges"><span class="badge">Prompt #19 · Constraints</span><span class="badge">Prompt #20 · Descriptions</span><span class="badge">No API key needed</span></div>
+</header>
+<section><div class="label"><div class="num">1</div><h2>Defaults and limits</h2><span class="ptag">PROMPT #19</span></div><div class="grid2" style="grid-template-columns: 1.3fr 1fr;"><div><pre class="code"><span class="kw">class</span> <span class="ty">Review</span>(<span class="ty">BaseModel</span>):
+    product: <span class="ty">str</span> = <span class="ty">Field</span>(max_length=30)
+    rating: <span class="ty">int</span> = <span class="ty">Field</span>(ge=1, le=5)    <span class="cm"># from 1 to 5</span>
+    tags: <span class="ty">list</span>[<span class="ty">str</span>] = []               <span class="cm"># optional</span>
+
+
+print(<span class="ty">Review</span>(product=<span class="st">&quot;Keyboard&quot;</span>, rating=5))
+
+<span class="kw">try</span>:
+    <span class="ty">Review</span>(product=<span class="st">&quot;Keyboard&quot;</span>, rating=9)
+<span class="kw">except</span> <span class="ty">ValidationError</span> <span class="kw">as</span> error:
+    print(error.errors()[0][<span class="st">&quot;msg&quot;</span>])</pre></div><pre class="out"><span class="p">&gt;</span> output
+product=&#x27;Keyboard&#x27; rating=5 tags=[]
+<span class="err">Input should be less than or</span>
+<span class="err">equal to 5</span></pre></div><table class="t mt"><tr><th>Rule</th><th>Meaning</th></tr><tr><td><code class="i">ge=1, le=5</code></td><td>≥ 1 and ≤ 5. Also <code class="i">gt</code> and <code class="i">lt</code>.</td></tr><tr><td><code class="i">max_length=30</code></td><td>At most 30 characters (or items). Also <code class="i">min_length</code>.</td></tr><tr><td><code class="i">tags: list[str] = []</code></td><td>A default value makes the field optional.</td></tr></table></section>
+<section><div class="label"><div class="num">2</div><h2>Descriptions: what the model actually sees</h2><span class="ptag">PROMPT #20</span></div><div class="grid2" style="grid-template-columns: 1.2fr 1fr;"><div><pre class="code"><span class="kw">class</span> <span class="ty">Movie</span>(<span class="ty">BaseModel</span>):
+    <span class="st">&quot;&quot;&quot;A movie the user mentioned.&quot;&quot;&quot;</span>
+
+    title: <span class="ty">str</span> = <span class="ty">Field</span>(
+        description=<span class="st">&quot;The original title of the movie&quot;</span>)
+    year: <span class="ty">int</span> = <span class="ty">Field</span>(
+        description=<span class="st">&quot;Year of release, e.g. 1994&quot;</span>)
+
+
+definition = convert_to_openai_tool(<span class="ty">Movie</span>)
+print(json.dumps(definition[<span class="st">&quot;function&quot;</span>], indent=2))</pre></div><pre class="out"><span class="p">&gt;</span> output
+{
+<span class="ok">  &quot;name&quot;: &quot;Movie&quot;,</span>
+<span class="ok">  &quot;description&quot;: &quot;A movie the user...&quot;,</span>
+  &quot;parameters&quot;: {
+    &quot;properties&quot;: {
+      &quot;title&quot;: {
+<span class="ok">        &quot;description&quot;: &quot;The original...&quot;,</span>
+        &quot;type&quot;: &quot;string&quot; },
+      &quot;year&quot;: {
+<span class="ok">        &quot;description&quot;: &quot;Year of release...&quot;,</span>
+        &quot;type&quot;: &quot;integer&quot; } },
+    &quot;required&quot;: [&quot;title&quot;, &quot;year&quot;] } }</pre></div><div class="callout tip"><div class="ct">Good descriptions</div>Say what the value is and give an example: &quot;Year of release, e.g. 1994&quot;. Short and specific beats long and vague. The model never sees your Python, only this JSON.</div></section>
+<section><div class="takeaways"><h3>Key takeaways</h3><div class="tk"><code class="i">Field()</code> sets defaults, limits and descriptions.</div><div class="tk">A broken limit gives a clear ValidationError.</div><div class="tk">The docstring and Field descriptions go to the model.</div><div class="tk">Good descriptions are short, specific, with an example.</div></div></section>
+<div class="run"><h3>Run it<small>No API key needed</small></h3><ol><li><b>Prompt #19</b><code>python course_code\s02_python\<br>p019_field_constraints.py</code></li><li><b>Prompt #20</b><code>python course_code\s02_python\<br>p020_field_descriptions.py</code></li></ol></div>
+<div class="foot"><span>Try it: add <b>rating: int = Field(ge=1, le=10, description=...)</b> to Movie and look at the JSON.</span><span>LangChain Masterclass · The 250-Prompt Method</span></div>
+<div class="legal">LangChain and the LangChain logo are trademarks of LangChain, Inc. This course is independent and not endorsed by LangChain, Inc.</div>
+</div></body></html>

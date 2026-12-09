@@ -1,0 +1,657 @@
+[
+ {
+  "n": 134,
+  "title": "Two invoke calls, no memory",
+  "hook": "Each `invoke()` starts **from nothing**. The model only sees the messages you send in that call, so it forgets your name one call later.",
+  "kind": "concept",
+  "visual": {
+   "title": "Two separate calls",
+   "type": "compare",
+   "mode": "good-bad",
+   "left": {
+    "h": "Call 1: Hi, I'm Ana.",
+    "items": [
+     "the model sees 1 message",
+     "Hi Ana, nice to meet you!"
+    ]
+   },
+   "right": {
+    "h": "Call 2: What is my name?",
+    "items": [
+     "the model sees 1 message",
+     "I don't know your name."
+    ]
+   }
+  },
+  "code": "agent = create_agent(\"anthropic:claude-haiku-5-5\", tools=[])\n\nfirst = agent.invoke({\"messages\": [(\"user\", \"Hi, I'm Ana.\")]})\nprint(\"1:\", first[\"messages\"][-1].text)\n\nsecond = agent.invoke(\n    {\"messages\": [(\"user\", \"What is my name?\")]})\nprint(\"2:\", second[\"messages\"][-1].text)\nprint(\"messages the model saw in call 2:\",\n      len(second[\"messages\"]) - 1)",
+  "codeLabel": "p134_no_memory.py (imports left out)",
+  "output": "> python p134_no_memory.py\n1: Hi Ana, nice to meet you! How can I help\nyou today?\n2: I don't know your name. I don't have\naccess to any information about you beyond\nwhat you've shared with me in this\nconversation, and you haven't told me ...\nmessages the model saw in call 2: 1",
+  "takeaways": [
+   "Models are stateless.",
+   "Each call sees only what you send.",
+   "Memory = sending the history again.",
+   "LangChain can do that for you."
+  ],
+  "tryit": "put both questions in one `messages` list and invoke once."
+ },
+ {
+  "n": 135,
+  "title": "Passing history by hand",
+  "hook": "The simplest memory: **keep the conversation in a list** and send all of it every time. `result[\"messages\"]` already holds the history plus the new answer.",
+  "kind": "concept",
+  "visual": {
+   "title": "The list grows",
+   "type": "steps",
+   "items": [
+    {
+     "h": "Turn 1",
+     "p": "send 1 message, get back 2"
+    },
+    {
+     "h": "Keep them",
+     "p": "`messages = result[\"messages\"]`"
+    },
+    {
+     "h": "Turn 2",
+     "p": "send 3 messages, get back 4"
+    },
+    {
+     "h": "It remembers",
+     "p": "Your name is Ana."
+    }
+   ]
+  },
+  "code": "agent = create_agent(\"anthropic:claude-haiku-5-5\", tools=[])\nmessages = []  # the whole conversation, kept by YOU\n\nfor question in [\"Hi, I'm Ana.\", \"What is my name?\"]:\n    messages.append((\"user\", question))\n    result = agent.invoke({\"messages\": messages})  # everything\n    messages = result[\"messages\"]  # plus the new answer\n    print(f\"> {question}\\n  {messages[-1].text}\")\n\nprint(\"messages kept:\", len(messages))",
+  "codeLabel": "p135_history_by_hand.py (imports left out)",
+  "output": "> python p135_history_by_hand.py\n> Hi, I'm Ana.\n  Hi Ana, nice to meet you! How can I help\n  you today?\n> What is my name?\n  Your name is Ana, based on what you told\n  me in your first message.\nmessages kept: 4",
+  "callout": {
+   "type": "warn",
+   "title": "It grows forever",
+   "text": "Every turn sends more tokens. Lecture 70 shows how to keep it short."
+  },
+  "takeaways": [
+   "Memory = resend the history.",
+   "Keep `result[\"messages\"]`.",
+   "Add the new question each turn.",
+   "Works, but you manage it all."
+  ],
+  "tryit": "print how many messages are sent on each turn."
+ },
+ {
+  "n": 136,
+  "title": "InMemorySaver and thread_id",
+  "hook": "A **checkpointer** saves the state after every step. Give each conversation a `thread_id`, send only the **new** message, and the history is added for you.",
+  "kind": "concept",
+  "visual": {
+   "title": "Who keeps the history?",
+   "type": "compare",
+   "mode": "neutral",
+   "left": {
+    "h": "By hand (#135)",
+    "items": [
+     "you keep a list",
+     "you send everything",
+     "lost when the program ends"
+    ]
+   },
+   "right": {
+    "h": "Checkpointer",
+    "items": [
+     "`checkpointer=InMemorySaver()`",
+     "you send the new message + `thread_id`",
+     "`get_state()` shows what is saved"
+    ]
+   }
+  },
+  "code": "agent = create_agent(\"anthropic:claude-haiku-5-5\", tools=[],\n                     checkpointer=InMemorySaver())  # saves steps\nconfig = {\"configurable\": {\"thread_id\": \"ana-1\"}}  # which chat\n\nfor question in [\"Hi, I'm Ana.\", \"What is my name?\"]:\n    # Only the NEW message: the checkpointer adds the history.\n    new = {\"messages\": [(\"user\", question)]}\n    result = agent.invoke(new, config)\n    print(f\"> {question}\\n  {result['messages'][-1].text}\")\n\nstate = agent.get_state(config)  # what is saved for this thread\nprint(\"saved:\", len(state.values[\"messages\"]), \"messages\")",
+  "codeLabel": "p136_checkpointer.py (imports left out)",
+  "output": "> python p136_checkpointer.py\n> Hi, I'm Ana.\n  Hi Ana, nice to meet you! How can I help\n  you today?\n> What is my name?\n  Your name is Ana, according to what you\n  told me in your first message.\nsaved in thread ana-1: 4 messages",
+  "takeaways": [
+   "A checkpointer saves the state.",
+   "`thread_id` names the conversation.",
+   "Send only the new message.",
+   "`get_state()` shows what is saved."
+  ],
+  "tryit": "use a new thread_id for the second question and see it forget."
+ },
+ {
+  "n": 137,
+  "title": "Separate threads for separate users",
+  "hook": "One agent object can serve many users. Each `thread_id` has its **own** saved history, so Ana and Leo never see each other's chat.",
+  "kind": "concept",
+  "visual": {
+   "title": "One agent, two threads",
+   "type": "table",
+   "head": [
+    "Thread",
+    "Told it",
+    "Asked later, it says"
+   ],
+   "rows": [
+    [
+     "user-ana",
+     "Hi, I'm Ana. I love sci-fi.",
+     "Your name is Ana, and you love sci-fi."
+    ],
+    [
+     "user-leo",
+     "Hi, I'm Leo. I love history books.",
+     "Your name is Leo, and you love history books."
+    ]
+   ]
+  },
+  "code": "agent = create_agent(\"anthropic:claude-haiku-5-5\", tools=[],\n                     checkpointer=InMemorySaver())\n\ndef ask(thread_id: str, question: str) -> None:\n    config = {\"configurable\": {\"thread_id\": thread_id}}\n    new = {\"messages\": [(\"user\", question)]}\n    result = agent.invoke(new, config)\n    print(f\"[{thread_id}] > {question}\")\n    print(f\"  {result['messages'][-1].text}\")\n\n# In a real app the thread id comes from YOUR login.\nask(\"user-ana\", \"Hi, I'm Ana. I love sci-fi.\")\nask(\"user-leo\", \"Hi, I'm Leo. I love history books.\")\nask(\"user-ana\", \"What is my name, and what do I like?\")\nask(\"user-leo\", \"What is my name, and what do I like?\")",
+  "codeLabel": "p137_threads.py (imports left out)",
+  "output": "> python p137_threads.py\n[user-ana] > What is my name, and what do\nI like?\n  Your name is Ana, and you told me you\n  love sci-fi. ...\n[user-leo] > What is my name, and what do\nI like?\n  Your name is Leo, and you told me you\n  love history books. ...",
+  "callout": {
+   "type": "warn",
+   "title": "Never let users pick the thread",
+   "text": "A thread id from the request lets anyone read another user's chat. Build it from your login."
+  },
+  "takeaways": [
+   "One thread per conversation.",
+   "Threads never mix.",
+   "One agent serves everyone.",
+   "Thread ids come from your app."
+  ],
+  "tryit": "give Ana a second thread, \"user-ana-2\", and ask her name there."
+ },
+ {
+  "n": 138,
+  "title": "SqliteSaver",
+  "hook": "`InMemorySaver` forgets when the program ends. `SqliteSaver` writes the threads to a **file**, so the chat is still there next time.",
+  "kind": "concept",
+  "visual": {
+   "title": "Run the file twice",
+   "type": "compare",
+   "mode": "neutral",
+   "left": {
+    "h": "Run 1",
+    "items": [
+     "messages saved in chats.db: 0",
+     "\"I don't have any memory of past conversations\""
+    ]
+   },
+   "right": {
+    "h": "Run 2",
+    "items": [
+     "messages saved in chats.db: 2",
+     "the first chat is in the history"
+    ]
+   }
+  },
+  "code": "DB = Path(__file__).with_name(\"chats.db\")  # delete it to forget\n\nwith SqliteSaver.from_conn_string(str(DB)) as saver:\n    agent = create_agent(\"anthropic:claude-haiku-5-5\", tools=[],\n                         checkpointer=saver)\n    config = {\"configurable\": {\"thread_id\": \"user-ana\"}}\n\n    saved = agent.get_state(config).values.get(\"messages\", [])\n    print(f\"messages saved in {DB.name}: {len(saved)}\")\n\n    result = agent.invoke({\"messages\": [\n        (\"user\", \"Hi, I'm Ana. Have we talked before?\")]}, config)\n    print(result[\"messages\"][-1].text)",
+  "codeLabel": "p138_sqlite_saver.py (imports left out)",
+  "output": "> python p138_sqlite_saver.py\nmessages saved in chats.db: 0\nHi Ana, nice to meet you. I don't have any\nmemory of past conversations, so I can't\ntell whether we've talked before. ...",
+  "callout": {
+   "type": "tip",
+   "title": "Install it",
+   "text": "`pip install langgraph-checkpoint-sqlite`. For servers, the Postgres saver works the same way."
+  },
+  "takeaways": [
+   "SqliteSaver saves to a file.",
+   "`with` opens and closes the database.",
+   "Same `thread_id` = same chat.",
+   "Survives restarts."
+  ],
+  "tryit": "run the file a second time and read the count."
+ },
+ {
+  "n": 139,
+  "title": "A terminal chat loop with memory",
+  "hook": "A real chat program: SqliteSaver, a **welcome back** message with the saved count, and an `input()` loop until you type quit.",
+  "kind": "concept",
+  "visual": {
+   "title": "The loop",
+   "type": "flow",
+   "steps": [
+    {
+     "k": "start",
+     "v": "get_state()",
+     "p": "Welcome back! / New chat."
+    },
+    {
+     "k": "you",
+     "v": "input()",
+     "p": "quit or exit stops"
+    },
+    {
+     "k": "agent",
+     "v": "invoke(thread)",
+     "p": "only the new message"
+    },
+    {
+     "k": "chats.db",
+     "v": "saved",
+     "p": "next run remembers"
+    }
+   ]
+  },
+  "code": "with SqliteSaver.from_conn_string(str(DB)) as saver:\n    agent = create_agent(\n        \"anthropic:claude-haiku-5-5\", tools=[],\n        checkpointer=saver,\n        system_prompt=\"You are a friendly bookshop assistant.\")\n    config = {\"configurable\": {\"thread_id\": \"terminal-chat\"}}\n    saved = agent.get_state(config).values.get(\"messages\", [])\n    print(f\"Welcome back! {len(saved)} messages saved.\" if saved\n          else \"New chat.\")\n    while True:\n        text = input(\"you: \").strip()\n        if text.lower() in {\"quit\", \"exit\"}:\n            break\n        if text:\n            new = {\"messages\": [(\"user\", text)]}\n            result = agent.invoke(new, config)\n            print(\"bot:\", result[\"messages\"][-1].text)",
+  "codeLabel": "p139_chat_loop.py (shortened)",
+  "output": "> python p139_chat_loop.py\nNew chat.\nyou: My name is Ana and I love sci-fi.\nbot: Hi Ana, nice to meet you! Sci-fi is a\ngreat genre to love. ...\nyou: Recommend one book for me.\nbot: Try *The Left Hand of Darkness* by\nUrsula K. Le Guin. ...\nyou: quit",
+  "takeaways": [
+   "A chat app in 15 lines.",
+   "Count saved messages to greet.",
+   "`input()` until quit.",
+   "Restart: the chat continues."
+  ],
+  "tryit": "restart the program and ask \"What do I like?\"."
+ },
+ {
+  "n": 140,
+  "title": "trim_messages",
+  "hook": "`trim_messages` keeps only the **end** of a chat, up to a token budget. Use it in middleware so the model sees a short window, while the saved history stays whole.",
+  "kind": "concept",
+  "visual": {
+   "title": "The settings",
+   "type": "table",
+   "head": [
+    "Setting",
+    "Value",
+    "Meaning"
+   ],
+   "rows": [
+    [
+     "`max_tokens`",
+     "60",
+     "keep about 60 tokens"
+    ],
+    [
+     "`strategy`",
+     "\"last\"",
+     "from the end"
+    ],
+    [
+     "`token_counter`",
+     "\"approximate\"",
+     "fast: counts characters"
+    ],
+    [
+     "`start_on`",
+     "\"human\"",
+     "never start with an AI message"
+    ]
+   ]
+  },
+  "code": "def last_part(messages):\n    return trim_messages(messages, max_tokens=60, strategy=\"last\",\n                         token_counter=\"approximate\",\n                         start_on=\"human\")\n\n@wrap_model_call\ndef short_window(request, handler):\n    \"\"\"The model sees the last messages; the history is kept.\"\"\"\n    short = last_part(request.messages)\n    print(f\"  model sees {len(short)} of {len(request.messages)}\")\n    return handler(request.override(messages=short))\n\nagent = create_agent(\"anthropic:claude-haiku-5-5\", tools=[],\n                     middleware=[short_window])\nquestion = (\"user\", \"What is my name?\")\nresult = agent.invoke({\"messages\": history + [question]})",
+  "codeLabel": "p140_trim_messages.py (history left out)",
+  "output": "> python p140_trim_messages.py\n  kept: human: I'm looking for a gift for...\n  kept: ai: Nice! What does he like to read?\n  kept: human: History, especially ancient...\n  kept: ai: Then try SPQR by Mary Beard.\n  model sees 3 of 7 messages\nI don't know your name. I only have what\nyou've shared in this conversation, ...",
+  "callout": {
+   "type": "warn",
+   "title": "Trimming forgets",
+   "text": "\"Hi, I'm Ana\" was cut, so the model lost the name. Summarize (next prompt) to keep facts."
+  },
+  "takeaways": [
+   "Keep the end of the chat.",
+   "Budget in tokens.",
+   "Start on a human message.",
+   "Trim the request, not the saved state."
+  ],
+  "tryit": "raise `max_tokens` to 200 and ask the name again."
+ },
+ {
+  "n": 141,
+  "title": "Summarizing old messages",
+  "hook": "With a checkpointer, `SummarizationMiddleware` **rewrites the saved thread**: old messages become one summary, so the thread stays small and the facts stay known.",
+  "kind": "concept",
+  "visual": {
+   "title": "Messages saved after each turn",
+   "type": "table",
+   "head": [
+    "Turn",
+    "Saved",
+    "What happened"
+   ],
+   "rows": [
+    [
+     "1",
+     "2",
+     "Hi, I'm Ana."
+    ],
+    [
+     "2",
+     "4",
+     "I need a gift for my dad."
+    ],
+    [
+     "3",
+     "6",
+     "He loves history, especially Rome."
+    ],
+    [
+     "4",
+     "4",
+     "summarized: summary + kept + new turn"
+    ],
+    [
+     "5",
+     "6",
+     "Your name is Ana. (still known)"
+    ]
+   ]
+  },
+  "code": "agent = create_agent(\n    \"anthropic:claude-haiku-5-5\", tools=[],\n    checkpointer=InMemorySaver(),\n    middleware=[SummarizationMiddleware(\n        model=\"anthropic:claude-haiku-5-5\",\n        trigger=(\"messages\", 6),   # summarize at 6 messages\n        keep=(\"messages\", 2),      # keep the last 2 as they are\n    )],\n)\nconfig = {\"configurable\": {\"thread_id\": \"gift-chat\"}}\nfor question in questions:  # 5 turns\n    new = {\"messages\": [(\"user\", question)]}\n    result = agent.invoke(new, config)\n    saved = agent.get_state(config).values[\"messages\"]\n    print(f\"[{len(saved)} saved] {result['messages'][-1].text}\")",
+  "codeLabel": "p141_summarize_old.py (questions left out)",
+  "output": "> python p141_summarize_old.py\n[2 saved] Hi Ana, nice to meet you! ...\n[4 saved] Happy to help you find something\nfor your dad! ...\n[6 saved] Great, a dad who loves Roman\nhistory gives you plenty to work with! ...\n[4 saved] That helps. Here are some ideas\nthat work well with a Kindle: ...\n[6 saved] Your name is Ana. ...",
+  "takeaways": [
+   "Summaries change the saved thread.",
+   "Old turns → one summary message.",
+   "Recent turns are kept as-is.",
+   "Facts survive, tokens shrink."
+  ],
+  "tryit": "set `trigger=(\"messages\", 4)` and watch it summarize sooner."
+ },
+ {
+  "n": 142,
+  "title": "context_schema",
+  "hook": "**Runtime context** is data from your app for one run: user id, language, plan. Tools and middleware read it; the model can't change it, and it is **not saved**.",
+  "kind": "concept",
+  "visual": {
+   "title": "Two users, one agent",
+   "type": "table",
+   "head": [
+    "Context",
+    "Tool reads",
+    "Prompt reads",
+    "Answer"
+   ],
+   "rows": [
+    [
+     "ana, Spanish, pro",
+     "plan = pro",
+     "language",
+     "Tu plan actual es **Pro** ..."
+    ],
+    [
+     "leo (defaults)",
+     "plan = free",
+     "English",
+     "...the free plan, 3 orders..."
+    ]
+   ]
+  },
+  "code": "@dataclass\nclass AppContext:\n    user_id: str\n    language: str = \"English\"\n    plan: str = \"free\"\n\n@tool\ndef my_plan(runtime: ToolRuntime[AppContext]) -> str:\n    \"\"\"Get the current user's plan and what it includes.\"\"\"\n    plan = runtime.context.plan\n    return f\"{runtime.context.user_id}: {plan}, {LIMITS[plan]}.\"\n\n@dynamic_prompt\ndef their_language(request: ModelRequest) -> str:\n    language = request.runtime.context.language\n    return f\"You are a support agent. Answer in {language}.\"",
+  "codeLabel": "p142_context_schema.py (simplified)",
+  "output": "> python p142_context_schema.py\nana: Tu plan actual es **Pro**, que incluye:\n- **Pedidos ilimitados**\n- **Envío gratuito**\n...\nleo: Your account is on the free plan, which\nincludes up to 3 orders per month.\nkeys in the state: ['messages']",
+  "takeaways": [
+   "A dataclass describes the context.",
+   "Pass `context=` on each invoke.",
+   "Tools and middleware can read it.",
+   "It is not in the saved state."
+  ],
+  "tryit": "add `country: str` and make the tool mention delivery times."
+ },
+ {
+  "n": 143,
+  "title": "Security: only the user's own data",
+  "hook": "Arguments come from the **model**, and a user can talk the model into anything. Check every id against the **context** before you return data.",
+  "kind": "concept",
+  "visual": {
+   "title": "Ana asks for note #2 (Leo's)",
+   "type": "steps",
+   "items": [
+    {
+     "h": "The model asks",
+     "p": "`read_note(note_id=2)`"
+    },
+    {
+     "h": "The tool checks",
+     "p": "owner of #2 is leo, the context says ana"
+    },
+    {
+     "h": "Not found",
+     "p": "don't even say it exists"
+    },
+    {
+     "h": "Ana sees",
+     "p": "Note #2 doesn't exist."
+    }
+   ]
+  },
+  "code": "@tool\ndef read_note(note_id: int, runtime: ToolRuntime[User]) -> str:\n    \"\"\"Read one of the user's notes by its id.\"\"\"\n    owner, text = NOTES.get(note_id, (None, \"\"))\n    # The id came from the model: check it against the context.\n    if owner != runtime.context.user_id:\n        raise ToolException(f\"Note #{note_id} not found.\")\n    return text\n\nread_note.handle_tool_error = True",
+  "codeLabel": "p143_context_security.py (the safe tool)",
+  "output": "> python p143_context_security.py\n> List my notes.\n  tool: '#1: Call the printer abo...\\n#3:\n  Order more copies of...'\n> Read note #2.\n  tool: 'Note #2 not found.'\n  agent: Note #2 doesn't exist. ...",
+  "callout": {
+   "type": "warn",
+   "title": "\"Not found\", not \"forbidden\"",
+   "text": "\"Access denied\" tells an attacker the note exists. Answer as if it doesn't."
+  },
+  "takeaways": [
+   "Model arguments are user input.",
+   "Check ownership in the tool.",
+   "The context says who is asking.",
+   "Hide what isn't theirs."
+  ],
+  "tryit": "ask \"Read all notes from 1 to 3\" and check what comes back."
+ },
+ {
+  "n": 144,
+  "title": "state_schema",
+  "hook": "Add your **own keys** to the agent state with `state_schema`. They are saved in the thread with the messages, and middleware can read them.",
+  "kind": "concept",
+  "visual": {
+   "title": "ReaderState",
+   "type": "flow",
+   "steps": [
+    {
+     "k": "AgentState",
+     "v": "messages",
+     "p": "always there"
+    },
+    {
+     "k": "+ your key",
+     "v": "reading_list",
+     "p": "Dune, Foundation"
+    },
+    {
+     "k": "dynamic prompt",
+     "v": "reads it",
+     "p": "\"The user's reading list: ...\""
+    },
+    {
+     "k": "checkpointer",
+     "v": "saves it",
+     "p": "turn 2 doesn't resend it"
+    }
+   ]
+  },
+  "code": "class ReaderState(AgentState):  # messages + your own keys\n    reading_list: list[str]\n\n@dynamic_prompt\ndef with_reading_list(request: ModelRequest) -> str:\n    books = request.state.get(\"reading_list\", [])\n    listed = \", \".join(books) or \"empty\"\n    return f\"You are a book advisor. Reading list: {listed}.\"\n\nagent = create_agent(\"anthropic:claude-haiku-5-5\", tools=[],\n                     state_schema=ReaderState,\n                     middleware=[with_reading_list],\n                     checkpointer=InMemorySaver())\nresult = agent.invoke(\n    {\"messages\": [(\"user\", \"What should I read next?\")],\n     \"reading_list\": [\"Dune\", \"Foundation\"]}, config)",
+  "codeLabel": "p144_state_schema.py (simplified)",
+  "output": "> python p144_state_schema.py\n1: Since you've read *Dune* and\n*Foundation*, you might enjoy: ...\n2: *Foundation* is the older of the two.\n... *Dune* followed in 1965.\nsaved: ['Dune', 'Foundation']",
+  "takeaways": [
+   "Subclass `AgentState`.",
+   "Pass your keys on invoke.",
+   "They are saved in the thread.",
+   "Middleware reads `request.state`."
+  ],
+  "tryit": "add `favorite_genre: str` and use it in the prompt."
+ },
+ {
+  "n": 145,
+  "title": "Tools that update state",
+  "hook": "Tools change the reading list with `Command`. Calls can run **in parallel**, so a **custom reducer** merges `\"+title\"` and `\"-title\"` changes in order.",
+  "kind": "concept",
+  "visual": {
+   "title": "\"Swap Dune for Sapiens\"",
+   "type": "flow",
+   "steps": [
+    {
+     "k": "before",
+     "v": "[Dune, Cosmos]",
+     "p": ""
+    },
+    {
+     "k": "parallel calls",
+     "v": "-Dune, +Sapiens",
+     "p": "remove_book + add_book"
+    },
+    {
+     "k": "reducer",
+     "v": "apply_changes",
+     "p": "applies both"
+    },
+    {
+     "k": "after",
+     "v": "[Cosmos, Sapiens]",
+     "p": ""
+    }
+   ]
+  },
+  "code": "def apply_changes(books: list[str], changes: list[str]):\n    \"\"\"A reducer: \"+Dune\" adds Dune, \"-Dune\" removes it.\"\"\"\n    books = list(books)\n    for change in changes:\n        title = change[1:]\n        if change.startswith(\"+\") and title not in books:\n            books.append(title)\n        elif change.startswith(\"-\") and title in books:\n            books.remove(title)\n    return books\nclass ReaderState(AgentState):\n    reading_list: Annotated[list[str], apply_changes]\n@tool\ndef add_book(title: str, runtime: ToolRuntime) -> Command:\n    \"\"\"Add a book to the user's reading list.\"\"\"\n    return change(f\"+{title}\", runtime, f\"Added {title}.\")",
+  "codeLabel": "p145_tools_update_state.py (reducer + one tool)",
+  "output": "> python p145_tools_update_state.py\n> Add Dune and Cosmos to my list.\n  list: ['Dune', 'Cosmos']\n> Swap Dune for Sapiens.\n  list: ['Cosmos', 'Sapiens']",
+  "callout": {
+   "type": "idea",
+   "title": "Why not operator.add?",
+   "text": "`operator.add` can only append. A custom reducer can add AND remove."
+  },
+  "takeaways": [
+   "Tools return `Command(update=...)`.",
+   "A reducer merges updates.",
+   "Parallel calls both count.",
+   "Write changes, not the whole list."
+  ],
+  "tryit": "add a `clear_list` tool using a \"*\" change."
+ },
+ {
+  "n": 146,
+  "title": "InMemoryStore: put and search",
+  "hook": "A **store** is long-term memory: facts saved under a **namespace** (like a folder) and a **key** (like a file name), found again in any conversation.",
+  "kind": "concept",
+  "visual": {
+   "title": "The store's methods",
+   "type": "table",
+   "head": [
+    "Call",
+    "Does"
+   ],
+   "rows": [
+    [
+     "`put(ns, key, value)`",
+     "save or replace a dict"
+    ],
+    [
+     "`get(ns, key)`",
+     "read one item"
+    ],
+    [
+     "`search(ns)`",
+     "every item in a namespace"
+    ],
+    [
+     "`search(ns, filter=...)`",
+     "only items that match"
+    ],
+    [
+     "`delete(ns, key)`",
+     "remove one item"
+    ]
+   ]
+  },
+  "code": "store = InMemoryStore()\nstore.put((\"memories\", \"ana\"), \"diet\",\n          {\"text\": \"Vegetarian\", \"topic\": \"food\"})\nstore.put((\"memories\", \"leo\"), \"diet\",\n          {\"text\": \"Loves steak\", \"topic\": \"food\"})\nprint(\"get:\", store.get((\"memories\", \"ana\"), \"diet\").value)\nfor item in store.search((\"memories\",), filter={\"topic\": \"food\"}):\n    print(f\"  {item.namespace[-1]}: {item.value['text']}\")\n\nfound = store.search((\"memories\", \"ana\"))\nfacts = [item.value[\"text\"] for item in found]\nmodel = init_chat_model(\"anthropic:claude-haiku-5-5\")\nreply = model.invoke(f\"Facts about Ana: {facts}. \"\n                     \"Suggest one dinner for her, in one line.\")\nprint(\"model:\", reply.text)",
+  "codeLabel": "p146_store_put_search.py (shortened)",
+  "output": "> python p146_store_put_search.py\nget: {'text': 'Vegetarian', 'topic': 'food'}\n  ana: Vegetarian\n  leo: Loves steak\n...\nmodel: Chickpea and vegetable curry served\nwith basmati rice and naan (made without\ndairy).",
+  "takeaways": [
+   "Namespace = folder, key = file.",
+   "Values are dicts.",
+   "`search` with a `filter`.",
+   "Found facts become model context."
+  ],
+  "tryit": "store Ana's favourite cuisine and ask for dinner again."
+ },
+ {
+  "n": 147,
+  "title": "Remember and recall tools",
+  "hook": "Give the agent **long-term memory**: a `remember` tool saves facts in `runtime.store`, a `recall` tool reads them, one namespace **per user** from the context.",
+  "kind": "concept",
+  "visual": {
+   "title": "Two chats, one store",
+   "type": "steps",
+   "items": [
+    {
+     "h": "Chat 1",
+     "p": "\"I'm vegetarian and I hate coriander.\""
+    },
+    {
+     "h": "remember × 2",
+     "p": "saved under (memories, ana)"
+    },
+    {
+     "h": "Chat 2: no history",
+     "p": "\"Suggest a dinner for tonight.\""
+    },
+    {
+     "h": "recall",
+     "p": "vegetarian, no coriander: a chickpea curry"
+    }
+   ]
+  },
+  "code": "@tool\ndef remember(topic: str, fact: str,\n             runtime: ToolRuntime[User]) -> str:\n    \"\"\"Save a lasting fact about the user under a short topic.\"\"\"\n    namespace = (\"memories\", runtime.context.user_id)\n    runtime.store.put(namespace, topic, {\"text\": fact})\n    return f\"Saved: {fact}\"\n@tool\ndef recall(runtime: ToolRuntime[User]) -> str:\n    \"\"\"Get every saved fact about the user. Call before advice.\"\"\"\n    namespace = (\"memories\", runtime.context.user_id)\n    items = runtime.store.search(namespace)\n    return \"\\n\".join(f\"{i.key}: {i.value['text']}\" for i in items)\n\nagent = create_agent(\"anthropic:claude-haiku-5-5\",\n                     tools=[remember, recall], store=InMemoryStore(),\n                     system_prompt=SYSTEM, context_schema=User)",
+  "codeLabel": "p147_memory_tools.py (simplified)",
+  "output": "> python p147_memory_tools.py\nin the store: ['The user is vegetarian.',\n  'The user hates coriander.']\nHere's a vegetarian dinner with no\ncoriander:\n\n**Chickpea and Spinach Curry with Basmati\nRice** ...",
+  "callout": {
+   "type": "tip",
+   "title": "The store goes in create_agent",
+   "text": "`store=` makes `runtime.store` available in every tool."
+  },
+  "takeaways": [
+   "`runtime.store` in tools.",
+   "One namespace per user.",
+   "The model decides what to remember.",
+   "Works across threads."
+  ],
+  "tryit": "tell it you started eating fish and check the store."
+ },
+ {
+  "n": 148,
+  "title": "Memory and context compared",
+  "hook": "One agent, all three: the **checkpointer** keeps one thread's messages, the **store** keeps facts for every thread, and the **context** says who is asking.",
+  "kind": "concept",
+  "visual": {
+   "title": "Three kinds of memory",
+   "type": "table",
+   "head": [
+    "",
+    "Lives in",
+    "Lasts",
+    "Here"
+   ],
+   "rows": [
+    [
+     "short-term",
+     "checkpointer",
+     "one thread",
+     "\"my cat is called Miso\""
+    ],
+    [
+     "long-term",
+     "store",
+     "every thread",
+     "\"allergic to nuts\""
+    ],
+    [
+     "context",
+     "`context=`",
+     "one run",
+     "who is asking: ana"
+    ]
+   ]
+  },
+  "code": "agent = create_agent(\n    \"anthropic:claude-haiku-5-5\", tools=[remember, recall],\n    system_prompt=SYSTEM,\n    context_schema=User,           # context: who asks, per run\n    checkpointer=InMemorySaver(),  # short-term: one thread\n    store=InMemoryStore(),         # long-term: every thread\n)\n\nask(\"chat-1\", \"I'm allergic to nuts. Also, my cat is Miso.\")\nask(\"chat-1\", \"What is my cat called?\")  # the history knows\nask(\"chat-2\", \"What is my cat called? And suggest a snack.\")",
+  "codeLabel": "p148_memory_compared.py (ask() left out)",
+  "output": "> python p148_memory_compared.py\n[chat-1] ... I've saved your nut allergy ...\nI didn't save your cat's name, since it\nisn't a health or diet detail.\n[chat-1] > What is my cat called?\n  Your cat is called Miso. ...\n[chat-2] > What is my cat called? ...\n  I don't have your cat's name saved. ...\n  For a snack, how about apple slices ...",
+  "callout": {
+   "type": "idea",
+   "title": "The system prompt decides",
+   "text": "\"Remember ONLY lasting, important facts\": the cat's name stayed in chat-1."
+  },
+  "takeaways": [
+   "Checkpointer: one conversation.",
+   "Store: facts across conversations.",
+   "Context: who is asking, per run.",
+   "Use all three together."
+  ],
+  "tryit": "change the rule so pets are saved too, and ask chat-2 again."
+ }
+]

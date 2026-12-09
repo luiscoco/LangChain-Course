@@ -1,0 +1,53 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><title>Lecture 36 Infographic</title>
+<link rel="stylesheet" href="infographic.css">
+<script>addEventListener('load',()=>{document.body.dataset.h=Math.ceil(document.querySelector('.page').getBoundingClientRect().height)})</script>
+</head><body><div class="page">
+<header class="hero">
+  <img class="logo" src="brand/logo-dark.svg" alt="LangChain">
+  <div class="kicker">LangChain Masterclass · Section 5 · Lecture 36</div>
+  <h1>with_structured_output and Pydantic</h1>
+  <div class="hook"><code class="i">with_structured_output(Model)</code> returns a Runnable that answers with <b>a Model instance</b>, not a message. It works in chains and batches.</div>
+  <div class="badges"><span class="badge">Prompt #69 · A Pydantic output</span><span class="badge">Prompt #70 · Typed results in code</span><span class="badge">API key needed</span></div>
+</header>
+<section><div class="label"><div class="num">1</div><h2>A recipe as an object</h2><span class="ptag">PROMPT #69</span></div><div class="grid2" style="grid-template-columns: 1.4fr 1fr;"><div><pre class="code"><span class="kw">class</span> <span class="ty">Recipe</span>(<span class="ty">BaseModel</span>):
+    <span class="st">&quot;&quot;&quot;A short cooking recipe.&quot;&quot;&quot;</span>
+
+    name: <span class="ty">str</span>
+    servings: <span class="ty">int</span>
+    minutes: <span class="ty">int</span> = <span class="ty">Field</span>(description=<span class="st">&quot;Total time, in minutes&quot;</span>)
+    ingredients: <span class="ty">list</span>[<span class="ty">str</span>]
+    steps: <span class="ty">list</span>[<span class="ty">str</span>]
+
+recipe_model = model.with_structured_output(<span class="ty">Recipe</span>)
+recipe = recipe_model.invoke(<span class="st">&quot;Give me a simple recipe for pancakes.&quot;</span>)
+
+print(type(recipe))
+print(<span class="st">f&quot;{recipe.name}: {recipe.servings} servings&quot;</span>)</pre></div><pre class="out"><span class="p">&gt;</span> output
+<span class="ok">&lt;class &#x27;__main__.Recipe&#x27;&gt;</span>
+Simple Pancakes: 4 servings
+1. Mix the flour, sugar and
+   baking powder in a bowl.
+2. Whisk in the eggs and milk.
+3. Cook small rounds in a hot pan.</pre></div><div class="flow mt"><div class="fbox c-blue"><div class="k">you</div><div class="v">Recipe class</div><p>fields, types, <b>descriptions</b></p></div><div class="sep">→</div><div class="fbox c-purple"><div class="k">sent</div><div class="v">JSON Schema</div><p>the model sees <b>only</b> this</p></div><div class="sep">→</div><div class="fbox c-teal"><div class="k">model</div><div class="v">fills the fields</div><p>as a tool call</p></div><div class="sep">→</div><div class="fbox c-green"><div class="k">back</div><div class="v">Recipe(...)</div><p>validated by Pydantic</p></div></div></section>
+<section><div class="label"><div class="num">2</div><h2>Typed results in normal Python</h2><span class="ptag">PROMPT #70</span></div><div class="grid2" style="grid-template-columns: 1.35fr 1fr;"><div><pre class="code"><span class="kw">class</span> <span class="ty">Review</span>(<span class="ty">BaseModel</span>):
+    stars: <span class="ty">int</span> = <span class="ty">Field</span>(ge=1, le=5)
+    complaint: <span class="ty">str</span> | <span class="kw">None</span> = <span class="kw">None</span>
+
+prompt = <span class="ty">ChatPromptTemplate</span>.from_template(
+    <span class="st">&quot;Rate this product review: {review}&quot;</span>)
+rate = prompt | model.with_structured_output(<span class="ty">Review</span>)
+results = rate.batch([{<span class="st">&quot;review&quot;</span>: t} <span class="kw">for</span> t <span class="kw">in</span> reviews])
+
+average = sum(r.stars <span class="kw">for</span> r <span class="kw">in</span> results) / len(results)
+print(<span class="st">f&quot;Average: {average:.1f} stars&quot;</span>)</pre></div><pre class="out"><span class="p">&gt;</span> output
+<span class="ok">Average: 3.0 stars</span>
+- 3 stars: The battery lasts only
+  3 hours.
+- 1 stars: The product broke after
+  one week.</pre></div><div class="callout tip"><div class="ct">It is just a Runnable</div><code class="i">invoke</code>, <code class="i">batch</code>, <code class="i">stream</code>, <code class="i">ainvoke</code>, fallbacks and retries all work. <code class="i">Field(ge=1, le=5)</code> is <b>sent</b> to the model <b>and checked</b> on return.</div></section>
+<section><div class="takeaways"><h3>Key takeaways</h3><div class="tk"><code class="i">with_structured_output(Model)</code> returns a Model.</div><div class="tk">Docstrings and descriptions reach the model.</div><div class="tk">Pydantic checks every value on the way back.</div><div class="tk">Use it in chains and batches like any Runnable.</div></div></section>
+<div class="run"><h3>Run it<small>Set ANTHROPIC_API_KEY first</small></h3><ol><li><b>Prompt #69</b><code>python course_code\<br>s05_structured_output\<br>p069_pydantic_output.py</code></li><li><b>Prompt #70</b><code>python course_code\<br>s05_structured_output\<br>p070_typed_result.py</code></li></ol></div>
+<div class="foot"><span>Try it: extract <b>name, age and city</b> from &quot;I&#x27;m Leo, 34, living in Porto.&quot;</span><span>LangChain Masterclass · The 250-Prompt Method</span></div>
+<div class="legal">LangChain and the LangChain logo are trademarks of LangChain, Inc. This course is independent and not endorsed by LangChain, Inc.</div>
+</div></body></html>

@@ -1,0 +1,56 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><title>Prompt 249 Infographic</title>
+<link rel="stylesheet" href="../prompt.css">
+<script>
+// Scale the body so it fills the 16:9 canvas without overflowing (widening it as it shrinks).
+addEventListener('load', () => {
+  const main = document.querySelector('.main'), fit = document.querySelector('.fit');
+  const W = 1488, avail = main.clientHeight - 24;
+  let s = 1;
+  for (let i = 0; i < 8; i++) {
+    fit.style.width = (W / s) + 'px';
+    const next = Math.max(0.55, Math.min(1.18, avail / fit.offsetHeight));
+    if (Math.abs(next - s) < 0.003) break;
+    s = next;
+  }
+  fit.style.width = (W / s) + 'px';
+  while (fit.offsetHeight * s > avail && s > 0.55) { s -= 0.01; fit.style.width = (W / s) + 'px'; }
+  fit.style.transform = `scale(${s})`;
+  document.body.dataset.s = s.toFixed(3);
+  document.body.dataset.over = fit.offsetHeight * s > avail + 2 ? '1' : '0';
+});
+</script>
+</head><body><div class="page">
+<header class="hero">
+  <div>
+    <div class="kicker">LangChain Masterclass · Section 15 · <b>Prompt 249</b></div>
+    <h1>Capstone: evals in LangSmith</h1>
+    <div class="hook"><b>Capstone, step 6.</b> Evaluate the help desk on a dataset: an <b>LLM judge</b> for correctness, a <b>code check</b> for the cited page, and a <b>quality gate</b>.</div>
+    <div class="badges"><span class="badge kind">Project</span><span class="badge">Section 15 · Production and Capstone Project</span><span class="badge">Lecture 120</span></div>
+  </div>
+  <div class="ask"><div class="k"><span class="who">💬</span>Prompt #249 · send this to Claude</div>
+    <p>Capstone, step 6: evaluate the help desk in LangSmith with a dataset of four questions, an LLM judge for correctness and a code evaluator that checks the right page was cited, and print a quality gate.</p></div>
+</header>
+<div class="main"><div class="fit"><div class="cols two"><div class="col"><div class="blk"><div class="label"><div class="num">1</div><h2>The quality gate</h2></div><div class="flow"><div class="fbox c-slate"><div class="k">dataset</div><div class="v">lumen-helpdesk</div><p>4 questions + pages</p></div><div class="sep">→</div><div class="fbox c-blue"><div class="k">correct</div><div class="v">LLM judge</div><p>4/4</p></div><div class="sep">→</div><div class="fbox c-purple"><div class="k">cites_right_page</div><div class="v">code</div><p>4/4</p></div><div class="sep">→</div><div class="fbox c-teal"><div class="k">gate</div><div class="v">PASSED</div><p>release</p></div></div></div><div class="takeaways"><h3>Key takeaways</h3><div class="tk">Judge the facts.</div><div class="tk">Check the citations in code.</div><div class="tk">A gate blocks bad releases.</div><div class="tk">Run it before every deploy.</div></div></div><div class="col"><div class="blk"><div class="label"><div class="num">2</div><h2>p249_capstone_evals.py (shortened)</h2></div><div class="col" style="gap:12px"><pre class="code"><span class="kw">def</span> target(inputs: <span class="ty">dict</span>) -&gt; <span class="ty">dict</span>:  <span class="cm"># a fresh chat each time</span>
+    config = {<span class="st">&quot;configurable&quot;</span>: {<span class="st">&quot;thread_id&quot;</span>: <span class="ty">str</span>(uuid.uuid4())}}
+    new = {<span class="st">&quot;messages&quot;</span>: [(<span class="st">&quot;user&quot;</span>, inputs[<span class="st">&quot;message&quot;</span>])]}
+    <span class="kw">return</span> to_reply(helpdesk.invoke(new, config)).model_dump()
+
+<span class="kw">def</span> cites_right_page(outputs: <span class="ty">dict</span>, reference_outputs: <span class="ty">dict</span>):
+    <span class="kw">return</span> reference_outputs[<span class="st">&quot;source&quot;</span>] <span class="kw">in</span> outputs[<span class="st">&quot;sources&quot;</span>]
+<span class="cm"># correct(): an LLM judge (Haiku), like Prompt 231</span>
+
+results = evaluate(target, data=NAME,
+                   evaluators=[correct, cites_right_page],
+                   experiment_prefix=<span class="st">&quot;helpdesk-v1&quot;</span>)
+<span class="cm"># totals: correct and cites_right_page, out of 4</span>
+passed = totals[<span class="st">&quot;correct&quot;</span>] == len(EXAMPLES)  <span class="cm"># the gate</span>
+print(<span class="st">&quot;Quality gate:&quot;</span>,
+      <span class="st">&quot;PASSED&quot;</span> <span class="kw">if</span> passed <span class="kw">else</span> <span class="st">&quot;FAILED: don&#x27;t release&quot;</span>)</pre><pre class="out"><span class="p">&gt;</span> python p249_capstone_evals.py
+<span class="dim"># View the evaluation results ... (a URL)</span>
+correct 4/4 | cites_right_page 4/4
+Quality gate: PASSED</pre></div></div></div></div></div></div>
+<div class="foot"><span class="try"><b>Try it:</b> add a question the docs can&#x27;t answer to the dataset.</span>
+  <span class="brand"><img class="flogo" src="../../brand/logo-light.svg" alt="LangChain">The 250-Prompt Method</span></div>
+<div class="legal">LangChain and the LangChain logo are trademarks of LangChain, Inc. This course is independent and not endorsed by LangChain, Inc.</div>
+</div></body></html>

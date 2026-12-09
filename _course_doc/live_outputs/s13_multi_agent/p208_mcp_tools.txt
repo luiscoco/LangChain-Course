@@ -1,0 +1,4 @@
+add['a', 'b']: Add two numbers.
+multiply['a', 'b']: Multiply two numbers.
+multiply(18.9, 2) -> 37.8
+model asks: multiply {'a': 3, 'b': 14.5} -> 43.5

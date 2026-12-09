@@ -1,0 +1,54 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><title>Prompt 43 Infographic</title>
+<link rel="stylesheet" href="../prompt.css">
+<script>
+// Scale the body so it fills the 16:9 canvas without overflowing (widening it as it shrinks).
+addEventListener('load', () => {
+  const main = document.querySelector('.main'), fit = document.querySelector('.fit');
+  const W = 1488, avail = main.clientHeight - 24;
+  let s = 1;
+  for (let i = 0; i < 8; i++) {
+    fit.style.width = (W / s) + 'px';
+    const next = Math.max(0.55, Math.min(1.18, avail / fit.offsetHeight));
+    if (Math.abs(next - s) < 0.003) break;
+    s = next;
+  }
+  fit.style.width = (W / s) + 'px';
+  while (fit.offsetHeight * s > avail && s > 0.55) { s -= 0.01; fit.style.width = (W / s) + 'px'; }
+  fit.style.transform = `scale(${s})`;
+  document.body.dataset.s = s.toFixed(3);
+  document.body.dataset.over = fit.offsetHeight * s > avail + 2 ? '1' : '0';
+});
+</script>
+</head><body><div class="page">
+<header class="hero">
+  <div>
+    <div class="kicker">LangChain Masterclass · Section 3 · <b>Prompt 43</b></div>
+    <h1>ainvoke and astream</h1>
+    <div class="hook">Every method has an <b>async twin</b> with an <code class="i">a</code> in front. Use them inside <code class="i">async</code> code, such as a web server, so one slow call doesn&#x27;t block the others.</div>
+    <div class="badges"><span class="badge kind">Concept</span><span class="badge">Section 3 · Chat Models and Messages</span><span class="badge">Lecture 23</span></div>
+  </div>
+  <div class="ask"><div class="k"><span class="who">💬</span>Prompt #43 · send this to Claude</div>
+    <p>Show me the async versions ainvoke(), astream() and abatch() in one async function, and when to use them instead of the normal ones.</p></div>
+</header>
+<div class="main"><div class="fit"><div class="cols two"><div class="col"><div class="blk"><div class="label"><div class="num">1</div><h2>Sync and async twins</h2></div><table class="t"><tr><th>Normal</th><th>Async</th><th>Use with</th></tr><tr><td><code class="i">invoke()</code></td><td><code class="i">await ainvoke()</code></td><td>one answer</td></tr><tr><td><code class="i">stream()</code></td><td><code class="i">async for ... astream()</code></td><td>chunks</td></tr><tr><td><code class="i">batch()</code></td><td><code class="i">await abatch()</code></td><td>a list</td></tr></table></div><div class="takeaways"><h3>Key takeaways</h3><div class="tk">Async names start with <code class="i">a</code>.</div><div class="tk"><code class="i">await</code> them inside <code class="i">async def</code>.</div><div class="tk"><code class="i">asyncio.run()</code> starts the program.</div><div class="tk">Use async in web servers.</div></div></div><div class="col"><div class="blk"><div class="label"><div class="num">2</div><h2>p043_async.py (imports left out)</h2></div><div class="col" style="gap:12px"><pre class="code">model = init_chat_model(<span class="st">&quot;anthropic:claude-haiku-5-5&quot;</span>)
+
+<span class="kw">async</span> <span class="kw">def</span> main():
+    response = <span class="kw">await</span> model.ainvoke(<span class="st">&quot;Say hi in Italian.&quot;</span>)
+    print(response.text)
+
+    <span class="kw">async</span> <span class="kw">for</span> chunk <span class="kw">in</span> model.astream(<span class="st">&quot;Count from 1 to 5.&quot;</span>):
+        print(chunk.text, end=<span class="st">&quot;&quot;</span>, flush=<span class="kw">True</span>)
+    print()
+
+    answers = <span class="kw">await</span> model.abatch([<span class="st">&quot;2 + 2?&quot;</span>, <span class="st">&quot;3 + 3?&quot;</span>])
+    print([answer.text <span class="kw">for</span> answer <span class="kw">in</span> answers])
+
+asyncio.run(main())</pre><pre class="out"><span class="p">&gt;</span> python p043_async.py
+Ciao!
+1, 2, 3, 4, 5
+[&#x27;2 + 2 = 4&#x27;, &#x27;3 + 3 = **6**&#x27;]</pre></div></div><div class="callout idea"><div class="ct">When to go async</div>In a plain script, the normal methods are simpler. In FastAPI and other async apps (section 15), use the <code class="i">a</code> versions.</div></div></div></div></div>
+<div class="foot"><span class="try"><b>Try it:</b> run two <code class="i">ainvoke()</code> calls together with <code class="i">asyncio.gather()</code>.</span>
+  <span class="brand"><img class="flogo" src="../../brand/logo-light.svg" alt="LangChain">The 250-Prompt Method</span></div>
+<div class="legal">LangChain and the LangChain logo are trademarks of LangChain, Inc. This course is independent and not endorsed by LangChain, Inc.</div>
+</div></body></html>

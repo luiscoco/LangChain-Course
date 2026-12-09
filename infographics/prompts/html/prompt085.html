@@ -1,0 +1,58 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><title>Prompt 85 Infographic</title>
+<link rel="stylesheet" href="../prompt.css">
+<script>
+// Scale the body so it fills the 16:9 canvas without overflowing (widening it as it shrinks).
+addEventListener('load', () => {
+  const main = document.querySelector('.main'), fit = document.querySelector('.fit');
+  const W = 1488, avail = main.clientHeight - 24;
+  let s = 1;
+  for (let i = 0; i < 8; i++) {
+    fit.style.width = (W / s) + 'px';
+    const next = Math.max(0.55, Math.min(1.18, avail / fit.offsetHeight));
+    if (Math.abs(next - s) < 0.003) break;
+    s = next;
+  }
+  fit.style.width = (W / s) + 'px';
+  while (fit.offsetHeight * s > avail && s > 0.55) { s -= 0.01; fit.style.width = (W / s) + 'px'; }
+  fit.style.transform = `scale(${s})`;
+  document.body.dataset.s = s.toFixed(3);
+  document.body.dataset.over = fit.offsetHeight * s > avail + 2 ? '1' : '0';
+});
+</script>
+</head><body><div class="page">
+<header class="hero">
+  <div>
+    <div class="kicker">LangChain Masterclass · Section 6 · <b>Prompt 85</b></div>
+    <h1>A tool call inside an AIMessage</h1>
+    <div class="hook">A model can&#x27;t run code. With tools bound, it answers with a <b>tool call</b>: &quot;please run <code class="i">GetWeather</code> with <code class="i">city=&#x27;Oslo&#x27;</code>&quot;. Your code does the running.</div>
+    <div class="badges"><span class="badge kind">Concept</span><span class="badge">Section 6 · Tools</span><span class="badge">Lecture 43</span></div>
+  </div>
+  <div class="ask"><div class="k"><span class="who">💬</span>Prompt #85 · send this to Claude</div>
+    <p>Explain what a tool call is. Bind one tool to a model and show me the AIMessage for a question that needs the tool and one that does not.</p></div>
+</header>
+<div class="main"><div class="fit"><div class="cols two"><div class="col"><div class="blk"><div class="label"><div class="num">1</div><h2>Two questions, two kinds of answer</h2></div><div class="compare neutral"><div class="col left"><h3>What&#x27;s the weather in Oslo?</h3><ul><li><code class="i">text</code>: empty</li><li><code class="i">tool_calls</code>: one call</li><li>name <code class="i">GetWeather</code>, args <code class="i">{&#x27;city&#x27;: &#x27;Oslo&#x27;}</code></li><li>an <code class="i">id</code> to match the result</li></ul></div><div class="col right"><h3>Write a haiku about rain.</h3><ul><li><code class="i">text</code>: the haiku</li><li><code class="i">tool_calls</code>: empty</li><li>the tool is not needed</li><li>a normal answer</li></ul></div></div></div><div class="takeaways"><h3>Key takeaways</h3><div class="tk"><code class="i">bind_tools()</code> tells the model about tools.</div><div class="tk">A tool call = name + args + id.</div><div class="tk">The model decides when a tool is needed.</div><div class="tk">Your code runs the tool.</div></div></div><div class="col"><div class="blk"><div class="label"><div class="num">2</div><h2>p085_tool_call_in_message.py (shortened)</h2></div><div class="col" style="gap:12px"><pre class="code"><span class="kw">class</span> <span class="ty">GetWeather</span>(<span class="ty">BaseModel</span>):
+    <span class="st">&quot;&quot;&quot;Get the current weather in a city.&quot;&quot;&quot;</span>
+
+    city: <span class="ty">str</span> = <span class="ty">Field</span>(description=<span class="st">&quot;The city name, e.g. Paris&quot;</span>)
+
+model = init_chat_model(<span class="st">&quot;anthropic:claude-haiku-5-5&quot;</span>)
+model_with_tools = model.bind_tools([<span class="ty">GetWeather</span>])
+
+<span class="kw">for</span> question <span class="kw">in</span> [<span class="st">&quot;What&#x27;s the weather in Oslo?&quot;</span>,
+                 <span class="st">&quot;Write a haiku about rain.&quot;</span>]:
+    response = model_with_tools.invoke(question)
+    print(<span class="st">f&quot;Q: {question}&quot;</span>)
+    print(<span class="st">&quot;   text:      &quot;</span>, repr(response.text[:50]))
+    <span class="kw">for</span> call <span class="kw">in</span> response.tool_calls:  <span class="cm"># name, args, id</span>
+        print(<span class="st">&quot;   tool call: &quot;</span>, call[<span class="st">&quot;name&quot;</span>], call[<span class="st">&quot;args&quot;</span>])</pre><pre class="out"><span class="p">&gt;</span> python p085_tool_call_in_message.py
+Q: What&#x27;s the weather in Oslo?
+   text:       &#x27;&#x27;
+   tool call:  GetWeather {&#x27;city&#x27;: &#x27;Oslo&#x27;}
+Q: Write a haiku about rain.
+   text:       &#x27;Soft rain on the roof,\nwhispers
+               through the sleepi&#x27;</pre></div></div><div class="callout idea"><div class="ct">The model only asks</div>A tool call is a request in a message. Nothing runs until your code runs it.</div></div></div></div></div>
+<div class="foot"><span class="try"><b>Try it:</b> ask &quot;Is it colder in Oslo or Rome?&quot; and count the tool calls.</span>
+  <span class="brand"><img class="flogo" src="../../brand/logo-light.svg" alt="LangChain">The 250-Prompt Method</span></div>
+<div class="legal">LangChain and the LangChain logo are trademarks of LangChain, Inc. This course is independent and not endorsed by LangChain, Inc.</div>
+</div></body></html>

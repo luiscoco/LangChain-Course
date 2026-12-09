@@ -1,0 +1,46 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><title>Lecture 76 Infographic</title>
+<link rel="stylesheet" href="infographic.css">
+<script>addEventListener('load',()=>{document.body.dataset.h=Math.ceil(document.querySelector('.page').getBoundingClientRect().height)})</script>
+</head><body><div class="page">
+<header class="hero">
+  <img class="logo" src="brand/logo-dark.svg" alt="LangChain">
+  <div class="kicker">LangChain Masterclass · Section 10 · Lecture 76</div>
+  <h1>Splitting text into chunks</h1>
+  <div class="hook">Whole documents are too big to send and too vague to embed. A <b>splitter</b> cuts them into <b>chunks</b> that each say one thing, at paragraphs first.</div>
+  <div class="badges"><span class="badge">Prompt #154 · RecursiveCharacterTextSplitter</span><span class="badge">Prompt #155 · Size and overlap</span><span class="badge">No API key needed</span></div>
+</header>
+<section><div class="label"><div class="num">1</div><h2>Paragraphs first, then lines, then words</h2><span class="ptag">PROMPT #154</span></div><div class="grid2" style="grid-template-columns: 1.4fr 1fr;"><div><pre class="code">splitter = <span class="ty">RecursiveCharacterTextSplitter</span>(
+    chunk_size=250,         <span class="cm"># at most 250 characters per chunk</span>
+    chunk_overlap=0,        <span class="cm"># no repeated text between chunks</span>
+    add_start_index=<span class="kw">True</span>,   <span class="cm"># remember where each chunk starts</span>
+)
+<span class="cm"># It tries &quot;\n\n&quot;, then &quot;\n&quot;, then &quot; &quot;, then anywhere.</span>
+chunks = splitter.create_documents([text],
+                                   metadatas=[{<span class="st">&quot;source&quot;</span>: <span class="st">&quot;returns.txt&quot;</span>}])</pre></div><pre class="out"><span class="p">&gt;</span> output
+915 characters -&gt; 5 chunks
+[start   0, 226 chars]
+  Returns and refunds at...
+[start 228, 230 chars]
+  Refunds go back to the...
+[start 460, 160 chars]
+  E-books and audiobooks...</pre></div></section>
+<section><div class="label"><div class="num">2</div><h2>Choosing chunk_size and chunk_overlap</h2><span class="ptag">PROMPT #155</span></div><div class="grid2" style="grid-template-columns: 1.4fr 1fr;"><div><pre class="code"><span class="kw">for</span> size, overlap <span class="kw">in</span> [(100, 0), (300, 0), (300, 100), (1000, 0)]:
+    splitter = <span class="ty">RecursiveCharacterTextSplitter</span>(chunk_size=size,
+                                              chunk_overlap=overlap)
+    chunks = splitter.split_documents(docs)   <span class="cm"># keeps the metadata</span>
+
+<span class="cm"># Overlap: the end of one chunk starts the next.</span>
+splitter = <span class="ty">RecursiveCharacterTextSplitter</span>(chunk_size=70,
+                                          chunk_overlap=20)</pre></div><pre class="out"><span class="p">&gt;</span> output
+size  100:  63 chunks, avg  69
+size  300:  20 chunks, avg 220
+size 1000:   7 chunks, avg 632
+
+overlap: &#x27;purchase. The book&#x27;
+  ends chunk 1 and starts chunk 2</pre></div><div class="compare mt neutral"><div class="col left"><h3>Small chunks</h3><ul><li>Precise search: one idea each</li><li>Little context per chunk</li><li>Small prompts</li></ul></div><div class="col right"><h3>Big chunks</h3><ul><li>Vague: many ideas mixed</li><li>Plenty of context</li><li>More tokens per answer</li></ul></div></div></section>
+<section><div class="takeaways"><h3>Key takeaways</h3><div class="tk">Each chunk should say one thing.</div><div class="tk">The splitter cuts at paragraphs first.</div><div class="tk">Overlap keeps context at the borders.</div><div class="tk">Start at 500–1000, overlap 10–20%.</div></div></section>
+<div class="run"><h3>Run it<small>No key, no model</small></h3><ol><li><b>Prompt #154</b><code>python course_code\s10_documents\<br>p154_recursive_splitter.py</code></li><li><b>Prompt #155</b><code>python course_code\s10_documents\<br>p155_chunk_size.py</code></li></ol></div>
+<div class="foot"><span>Try it: set <code class="i">chunk_size=80</code> in Prompt #154. Where does it cut now?</span><span>LangChain Masterclass · The 250-Prompt Method</span></div>
+<div class="legal">LangChain and the LangChain logo are trademarks of LangChain, Inc. This course is independent and not endorsed by LangChain, Inc.</div>
+</div></body></html>

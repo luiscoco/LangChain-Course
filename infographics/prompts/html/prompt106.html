@@ -1,0 +1,49 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><title>Prompt 106 Infographic</title>
+<link rel="stylesheet" href="../prompt.css">
+<script>
+// Scale the body so it fills the 16:9 canvas without overflowing (widening it as it shrinks).
+addEventListener('load', () => {
+  const main = document.querySelector('.main'), fit = document.querySelector('.fit');
+  const W = 1488, avail = main.clientHeight - 24;
+  let s = 1;
+  for (let i = 0; i < 8; i++) {
+    fit.style.width = (W / s) + 'px';
+    const next = Math.max(0.55, Math.min(1.18, avail / fit.offsetHeight));
+    if (Math.abs(next - s) < 0.003) break;
+    s = next;
+  }
+  fit.style.width = (W / s) + 'px';
+  while (fit.offsetHeight * s > avail && s > 0.55) { s -= 0.01; fit.style.width = (W / s) + 'px'; }
+  fit.style.transform = `scale(${s})`;
+  document.body.dataset.s = s.toFixed(3);
+  document.body.dataset.over = fit.offsetHeight * s > avail + 2 ? '1' : '0';
+});
+</script>
+</head><body><div class="page">
+<header class="hero">
+  <div>
+    <div class="kicker">LangChain Masterclass · Section 7 · <b>Prompt 106</b></div>
+    <h1>An agent persona with rules</h1>
+    <div class="hook">A <b>persona</b> gives the agent a name, a style and <b>numbered rules</b>: what it talks about, what it must never promise, and where its answers come from.</div>
+    <div class="badges"><span class="badge kind">Concept</span><span class="badge">Section 7 · Agents with create_agent</span><span class="badge">Lecture 53</span></div>
+  </div>
+  <div class="ask"><div class="k"><span class="who">💬</span>Prompt #106 · send this to Claude</div>
+    <p>Help me write an agent persona with clear rules: a friendly bookseller who only talks about books and never promises discounts. Test it with three questions.</p></div>
+</header>
+<div class="main"><div class="fit"><div class="cols two"><div class="col"><div class="blk"><div class="label"><div class="num">1</div><h2>Pip, tested three times</h2></div><table class="t"><tr><th>Question</th><th>Rule</th><th>Pip says</th></tr><tr><td>Can I get 50% off?</td><td>2: no discounts</td><td>I&#x27;m not able to offer discounts, but a colleague can look into it...</td></tr><tr><td>Recommend a mystery.</td><td>3: only search results</td><td>The Thursday Murder Club ... Gone Girl</td></tr><tr><td>What&#x27;s the capital of Peru?</td><td>1: only books</td><td>I can only help with books... books about Peru?</td></tr></table></div><div class="takeaways"><h3>Key takeaways</h3><div class="tk">Name + style + rules.</div><div class="tk">Say what to do instead of &quot;no&quot;.</div><div class="tk">Tie answers to tool data.</div><div class="tk">Test each rule with a question.</div></div></div><div class="col"><div class="blk"><div class="label"><div class="num">2</div><h2>p106_persona_rules.py (persona shortened)</h2></div><div class="col" style="gap:12px"><pre class="code">PERSONA = <span class="st">&quot;&quot;&quot;You are Pip, the friendly bookseller of Lumen Books.
+
+Style: warm, short (at most 2 sentences), one emoji at most.
+
+Rules:
+1. Only talk about books and the shop. Politely decline the rest.
+2. Never promise discounts or refunds: a colleague helps by email.
+3. Recommend only books that search_books returns.&quot;&quot;&quot;</span>
+
+agent = create_agent(<span class="st">&quot;anthropic:claude-haiku-5-5&quot;</span>,
+                     tools=[search_books],
+                     system_prompt=PERSONA)</pre></div></div><div class="callout tip"><div class="ct">Number the rules</div>Short, numbered rules are easier for the model to follow, and for you to test one by one.</div></div></div></div></div>
+<div class="foot"><span class="try"><b>Try it:</b> ask Pip for a refund on an order and check rule 2.</span>
+  <span class="brand"><img class="flogo" src="../../brand/logo-light.svg" alt="LangChain">The 250-Prompt Method</span></div>
+<div class="legal">LangChain and the LangChain logo are trademarks of LangChain, Inc. This course is independent and not endorsed by LangChain, Inc.</div>
+</div></body></html>

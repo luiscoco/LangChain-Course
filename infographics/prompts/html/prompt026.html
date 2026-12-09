@@ -1,0 +1,56 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><title>Prompt 26 Infographic</title>
+<link rel="stylesheet" href="../prompt.css">
+<script>
+// Scale the body so it fills the 16:9 canvas without overflowing (widening it as it shrinks).
+addEventListener('load', () => {
+  const main = document.querySelector('.main'), fit = document.querySelector('.fit');
+  const W = 1488, avail = main.clientHeight - 24;
+  let s = 1;
+  for (let i = 0; i < 8; i++) {
+    fit.style.width = (W / s) + 'px';
+    const next = Math.max(0.55, Math.min(1.18, avail / fit.offsetHeight));
+    if (Math.abs(next - s) < 0.003) break;
+    s = next;
+  }
+  fit.style.width = (W / s) + 'px';
+  while (fit.offsetHeight * s > avail && s > 0.55) { s -= 0.01; fit.style.width = (W / s) + 'px'; }
+  fit.style.transform = `scale(${s})`;
+  document.body.dataset.s = s.toFixed(3);
+  document.body.dataset.over = fit.offsetHeight * s > avail + 2 ? '1' : '0';
+});
+</script>
+</head><body><div class="page">
+<header class="hero">
+  <div>
+    <div class="kicker">LangChain Masterclass · Section 2 · <b>Prompt 26</b></div>
+    <h1>Generators and yield</h1>
+    <div class="hook">A function with <code class="i">yield</code> is a <b>generator</b>: it gives values <b>one at a time</b> and pauses in between. <code class="i">model.stream()</code> works exactly like this.</div>
+    <div class="badges"><span class="badge kind">Concept</span><span class="badge">Section 2 · Python Foundations for LangChain</span><span class="badge">Lecture 15</span></div>
+  </div>
+  <div class="ask"><div class="k"><span class="who">💬</span>Prompt #26 · send this to Claude</div>
+    <p>What is a generator in Python and what does yield do? Show me a generator that returns words one by one, and explain next(). Then show that model.stream() from a real model is a generator too.</p></div>
+</header>
+<div class="main"><div class="fit"><div class="cols two"><div class="col"><div class="blk"><div class="label"><div class="num">1</div><h2>One value at a time</h2></div><div class="flow"><div class="fbox c-slate"><div class="k">def + yield</div><div class="v">a generator</div><p>pauses at each <code class="i">yield</code></p></div><div class="sep">→</div><div class="fbox c-blue"><div class="k">for / next()</div><div class="v">asks for a value</div><p>runs until the next <code class="i">yield</code></p></div><div class="sep">→</div><div class="fbox c-purple"><div class="k">model.stream()</div><div class="v">a generator too</div><p>pieces arrive while the model writes</p></div></div></div><div class="takeaways"><h3>Key takeaways</h3><div class="tk"><code class="i">yield</code> makes a function a generator.</div><div class="tk">It gives one value, then pauses.</div><div class="tk"><code class="i">next()</code> asks for the next value.</div><div class="tk"><code class="i">model.stream()</code> works the same way.</div></div></div><div class="col"><div class="blk"><div class="label"><div class="num">2</div><h2>p026_generators.py (shortened)</h2></div><div class="col" style="gap:12px"><pre class="code"><span class="kw">def</span> words(sentence: <span class="ty">str</span>):
+    <span class="kw">for</span> word <span class="kw">in</span> sentence.split():
+        time.sleep(0.3)  <span class="cm"># pretend each word takes time</span>
+        <span class="kw">yield</span> word
+
+<span class="kw">for</span> word <span class="kw">in</span> words(<span class="st">&quot;Streaming shows the answer as it arrives&quot;</span>):
+    print(word, end=<span class="st">&quot; &quot;</span>, flush=<span class="kw">True</span>)
+print()
+
+gen = words(<span class="st">&quot;one two&quot;</span>)
+print(next(gen), next(gen))
+
+model = init_chat_model(<span class="st">&quot;anthropic:claude-haiku-5-5&quot;</span>)
+q = <span class="st">&quot;Say hello in five languages, on one line.&quot;</span>
+<span class="kw">for</span> chunk <span class="kw">in</span> model.stream(q):
+    print(chunk.text, end=<span class="st">&quot;|&quot;</span>, flush=<span class="kw">True</span>)</pre><pre class="out"><span class="p">&gt;</span> python p026_generators.py
+Streaming shows the answer as it arrives
+one two
+|Hello,| Hola, Bonjour|, Hallo, |Ciao||</pre></div></div><div class="callout tip"><div class="ct">What the | shows</div>Each <code class="i">|</code> marks where one chunk ends: the model sends a few characters at a time, not word by word.</div></div></div></div></div>
+<div class="foot"><span class="try"><b>Try it:</b> call <code class="i">next(gen)</code> a third time and read the <code class="i">StopIteration</code>.</span>
+  <span class="brand"><img class="flogo" src="../../brand/logo-light.svg" alt="LangChain">The 250-Prompt Method</span></div>
+<div class="legal">LangChain and the LangChain logo are trademarks of LangChain, Inc. This course is independent and not endorsed by LangChain, Inc.</div>
+</div></body></html>

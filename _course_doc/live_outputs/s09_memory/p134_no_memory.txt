@@ -1,0 +1,5 @@
+1: Hi Ana, nice to meet you! How can I help you today?
+2: I don't know your name. I don't have access to any information about you beyond what you've shared with me in this conversation, and you haven't told me your name yet.
+
+If you'd like me to use it, just tell me what you'd like to be called.
+messages the model saw in call 2: 1

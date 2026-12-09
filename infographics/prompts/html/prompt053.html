@@ -1,0 +1,62 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><title>Prompt 53 Infographic</title>
+<link rel="stylesheet" href="../prompt.css">
+<script>
+// Scale the body so it fills the 16:9 canvas without overflowing (widening it as it shrinks).
+addEventListener('load', () => {
+  const main = document.querySelector('.main'), fit = document.querySelector('.fit');
+  const W = 1488, avail = main.clientHeight - 24;
+  let s = 1;
+  for (let i = 0; i < 8; i++) {
+    fit.style.width = (W / s) + 'px';
+    const next = Math.max(0.55, Math.min(1.18, avail / fit.offsetHeight));
+    if (Math.abs(next - s) < 0.003) break;
+    s = next;
+  }
+  fit.style.width = (W / s) + 'px';
+  while (fit.offsetHeight * s > avail && s > 0.55) { s -= 0.01; fit.style.width = (W / s) + 'px'; }
+  fit.style.transform = `scale(${s})`;
+  document.body.dataset.s = s.toFixed(3);
+  document.body.dataset.over = fit.offsetHeight * s > avail + 2 ? '1' : '0';
+});
+</script>
+</head><body><div class="page">
+<header class="hero">
+  <div>
+    <div class="kicker">LangChain Masterclass · Section 4 · <b>Prompt 53</b></div>
+    <h1>Role, task, rules and format</h1>
+    <div class="hook">A good system prompt has four parts: <b>who</b> the model is, <b>what</b> to do, the <b>rules</b>, and the <b>format</b> of the answer. Same code in, a very different review out.</div>
+    <div class="badges"><span class="badge kind">Concept</span><span class="badge">Section 4 · Prompt Templates and LCEL</span><span class="badge">Lecture 28</span></div>
+  </div>
+  <div class="ask"><div class="k"><span class="who">💬</span>Prompt #53 · send this to Claude</div>
+    <p>Teach me how to write a good system prompt with a role, a task, rules and an output format. Show me a before-and-after on the same input.</p></div>
+</header>
+<div class="main"><div class="fit"><div class="cols two"><div class="col"><div class="blk"><div class="label"><div class="num">1</div><h2>Before and after</h2></div><div class="compare"><div class="col left"><h3>BEFORE: You are helpful. Help with code.</h3><ul><li>531 output tokens</li><li>every problem it can think of</li><li>rewrites the whole function</li><li>about 50 lines to read</li></ul></div><div class="col right"><h3>AFTER: role, task, rules, format</h3><ul><li>368 output tokens</li><li>at most 2 problems, most important first</li><li>one line of code per fix</li><li><code class="i">Problem:</code> / <code class="i">Fix:</code> every time</li></ul></div></div></div><div class="takeaways"><h3>Key takeaways</h3><div class="tk">Role: who the model is.</div><div class="tk">Task: what to do.</div><div class="tk">Rules: limits, in a list.</div><div class="tk">Format: the exact shape of the answer.</div></div></div><div class="col"><div class="blk"><div class="label"><div class="num">2</div><h2>p053_system_prompt.py (shortened)</h2></div><div class="col" style="gap:12px"><pre class="code">BEFORE = <span class="st">&quot;You are helpful. Help with code.&quot;</span>
+AFTER = <span class="st">&quot;&quot;&quot;\
+Role: You are a senior Python reviewer who teaches beginners.
+Task: Review the code the user sends.
+Rules:
+- Point out at most 2 problems, the most important first.
+- Never rewrite the whole program.
+Format:
+Problem: &lt;one sentence&gt;
+Fix: &lt;one line of code&gt;&quot;&quot;&quot;</span>
+code = <span class="st">&quot;def average(xs): return sum(xs) / len(xs)&quot;</span>
+model = init_chat_model(<span class="st">&quot;anthropic:claude-haiku-5-5&quot;</span>)
+<span class="kw">for</span> name, system <span class="kw">in</span> [(<span class="st">&quot;BEFORE&quot;</span>, BEFORE), (<span class="st">&quot;AFTER&quot;</span>, AFTER)]:
+    messages = [(<span class="st">&quot;system&quot;</span>, system), (<span class="st">&quot;human&quot;</span>, code)]
+    response = model.invoke(messages)
+    tokens = response.usage_metadata[<span class="st">&quot;output_tokens&quot;</span>]
+    print(<span class="st">f&quot;--- {name} ({tokens} tokens)\n{response.text}\n&quot;</span>)</pre><pre class="out"><span class="p">&gt;</span> python p053_system_prompt.py
+--- BEFORE (531 tokens)
+This works for a non-empty list of ...
+<span class="dim"># ... about 50 lines, with rewritten code</span>
+--- AFTER (368 tokens)
+Problem: If `xs` is empty, `len(xs)` is 0
+<span class="err">and the division raises a ZeroDivisionError.</span>
+<span class="err">Fix: `    if not xs: raise ValueError(...)`</span>
+<span class="dim"># ... and one more Problem / Fix pair</span></pre></div></div></div></div></div></div>
+<div class="foot"><span class="try"><b>Try it:</b> add the rule &quot;Answer in Spanish&quot; and run it again.</span>
+  <span class="brand"><img class="flogo" src="../../brand/logo-light.svg" alt="LangChain">The 250-Prompt Method</span></div>
+<div class="legal">LangChain and the LangChain logo are trademarks of LangChain, Inc. This course is independent and not endorsed by LangChain, Inc.</div>
+</div></body></html>

@@ -1,0 +1,62 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><title>Prompt 139 Infographic</title>
+<link rel="stylesheet" href="../prompt.css">
+<script>
+// Scale the body so it fills the 16:9 canvas without overflowing (widening it as it shrinks).
+addEventListener('load', () => {
+  const main = document.querySelector('.main'), fit = document.querySelector('.fit');
+  const W = 1488, avail = main.clientHeight - 24;
+  let s = 1;
+  for (let i = 0; i < 8; i++) {
+    fit.style.width = (W / s) + 'px';
+    const next = Math.max(0.55, Math.min(1.18, avail / fit.offsetHeight));
+    if (Math.abs(next - s) < 0.003) break;
+    s = next;
+  }
+  fit.style.width = (W / s) + 'px';
+  while (fit.offsetHeight * s > avail && s > 0.55) { s -= 0.01; fit.style.width = (W / s) + 'px'; }
+  fit.style.transform = `scale(${s})`;
+  document.body.dataset.s = s.toFixed(3);
+  document.body.dataset.over = fit.offsetHeight * s > avail + 2 ? '1' : '0';
+});
+</script>
+</head><body><div class="page">
+<header class="hero">
+  <div>
+    <div class="kicker">LangChain Masterclass · Section 9 · <b>Prompt 139</b></div>
+    <h1>A terminal chat loop with memory</h1>
+    <div class="hook">A real chat program: SqliteSaver, a <b>welcome back</b> message with the saved count, and an <code class="i">input()</code> loop until you type quit.</div>
+    <div class="badges"><span class="badge kind">Concept</span><span class="badge">Section 9 · Memory and Context</span><span class="badge">Lecture 69</span></div>
+  </div>
+  <div class="ask"><div class="k"><span class="who">💬</span>Prompt #139 · send this to Claude</div>
+    <p>Build a terminal chat loop with SqliteSaver: welcome me back with the number of saved messages, read my input until I type quit, and keep the chat between runs.</p></div>
+</header>
+<div class="main"><div class="fit"><div class="cols two"><div class="col"><div class="blk"><div class="label"><div class="num">1</div><h2>The loop</h2></div><div class="flow"><div class="fbox c-slate"><div class="k">start</div><div class="v">get_state()</div><p>Welcome back! / New chat.</p></div><div class="sep">→</div><div class="fbox c-blue"><div class="k">you</div><div class="v">input()</div><p>quit or exit stops</p></div><div class="sep">→</div><div class="fbox c-purple"><div class="k">agent</div><div class="v">invoke(thread)</div><p>only the new message</p></div><div class="sep">→</div><div class="fbox c-teal"><div class="k">chats.db</div><div class="v">saved</div><p>next run remembers</p></div></div></div><div class="takeaways"><h3>Key takeaways</h3><div class="tk">A chat app in 15 lines.</div><div class="tk">Count saved messages to greet.</div><div class="tk"><code class="i">input()</code> until quit.</div><div class="tk">Restart: the chat continues.</div></div></div><div class="col"><div class="blk"><div class="label"><div class="num">2</div><h2>p139_chat_loop.py (shortened)</h2></div><div class="col" style="gap:12px"><pre class="code"><span class="kw">with</span> <span class="ty">SqliteSaver</span>.from_conn_string(<span class="ty">str</span>(DB)) <span class="kw">as</span> saver:
+    agent = create_agent(
+        <span class="st">&quot;anthropic:claude-haiku-5-5&quot;</span>, tools=[],
+        checkpointer=saver,
+        system_prompt=<span class="st">&quot;You are a friendly bookshop assistant.&quot;</span>)
+    config = {<span class="st">&quot;configurable&quot;</span>: {<span class="st">&quot;thread_id&quot;</span>: <span class="st">&quot;terminal-chat&quot;</span>}}
+    saved = agent.get_state(config).values.get(<span class="st">&quot;messages&quot;</span>, [])
+    print(<span class="st">f&quot;Welcome back! {len(saved)} messages saved.&quot;</span> <span class="kw">if</span> saved
+          <span class="kw">else</span> <span class="st">&quot;New chat.&quot;</span>)
+    <span class="kw">while</span> <span class="kw">True</span>:
+        text = input(<span class="st">&quot;you: &quot;</span>).strip()
+        <span class="kw">if</span> text.lower() <span class="kw">in</span> {<span class="st">&quot;quit&quot;</span>, <span class="st">&quot;exit&quot;</span>}:
+            <span class="kw">break</span>
+        <span class="kw">if</span> text:
+            new = {<span class="st">&quot;messages&quot;</span>: [(<span class="st">&quot;user&quot;</span>, text)]}
+            result = agent.invoke(new, config)
+            print(<span class="st">&quot;bot:&quot;</span>, result[<span class="st">&quot;messages&quot;</span>][-1].text)</pre><pre class="out"><span class="p">&gt;</span> python p139_chat_loop.py
+New chat.
+you: My name is Ana and I love sci-fi.
+bot: Hi Ana, nice to meet you! Sci-fi is a
+great genre to love. ...
+you: Recommend one book for me.
+bot: Try *The Left Hand of Darkness* by
+Ursula K. Le Guin. ...
+you: quit</pre></div></div></div></div></div></div>
+<div class="foot"><span class="try"><b>Try it:</b> restart the program and ask &quot;What do I like?&quot;.</span>
+  <span class="brand"><img class="flogo" src="../../brand/logo-light.svg" alt="LangChain">The 250-Prompt Method</span></div>
+<div class="legal">LangChain and the LangChain logo are trademarks of LangChain, Inc. This course is independent and not endorsed by LangChain, Inc.</div>
+</div></body></html>

@@ -1,0 +1,15 @@
+
+To: marta.ruiz@nortefoods.example
+Subject: Invoice INV-2026-0157: wrong line
+
+Hello Marta,
+
+Thank you for your business. While reviewing invoice INV-2026-0157, we noticed that one of the line items is incorrect. Could you please take a look and let us know if you have any questions? We will be happy to issue a corrected invoice.
+
+Kind regards,
+Lumen Books
+
+[a]pprove, [e]dit subject, [r]eject? e
+New subject: Correction for invoice INV-2026-0157
+agent: I sent the email to Marta at marta.ruiz@nortefoods.example. The send tool returned a note saying a reviewer replaced my subject line with "Correction for invoice INV-2026-0157" before sending. The body is the same as what I drafted: it says one line item on the invoice is incorrect and offers to issue a corrected invoice. I haven't sent anything else.
+emails sent: 1

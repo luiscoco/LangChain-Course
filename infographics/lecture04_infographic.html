@@ -1,0 +1,33 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><title>Lecture 4 Infographic</title>
+<link rel="stylesheet" href="infographic.css">
+<script>addEventListener('load',()=>{document.body.dataset.h=Math.ceil(document.querySelector('.page').getBoundingClientRect().height)})</script>
+</head><body><div class="page">
+<header class="hero">
+  <img class="logo" src="brand/logo-dark.svg" alt="LangChain">
+  <div class="kicker">LangChain Masterclass · Section 1 · Lecture 4</div>
+  <h1>LangChain compared with other approaches</h1>
+  <div class="hook">A raw SDK works, but <b>you</b> write the request, the parsing and the error handling, once per provider. LangChain does that plumbing <b>once, for every model</b>.</div>
+  <div class="badges"><span class="badge">Prompt #6 · Raw SDK vs LangChain</span><span class="badge">API key needed</span></div>
+</header>
+<section><div class="label"><div class="num">1</div><h2>The same task, two ways</h2><span class="ptag">PROMPT #6</span></div><div class="grid2" style="grid-template-columns: 1.25fr 1fr;"><div><div class="filelabel">A) Raw anthropic SDK</div><pre class="code">response = client.messages.create(
+    model=<span class="st">&quot;claude-sonnet-5-5&quot;</span>,
+    max_tokens=300,
+    system=<span class="st">&quot;Reply ONLY with JSON: name, ...&quot;</span>,
+    messages=[{<span class="st">&quot;role&quot;</span>: <span class="st">&quot;user&quot;</span>, <span class="st">&quot;content&quot;</span>: PROMPT}],
+)
+text = response.content[0].text
+city = <span class="ty">City</span>.model_validate_json(text)  <span class="cm"># may fail</span></pre></div><div><div class="filelabel">B) LangChain</div><pre class="code">model = init_chat_model(
+    <span class="st">&quot;anthropic:claude-sonnet-5-5&quot;</span>)
+
+city = model.with_structured_output(
+    <span class="ty">City</span>).invoke(PROMPT)
+
+<span class="cm"># Another provider? Change one string:</span>
+<span class="cm"># &quot;openai:&lt;model-name&gt;&quot;</span></pre></div></div><div class="compare mt"><div class="col left"><h3>What you do yourself in A</h3><ul><li>Write the JSON format into the prompt</li><li>Dig the text out of <code class="i">response.content[0]</code></li><li>Strip markdown fences and extra sentences</li><li>Learn a new SDK for every provider</li></ul></div><div class="col right"><h3>What LangChain does in B</h3><ul><li>Sends the <code class="i">City</code> schema as a tool</li><li>Reads the structured answer</li><li>Validates it with Pydantic</li><li>Works the same for every provider</li></ul></div></div></section>
+<section><div class="label"><div class="num">2</div><h2>Where each option fits</h2></div><table class="t mt"><tr><th>Option</th><th>Choose it when</th></tr><tr><td>Raw provider SDK</td><td>You use one provider and need a brand-new feature on day one.</td></tr><tr><td><b>LangChain</b></td><td>You want to build fast, switch models and connect many data sources. <b>This course.</b></td></tr><tr><td><b>LangGraph</b></td><td>The workflow is long or complex: branches, loops, human pauses, resume after a crash. <b>Section 12.</b></td></tr><tr><td>Other frameworks</td><td>Your team already uses one (Pydantic AI, LlamaIndex...). The ideas carry over.</td></tr></table><div class="callout tip"><div class="ct">They work together</div><code class="i">create_agent</code> returns a LangGraph graph: LangChain and LangGraph are two levels of the same stack.</div></section>
+<section><div class="takeaways"><h3>Key takeaways</h3><div class="tk">A raw SDK means writing the plumbing yourself.</div><div class="tk">LangChain handles requests, parsing and validation.</div><div class="tk">Switching provider is one string, not a rewrite.</div><div class="tk">LangGraph is the engine for complex workflows.</div></div></section>
+<div class="run"><h3>Run it<small>Set ANTHROPIC_API_KEY first</small></h3><ol><li><b>Prompt #6</b><code>python course_code\s01_welcome\<br>p006_raw_sdk_vs_langchain.py</code></li></ol></div>
+<div class="foot"><span>Try it: print <b>text</b> in part A before parsing it. Is it pure JSON?</span><span>LangChain Masterclass · The 250-Prompt Method</span></div>
+<div class="legal">LangChain and the LangChain logo are trademarks of LangChain, Inc. This course is independent and not endorsed by LangChain, Inc.</div>
+</div></body></html>

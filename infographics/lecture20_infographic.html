@@ -1,0 +1,36 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><title>Lecture 20 Infographic</title>
+<link rel="stylesheet" href="infographic.css">
+<script>addEventListener('load',()=>{document.body.dataset.h=Math.ceil(document.querySelector('.page').getBoundingClientRect().height)})</script>
+</head><body><div class="page">
+<header class="hero">
+  <img class="logo" src="brand/logo-dark.svg" alt="LangChain">
+  <div class="kicker">LangChain Masterclass · Section 3 · Lecture 20</div>
+  <h1>Inside an AIMessage</h1>
+  <div class="hook">An answer is more than text: <b>content blocks</b>, an <b>id</b>, provider <b>metadata</b> and the <b>tokens</b> you pay for.</div>
+  <div class="badges"><span class="badge">Prompt #36 · text, content_blocks and metadata</span><span class="badge">API key needed</span></div>
+</header>
+<section><div class="label"><div class="num">1</div><h2>Every field of one answer</h2><span class="ptag">PROMPT #36</span></div><div class="grid2" style="grid-template-columns: 1.15fr 1fr;"><div><pre class="code">response = model.invoke(<span class="st">&quot;Say hello in French.&quot;</span>)
+
+print(<span class="st">&quot;text:          &quot;</span>, response.text)
+print(<span class="st">&quot;content_blocks:&quot;</span>, response.content_blocks)
+print(<span class="st">&quot;id:            &quot;</span>, response.id)
+meta = response.response_metadata
+print(<span class="st">&quot;model_name:    &quot;</span>, meta[<span class="st">&quot;model_name&quot;</span>])
+print(<span class="st">&quot;stop_reason:   &quot;</span>, meta[<span class="st">&quot;stop_reason&quot;</span>])
+print(<span class="st">&quot;usage_metadata:&quot;</span>, response.usage_metadata)</pre></div><pre class="out"><span class="p">&gt;</span> output
+<span class="ok">text:           Bonjour !</span>
+content_blocks: [{&#x27;type&#x27;: &#x27;text&#x27;,
+                 &#x27;text&#x27;: &#x27;Bonjour !&#x27;}]
+id:             msg_01XyZ8kQ3fWm...
+model_name:     claude-sonnet-5-5
+<span class="ok">stop_reason:    end_turn</span>
+usage_metadata: {&#x27;input_tokens&#x27;: 12,
+  &#x27;output_tokens&#x27;: 7, &#x27;total_tokens&#x27;: 19,
+  &#x27;input_token_details&#x27;: {...}}</pre></div><table class="t mt"><tr><th>Field</th><th>What it holds</th></tr><tr><td><code class="i">text</code></td><td>Only the words. Use it whenever you want a string.</td></tr><tr><td><code class="i">content_blocks</code></td><td>Typed pieces: <code class="i">text</code>, <code class="i">reasoning</code>, <code class="i">tool_call</code>, <code class="i">image</code>... Same format for every provider.</td></tr><tr><td><code class="i">id</code></td><td>The provider&#x27;s id for this answer: useful in logs.</td></tr><tr><td><code class="i">response_metadata</code></td><td>Provider details: <code class="i">model_name</code>, <code class="i">stop_reason</code>...</td></tr><tr><td><code class="i">usage_metadata</code></td><td>Tokens in and out (Lecture 21).</td></tr></table></section>
+<section><div class="label"><div class="num">2</div><h2>Why did the model stop?</h2></div><div class="grid4 mt"><div class="card good"><div class="tag">end_turn</div><p>The answer is finished. <b>The normal case.</b></p></div><div class="card bad"><div class="tag">max_tokens</div><p><b>Cut off</b> by your limit (Lecture 22).</p></div><div class="card"><div class="tag">tool_use</div><p>The model wants to <b>call a tool</b> (Section 6).</p></div><div class="card"><div class="tag">stop_sequence</div><p>The model wrote one of your <b>stop words</b>.</p></div></div><div class="callout tip"><div class="ct">Reasoning (&quot;thinking&quot;) models</div>Their thinking arrives as a <code class="i">reasoning</code> block before the <code class="i">text</code> block. <code class="i">.text</code> skips it, so your code keeps working.</div></section>
+<section><div class="takeaways"><h3>Key takeaways</h3><div class="tk"><code class="i">.text</code> for the words; <code class="i">.content_blocks</code> for every piece.</div><div class="tk"><code class="i">response_metadata</code> says which model answered and why it stopped.</div><div class="tk"><code class="i">stop_reason == &quot;max_tokens&quot;</code> means the answer was cut off.</div><div class="tk"><code class="i">usage_metadata</code> counts the tokens you pay for.</div></div></section>
+<div class="run"><h3>Run it<small>Set ANTHROPIC_API_KEY first</small></h3><ol><li><b>Prompt #36</b><code>python course_code\s03_chat_models\<br>p036_inside_aimessage.py</code></li></ol></div>
+<div class="foot"><span>Try it: print <b>response.response_metadata</b> in full. Which other fields do you find?</span><span>LangChain Masterclass · The 250-Prompt Method</span></div>
+<div class="legal">LangChain and the LangChain logo are trademarks of LangChain, Inc. This course is independent and not endorsed by LangChain, Inc.</div>
+</div></body></html>

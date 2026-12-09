@@ -1,0 +1,59 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><title>Prompt 197 Infographic</title>
+<link rel="stylesheet" href="../prompt.css">
+<script>
+// Scale the body so it fills the 16:9 canvas without overflowing (widening it as it shrinks).
+addEventListener('load', () => {
+  const main = document.querySelector('.main'), fit = document.querySelector('.fit');
+  const W = 1488, avail = main.clientHeight - 24;
+  let s = 1;
+  for (let i = 0; i < 8; i++) {
+    fit.style.width = (W / s) + 'px';
+    const next = Math.max(0.55, Math.min(1.18, avail / fit.offsetHeight));
+    if (Math.abs(next - s) < 0.003) break;
+    s = next;
+  }
+  fit.style.width = (W / s) + 'px';
+  while (fit.offsetHeight * s > avail && s > 0.55) { s -= 0.01; fit.style.width = (W / s) + 'px'; }
+  fit.style.transform = `scale(${s})`;
+  document.body.dataset.s = s.toFixed(3);
+  document.body.dataset.over = fit.offsetHeight * s > avail + 2 ? '1' : '0';
+});
+</script>
+</head><body><div class="page">
+<header class="hero">
+  <div>
+    <div class="kicker">LangChain Masterclass · Section 12 · <b>Prompt 197</b></div>
+    <h1>Fan-out and fan-in</h1>
+    <div class="hook">Several edges from one node run their targets <b>in parallel</b> (fan-out). One node with several incoming edges <b>waits for all</b> of them (fan-in).</div>
+    <div class="badges"><span class="badge kind">Concept</span><span class="badge">Section 12 · LangGraph: Stateful Workflows</span><span class="badge">Lecture 97</span></div>
+  </div>
+  <div class="ask"><div class="k"><span class="who">💬</span>Prompt #197 · send this to Claude</div>
+    <p>Run three slow checks on a book (stock, price, reviews) in parallel from START, and join them in one node that waits for all three. Time it. The joining node calls a real model.</p></div>
+</header>
+<div class="main"><div class="fit"><div class="cols two"><div class="col"><div class="blk"><div class="label"><div class="num">1</div><h2>Three 0.5 s checks, about 1 s in total</h2></div><div class="steps n4"><div class="step"><div class="sn">1</div><h3>fan-out</h3><p>START → stock, price, reviews</p></div><div class="step"><div class="sn">2</div><h3>in parallel</h3><p>each check sleeps 0.5 s</p></div><div class="step"><div class="sn">3</div><h3>fan-in</h3><p>combine waits for all three</p></div><div class="step"><div class="sn">4</div><h3>combine</h3><p>Haiku writes one sentence</p></div></div></div><div class="takeaways"><h3>Key takeaways</h3><div class="tk">Several edges out: parallel.</div><div class="tk">A list of sources: wait for all.</div><div class="tk">A reducer joins the writes.</div><div class="tk">Slow I/O runs at the same time.</div></div></div><div class="col"><div class="blk"><div class="label"><div class="num">2</div><h2>p197_fan_out_in.py (shortened)</h2></div><div class="col" style="gap:12px"><pre class="code"><span class="kw">class</span> <span class="ty">State</span>(<span class="ty">TypedDict</span>):
+    isbn: <span class="ty">str</span>
+    checks: <span class="ty">Annotated</span>[<span class="ty">list</span>[<span class="ty">str</span>], operator.add]  <span class="cm"># joined</span>
+    summary: <span class="ty">str</span>
+
+<span class="kw">def</span> stock(state: <span class="ty">State</span>) -&gt; <span class="ty">dict</span>:
+    time.sleep(0.5)  <span class="cm"># each check is a slow API call</span>
+    <span class="kw">return</span> {<span class="st">&quot;checks&quot;</span>: [<span class="st">&quot;stock: 3 copies&quot;</span>]}
+<span class="cm"># price() and reviews() look the same</span>
+
+builder = <span class="ty">StateGraph</span>(<span class="ty">State</span>)
+<span class="kw">for</span> check <span class="kw">in</span> [stock, price, reviews]:
+    builder.add_node(check)
+    builder.add_edge(START, check.__name__)  <span class="cm"># fan-out</span>
+builder.add_node(combine)
+builder.add_edge([<span class="st">&quot;stock&quot;</span>, <span class="st">&quot;price&quot;</span>, <span class="st">&quot;reviews&quot;</span>], <span class="st">&quot;combine&quot;</span>)</pre><pre class="out"><span class="p">&gt;</span> python p197_fan_out_in.py
+checks done after 1.0 s, not 1.5
+price: 18.90 EUR; reviews: 4.6 / 5; stock: 3
+copies
+The item costs €18.90, has a 4.6/5 rating
+from reviews, and there are 3 copies in
+stock.</pre></div></div><div class="callout warn"><div class="ct">Parallel writes need a reducer</div>Three nodes write <code class="i">checks</code> in the same step. Without <code class="i">operator.add</code>, LangGraph raises an error instead of guessing.</div></div></div></div></div>
+<div class="foot"><span class="try"><b>Try it:</b> add a fourth check and time it again.</span>
+  <span class="brand"><img class="flogo" src="../../brand/logo-light.svg" alt="LangChain">The 250-Prompt Method</span></div>
+<div class="legal">LangChain and the LangChain logo are trademarks of LangChain, Inc. This course is independent and not endorsed by LangChain, Inc.</div>
+</div></body></html>

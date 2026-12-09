@@ -1,0 +1,7 @@
+before_agent  (once, at the start)
+before_model  (1 messages so far)
+after_model   (tool calls: 1)
+before_model  (3 messages so far)
+after_model   (tool calls: 0)
+after_agent   (once, at the end)
+answer: 6 x 7 = 42.

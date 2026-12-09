@@ -1,0 +1,60 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><title>Prompt 49 Infographic</title>
+<link rel="stylesheet" href="../prompt.css">
+<script>
+// Scale the body so it fills the 16:9 canvas without overflowing (widening it as it shrinks).
+addEventListener('load', () => {
+  const main = document.querySelector('.main'), fit = document.querySelector('.fit');
+  const W = 1488, avail = main.clientHeight - 24;
+  let s = 1;
+  for (let i = 0; i < 8; i++) {
+    fit.style.width = (W / s) + 'px';
+    const next = Math.max(0.55, Math.min(1.18, avail / fit.offsetHeight));
+    if (Math.abs(next - s) < 0.003) break;
+    s = next;
+  }
+  fit.style.width = (W / s) + 'px';
+  while (fit.offsetHeight * s > avail && s > 0.55) { s -= 0.01; fit.style.width = (W / s) + 'px'; }
+  fit.style.transform = `scale(${s})`;
+  document.body.dataset.s = s.toFixed(3);
+  document.body.dataset.over = fit.offsetHeight * s > avail + 2 ? '1' : '0';
+});
+</script>
+</head><body><div class="page">
+<header class="hero">
+  <div>
+    <div class="kicker">LangChain Masterclass · Section 4 · <b>Prompt 49</b></div>
+    <h1>PromptTemplate</h1>
+    <div class="hook">A <b>prompt template</b> is text with blanks like <code class="i">{topic}</code>. Fill the blanks with <code class="i">invoke()</code> and you get a prompt a model accepts as it is.</div>
+    <div class="badges"><span class="badge kind">Concept</span><span class="badge">Section 4 · Prompt Templates and LCEL</span><span class="badge">Lecture 26</span></div>
+  </div>
+  <div class="ask"><div class="k"><span class="who">💬</span>Prompt #49 · send this to Claude</div>
+    <p>Explain prompt templates in LangChain. Show me PromptTemplate with two variables, how to fill it in, and what happens when I forget a variable. Then send the filled template to a real model.</p></div>
+</header>
+<div class="main"><div class="fit"><div class="cols two"><div class="col"><div class="blk"><div class="label"><div class="num">1</div><h2>From template to answer</h2></div><div class="flow"><div class="fbox c-slate"><div class="k">template</div><div class="v">Write a {length} poem about {topic}.</div><p>two blanks</p></div><div class="sep">→</div><div class="fbox c-blue"><div class="k"><code class="i">invoke({...})</code></div><div class="v">fill the blanks</div><p>a missing one = <code class="i">KeyError</code></p></div><div class="sep">→</div><div class="fbox c-purple"><div class="k">PromptValue</div><div class="v">the filled prompt</div><p><code class="i">.to_string()</code> shows it</p></div><div class="sep">→</div><div class="fbox c-teal"><div class="k">model</div><div class="v">a real answer</div><p>accepts the PromptValue</p></div></div></div><div class="takeaways"><h3>Key takeaways</h3><div class="tk"><code class="i">{name}</code> marks a blank.</div><div class="tk"><code class="i">input_variables</code> lists the blanks.</div><div class="tk">A missing variable raises <code class="i">KeyError</code>.</div><div class="tk">A model accepts the PromptValue.</div></div></div><div class="col"><div class="blk"><div class="label"><div class="num">2</div><h2>p049_prompt_template.py (shortened)</h2></div><div class="col" style="gap:12px"><pre class="code">template = <span class="ty">PromptTemplate</span>.from_template(
+    <span class="st">&quot;Write a {length} poem about {topic}.&quot;</span>)
+print(template.input_variables)
+
+prompt = template.invoke({<span class="st">&quot;length&quot;</span>: <span class="st">&quot;two-line&quot;</span>,
+                          <span class="st">&quot;topic&quot;</span>: <span class="st">&quot;coffee&quot;</span>})
+print(prompt.to_string())
+print(template.format(length=<span class="st">&quot;short&quot;</span>, topic=<span class="st">&quot;rain&quot;</span>))
+
+<span class="kw">try</span>:
+    template.invoke({<span class="st">&quot;topic&quot;</span>: <span class="st">&quot;coffee&quot;</span>})
+<span class="kw">except</span> <span class="ty">KeyError</span> <span class="kw">as</span> error:
+    print(<span class="st">&quot;KeyError:&quot;</span>, error.args[0].split(<span class="st">&quot;.&quot;</span>)[0])
+
+model = init_chat_model(<span class="st">&quot;anthropic:claude-haiku-5-5&quot;</span>)
+print(model.invoke(prompt).text)</pre><pre class="out"><span class="p">&gt;</span> python p049_prompt_template.py
+[&#x27;length&#x27;, &#x27;topic&#x27;]
+Write a two-line poem about coffee.
+Write a short poem about rain.
+<span class="err">KeyError: Input to PromptTemplate is</span>
+  missing variables {&#x27;length&#x27;}
+Steam curls up from the morning cup,
+A dark wake that wakes the sleepy world up.</pre></div></div><div class="callout tip"><div class="ct">invoke() or format()</div><code class="i">invoke()</code> returns a PromptValue for the model. <code class="i">format()</code> returns a plain string.</div></div></div></div></div>
+<div class="foot"><span class="try"><b>Try it:</b> add a third variable, <code class="i">{mood}</code>, and fill it in.</span>
+  <span class="brand"><img class="flogo" src="../../brand/logo-light.svg" alt="LangChain">The 250-Prompt Method</span></div>
+<div class="legal">LangChain and the LangChain logo are trademarks of LangChain, Inc. This course is independent and not endorsed by LangChain, Inc.</div>
+</div></body></html>

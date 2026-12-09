@@ -1,0 +1,55 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><title>Prompt 93 Infographic</title>
+<link rel="stylesheet" href="../prompt.css">
+<script>
+// Scale the body so it fills the 16:9 canvas without overflowing (widening it as it shrinks).
+addEventListener('load', () => {
+  const main = document.querySelector('.main'), fit = document.querySelector('.fit');
+  const W = 1488, avail = main.clientHeight - 24;
+  let s = 1;
+  for (let i = 0; i < 8; i++) {
+    fit.style.width = (W / s) + 'px';
+    const next = Math.max(0.55, Math.min(1.18, avail / fit.offsetHeight));
+    if (Math.abs(next - s) < 0.003) break;
+    s = next;
+  }
+  fit.style.width = (W / s) + 'px';
+  while (fit.offsetHeight * s > avail && s > 0.55) { s -= 0.01; fit.style.width = (W / s) + 'px'; }
+  fit.style.transform = `scale(${s})`;
+  document.body.dataset.s = s.toFixed(3);
+  document.body.dataset.over = fit.offsetHeight * s > avail + 2 ? '1' : '0';
+});
+</script>
+</head><body><div class="page">
+<header class="hero">
+  <div>
+    <div class="kicker">LangChain Masterclass · Section 6 · <b>Prompt 93</b></div>
+    <h1>Parameter descriptions</h1>
+    <div class="hook"><code class="i">Annotated[type, &quot;description&quot;]</code> puts a description on <b>one parameter</b>. One clear sentence stops the model from mixing up the source and the target unit.</div>
+    <div class="badges"><span class="badge kind">Concept</span><span class="badge">Section 6 · Tools</span><span class="badge">Lecture 47</span></div>
+  </div>
+  <div class="ask"><div class="k"><span class="who">💬</span>Prompt #93 · send this to Claude</div>
+    <p>Show me parameter descriptions with Annotated, and how a good description stops the model from mixing up the source and target unit.</p></div>
+</header>
+<div class="main"><div class="fit"><div class="cols two"><div class="col"><div class="blk"><div class="label"><div class="num">1</div><h2>&quot;It&#x27;s 72 degrees in Miami. What is that in Celsius?&quot;</h2></div><div class="flow"><div class="fbox c-slate"><div class="k">value</div><div class="v">72</div><p>The temperature to convert</p></div><div class="sep">→</div><div class="fbox c-blue"><div class="k">from_unit</div><div class="v">&#x27;F&#x27;</div><p>The unit of value, <b>NOT</b> the target</p></div><div class="sep">→</div><div class="fbox c-purple"><div class="k">result</div><div class="v">22.2</div><p>°C, correct</p></div></div></div><div class="takeaways"><h3>Key takeaways</h3><div class="tk"><code class="i">Annotated</code> adds a description.</div><div class="tk">Describe units and formats.</div><div class="tk">Warn about likely mix-ups.</div><div class="tk"><code class="i">Literal</code> limits the choices.</div></div></div><div class="col"><div class="blk"><div class="label"><div class="num">2</div><h2>p093_parameter_descriptions.py (shortened)</h2></div><div class="col" style="gap:12px"><pre class="code"><span class="fn">@tool</span>
+<span class="kw">def</span> convert_temperature(
+    value: <span class="ty">Annotated</span>[<span class="ty">float</span>, <span class="st">&quot;The temperature to convert&quot;</span>],
+    from_unit: <span class="ty">Annotated</span>[<span class="ty">Literal</span>[<span class="st">&quot;C&quot;</span>, <span class="st">&quot;F&quot;</span>],
+                         <span class="st">&quot;The unit of value, NOT the target&quot;</span>],
+) -&gt; <span class="ty">float</span>:
+    <span class="st">&quot;&quot;&quot;Convert a temperature between Celsius and Fahrenheit.&quot;&quot;&quot;</span>
+    <span class="kw">if</span> from_unit == <span class="st">&quot;F&quot;</span>:
+        <span class="kw">return</span> round((value - 32) * 5 / 9, 1)
+    <span class="kw">return</span> round(value * 9 / 5 + 32, 1)
+model = init_chat_model(<span class="st">&quot;anthropic:claude-haiku-5-5&quot;</span>)
+response = model.bind_tools([convert_temperature]).invoke(
+    <span class="st">&quot;It&#x27;s 72 degrees in Miami. What is that in Celsius?&quot;</span>)
+call = response.tool_calls[0]
+print(<span class="st">&quot;args:  &quot;</span>, call[<span class="st">&quot;args&quot;</span>])
+print(<span class="st">&quot;result:&quot;</span>, convert_temperature.invoke(call[<span class="st">&quot;args&quot;</span>]))</pre><pre class="out"><span class="p">&gt;</span> python p093_parameter_descriptions.py
+args:   {&#x27;value&#x27;: 72, &#x27;from_unit&#x27;: &#x27;F&#x27;}
+result: 22.2</pre></div></div><div class="callout idea"><div class="ct">Write for the confusing case</div>&quot;Celsius&quot; is in the question, but it is the target. The description settles it.</div></div></div></div></div>
+<div class="foot"><span class="try"><b>Try it:</b> ask &quot;Convert 30 °C to Fahrenheit&quot; and check <code class="i">from_unit</code>.</span>
+  <span class="brand"><img class="flogo" src="../../brand/logo-light.svg" alt="LangChain">The 250-Prompt Method</span></div>
+<div class="legal">LangChain and the LangChain logo are trademarks of LangChain, Inc. This course is independent and not endorsed by LangChain, Inc.</div>
+</div></body></html>

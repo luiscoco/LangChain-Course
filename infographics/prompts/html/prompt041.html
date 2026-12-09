@@ -1,0 +1,49 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><title>Prompt 41 Infographic</title>
+<link rel="stylesheet" href="../prompt.css">
+<script>
+// Scale the body so it fills the 16:9 canvas without overflowing (widening it as it shrinks).
+addEventListener('load', () => {
+  const main = document.querySelector('.main'), fit = document.querySelector('.fit');
+  const W = 1488, avail = main.clientHeight - 24;
+  let s = 1;
+  for (let i = 0; i < 8; i++) {
+    fit.style.width = (W / s) + 'px';
+    const next = Math.max(0.55, Math.min(1.18, avail / fit.offsetHeight));
+    if (Math.abs(next - s) < 0.003) break;
+    s = next;
+  }
+  fit.style.width = (W / s) + 'px';
+  while (fit.offsetHeight * s > avail && s > 0.55) { s -= 0.01; fit.style.width = (W / s) + 'px'; }
+  fit.style.transform = `scale(${s})`;
+  document.body.dataset.s = s.toFixed(3);
+  document.body.dataset.over = fit.offsetHeight * s > avail + 2 ? '1' : '0';
+});
+</script>
+</head><body><div class="page">
+<header class="hero">
+  <div>
+    <div class="kicker">LangChain Masterclass · Section 3 · <b>Prompt 41</b></div>
+    <h1>stream()</h1>
+    <div class="hook"><code class="i">stream()</code> gives you the answer <b>in pieces as the model writes it</b>. The total time is the same, but the user sees words at once instead of a blank screen.</div>
+    <div class="badges"><span class="badge kind">Concept</span><span class="badge">Section 3 · Chat Models and Messages</span><span class="badge">Lecture 23</span></div>
+  </div>
+  <div class="ask"><div class="k"><span class="who">💬</span>Prompt #41 · send this to Claude</div>
+    <p>Teach me streaming with model.stream() so the words appear as they arrive. Why does streaming make an app feel faster?</p></div>
+</header>
+<div class="main"><div class="fit"><div class="cols two"><div class="col"><div class="blk"><div class="label"><div class="num">1</div><h2>Waiting vs. watching</h2></div><div class="compare neutral"><div class="col left"><h3>invoke()</h3><ul><li>one <code class="i">AIMessage</code> at the end</li><li>nothing to show while it waits</li><li>fine for scripts</li></ul></div><div class="col right"><h3>stream()</h3><ul><li>many small chunks</li><li>first words in under a second</li><li>best for chat apps</li></ul></div></div></div><div class="takeaways"><h3>Key takeaways</h3><div class="tk"><code class="i">stream()</code> yields chunks.</div><div class="tk">Print with <code class="i">end=&quot;&quot;</code> and <code class="i">flush=True</code>.</div><div class="tk">Same total time, faster feeling.</div><div class="tk">Use it whenever a person is waiting.</div></div></div><div class="col"><div class="blk"><div class="label"><div class="num">2</div><h2>p041_stream.py (import left out)</h2></div><div class="col" style="gap:12px"><pre class="code">model = init_chat_model(<span class="st">&quot;anthropic:claude-haiku-5-5&quot;</span>)
+
+chunks = 0
+<span class="kw">for</span> chunk <span class="kw">in</span> model.stream(<span class="st">&quot;Write a haiku about Python.&quot;</span>):
+    print(chunk.text, end=<span class="st">&quot;&quot;</span>, flush=<span class="kw">True</span>)  <span class="cm"># as it arrives</span>
+    chunks += 1
+
+print(<span class="st">f&quot;\n({chunks} chunks)&quot;</span>)</pre><pre class="out"><span class="p">&gt;</span> python p041_stream.py
+Coils of code unwind,
+indentation guides the flow,
+serpent learns to think.
+(18 chunks)</pre></div></div><div class="callout idea"><div class="ct">A generator again</div><code class="i">stream()</code> is a generator, like the one you wrote in lecture 15: a <code class="i">for</code> loop asks for one chunk at a time.</div></div></div></div></div>
+<div class="foot"><span class="try"><b>Try it:</b> print <code class="i">repr(chunk.text)</code> to see how big each chunk is.</span>
+  <span class="brand"><img class="flogo" src="../../brand/logo-light.svg" alt="LangChain">The 250-Prompt Method</span></div>
+<div class="legal">LangChain and the LangChain logo are trademarks of LangChain, Inc. This course is independent and not endorsed by LangChain, Inc.</div>
+</div></body></html>

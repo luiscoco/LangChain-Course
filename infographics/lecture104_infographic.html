@@ -1,0 +1,49 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><title>Lecture 104 Infographic</title>
+<link rel="stylesheet" href="infographic.css">
+<script>addEventListener('load',()=>{document.body.dataset.h=Math.ceil(document.querySelector('.page').getBoundingClientRect().height)})</script>
+</head><body><div class="page">
+<header class="hero">
+  <img class="logo" src="brand/logo-dark.svg" alt="LangChain">
+  <div class="kicker">LangChain Masterclass · Section 13 · Lecture 104</div>
+  <h1>Building your own MCP server</h1>
+  <div class="hook">With <b>FastMCP</b> a server is a function with <code class="i">@mcp.tool()</code>. Then <b>any</b> MCP client can use your shop&#x27;s data.</div>
+  <div class="badges"><span class="badge">Prompt #211 · A FastMCP server</span><span class="badge">Prompt #212 · Use it from an agent</span><span class="badge">API key for #212</span></div>
+</header>
+<section><div class="label"><div class="num">1</div><h2>A Lumen Books server with one tool</h2><span class="ptag">PROMPT #211</span></div><div class="grid2" style="grid-template-columns: 1.4fr 1fr;"><div><pre class="code">mcp = <span class="ty">FastMCP</span>(<span class="st">&quot;Lumen Books&quot;</span>, log_level=<span class="st">&quot;WARNING&quot;</span>)
+
+<span class="fn">@mcp.tool</span>()   <span class="cm"># name, docstring and type hints become the schema</span>
+<span class="kw">def</span> check_stock(title: <span class="ty">str</span>) -&gt; <span class="ty">str</span>:
+    <span class="st">&quot;&quot;&quot;Check whether Lumen Books has a book in stock, and its price.&quot;&quot;&quot;</span>
+    book = STOCK.get(title.strip().lower())
+    <span class="kw">if</span> book <span class="kw">is</span> <span class="kw">None</span>:
+        <span class="kw">return</span> <span class="st">f&quot;&#x27;{title}&#x27; is not in our catalogue.&quot;</span>
+    name, copies, price = book
+    <span class="kw">return</span> <span class="st">f&quot;{name}: {copies} in stock, {price:.2f} EUR&quot;</span>
+
+<span class="kw">if</span> __name__ == <span class="st">&quot;__main__&quot;</span>:
+    mcp.run()   <span class="cm"># stdio  (or transport=&quot;streamable-http&quot;)</span></pre></div><pre class="out"><span class="p">&gt;</span> output
+(no output: a stdio server
+waits for a client)
+
+&gt; npx @modelcontextprotocol/
+  inspector python
+  p211_lumen_server.py
+<span class="ok">  a web page to call the tool</span></pre></div></section>
+<section><div class="label"><div class="num">2</div><h2>Your server, your agent</h2><span class="ptag">PROMPT #212</span></div><div class="grid2" style="grid-template-columns: 1.4fr 1fr;"><div><pre class="code">client = <span class="ty">MultiServerMCPClient</span>({
+    <span class="st">&quot;lumen&quot;</span>: {<span class="st">&quot;transport&quot;</span>: <span class="st">&quot;stdio&quot;</span>, <span class="st">&quot;command&quot;</span>: sys.executable,
+              <span class="st">&quot;args&quot;</span>: [<span class="ty">str</span>(SERVER)]},
+})
+tools = <span class="kw">await</span> client.get_tools()
+agent = create_agent(<span class="st">&quot;anthropic:claude-sonnet-5-5&quot;</span>, tools=tools)</pre></div><pre class="out"><span class="p">&gt;</span> output
+  check_stock -&gt; Dune: 3 in
+  stock, 18.90 EUR
+  check_stock -&gt; Emma: 0 in
+  stock, 9.50 EUR
+<span class="ok">We have Dune. Emma is sold</span>
+<span class="ok">out at the moment.</span></pre></div><div class="compare mt neutral"><div class="col left"><h3>A @tool function</h3><ul><li>Used by your Python agents</li><li>Runs in your process</li><li>Simplest for one app</li></ul></div><div class="col right"><h3>An MCP server</h3><ul><li>Used by any MCP client</li><li>Runs as its own program</li><li>Shared by apps and teams</li></ul></div></div></section>
+<section><div class="takeaways"><h3>Key takeaways</h3><div class="tk">@mcp.tool() makes an MCP tool.</div><div class="tk">Type hints become the schema.</div><div class="tk">Test it in the MCP Inspector.</div><div class="tk">Works in Claude Desktop too.</div></div></section>
+<div class="run"><h3>Run it<small>Inspector needs Node.js</small></h3><ol><li><b>Prompt #211</b><code>npx @modelcontextprotocol/inspector<br>python p211_lumen_server.py</code></li><li><b>Prompt #212</b><code>python course_code\s13_multi_agent\<br>p212_use_own_server.py</code></li></ol></div>
+<div class="foot"><span>Try it: add a <b>reserve(title, name)</b> tool and reserve Kindred.</span><span>LangChain Masterclass · The 250-Prompt Method</span></div>
+<div class="legal">LangChain and the LangChain logo are trademarks of LangChain, Inc. This course is independent and not endorsed by LangChain, Inc.</div>
+</div></body></html>

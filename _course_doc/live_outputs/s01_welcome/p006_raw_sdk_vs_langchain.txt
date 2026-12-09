@@ -1,0 +1,2 @@
+Raw SDK:   name='Lisbon' country='Portugal' population=545923
+LangChain: name='Lisbon' country='Portugal' population=545923

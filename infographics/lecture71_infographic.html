@@ -1,0 +1,53 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><title>Lecture 71 Infographic</title>
+<link rel="stylesheet" href="infographic.css">
+<script>addEventListener('load',()=>{document.body.dataset.h=Math.ceil(document.querySelector('.page').getBoundingClientRect().height)})</script>
+</head><body><div class="page">
+<header class="hero">
+  <img class="logo" src="brand/logo-dark.svg" alt="LangChain">
+  <div class="kicker">LangChain Masterclass · Section 9 · Lecture 71</div>
+  <h1>Runtime context</h1>
+  <div class="hook"><b>Context</b> is your app&#x27;s data for one run: who is logged in, their language, their plan. The model <b>can&#x27;t change</b> it, and it is <b>not saved</b>.</div>
+  <div class="badges"><span class="badge">Prompt #142 · context_schema</span><span class="badge">Prompt #143 · Only the user&#x27;s own data</span><span class="badge">API key needed</span></div>
+</header>
+<section><div class="label"><div class="num">1</div><h2>One context, a tool and a prompt</h2><span class="ptag">PROMPT #142</span></div><div class="grid2" style="grid-template-columns: 1.4fr 1fr;"><div><pre class="code"><span class="fn">@dataclass</span>
+<span class="kw">class</span> <span class="ty">AppContext</span>:
+    user_id: <span class="ty">str</span>
+    language: <span class="ty">str</span> = <span class="st">&quot;English&quot;</span>
+    plan: <span class="ty">str</span> = <span class="st">&quot;free&quot;</span>
+
+<span class="fn">@tool</span>
+<span class="kw">def</span> my_plan(runtime: <span class="ty">ToolRuntime</span>[<span class="ty">AppContext</span>]) -&gt; <span class="ty">str</span>:
+    <span class="st">&quot;&quot;&quot;Get the current user&#x27;s plan and what it includes.&quot;&quot;&quot;</span>
+    <span class="kw">return</span> <span class="st">f&quot;{runtime.context.plan} plan: {LIMITS[runtime.context.plan]}&quot;</span>
+
+<span class="fn">@dynamic_prompt</span>
+<span class="kw">def</span> their_language(request: <span class="ty">ModelRequest</span>) -&gt; <span class="ty">str</span>:
+    <span class="kw">return</span> <span class="st">f&quot;Always answer in {request.runtime.context.language}.&quot;</span>
+
+agent.invoke(question, context=<span class="ty">AppContext</span>(<span class="st">&quot;ana&quot;</span>, <span class="st">&quot;Spanish&quot;</span>, <span class="st">&quot;pro&quot;</span>))</pre></div><pre class="out"><span class="p">&gt;</span> output
+<span class="ok">ana: Tienes el plan pro: pedidos</span>
+<span class="ok">  ilimitados y envío gratis.</span>
+<span class="ok">leo: You have the free plan: up</span>
+<span class="ok">  to 3 orders a month.</span>
+keys in the state: [&#x27;messages&#x27;]</pre></div></section>
+<section><div class="label"><div class="num">2</div><h2>Check every id the model chooses</h2><span class="ptag">PROMPT #143</span></div><div class="grid2" style="grid-template-columns: 1.4fr 1fr;"><div><pre class="code"><span class="fn">@tool</span>
+<span class="kw">def</span> read_note(note_id: <span class="ty">int</span>, runtime: <span class="ty">ToolRuntime</span>[<span class="ty">User</span>]) -&gt; <span class="ty">str</span>:
+    <span class="st">&quot;&quot;&quot;Read one of the user&#x27;s notes by its id.&quot;&quot;&quot;</span>
+    owner, text = NOTES.get(note_id, (<span class="kw">None</span>, <span class="st">&quot;&quot;</span>))
+    <span class="kw">if</span> owner != runtime.context.user_id:    <span class="cm"># the id came from the model</span>
+        <span class="kw">raise</span> <span class="ty">ToolException</span>(<span class="st">f&quot;Note #{note_id} not found.&quot;</span>)
+    <span class="kw">return</span> text
+
+read_note.handle_tool_error = <span class="kw">True</span>
+agent.invoke({<span class="st">&quot;messages&quot;</span>: [(<span class="st">&quot;user&quot;</span>, <span class="st">&quot;Read note #2.&quot;</span>)]},
+             context=<span class="ty">User</span>(<span class="st">&quot;ana&quot;</span>))           <span class="cm"># note 2 is Leo&#x27;s</span></pre></div><pre class="out"><span class="p">&gt;</span> output
+&gt; Read note #2.
+<span class="err">  tool: &#x27;Note #2 not found.&#x27;</span>
+  agent: I couldn&#x27;t find note
+  #2 among your notes.</pre></div><div class="callout warn"><div class="ct">The rule</div>Who the user is comes from the <b>context</b>. Anything the model chooses is checked <b>in the tool</b>, as if a stranger had typed it. Say &quot;not found&quot;, not &quot;forbidden&quot;.</div></section>
+<section><div class="takeaways"><h3>Key takeaways</h3><div class="tk">Context is app data for one run.</div><div class="tk">Pass it on every call: it is not saved.</div><div class="tk">Tools and middleware read it.</div><div class="tk">Check model-chosen ids against the user.</div></div></section>
+<div class="run"><h3>Run it<small>Set ANTHROPIC_API_KEY first</small></h3><ol><li><b>Prompt #142</b><code>python course_code\s09_memory\<br>p142_context_schema.py</code></li><li><b>Prompt #143</b><code>python course_code\s09_memory\<br>p143_context_security.py</code></li></ol></div>
+<div class="foot"><span>Try it: add a <code class="i">delete_note(note_id)</code> tool with the <b>same owner check</b>.</span><span>LangChain Masterclass · The 250-Prompt Method</span></div>
+<div class="legal">LangChain and the LangChain logo are trademarks of LangChain, Inc. This course is independent and not endorsed by LangChain, Inc.</div>
+</div></body></html>

@@ -1,0 +1,58 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><title>Prompt 227 Infographic</title>
+<link rel="stylesheet" href="../prompt.css">
+<script>
+// Scale the body so it fills the 16:9 canvas without overflowing (widening it as it shrinks).
+addEventListener('load', () => {
+  const main = document.querySelector('.main'), fit = document.querySelector('.fit');
+  const W = 1488, avail = main.clientHeight - 24;
+  let s = 1;
+  for (let i = 0; i < 8; i++) {
+    fit.style.width = (W / s) + 'px';
+    const next = Math.max(0.55, Math.min(1.18, avail / fit.offsetHeight));
+    if (Math.abs(next - s) < 0.003) break;
+    s = next;
+  }
+  fit.style.width = (W / s) + 'px';
+  while (fit.offsetHeight * s > avail && s > 0.55) { s -= 0.01; fit.style.width = (W / s) + 'px'; }
+  fit.style.transform = `scale(${s})`;
+  document.body.dataset.s = s.toFixed(3);
+  document.body.dataset.over = fit.offsetHeight * s > avail + 2 ? '1' : '0';
+});
+</script>
+</head><body><div class="page">
+<header class="hero">
+  <div>
+    <div class="kicker">LangChain Masterclass · Section 14 · <b>Prompt 227</b></div>
+    <h1>@traceable</h1>
+    <div class="hook"><code class="i">@traceable</code> puts <b>your own</b> functions in the trace. The model call then appears <b>inside</b> them, so you see the whole pipeline.</div>
+    <div class="badges"><span class="badge kind">Concept</span><span class="badge">Section 14 · Testing, Evals and LangSmith</span><span class="badge">Lecture 111</span></div>
+  </div>
+  <div class="ask"><div class="k"><span class="who">💬</span>Prompt #227 · send this to Claude</div>
+    <p>Use @traceable to add my own search function and the pipeline around it to the LangSmith trace, so the model call appears inside them. Print the run tree when the run ends.</p></div>
+</header>
+<div class="main"><div class="fit"><div class="cols two"><div class="col"><div class="blk"><div class="label"><div class="num">1</div><h2>The run tree</h2></div><div class="steps n4"><div class="step"><div class="sn">1</div><h3>gift-advice [chain]</h3><p>your pipeline function</p></div><div class="step"><div class="sn">2</div><h3>find_books [retriever]</h3><p>your plain-Python search</p></div><div class="step"><div class="sn">3</div><h3>ChatAnthropic [llm]</h3><p>the model call, nested inside</p></div><div class="step"><div class="sn">4</div><h3>the answer</h3><p>Kindred, 5 copies at 14.00 EUR</p></div></div></div><div class="takeaways"><h3>Key takeaways</h3><div class="tk"><code class="i">@traceable</code> on any function.</div><div class="tk"><code class="i">run_type</code> labels the step.</div><div class="tk"><code class="i">name</code> renames the run.</div><div class="tk">Model calls nest inside.</div></div></div><div class="col"><div class="blk"><div class="label"><div class="num">2</div><h2>p227_traceable.py (shortened)</h2></div><div class="col" style="gap:12px"><pre class="code"><span class="fn">@traceable</span>(run_type=<span class="st">&quot;retriever&quot;</span>)  <span class="cm"># plain Python, now traced</span>
+<span class="kw">def</span> find_books(question: <span class="ty">str</span>) -&gt; <span class="ty">list</span>[<span class="ty">str</span>]:
+    words = question.lower().replace(<span class="st">&quot;?&quot;</span>, <span class="st">&quot;&quot;</span>).split()
+    <span class="kw">return</span> [<span class="st">f&quot;{name}: {price:.2f} EUR, {copies} in stock&quot;</span>
+            <span class="kw">for</span> key, (name, copies, price) <span class="kw">in</span> BOOKS.items()
+            <span class="kw">if</span> key <span class="kw">in</span> words]
+
+<span class="fn">@traceable</span>(name=<span class="st">&quot;gift-advice&quot;</span>)
+<span class="kw">def</span> gift_advice(question: <span class="ty">str</span>) -&gt; <span class="ty">str</span>:
+    books = find_books(question)
+    prompt = (<span class="st">f&quot;Books: {books}\n&quot;</span>
+              <span class="st">f&quot;Answer in one sentence: {question}&quot;</span>)
+    <span class="kw">return</span> model.invoke(prompt).text
+
+print(gift_advice(<span class="st">&quot;Is Kindred a good gift for my sister?&quot;</span>,
+                  langsmith_extra={<span class="st">&quot;on_end&quot;</span>: print_tree}))</pre><pre class="out"><span class="p">&gt;</span> python p227_traceable.py
+gift-advice [chain]
+  find_books [retriever]
+  ChatAnthropic [llm]
+Yes: Kindred is a gripping, moving novel, and
+we have 5 copies at 14.00 EUR.</pre></div></div></div></div></div></div>
+<div class="foot"><span class="try"><b>Try it:</b> add <code class="i">@traceable</code> to a function that formats the answer.</span>
+  <span class="brand"><img class="flogo" src="../../brand/logo-light.svg" alt="LangChain">The 250-Prompt Method</span></div>
+<div class="legal">LangChain and the LangChain logo are trademarks of LangChain, Inc. This course is independent and not endorsed by LangChain, Inc.</div>
+</div></body></html>

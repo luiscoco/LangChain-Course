@@ -1,0 +1,4 @@
+POST /chat -> 200
+{"answer": "Yes, we have Dune in stock: 3 copies at 18.90 EUR. Would you like me to check anything else for you?"}
+GET /health -> 200
+{"status": "ok"}

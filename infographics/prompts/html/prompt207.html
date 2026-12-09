@@ -1,0 +1,59 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><title>Prompt 207 Infographic</title>
+<link rel="stylesheet" href="../prompt.css">
+<script>
+// Scale the body so it fills the 16:9 canvas without overflowing (widening it as it shrinks).
+addEventListener('load', () => {
+  const main = document.querySelector('.main'), fit = document.querySelector('.fit');
+  const W = 1488, avail = main.clientHeight - 24;
+  let s = 1;
+  for (let i = 0; i < 8; i++) {
+    fit.style.width = (W / s) + 'px';
+    const next = Math.max(0.55, Math.min(1.18, avail / fit.offsetHeight));
+    if (Math.abs(next - s) < 0.003) break;
+    s = next;
+  }
+  fit.style.width = (W / s) + 'px';
+  while (fit.offsetHeight * s > avail && s > 0.55) { s -= 0.01; fit.style.width = (W / s) + 'px'; }
+  fit.style.transform = `scale(${s})`;
+  document.body.dataset.s = s.toFixed(3);
+  document.body.dataset.over = fit.offsetHeight * s > avail + 2 ? '1' : '0';
+});
+</script>
+</head><body><div class="page">
+<header class="hero">
+  <div>
+    <div class="kicker">LangChain Masterclass · Section 13 · <b>Prompt 207</b></div>
+    <h1>A router to specialist agents</h1>
+    <div class="hook">A <b>router</b> makes one cheap structured call to split the message, then <code class="i">Send</code> runs the matching specialists <b>in parallel</b>.</div>
+    <div class="badges"><span class="badge kind">Concept</span><span class="badge">Section 13 · Multi-Agent Systems and MCP</span><span class="badge">Lecture 101</span></div>
+  </div>
+  <div class="ask"><div class="k"><span class="who">💬</span>Prompt #207 · send this to Claude</div>
+    <p>Build a router: Haiku splits a message into parts for the catalogue and orders specialists, and Send runs the specialist agents in parallel.</p></div>
+</header>
+<div class="main"><div class="fit"><div class="cols two"><div class="col"><div class="blk"><div class="label"><div class="num">1</div><h2>Split, then run in parallel</h2></div><div class="flow"><div class="fbox c-slate"><div class="k">message</div><div class="v">Kindred? order 1043?</div><p>two topics</p></div><div class="sep">→</div><div class="fbox c-blue"><div class="k">router</div><div class="v">Haiku</div><p>structured <code class="i">Routes</code></p></div><div class="sep">→</div><div class="fbox c-purple"><div class="k">Send × 2</div><div class="v">catalogue, orders</div><p>in parallel</p></div><div class="sep">→</div><div class="fbox c-teal"><div class="k">answers</div><div class="v">2 lines</div><p><code class="i">operator.add</code></p></div></div></div><div class="takeaways"><h3>Key takeaways</h3><div class="tk">One routing call, then agents.</div><div class="tk"><code class="i">Send</code> runs them in parallel.</div><div class="tk">Each gets a complete question.</div><div class="tk">No supervisor loop needed.</div></div></div><div class="col"><div class="blk"><div class="label"><div class="num">2</div><h2>p207_router.py (shortened)</h2></div><div class="col" style="gap:12px"><pre class="code"><span class="cm"># Route: team (&quot;catalogue&quot; or &quot;orders&quot;) + question. Routes: a list.</span>
+<span class="cm"># SPECIALISTS: team -&gt; an agent with that team&#x27;s one tool</span>
+
+<span class="kw">def</span> route(state: <span class="ty">State</span>) -&gt; <span class="ty">list</span>[<span class="ty">Send</span>]:  <span class="cm"># ONE cheap model call</span>
+    routes = router.invoke(<span class="st">&quot;Split this message for the teams &quot;</span>
+        <span class="st">f&quot;catalogue and orders:\n{state[&#x27;message&#x27;]}&quot;</span>).routes
+    <span class="kw">return</span> [<span class="ty">Send</span>(<span class="st">&quot;specialist&quot;</span>,
+                 {<span class="st">&quot;team&quot;</span>: r.team, <span class="st">&quot;question&quot;</span>: r.question})
+            <span class="kw">for</span> r <span class="kw">in</span> routes]
+
+<span class="kw">def</span> specialist(job: <span class="ty">Job</span>) -&gt; <span class="ty">dict</span>:
+    agent = SPECIALISTS[job[<span class="st">&quot;team&quot;</span>]]
+    new = {<span class="st">&quot;messages&quot;</span>: [(<span class="st">&quot;user&quot;</span>, job[<span class="st">&quot;question&quot;</span>])]}
+    answer = agent.invoke(new)[<span class="st">&quot;messages&quot;</span>][-1].text
+    <span class="kw">return</span> {<span class="st">&quot;answers&quot;</span>: [<span class="st">f&quot;[{job[&#x27;team&#x27;]}] {answer}&quot;</span>]}</pre><pre class="out"><span class="p">&gt;</span> python p207_router.py
+<span class="p">&gt;</span> Is Kindred in stock, and has order 1043
+  shipped yet?
+  [catalogue] Yes, *Kindred* by Octavia E.
+  Butler is in stock. The Madrid location...
+  [orders] Order 1043 hasn&#x27;t shipped yet.
+  It&#x27;s currently being packed and is
+  scheduled to ship tomorrow.</pre></div></div></div></div></div></div>
+<div class="foot"><span class="try"><b>Try it:</b> ask a question for one team only and count the Sends.</span>
+  <span class="brand"><img class="flogo" src="../../brand/logo-light.svg" alt="LangChain">The 250-Prompt Method</span></div>
+<div class="legal">LangChain and the LangChain logo are trademarks of LangChain, Inc. This course is independent and not endorsed by LangChain, Inc.</div>
+</div></body></html>

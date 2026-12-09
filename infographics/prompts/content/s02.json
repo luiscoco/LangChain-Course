@@ -1,0 +1,501 @@
+[
+  {
+    "n": 13,
+    "title": "Type hints on variables and functions",
+    "hook": "A type hint is a **label** that says what kind of value is expected. Python does not check it, but LangChain **reads** it to tell the model what to send.",
+    "kind": "concept",
+    "visual": {
+      "title": "Where hints go",
+      "type": "table",
+      "head": ["Hint", "Labels", "Example"],
+      "rows": [
+        ["`city: str`", "a variable", "`\"Madrid\"`"],
+        ["`a: int`", "a parameter", "`2`"],
+        ["`-> int`", "the return value", "`5`"],
+        ["`add.__annotations__`", "the stored hints", "`{'a': int, ...}`"]
+      ]
+    },
+    "code": "def add(a: int, b: int) -> int:\n    \"\"\"Add two whole numbers.\"\"\"\n    return a + b\n\nprint(add(2, 3))\nprint(add(\"2\", \"3\"))  # not checked: the texts join\n\nmodel = init_chat_model(\"anthropic:claude-haiku-5-5\")\nmodel = model.bind_tools([add])\ncall = model.invoke(\"What is 1234 plus 4321?\").tool_calls[0]\nprint(\"The model asks for:\", call[\"name\"], call[\"args\"])\nprint(\"Result:\", add(**call[\"args\"]))",
+    "codeLabel": "p013_type_hints.py (shortened)",
+    "output": "> python p013_type_hints.py\n5\n23\nThe model asks for: add {'a': 1234, 'b': 4321}\nResult: 5555",
+    "callout": {"type": "warn", "title": "Hints are not checks", "text": "Python runs `add(\"2\", \"3\")` and returns `'23'`. Your editor warns you; **Pydantic** (lecture 11) really enforces types."},
+    "takeaways": [
+      "`name: type` on variables and parameters.",
+      "`-> type` labels the return value.",
+      "Python stores hints but does not check them.",
+      "LangChain turns hints into a schema for the model."
+    ],
+    "tryit": "change `b: int` to `b: float` and ask for 1.5 plus 2.25."
+  },
+  {
+    "n": 14,
+    "title": "list, dict and X | None hints",
+    "hook": "Collections get hints too: what is **inside** the list or dict, and whether a value may be **missing**.",
+    "kind": "concept",
+    "visual": {
+      "title": "Modern collection hints",
+      "type": "table",
+      "head": ["Hint", "Means"],
+      "rows": [
+        ["`list[float]`", "a list of decimal numbers"],
+        ["`dict[str, str]`", "text keys → text values"],
+        ["`str | None`", "text, or nothing at all"],
+        ["`Optional[str]`", "the older spelling of `str | None`"],
+        ["`list[dict[str, str]]`", "a list of messages like `{\"role\": ..., \"content\": ...}`"]
+      ]
+    },
+    "code": "def average(scores: list[float]) -> float:\n    \"\"\"Return the average of a list of scores.\"\"\"\n    return sum(scores) / len(scores)\n\ndef find_email(emails: dict[str, str], name: str) -> str | None:\n    return emails.get(name)  # None when the name is missing\n\nprint(find_email({\"ana\": \"ana@example.com\"}, \"luis\"))\n\nmodel = init_chat_model(\"anthropic:claude-haiku-5-5\")\nmodel = model.bind_tools([average])\nq = \"What is the average of 7.5, 9 and 8?\"\ncall = model.invoke(q).tool_calls[0]\nprint(\"The model sends:\", call[\"args\"])\nprint(\"Average:\", average(**call[\"args\"]))",
+    "codeLabel": "p014_collection_hints.py (shortened)",
+    "output": "> python p014_collection_hints.py\nNone\nThe model sends: {'scores': [7.5, 9, 8]}\nAverage: 8.166666666666666",
+    "callout": {"type": "tip", "title": "Modern spelling", "text": "Write `str | None` and `list[str]`. `Optional[str]` and `List[str]` from `typing` still work, but they are the old style."},
+    "takeaways": [
+      "`list[float]`: a list of numbers.",
+      "`dict[str, str]`: key and value types.",
+      "`str | None`: the value may be missing.",
+      "The hint makes the model send a real list."
+    ],
+    "tryit": "ask for the average of numbers written in words, like \"seven and a half\"."
+  },
+  {
+    "n": 15,
+    "title": "TypedDict: dicts with known keys",
+    "hook": "A **TypedDict** describes a plain dict: which keys it has and the type of each value. It helps your editor, and LangChain can fill it with a model.",
+    "kind": "concept",
+    "visual": {
+      "title": "TypedDict or BaseModel?",
+      "type": "compare",
+      "mode": "neutral",
+      "left": {
+        "h": "TypedDict",
+        "items": [
+          "Describes a plain `dict`",
+          "Keys and types for your editor",
+          "**Not** checked at run time",
+          "Read with `movie[\"title\"]`"
+        ]
+      },
+      "right": {
+        "h": "BaseModel (next lecture)",
+        "items": [
+          "Creates a real object",
+          "Types plus limits",
+          "**Validated** at run time",
+          "Read with `movie.title`"
+        ]
+      }
+    },
+    "code": "class Movie(TypedDict):\n    \"\"\"A movie.\"\"\"\n    title: str\n    year: int\n\nmovie: Movie = {\"title\": \"The Matrix\", \"year\": 1999}\nprint(type(movie))\n\nwrong: Movie = {\"title\": \"Alien\", \"year\": \"1979\"}\nprint(wrong)  # accepted: no run-time check\n\nmodel = init_chat_model(\"anthropic:claude-haiku-5-5\")\nreader = model.with_structured_output(Movie)\nprint(reader.invoke(\"The first Matrix film\"))",
+    "codeLabel": "p015_typeddict.py (shortened)",
+    "output": "> python p015_typeddict.py\n<class 'dict'>\n{'title': 'Alien', 'year': '1979'}\n{'title': 'The Matrix', 'year': 1999}",
+    "callout": {"type": "idea", "title": "You will meet it again", "text": "LangGraph **state** is usually a TypedDict (Section 12), and so is an agent's state."},
+    "takeaways": [
+      "A TypedDict lists a dict's keys and types.",
+      "At run time it is just a `dict`.",
+      "Wrong types are not caught.",
+      "`with_structured_output(Movie)` returns a dict."
+    ],
+    "tryit": "add `director: str` and ask about another film."
+  },
+  {
+    "n": 16,
+    "title": "Annotated: notes on a type",
+    "hook": "`Annotated[str, \"note\"]` attaches a **note** to a type. LangChain's `@tool` turns that note into the argument description the model reads.",
+    "kind": "concept",
+    "visual": {
+      "title": "From a note to a tool call",
+      "type": "flow",
+      "steps": [
+        {"k": "You write", "v": "Annotated[str, ...]", "p": "a type plus a note"},
+        {"k": "@tool reads it", "v": "args schema", "p": "the note becomes the description"},
+        {"k": "The model reads", "v": "tool definition", "p": "knows what goes in `city`"},
+        {"k": "The model calls", "v": "city, days", "p": "`{'city': 'Seville', 'days': 3}`"}
+      ]
+    },
+    "code": "@tool\ndef get_weather(\n    city: Annotated[str, \"City name, for example Madrid\"],\n    days: int = 1,\n) -> str:\n    \"\"\"Get the weather forecast for a city.\"\"\"\n    return f\"Sunny in {city} for {days} day(s)\"\n\nfor name, schema in get_weather.args.items():\n    print(name, schema[\"type\"], schema.get(\"description\", \"\"))\n\nmodel = init_chat_model(\"anthropic:claude-haiku-5-5\")\nmodel = model.bind_tools([get_weather])\nq = \"What will the weather be in Seville for the next 3 days?\"\nprint(\"Model call:\", model.invoke(q).tool_calls[0][\"args\"])",
+    "codeLabel": "p016_annotated.py (shortened)",
+    "output": "> python p016_annotated.py\ncity string City name, for example Madrid\ndays integer\nModel call: {'city': 'Seville', 'days': 3}",
+    "callout": {"type": "tip", "title": "Docstring = tool description", "text": "The docstring describes the **tool**; each `Annotated` note describes one **argument**."},
+    "takeaways": [
+      "`Annotated[type, note]` adds a note to a type.",
+      "`@tool` turns the note into a description.",
+      "A default (`days: int = 1`) makes it optional.",
+      "Good notes lead to better tool calls."
+    ],
+    "tryit": "remove the note and compare `get_weather.args` before and after."
+  },
+  {
+    "n": 17,
+    "title": "Your first Pydantic BaseModel",
+    "hook": "A **BaseModel** is a class with typed fields that Pydantic **checks** when you create it. The same class tells a model what to give back.",
+    "kind": "concept",
+    "visual": {
+      "title": "What a BaseModel does",
+      "type": "cards",
+      "items": [
+        {"icon": "🏗️", "h": "Define", "p": "`class Book(BaseModel)` with typed fields."},
+        {"icon": "✅", "h": "Create", "p": "`Book(title=..., year=1605)` checks every value."},
+        {"icon": "🔄", "h": "Convert", "p": "Safe changes happen: `\"1605\"` becomes `1605`."},
+        {"icon": "🤖", "h": "Fill", "p": "A model returns a `Book` via `with_structured_output`."}
+      ]
+    },
+    "code": "class Book(BaseModel):\n    title: str\n    author: str\n    year: int\n\nbook = Book(title=\"Don Quixote\",\n            author=\"Miguel de Cervantes\", year=1605)\nprint(book.title, \"-\", book.year)\nsame = Book(title=\"Don Quixote\", author=\"Cervantes\", year=\"1605\")\nprint(type(same.year))\n\nmodel = init_chat_model(\"anthropic:claude-haiku-5-5\")\nreader = model.with_structured_output(Book)\nfound = reader.invoke(\n    \"The novel about a knight and his squire Sancho Panza\")\nprint(type(found).__name__, \"->\", found)",
+    "codeLabel": "p017_define_basemodel.py (shortened)",
+    "output": "> python p017_define_basemodel.py\nDon Quixote - 1605\n<class 'int'>\nBook -> title='Don Quixote'\n  author='Miguel de Cervantes' year=1605",
+    "callout": {"type": "idea", "title": "Pydantic is everywhere", "text": "LangChain uses Pydantic for structured output, tool arguments and settings. Learn it once, use it all course."},
+    "takeaways": [
+      "A `BaseModel` is a class with typed fields.",
+      "Creating one validates the data.",
+      "Safe conversions happen (`\"1605\"` → `1605`).",
+      "The same class guides a real model."
+    ],
+    "tryit": "add `pages: int` and see whether the model fills it."
+  },
+  {
+    "n": 18,
+    "title": "Validation and ValidationError",
+    "hook": "Give a model wrong data and Pydantic raises a **ValidationError** that lists **every** problem: which field, and what is wrong.",
+    "kind": "concept",
+    "visual": {
+      "title": "How a bad value is caught",
+      "type": "steps",
+      "items": [
+        {"h": "Wrong data in", "p": "no `author`, `year=\"sixteen-oh-five\"`"},
+        {"h": "Pydantic checks", "p": "every field, not just the first"},
+        {"h": "ValidationError", "p": "`error_count()` and `errors()`"},
+        {"h": "Read each problem", "p": "`loc` = the field, `msg` = what is wrong"}
+      ]
+    },
+    "code": "try:\n    Book(title=\"Don Quixote\", year=\"sixteen-oh-five\")\nexcept ValidationError as error:\n    print(error.error_count(), \"problems found:\")\n    for problem in error.errors():\n        print(\" -\", problem[\"loc\"][0], \"->\", problem[\"msg\"])\n\nmodel = init_chat_model(\"anthropic:claude-haiku-5-5\")\nreader = model.with_structured_output(Book)\nbook = reader.invoke(\n    \"Who wrote One Hundred Years of Solitude, and when?\")\nprint(\"Validated:\", book.author, book.year)",
+    "codeLabel": "p018_validation_error.py (shortened)",
+    "output": "> python p018_validation_error.py\n2 problems found:\n - author -> Field required\n - year -> Input should be a valid integer,\n   unable to parse string as an integer\nValidated: Gabriel García Márquez 1967",
+    "callout": {"type": "tip", "title": "Errors are data", "text": "`error.errors()` is a list of dicts. In Section 5 you send these messages back to the model so it can fix its answer."},
+    "takeaways": [
+      "Bad data raises `ValidationError`.",
+      "It lists **every** problem at once.",
+      "`loc` says where, `msg` says what.",
+      "Model answers pass the same check."
+    ],
+    "tryit": "pass `year=1605.5` and read the message."
+  },
+  {
+    "n": 19,
+    "title": "Field(): defaults and limits",
+    "hook": "`Field()` adds **rules** to a field (a range, a maximum length), and a default value makes a field **optional**.",
+    "kind": "concept",
+    "visual": {
+      "title": "Common rules",
+      "type": "table",
+      "head": ["Rule", "Write", "Means"],
+      "rows": [
+        ["max length", "`Field(max_length=30)`", "at most 30 characters"],
+        ["range", "`Field(ge=1, le=5)`", "from 1 to 5"],
+        ["greater than", "`Field(gt=0)`", "more than 0"],
+        ["default", "`tags: list[str] = []`", "optional: empty if not given"]
+      ]
+    },
+    "code": "class Review(BaseModel):\n    product: str = Field(max_length=30)\n    rating: int = Field(ge=1, le=5)\n    tags: list[str] = []\n\ntry:\n    Review(product=\"Keyboard\", rating=9)\nexcept ValidationError as error:\n    print(error.errors()[0][\"msg\"])\n\nmodel = init_chat_model(\"anthropic:claude-haiku-5-5\")\nreader = model.with_structured_output(Review)\nprint(reader.invoke(\n    \"Review: great keyboard, keys feel nice, but a bit loud.\"))",
+    "codeLabel": "p019_field_constraints.py (shortened)",
+    "output": "> python p019_field_constraints.py\nInput should be less than or equal to 5\nproduct='keyboard' rating=4\n  tags=['great keyboard', 'keys feel nice',\n  'loud']",
+    "callout": {"type": "idea", "title": "Limits reach the model", "text": "`ge` and `le` go into the JSON schema, so the model sees \"1 to 5\" **before** it answers."},
+    "takeaways": [
+      "`Field()` adds limits to a field.",
+      "A default makes a field optional.",
+      "A broken limit raises `ValidationError`.",
+      "Limits are part of the schema the model sees."
+    ],
+    "tryit": "add `summary: str = Field(max_length=40)` and read the answer."
+  },
+  {
+    "n": 20,
+    "title": "Field descriptions the model reads",
+    "hook": "The class **docstring** and each field's **description** travel to the model. This JSON is exactly what LangChain sends.",
+    "kind": "concept",
+    "visual": {
+      "title": "Where each piece ends up",
+      "type": "flow",
+      "steps": [
+        {"k": "Docstring", "v": "\"A movie the user...\"", "p": "becomes the tool description"},
+        {"k": "Field(description=)", "v": "one per field", "p": "becomes each property's description"},
+        {"k": "convert_to_openai_tool", "v": "tool definition", "p": "what the model receives"},
+        {"k": "Answer", "v": "The Matrix, 1999", "p": "guided by the descriptions"}
+      ]
+    },
+    "code": "class Movie(BaseModel):\n    \"\"\"A movie the user mentioned.\"\"\"\n\n    title: str = Field(\n        description=\"The original title of the movie\")\n    year: int = Field(description=\"Year of release, e.g. 1994\")\n\ndefinition = convert_to_openai_tool(Movie)\nprint(json.dumps(definition[\"function\"], indent=2))\n\nmodel = init_chat_model(\"anthropic:claude-haiku-5-5\")\nreader = model.with_structured_output(Movie)\nprint(reader.invoke(\n    \"I loved the film where Neo takes the red pill.\"))",
+    "codeLabel": "p020_field_descriptions.py (shortened)",
+    "output": "{\n  \"name\": \"Movie\",\n  \"description\": \"A movie the user mentioned.\",\n  \"parameters\": {\n    \"properties\": {\n      \"title\": {\n        \"description\": \"The original title...\",\n...\ntitle='The Matrix' year=1999",
+    "callout": {"type": "tip", "title": "Write for the model", "text": "Say what you want **and** its format: \"Year of release, e.g. 1994\" works better than \"year\"."},
+    "takeaways": [
+      "The docstring becomes the tool description.",
+      "`Field(description=...)` describes each field.",
+      "This JSON is exactly what the model reads.",
+      "Clear descriptions give better answers."
+    ],
+    "tryit": "remove the docstring and run again: what disappears from the JSON?"
+  },
+  {
+    "n": 21,
+    "title": "Nested models and lists of models",
+    "hook": "A field can hold **another model**, or a **list** of them. One call fills the whole structure: an order with all its items.",
+    "kind": "concept",
+    "visual": {
+      "title": "An order is a tree",
+      "type": "cards",
+      "items": [
+        {"icon": "📦", "h": "Order", "p": "`customer: str` and `items: list[Item]`", "highlight": true},
+        {"icon": "☕", "h": "Item", "p": "`name`, `quantity`, `unit_price`"},
+        {"icon": "🤖", "h": "One call", "p": "the model fills every level in one answer"}
+      ]
+    },
+    "code": "class Item(BaseModel):\n    name: str\n    quantity: int\n    unit_price: float\n\nclass Order(BaseModel):\n    customer: str\n    items: list[Item]  # a list of other models\n\nmodel = init_chat_model(\"anthropic:claude-haiku-5-5\")\nextract = model.with_structured_output(Order)\norder = extract.invoke(\n    \"2 coffees at 1.50 and 1 croissant at 2.20, for Ana.\")\nprint(\"Customer:\", order.customer)\nfor item in order.items:\n    print(item.quantity, \"x\", item.name, item.unit_price)",
+    "codeLabel": "p021_nested_models.py (totals left out)",
+    "output": "> python p021_nested_models.py\nCustomer: Ana\n2 x Coffee 1.5\n1 x Croissant 2.2",
+    "callout": {"type": "idea", "title": "Checked at every level", "text": "Pydantic validates the whole tree: a bad `quantity` in the third item is still caught."},
+    "takeaways": [
+      "A field can be another model.",
+      "`list[Item]` holds many models.",
+      "One call fills the whole structure.",
+      "Loop over `order.items` like any list."
+    ],
+    "tryit": "add `notes: str | None = None` to Item and order a coffee \"with oat milk\"."
+  },
+  {
+    "n": 22,
+    "title": "Literal and Enum choices",
+    "hook": "`Literal` and `Enum` limit a field to a **fixed list of values**. The model must pick one, which is ideal for classifying and routing.",
+    "kind": "concept",
+    "visual": {
+      "title": "Two ways to list choices",
+      "type": "compare",
+      "mode": "neutral",
+      "left": {
+        "h": "`Literal[...]`",
+        "items": [
+          "A short list of allowed texts",
+          "Written inline, quick",
+          "The value is a plain `str`",
+          "Good for one-off choices"
+        ]
+      },
+      "right": {
+        "h": "`Enum`",
+        "items": [
+          "A named class of choices",
+          "Reused across your code",
+          "Compare with `Department.SUPPORT`",
+          "Good for values your logic uses"
+        ]
+      }
+    },
+    "code": "class Department(str, Enum):\n    SALES = \"sales\"\n    SUPPORT = \"support\"\n    BILLING = \"billing\"\n\nclass Ticket(BaseModel):\n    sentiment: Literal[\"positive\", \"negative\", \"neutral\"]\n    department: Department\n\nmodel = init_chat_model(\"anthropic:claude-haiku-5-5\")\nclassify = model.with_structured_output(Ticket)\nticket = classify.invoke(\n    \"The battery died after two days. Very disappointed.\")\nprint(ticket.sentiment, ticket.department.value)\nif ticket.department is Department.SUPPORT:\n    print(\"Send to the support team.\")",
+    "codeLabel": "p022_literal_enum.py (shortened)",
+    "output": "> python p022_literal_enum.py\nnegative support\nSend to the support team.",
+    "callout": {"type": "tip", "title": "No invented labels", "text": "The model can only choose from your list. Anything else fails validation."},
+    "takeaways": [
+      "`Literal` = a short list of allowed texts.",
+      "`Enum` = named choices you reuse in code.",
+      "The model must pick one of them.",
+      "Perfect for classification and routing."
+    ],
+    "tryit": "add `urgency: Literal[\"low\", \"high\"]` and classify a few messages."
+  },
+  {
+    "n": 23,
+    "title": "model_json_schema: the shape as JSON",
+    "hook": "**JSON Schema** is the standard way to describe the shape of JSON. Pydantic writes it for you, and LangChain sends it to the model.",
+    "kind": "concept",
+    "visual": {
+      "title": "From a class to the model",
+      "type": "flow",
+      "steps": [
+        {"k": "Python", "v": "class City", "p": "types and `Field` rules"},
+        {"k": "Pydantic", "v": "model_json_schema()", "p": "standard JSON Schema"},
+        {"k": "LangChain", "v": "sends it as a tool", "p": "the model sees the shape"},
+        {"k": "Answer", "v": "City(...)", "p": "follows that shape"}
+      ]
+    },
+    "code": "class City(BaseModel):\n    name: str\n    country: str\n    population: int = Field(\n        gt=0, description=\"Number of people living there\")\n\nschema = City.model_json_schema()\nprint(schema[\"required\"])\nprint(schema[\"properties\"][\"population\"])\n\nmodel = init_chat_model(\"anthropic:claude-haiku-5-5\")\nprint(model.with_structured_output(City).invoke(\n    \"Tell me about Porto.\"))",
+    "codeLabel": "p023_model_json_schema.py (shortened)",
+    "output": "['name', 'country', 'population']\n{'description': 'Number of people living\n there', 'exclusiveMinimum': 0, 'title':\n 'Population', 'type': 'integer'}\nname='Porto' country='Portugal'\n  population=231000",
+    "callout": {"type": "idea", "title": "One schema, many readers", "text": "JSON Schema is a standard: LLM APIs, OpenAPI docs and form builders all read it."},
+    "takeaways": [
+      "JSON Schema describes the shape of JSON.",
+      "`model_json_schema()` writes it for you.",
+      "`Field` rules appear in it (`exclusiveMinimum`).",
+      "LangChain sends it to the model."
+    ],
+    "tryit": "print the schema of the `Order` from prompt 21 and find `$defs`."
+  },
+  {
+    "n": 24,
+    "title": "model_dump and model_validate",
+    "hook": "Turn a model into a **dict** or **JSON text** to save or send it, and build it back with full **validation** on the way in.",
+    "kind": "concept",
+    "visual": {
+      "title": "Four methods, two directions",
+      "type": "table",
+      "head": ["Method", "From → to", "Checked?"],
+      "rows": [
+        ["`model_dump()`", "model → dict", "-"],
+        ["`model_dump_json()`", "model → JSON text", "-"],
+        ["`model_validate(d)`", "dict → model", "yes"],
+        ["`model_validate_json(t)`", "JSON text → model", "yes"]
+      ]
+    },
+    "code": "city = City(name=\"Madrid\", country=\"Spain\", population=3_400_000)\nprint(city.model_dump())\n\ndata = {\"name\": \"Lisbon\", \"country\": \"Portugal\",\n        \"population\": \"545000\"}\nprint(City.model_validate(data))\n\nmodel = init_chat_model(\"anthropic:claude-haiku-5-5\")\nanswer = model.with_structured_output(City).invoke(\n    \"Tell me about Valencia.\")\nprint(answer.model_dump_json())",
+    "codeLabel": "p024_dump_validate.py (shortened)",
+    "output": "> python p024_dump_validate.py\n{'name': 'Madrid', 'country': 'Spain',\n 'population': 3400000}\nname='Lisbon' country='Portugal'\n  population=545000\n{\"name\":\"Valencia\",\"country\":\"Spain\",\n \"population\":800000}",
+    "callout": {"type": "tip", "title": "Save model answers", "text": "`model_dump_json()` is the easy way to log or store answers; `model_validate_json()` loads them back safely."},
+    "takeaways": [
+      "`model_dump` → dict, `model_dump_json` → text.",
+      "`model_validate*` builds a model and checks it.",
+      "`\"545000\"` becomes the int `545000`.",
+      "Save model answers to files or APIs."
+    ],
+    "tryit": "save three city answers to a .json file and load them back."
+  },
+  {
+    "n": 25,
+    "title": "Decorators from zero",
+    "hook": "A decorator is a function that **takes a function and gives back a new one**. LangChain's `@tool` is a decorator that turns a function into a tool.",
+    "kind": "concept",
+    "visual": {
+      "title": "How a decorator works",
+      "type": "steps",
+      "items": [
+        {"h": "Write a function", "p": "`greet(name)` returns a text"},
+        {"h": "Wrap it", "p": "`@shout` means `greet = shout(greet)`"},
+        {"h": "Call it", "p": "the wrapper runs `greet`, then changes the result"},
+        {"h": "@tool", "p": "wraps a function into a `StructuredTool`"}
+      ]
+    },
+    "code": "def shout(func):\n    def wrapper(*args, **kwargs):\n        return func(*args, **kwargs).upper()\n    return wrapper\n\n@shout  # the same as: greet = shout(greet)\ndef greet(name: str) -> str:\n    return f\"hello, {name}\"\n\n@tool\ndef multiply(a: int, b: int) -> int:\n    \"\"\"Multiply two whole numbers.\"\"\"\n    return a * b\nprint(greet(\"ana\"))\nprint(type(multiply).__name__)\nprint(multiply.invoke({\"a\": 6, \"b\": 7}))",
+    "codeLabel": "p025_decorators.py (model call left out)",
+    "output": "> python p025_decorators.py\nHELLO, ANA\nStructuredTool\n42\nModel asks: multiply {'a': 17, 'b': 23}\nTool result: 391",
+    "callout": {"type": "idea", "title": "Decorators all course long", "text": "`@tool`, `@task`, `@entrypoint`, `@traceable`, `@wrap_model_call`… they all follow this same idea."},
+    "takeaways": [
+      "A decorator takes a function, returns a new one.",
+      "`@x` above `def f` means `f = x(f)`.",
+      "`@tool` builds a tool object from your function.",
+      "Its docstring and hints go with it."
+    ],
+    "tryit": "write a `@timer` decorator that prints how long a function took."
+  },
+  {
+    "n": 26,
+    "title": "Generators and yield",
+    "hook": "A function with `yield` is a **generator**: it gives values **one at a time** and pauses in between. `model.stream()` works exactly like this.",
+    "kind": "concept",
+    "visual": {
+      "title": "One value at a time",
+      "type": "flow",
+      "steps": [
+        {"k": "def + yield", "v": "a generator", "p": "pauses at each `yield`"},
+        {"k": "for / next()", "v": "asks for a value", "p": "runs until the next `yield`"},
+        {"k": "model.stream()", "v": "a generator too", "p": "pieces arrive while the model writes"}
+      ]
+    },
+    "code": "def words(sentence: str):\n    for word in sentence.split():\n        time.sleep(0.3)  # pretend each word takes time\n        yield word\n\nfor word in words(\"Streaming shows the answer as it arrives\"):\n    print(word, end=\" \", flush=True)\nprint()\n\ngen = words(\"one two\")\nprint(next(gen), next(gen))\n\nmodel = init_chat_model(\"anthropic:claude-haiku-5-5\")\nq = \"Say hello in five languages, on one line.\"\nfor chunk in model.stream(q):\n    print(chunk.text, end=\"|\", flush=True)",
+    "codeLabel": "p026_generators.py (shortened)",
+    "output": "> python p026_generators.py\nStreaming shows the answer as it arrives\none two\n|Hello,| Hola, Bonjour|, Hallo, |Ciao||",
+    "callout": {"type": "tip", "title": "What the | shows", "text": "Each `|` marks where one chunk ends: the model sends a few characters at a time, not word by word."},
+    "takeaways": [
+      "`yield` makes a function a generator.",
+      "It gives one value, then pauses.",
+      "`next()` asks for the next value.",
+      "`model.stream()` works the same way."
+    ],
+    "tryit": "call `next(gen)` a third time and read the `StopIteration`."
+  },
+  {
+    "n": 27,
+    "title": "Iterating over a stream",
+    "hook": "`model.stream()` yields **chunks** while the model writes. Show them right away, and **add them up** to get the full message.",
+    "kind": "concept",
+    "visual": {
+      "title": "From chunks to a message",
+      "type": "steps",
+      "items": [
+        {"h": "stream()", "p": "starts the call"},
+        {"h": "chunk", "p": "an `AIMessageChunk` with a few characters"},
+        {"h": "add up", "p": "`full = full + chunk`"},
+        {"h": "full message", "p": "the same as `invoke` would return"}
+      ]
+    },
+    "code": "model = init_chat_model(\"anthropic:claude-haiku-5-5\")\nq = \"In one short sentence: why is the sky blue?\"\n\nfull = None\nfor chunk in model.stream(q):\n    print(repr(chunk.text), end=\" \")\n    full = chunk if full is None else full + chunk\n\nprint()\nprint(\"Full answer:\", full.text)",
+    "codeLabel": "p027_stream.py",
+    "output": "> python p027_stream.py\n'' 'S' 'unlight cont' 'ains all col'\n'ors, and air' ' molecules scatter shor'\n'ter bl' 'ue wavelengths much' ...\nFull answer: Sunlight contains all colors,\nand air molecules scatter shorter blue\nwavelengths much more strongly than\nlonger red ones (Rayleigh scattering)...",
+    "callout": {"type": "idea", "title": "Chunks add up", "text": "`chunk + chunk` merges text, tool calls and token usage, so you never rebuild the message by hand."},
+    "takeaways": [
+      "`stream()` yields `AIMessageChunk`s.",
+      "Chunks split anywhere, even mid-word.",
+      "`+` merges chunks into one message.",
+      "Show text early, keep the full message too."
+    ],
+    "tryit": "print `len(chunk.text)` instead of the text and look at the sizes."
+  },
+  {
+    "n": 28,
+    "title": "async def and await",
+    "hook": "`async def` makes a function that can **pause while it waits**. While one model call waits for the network, Python can do other work.",
+    "kind": "concept",
+    "visual": {
+      "title": "The four pieces",
+      "type": "steps",
+      "items": [
+        {"h": "async def", "p": "makes a coroutine"},
+        {"h": "await", "p": "pauses until the answer arrives"},
+        {"h": "asyncio.run()", "p": "starts the event loop"},
+        {"h": "ainvoke", "p": "the async twin of `invoke`"}
+      ]
+    },
+    "code": "model = init_chat_model(\"anthropic:claude-haiku-5-5\")\n\nasync def ask_model(question: str) -> str:\n    reply = await model.ainvoke(question)  # wait here\n    return reply.text\n\nasync def main():\n    q = \"What is LangChain? Answer in one sentence.\"\n    print(await ask_model(q))\n\nasyncio.run(main())  # starts the event loop",
+    "codeLabel": "p028_async_await.py (imports left out)",
+    "output": "> python p028_async_await.py\nLangChain is an open-source framework that\nsimplifies building applications powered by\nlarge language models by providing tools\nfor chaining together prompts, models, data\nsources, and external tools.",
+    "callout": {"type": "tip", "title": "Why async?", "text": "Web servers such as FastAPI (Section 15) handle many users at once, so they need calls that do not block."},
+    "takeaways": [
+      "`async def` creates a coroutine.",
+      "`await` pauses it without blocking others.",
+      "`asyncio.run()` runs the top coroutine.",
+      "Every LangChain runnable has `ainvoke`."
+    ],
+    "tryit": "call `ask_model(...)` without `await` and print what you get."
+  },
+  {
+    "n": 29,
+    "title": "Many calls at once with gather",
+    "hook": "`asyncio.gather` starts several `ainvoke` calls **at the same time**. Three questions take about as long as the slowest one.",
+    "kind": "concept",
+    "visual": {
+      "title": "One by one vs all at once",
+      "type": "compare",
+      "mode": "good-bad",
+      "left": {
+        "h": "invoke in a loop",
+        "items": [
+          "Call 2 waits for call 1",
+          "Total time = sum of all calls",
+          "About 3 × one call"
+        ]
+      },
+      "right": {
+        "h": "gather + ainvoke",
+        "items": [
+          "All three calls start at once",
+          "Total time ≈ the slowest call",
+          "0.9 s for three calls here"
+        ]
+      }
+    },
+    "code": "model = init_chat_model(\"anthropic:claude-haiku-5-5\")\nquestions = [\"Capital of Spain?\", \"Capital of Italy?\",\n             \"Capital of Japan?\"]\n\nasync def main():\n    start = time.perf_counter()\n    answers = await asyncio.gather(\n        *(model.ainvoke(q) for q in questions))\n    for q, answer in zip(questions, answers):\n        print(f\"{q:<18} {answer.text}\")\n    print(f\"3 calls in {time.perf_counter() - start:.1f} s\")\n\nasyncio.run(main())",
+    "codeLabel": "p029_gather.py (imports left out)",
+    "output": "> python p029_gather.py\nCapital of Spain?  The capital of Spain\n  is **Madrid**.\nCapital of Italy?  The capital of Italy\n  is **Rome** (Roma).\nCapital of Japan?  The capital of Japan\n  is **Tokyo**.\n3 calls in 0.9 s",
+    "callout": {"type": "idea", "title": "Even shorter: batch", "text": "`model.batch(questions)` does the same in one line, using threads (Prompt #42)."},
+    "takeaways": [
+      "`gather` runs coroutines at the same time.",
+      "Total time ≈ the slowest call.",
+      "Results come back in the same order.",
+      "Watch rate limits when you send many calls."
+    ],
+    "tryit": "ask for 10 capitals and compare with a plain `invoke` loop."
+  }
+]

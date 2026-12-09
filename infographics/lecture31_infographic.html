@@ -1,0 +1,49 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><title>Lecture 31 Infographic</title>
+<link rel="stylesheet" href="infographic.css">
+<script>addEventListener('load',()=>{document.body.dataset.h=Math.ceil(document.querySelector('.page').getBoundingClientRect().height)})</script>
+</head><body><div class="page">
+<header class="hero">
+  <img class="logo" src="brand/logo-dark.svg" alt="LangChain">
+  <div class="kicker">LangChain Masterclass · Section 4 · Lecture 31</div>
+  <h1>Your own functions in a chain</h1>
+  <div class="hook"><code class="i">RunnableLambda</code> turns <b>any Python function</b> into a chain step. A function that returns a chain is a <b>router</b>.</div>
+  <div class="badges"><span class="badge">Prompt #59 · RunnableLambda</span><span class="badge">Prompt #60 · Routing with a function</span><span class="badge">API key needed</span></div>
+</header>
+<section><div class="label"><div class="num">1</div><h2>A function after the model</h2><span class="ptag">PROMPT #59</span></div><div class="grid2" style="grid-template-columns: 1.35fr 1fr;"><div><pre class="code"><span class="kw">def</span> add_stats(text: <span class="ty">str</span>) -&gt; <span class="ty">dict</span>:
+    <span class="kw">return</span> {<span class="st">&quot;text&quot;</span>: text, <span class="st">&quot;words&quot;</span>: len(text.split()),
+            <span class="st">&quot;chars&quot;</span>: len(text)}
+
+
+chain = (prompt | model | <span class="ty">StrOutputParser</span>()
+         | <span class="ty">RunnableLambda</span>(add_stats))
+<span class="cm"># after a |, a plain function works too: ... | add_stats</span>
+
+result = chain.invoke({<span class="st">&quot;thing&quot;</span>: <span class="st">&quot;a rainbow&quot;</span>})
+print(result[<span class="st">&quot;text&quot;</span>])
+print(<span class="st">f&quot;{result[&#x27;words&#x27;]} words, {result[&#x27;chars&#x27;]} characters&quot;</span>)</pre></div><pre class="out"><span class="p">&gt;</span> output
+A rainbow is an arc of colors made
+when sunlight passes through raindrops.
+<span class="ok">13 words, 74 characters</span></pre></div><div class="callout tip"><div class="ct">Rules for functions in chains</div><b>One</b> argument: the output of the step before. Need more values? Pass a dict. Add type hints: they become the chain&#x27;s schema.</div></section>
+<section><div class="label"><div class="num">2</div><h2>A router picks the chain</h2><span class="ptag">PROMPT #60</span></div><div class="grid2" style="grid-template-columns: 1.3fr 1fr;"><div><pre class="code">math_chain = math_prompt | model | parser
+general_chain = general_prompt | model | parser
+
+
+<span class="kw">def</span> route(data: <span class="ty">dict</span>):
+    <span class="cm"># return a chain: LangChain runs it with the same input</span>
+    <span class="kw">if</span> any(char.isdigit() <span class="kw">for</span> char <span class="kw">in</span> data[<span class="st">&quot;question&quot;</span>]):
+        <span class="kw">return</span> math_chain
+    <span class="kw">return</span> general_chain
+
+
+chain = <span class="ty">RunnableLambda</span>(route)</pre></div><pre class="out"><span class="p">&gt;</span> output
+What is 12 x 7?
+<span class="ok">  12 x 7 = (10 x 7) + (2 x 7) = 84.</span>
+Why do leaves fall?
+<span class="ok">  Trees drop leaves in autumn to</span>
+<span class="ok">  save water for winter.</span></pre></div><table class="t mt"><tr><th>Routing tool</th><th>Use it when</th></tr><tr><td>A function in <code class="i">RunnableLambda</code></td><td>The default: plain Python <code class="i">if</code> and <code class="i">return</code>.</td></tr><tr><td><code class="i">RunnableBranch</code></td><td>You prefer (condition, chain) pairs plus a default.</td></tr><tr><td>A classifier model call</td><td>The rule needs understanding (Section 5).</td></tr><tr><td>LangGraph (Section 12)</td><td>Routes with loops, state and many steps.</td></tr></table></section>
+<section><div class="takeaways"><h3>Key takeaways</h3><div class="tk">Any one-argument function can be a chain step.</div><div class="tk">Plain functions work after a <code class="i">|</code>.</div><div class="tk">A function that returns a chain is a router.</div><div class="tk">LangGraph handles routing with loops and state.</div></div></section>
+<div class="run"><h3>Run it<small>Set ANTHROPIC_API_KEY first</small></h3><ol><li><b>Prompt #59</b><code>python course_code\s04_prompts_lcel\<br>p059_runnable_lambda.py</code></li><li><b>Prompt #60</b><code>python course_code\s04_prompts_lcel\<br>p060_routing.py</code></li></ol></div>
+<div class="foot"><span>Try it: add a third route for questions that contain the word <b>&quot;code&quot;</b>.</span><span>LangChain Masterclass · The 250-Prompt Method</span></div>
+<div class="legal">LangChain and the LangChain logo are trademarks of LangChain, Inc. This course is independent and not endorsed by LangChain, Inc.</div>
+</div></body></html>

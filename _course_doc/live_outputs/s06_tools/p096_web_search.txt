@@ -1,0 +1,2 @@
+The newest release on PyPI is 1.5.2, dated November 18, 2026, though some third-party trackers still list older versions like 1.4.6.
+['reasoning', 'server_tool_call', 'server_tool_result', 'reasoning', 'text', 'text', 'text']

@@ -1,0 +1,69 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><title>Lecture 88 Infographic</title>
+<link rel="stylesheet" href="infographic.css">
+<script>addEventListener('load',()=>{document.body.dataset.h=Math.ceil(document.querySelector('.page').getBoundingClientRect().height)})</script>
+</head><body><div class="page">
+<header class="hero">
+  <img class="logo" src="brand/logo-dark.svg" alt="LangChain">
+  <div class="kicker">LangChain Masterclass · Section 11 · Lecture 88</div>
+  <h1>Project: chat with your documents</h1>
+  <div class="hook">Index a <b>whole folder</b> (text, PDF, CSV), update only what changed, and chat with <b>citations</b> and <b>page numbers</b>.</div>
+  <div class="badges"><span class="badge">Prompt #178 · Indexing a folder</span><span class="badge">Prompt #179 · Chat with citations</span><span class="badge">Prompt #180 · Page numbers</span><span class="badge">Ollama + API key</span></div>
+</header>
+<section><div class="label"><div class="num">1</div><h2>Fingerprints as ids: embed only new chunks</h2><span class="ptag">PROMPT #178</span></div><div class="grid2" style="grid-template-columns: 1.4fr 1fr;"><div><pre class="code"><span class="kw">def</span> update_index(store: <span class="ty">Chroma</span>, folder: <span class="ty">Path</span> = DATA):
+    chunks = splitter.split_documents(load_folder(folder))
+    <span class="cm"># The id is a fingerprint of the text: same text, same id.</span>
+    wanted = {hashlib.sha256(<span class="st">f&quot;{c.metadata}{c.page_content}&quot;</span>.encode())
+              .hexdigest(): c <span class="kw">for</span> c <span class="kw">in</span> chunks}
+    stored = set(store.get(include=[])[<span class="st">&quot;ids&quot;</span>])
+
+    new = [cid <span class="kw">for</span> cid <span class="kw">in</span> wanted <span class="kw">if</span> cid <span class="kw">not</span> <span class="kw">in</span> stored]
+    gone = [cid <span class="kw">for</span> cid <span class="kw">in</span> stored <span class="kw">if</span> cid <span class="kw">not</span> <span class="kw">in</span> wanted]
+    <span class="kw">if</span> new:
+        store.add_documents([wanted[cid] <span class="kw">for</span> cid <span class="kw">in</span> new], ids=new)
+    <span class="kw">if</span> gone:
+        store.delete(ids=gone)</pre></div><pre class="out"><span class="p">&gt;</span> output
+index: 26 chunks (26 embedded)
+
+(second run)
+<span class="ok">index: 26 chunks (0 embedded)</span>
+
+(after editing hours.txt)
+<span class="ok">index: 26 chunks (1 embedded,</span>
+<span class="ok">  1 deleted)</span></pre></div></section>
+<section><div class="label"><div class="num">2</div><h2>A chat that cites every fact</h2><span class="ptag">PROMPT #179</span></div><div class="grid2" style="grid-template-columns: 1.4fr 1fr;"><div><pre class="code">SYSTEM = <span class="st">&quot;&quot;&quot;You answer questions about Lumen Books from its documents.
+Always search first. After each fact, cite its source in brackets,
+like [shipping.txt] or [handbook.pdf, page 2]. If the documents
+don&#x27;t say, answer &quot;I couldn&#x27;t find that in our documents.&quot; &quot;&quot;&quot;</span>
+
+agent = create_agent(<span class="st">&quot;anthropic:claude-sonnet-5-5&quot;</span>,
+                     tools=[search_docs], system_prompt=SYSTEM,
+                     checkpointer=<span class="ty">InMemorySaver</span>())</pre></div><pre class="out"><span class="p">&gt;</span> output
+you: Can I return a book by post?
+<span class="ok">bot: Yes: in the shop or by</span>
+<span class="ok">  post [returns.txt].</span>
+you: Who pays the postage?
+<span class="ok">bot: You do: 3.90 EUR, unless</span>
+<span class="ok">  it&#x27;s damaged [returns.txt].</span></pre></div></section>
+<section><div class="label"><div class="num">3</div><h2>Sources as data, with pages</h2><span class="ptag">PROMPT #180</span></div><div class="grid2" style="grid-template-columns: 1.4fr 1fr;"><div><pre class="code"><span class="kw">class</span> <span class="ty">Source</span>(<span class="ty">BaseModel</span>):
+    file: <span class="ty">str</span> = <span class="ty">Field</span>(description=<span class="st">&quot;The file name, e.g. handbook.pdf&quot;</span>)
+    page: <span class="ty">int</span> | <span class="kw">None</span> = <span class="ty">Field</span>(default=<span class="kw">None</span>, description=<span class="st">&quot;For PDFs&quot;</span>)
+
+<span class="kw">class</span> <span class="ty">Answer</span>(<span class="ty">BaseModel</span>):
+    text: <span class="ty">str</span>
+    sources: <span class="ty">list</span>[<span class="ty">Source</span>] = <span class="ty">Field</span>(description=<span class="st">&quot;Only sources you &quot;</span>
+                                  <span class="st">&quot;searched. Empty if nothing was found.&quot;</span>)
+
+agent = create_agent(..., tools=[search_docs], response_format=<span class="ty">Answer</span>)</pre></div><pre class="out"><span class="p">&gt;</span> output
+&gt; Who must approve a refund of
+  80 euros?
+<span class="ok">  The shop manager (above 50 EUR).</span>
+<span class="ok">  source: handbook.pdf, page 2</span>
+&gt; Do you sell DVDs?
+<span class="err">  I couldn&#x27;t find that in our</span>
+<span class="err">  documents.</span></pre></div></section>
+<section><div class="takeaways"><h3>Key takeaways</h3><div class="tk">Index once, update only what changed.</div><div class="tk">Cite every fact in the answer.</div><div class="tk">Return sources as data, with pages.</div><div class="tk">&quot;I couldn&#x27;t find that&quot; is a good answer.</div></div></section>
+<div class="run"><h3>Run it<small>Run #178 first</small></h3><ol><li><b>Prompt #178</b><code>python course_code\s11_rag\<br>p178_index_folder.py</code></li><li><b>Prompt #179</b><code>python course_code\s11_rag\<br>p179_chat_citations.py</code></li><li><b>Prompt #180</b><code>python course_code\s11_rag\<br>p180_page_numbers.py</code></li></ol></div>
+<div class="foot"><span>Try it: put <b>your own PDF</b> in course_code/data/lumen and ask about it.</span><span>LangChain Masterclass · The 250-Prompt Method</span></div>
+<div class="legal">LangChain and the LangChain logo are trademarks of LangChain, Inc. This course is independent and not endorsed by LangChain, Inc.</div>
+</div></body></html>

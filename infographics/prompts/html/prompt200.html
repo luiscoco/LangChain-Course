@@ -1,0 +1,61 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><title>Prompt 200 Infographic</title>
+<link rel="stylesheet" href="../prompt.css">
+<script>
+// Scale the body so it fills the 16:9 canvas without overflowing (widening it as it shrinks).
+addEventListener('load', () => {
+  const main = document.querySelector('.main'), fit = document.querySelector('.fit');
+  const W = 1488, avail = main.clientHeight - 24;
+  let s = 1;
+  for (let i = 0; i < 8; i++) {
+    fit.style.width = (W / s) + 'px';
+    const next = Math.max(0.55, Math.min(1.18, avail / fit.offsetHeight));
+    if (Math.abs(next - s) < 0.003) break;
+    s = next;
+  }
+  fit.style.width = (W / s) + 'px';
+  while (fit.offsetHeight * s > avail && s > 0.55) { s -= 0.01; fit.style.width = (W / s) + 'px'; }
+  fit.style.transform = `scale(${s})`;
+  document.body.dataset.s = s.toFixed(3);
+  document.body.dataset.over = fit.offsetHeight * s > avail + 2 ? '1' : '0';
+});
+</script>
+</head><body><div class="page">
+<header class="hero">
+  <div>
+    <div class="kicker">LangChain Masterclass · Section 12 · <b>Prompt 200</b></div>
+    <h1>Durable execution and retry policies</h1>
+    <div class="hook">A <b>RetryPolicy</b> retries a flaky node by itself. After a <b>crash</b>, <code class="i">invoke(None, config)</code> resumes from the last checkpoint: finished steps don&#x27;t run (or pay) again.</div>
+    <div class="badges"><span class="badge kind">Concept</span><span class="badge">Section 12 · LangGraph: Stateful Workflows</span><span class="badge">Lecture 98</span></div>
+  </div>
+  <div class="ask"><div class="k"><span class="who">💬</span>Prompt #200 · send this to Claude</div>
+    <p>Show durable execution: a node that calls a flaky API with a RetryPolicy, and a node that crashes once. After the crash, resume from the checkpoint and show that finished steps don&#x27;t run again. The last step calls a real model, so a resume must not pay for it twice.</p></div>
+</header>
+<div class="main"><div class="fit"><div class="cols two"><div class="col"><div class="blk"><div class="label"><div class="num">1</div><h2>What runs, and how often</h2></div><table class="t"><tr><th>Node</th><th>First run</th><th>After the resume</th></tr><tr><td>download</td><td>done (10 minutes)</td><td>not run again</td></tr><tr><td>fetch_prices</td><td>attempts 1, 2, 3 (RetryPolicy)</td><td>not run again</td></tr><tr><td>report</td><td>crash: lost power</td><td>runs once: the model call</td></tr></table></div><div class="takeaways"><h3>Key takeaways</h3><div class="tk"><code class="i">RetryPolicy</code> per node.</div><div class="tk">Retry only the errors you expect.</div><div class="tk">Checkpoints make runs resumable.</div><div class="tk"><code class="i">invoke(None, config)</code> resumes.</div></div></div><div class="col"><div class="blk"><div class="label"><div class="num">2</div><h2>p200_durable_retry.py (shortened)</h2></div><div class="col" style="gap:12px"><pre class="code">builder.add_node(download)
+builder.add_node(fetch_prices, retry_policy=<span class="ty">RetryPolicy</span>(
+    max_attempts=3, initial_interval=0.5,
+    retry_on=<span class="ty">ConnectionError</span>))  <span class="cm"># fails twice, then works</span>
+builder.add_node(report)  <span class="cm"># crashes the first time</span>
+graph = builder.compile(checkpointer=<span class="ty">InMemorySaver</span>())
+
+config = {<span class="st">&quot;configurable&quot;</span>: {<span class="st">&quot;thread_id&quot;</span>: <span class="st">&quot;nightly-job&quot;</span>}}
+<span class="kw">try</span>:
+    graph.invoke({}, config)
+<span class="kw">except</span> <span class="ty">RuntimeError</span> <span class="kw">as</span> error:
+    next_step = graph.get_state(config).next
+    print(<span class="st">f&quot;CRASH: {error}. Next step: {next_step}&quot;</span>)
+
+result = graph.invoke(<span class="kw">None</span>, config)  <span class="cm"># None = resume</span>
+print(result[<span class="st">&quot;report&quot;</span>])</pre><pre class="out"><span class="p">&gt;</span> python p200_durable_retry.py
+download: done (slow, 10 minutes)
+fetch_prices: attempt 1
+fetch_prices: attempt 2
+fetch_prices: attempt 3
+CRASH: the computer lost power. Next step:
+(&#x27;report&#x27;,)
+report: done
+Loaded catalogue.csv: 1,240 prices.</pre></div></div><div class="callout tip"><div class="ct">On disk for real jobs</div><code class="i">InMemorySaver</code> dies with the process. Use <code class="i">SqliteSaver</code> or a Postgres checkpointer so a restarted machine can resume.</div></div></div></div></div>
+<div class="foot"><span class="try"><b>Try it:</b> set <code class="i">max_attempts=2</code> and read the error.</span>
+  <span class="brand"><img class="flogo" src="../../brand/logo-light.svg" alt="LangChain">The 250-Prompt Method</span></div>
+<div class="legal">LangChain and the LangChain logo are trademarks of LangChain, Inc. This course is independent and not endorsed by LangChain, Inc.</div>
+</div></body></html>

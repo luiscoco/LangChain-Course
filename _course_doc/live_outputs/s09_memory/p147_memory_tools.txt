@@ -1,0 +1,10 @@
+in the store: ['The user is vegetarian.', 'The user hates coriander.']
+Here's a vegetarian dinner with no coriander:
+
+**Chickpea and Spinach Curry with Basmati Rice**
+
+- **Chickpea curry:** Sauté an onion, garlic, and grated ginger in oil. Add cumin seeds, garam masala, turmeric, and chili powder, then stir in a can of crushed tomatoes and a can of drained chickpeas. Simmer for 15 to 20 minutes, then fold in a couple of handfuls of spinach until it wilts. Finish with a squeeze of lemon.
+- **Rice:** Cook basmati rice according to the package directions.
+- **Optional:** Serve with plain yogurt or naan. Garnish with sliced green onion or a little mint in place of coriander.
+
+It takes about 35 minutes, and most of the ingredients are pantry staples.

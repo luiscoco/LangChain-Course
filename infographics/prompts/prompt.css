@@ -1,0 +1,70 @@
+/* Per-prompt infographics for "LangChain Masterclass: The 250-Prompt Method": fixed 16:9 canvas (1600 x 900).
+   Builds on the course kit (../infographic.css). The script in each page zooms .fit so the body always fits. */
+@import url("../infographic.css");
+
+html, body { width: 1600px; height: 900px; overflow: hidden; }
+.page { width: 1600px; height: 900px; padding: 0; display: flex; flex-direction: column; overflow: hidden; }
+
+/* ---------- hero: title on the left, the prompt on the right */
+.hero { padding: 26px 56px 24px; display: grid; grid-template-columns: 1.3fr 1fr; gap: 40px; align-items: center; flex: none; }
+.hero::after { right: -140px; top: -200px; }
+.kicker { font-size: 15px; letter-spacing: 2.5px; }
+.kicker b { color: #fff; }
+.hero h1 { font-size: 40px; margin: 8px 0 10px; max-width: none; }
+.hero .hook { font-size: 20px; line-height: 1.35; max-width: none; }
+.badges { margin-top: 14px; gap: 10px; }
+.badge { font-size: 14px; padding: 5px 14px; }
+.badge.kind { background: #fff; color: var(--navy); font-weight: 700; }
+.badge.free { background: #7EE787; color: #0B3B14; font-weight: 700; }
+.ask { position: relative; z-index: 2; background: rgba(255,255,255,0.10); border: 1.5px solid rgba(255,255,255,0.22); border-radius: 18px; padding: 18px 22px; }
+.ask .k { font-size: 13px; letter-spacing: 2px; text-transform: uppercase; color: #CDB8F5; font-weight: 700; display: flex; align-items: center; gap: 10px; }
+.ask .k .who { width: 30px; height: 30px; border-radius: 50%; background: var(--purple); display: grid; place-items: center; font-size: 15px; }
+.ask p { font-size: 19px; line-height: 1.4; color: #fff; margin-top: 8px; }
+
+/* ---------- body */
+.main { flex: 1; min-height: 0; padding: 22px 56px 0; overflow: hidden; }
+.fit { width: 1488px; transform-origin: top left; }
+.cols { display: grid; gap: 34px; align-items: start; }
+.cols.two { grid-template-columns: 1.08fr 1fr; }
+.col { display: flex; flex-direction: column; gap: 18px; min-width: 0; }
+.blk .label { margin-bottom: 12px; gap: 12px; }
+.blk .num { width: 34px; height: 34px; font-size: 17px; }
+.label h2 { font-size: 23px; }
+
+/* visuals: fewer columns in the narrower left column */
+.cols.two .grid4 { grid-template-columns: 1fr 1fr; }
+.grid2 .card p, .grid3 .card p, .grid4 .card p { font-size: 16.5px; }
+.card { padding: 14px 18px; }
+.card h3 { font-size: 19px; margin: 2px 0 6px; }
+.card .icon { font-size: 28px; margin-bottom: 6px; }
+.flow .fbox { padding: 12px 12px; }
+.flow .fbox .v { font-size: 16px; overflow-wrap: anywhere; }
+.flow .fbox p { font-size: 14.5px; }
+.flow .sep { width: 26px; font-size: 24px; }
+.steps { display: grid; gap: 12px; }
+.steps.n3 { grid-template-columns: repeat(3, 1fr); } .steps.n4 { grid-template-columns: repeat(4, 1fr); } .steps.n5 { grid-template-columns: repeat(5, 1fr); }
+.cols.two .steps.n4 { grid-template-columns: 1fr 1fr; } .cols.two .steps.n5 { grid-template-columns: repeat(3, 1fr); }
+.step { border: 2px solid var(--line); border-radius: 14px; padding: 12px 14px; background: #fff; }
+.step .sn { width: 30px; height: 30px; border-radius: 50%; background: var(--teal); color: #fff; font-weight: 800; display: grid; place-items: center; font-size: 15px; margin-bottom: 6px; }
+.step h3 { font-size: 18px; margin-bottom: 4px; color: var(--ink); }
+.step p { font-size: 15.5px; line-height: 1.36; }
+.compare li { font-size: 16.5px; padding: 7px 0 7px 30px; }
+.compare .col h3 { font-size: 19px; padding: 10px 20px; }
+.compare .col { display: block; gap: 0; }
+table.t { font-size: 16px; }
+table.t td { padding: 8px 14px; } table.t th { padding: 9px 14px; font-size: 15px; }
+pre.code, pre.out { font-size: 15px; }
+pre.out .p { color: #7EE787; }
+.callout { margin-top: 0; font-size: 16.5px; padding: 12px 18px; }
+.takeaways { padding: 16px 22px; gap: 8px 26px; }
+.takeaways .tk { font-size: 16.5px; }
+.cols.one .takeaways { grid-template-columns: 1fr 1fr; }
+
+/* ---------- footer */
+.foot { margin: 0; padding: 14px 56px 18px; display: flex; align-items: center; gap: 30px; flex: none; }
+.foot .try { background: #EDF7EE; border-left: 6px solid var(--green); border-radius: 10px; padding: 9px 16px; color: var(--ink); flex: 1; font-size: 16.5px; }
+.foot .try b { color: var(--green); }
+.foot .brand { white-space: nowrap; font-size: 14px; color: var(--muted); }
+.foot .brand { display: flex; align-items: center; gap: 10px; }
+.foot .flogo { height: 24px; }
+.page > .legal { margin: -10px 56px 8px; font-size: 11px; color: #9A9A9A; flex: none; }

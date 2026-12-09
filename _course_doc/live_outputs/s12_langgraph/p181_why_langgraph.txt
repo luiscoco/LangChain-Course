@@ -1,0 +1,4 @@
+> I want my money back for order 1042.
+  refund: Refund request sent to the shop manager.
+> Do you sell gift cards?
+  question: I'm an AI assistant, so I don't sell anything myself. If you're looking for gift cards from a specific store or service, check that company's website or app, or tell me which one you have in mind and I can point you in the right direction.

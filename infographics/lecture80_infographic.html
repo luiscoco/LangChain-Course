@@ -1,0 +1,44 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><title>Lecture 80 Infographic</title>
+<link rel="stylesheet" href="infographic.css">
+<script>addEventListener('load',()=>{document.body.dataset.h=Math.ceil(document.querySelector('.page').getBoundingClientRect().height)})</script>
+</head><body><div class="page">
+<header class="hero">
+  <img class="logo" src="brand/logo-dark.svg" alt="LangChain">
+  <div class="kicker">LangChain Masterclass · Section 10 · Lecture 80</div>
+  <h1>Retrievers</h1>
+  <div class="hook">A <b>retriever</b> is the standard way to search: a question in, Documents out. <code class="i">as_retriever()</code> adds <code class="i">k</code>, <b>MMR</b> and <b>thresholds</b>, and plugs into chains.</div>
+  <div class="badges"><span class="badge">Prompt #162 · as_retriever</span><span class="badge">Prompt #163 · MMR and thresholds</span><span class="badge">Ollama (free, local)</span></div>
+</header>
+<section><div class="label"><div class="num">1</div><h2>A question in, Documents out</h2><span class="ptag">PROMPT #162</span></div><div class="grid2" style="grid-template-columns: 1.4fr 1fr;"><div><pre class="code">retriever = store.as_retriever(search_kwargs={<span class="st">&quot;k&quot;</span>: 2})
+
+docs = retriever.invoke(<span class="st">&quot;Can I send a book back?&quot;</span>)
+
+<span class="cm"># A retriever is a Runnable: batch, stream and chains work too.</span>
+questions = [<span class="st">&quot;Is the shop open on Sunday?&quot;</span>,
+             <span class="st">&quot;How much is shipping to Portugal?&quot;</span>]
+<span class="kw">for</span> question, found <span class="kw">in</span> zip(questions, retriever.batch(questions)):
+    print(question, <span class="st">&quot;-&gt;&quot;</span>, [d.metadata[<span class="st">&quot;source&quot;</span>] <span class="kw">for</span> d <span class="kw">in</span> found])</pre></div><pre class="out"><span class="p">&gt;</span> output
+- [returns.txt] Returns and...
+- [returns.txt] If a book...
+Sunday? -&gt; [&#x27;hours.txt&#x27;,
+  &#x27;hours.txt&#x27;]
+Portugal? -&gt; [&#x27;shipping.txt&#x27;,
+  &#x27;shipping.txt&#x27;]</pre></div></section>
+<section><div class="label"><div class="num">2</div><h2>Variety with MMR, nothing with a threshold</h2><span class="ptag">PROMPT #163</span></div><div class="grid2" style="grid-template-columns: 1.4fr 1fr;"><div><pre class="code">diverse = store.as_retriever(search_type=<span class="st">&quot;mmr&quot;</span>, search_kwargs={
+    <span class="st">&quot;k&quot;</span>: 3, <span class="st">&quot;fetch_k&quot;</span>: 10,    <span class="cm"># pick 3 out of the 10 most similar</span>
+    <span class="st">&quot;lambda_mult&quot;</span>: 0.5})      <span class="cm"># 1 = only similarity, 0 = only variety</span>
+
+strict = chroma.as_retriever(
+    search_type=<span class="st">&quot;similarity_score_threshold&quot;</span>,
+    search_kwargs={<span class="st">&quot;score_threshold&quot;</span>: 0.5, <span class="st">&quot;k&quot;</span>: 3})</pre></div><pre class="out"><span class="p">&gt;</span> output
+similarity: shipping x3
+mmr: shipping x2,
+<span class="ok">  returns (return postage)</span>
+<span class="ok">threshold: shipping -&gt; 3 chunks</span>
+<span class="err">threshold: World Cup -&gt; 0 chunks</span></pre></div><table class="t mt"><tr><th>search_type</th><th>search_kwargs</th></tr><tr><td><code class="i">&quot;similarity&quot;</code></td><td><code class="i">k</code>: how many chunks</td></tr><tr><td><code class="i">&quot;mmr&quot;</code></td><td><code class="i">k</code>, <code class="i">fetch_k</code>, <code class="i">lambda_mult</code></td></tr><tr><td><code class="i">&quot;similarity_score_threshold&quot;</code></td><td><code class="i">score_threshold</code>, <code class="i">k</code> (e.g. Chroma)</td></tr></table></section>
+<section><div class="takeaways"><h3>Key takeaways</h3><div class="tk">A retriever: question in, Documents out.</div><div class="tk">It is a Runnable: invoke, batch, chains.</div><div class="tk">MMR trades similarity for variety.</div><div class="tk">A threshold may return nothing: good.</div></div></section>
+<div class="run"><h3>Run it<small>ollama pull nomic-embed-text</small></h3><ol><li><b>Prompt #162</b><code>python course_code\s10_documents\<br>p162_retriever.py</code></li><li><b>Prompt #163</b><code>python course_code\s10_documents\<br>p163_mmr_threshold.py</code></li></ol></div>
+<div class="foot"><span>Try it: set <code class="i">lambda_mult</code> to <b>0.0 and 1.0</b>. What changes?</span><span>LangChain Masterclass · The 250-Prompt Method</span></div>
+<div class="legal">LangChain and the LangChain logo are trademarks of LangChain, Inc. This course is independent and not endorsed by LangChain, Inc.</div>
+</div></body></html>

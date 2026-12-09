@@ -1,0 +1,51 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><title>Lecture 92 Infographic</title>
+<link rel="stylesheet" href="infographic.css">
+<script>addEventListener('load',()=>{document.body.dataset.h=Math.ceil(document.querySelector('.page').getBoundingClientRect().height)})</script>
+</head><body><div class="page">
+<header class="hero">
+  <img class="logo" src="brand/logo-dark.svg" alt="LangChain">
+  <div class="kicker">LangChain Masterclass · Section 12 · Lecture 92</div>
+  <h1>Conditional edges and loops</h1>
+  <div class="hook">A routing function reads the state and returns the <b>name</b> of the next node. That gives you <b>branches</b>, and <b>loops</b> with a stop condition.</div>
+  <div class="badges"><span class="badge">Prompt #186 · add_conditional_edges</span><span class="badge">Prompt #187 · A loop</span><span class="badge">API key needed</span></div>
+</header>
+<section><div class="label"><div class="num">1</div><h2>Route each message to a team</h2><span class="ptag">PROMPT #186</span></div><div class="grid2" style="grid-template-columns: 1.4fr 1fr;"><div><pre class="code"><span class="ty">Team</span> = <span class="ty">Literal</span>[<span class="st">&quot;orders&quot;</span>, <span class="st">&quot;returns&quot;</span>, <span class="st">&quot;other&quot;</span>]
+
+<span class="kw">class</span> <span class="ty">Category</span>(<span class="ty">BaseModel</span>):
+    team: <span class="ty">Team</span>
+
+<span class="kw">def</span> route(state: <span class="ty">State</span>) -&gt; <span class="ty">Team</span>:     <span class="cm"># returns the NAME of the next node</span>
+    <span class="kw">return</span> state[<span class="st">&quot;team&quot;</span>]
+
+builder.add_conditional_edges(<span class="st">&quot;classify&quot;</span>, route)  <span class="cm"># targets from Literal</span></pre></div><pre class="out"><span class="p">&gt;</span> output
+&gt; My parcel hasn&#x27;t arrived.
+<span class="ok">  [orders] we&#x27;re checking...</span>
+&gt; The book has a torn cover.
+<span class="ok">  [returns] here is your free</span>
+<span class="ok">  return label.</span>
+&gt; Can I host my book club?
+<span class="ok">  [other] A person will answer.</span></pre></div></section>
+<section><div class="label"><div class="num">2</div><h2>Write, check, try again</h2><span class="ptag">PROMPT #187</span></div><div class="grid2" style="grid-template-columns: 1.4fr 1fr;"><div><pre class="code"><span class="kw">def</span> check(state: <span class="ty">State</span>) -&gt; <span class="ty">dict</span>:           <span class="cm"># plain Python</span>
+    <span class="kw">if</span> len(state[<span class="st">&quot;tagline&quot;</span>]) &gt; MAX_LENGTH:
+        <span class="kw">return</span> {<span class="st">&quot;feedback&quot;</span>: <span class="st">f&quot;it has {len(state[&#x27;tagline&#x27;])} characters&quot;</span>}
+    <span class="kw">return</span> {<span class="st">&quot;feedback&quot;</span>: <span class="st">&quot;&quot;</span>}
+
+<span class="kw">def</span> next_step(state: <span class="ty">State</span>) -&gt; <span class="ty">str</span>:
+    <span class="kw">if</span> state[<span class="st">&quot;feedback&quot;</span>] <span class="kw">and</span> state[<span class="st">&quot;tries&quot;</span>] &lt; MAX_TRIES:
+        <span class="kw">return</span> <span class="st">&quot;write&quot;</span>                     <span class="cm"># loop back</span>
+    <span class="kw">return</span> END                             <span class="cm"># done, or out of tries</span>
+
+builder.add_conditional_edges(<span class="st">&quot;check&quot;</span>, next_step, [<span class="st">&quot;write&quot;</span>, END])</pre></div><pre class="out"><span class="p">&gt;</span> output
+<span class="err">try 1: Lumen Books: where every</span>
+<span class="err">  page feels like coming home</span>
+<span class="err">  (52 characters)</span>
+<span class="ok">try 2: Lumen Books: pages that</span>
+<span class="ok">  feel like home (38)</span>
+final: Lumen Books: pages that
+  feel like home</pre></div><div class="callout warn"><div class="ct">Set a recursion limit</div>The default is about 10,000 steps. For loops that call a paid model, pass <code class="i">{&quot;recursion_limit&quot;: 20}</code>: the run stops with <code class="i">GraphRecursionError</code>.</div></section>
+<section><div class="takeaways"><h3>Key takeaways</h3><div class="tk">Routing function = next node&#x27;s name.</div><div class="tk">Literal types list the targets.</div><div class="tk">A loop is an edge backwards.</div><div class="tk">Every loop needs a stop condition.</div></div></section>
+<div class="run"><h3>Run it<small>ANTHROPIC_API_KEY</small></h3><ol><li><b>Prompt #186</b><code>python course_code\s12_langgraph\<br>p186_conditional_edges.py</code></li><li><b>Prompt #187</b><code>python course_code\s12_langgraph\<br>p187_loop.py</code></li></ol></div>
+<div class="foot"><span>Try it: set <b>MAX_LENGTH = 10</b> and watch the loop run out of tries.</span><span>LangChain Masterclass · The 250-Prompt Method</span></div>
+<div class="legal">LangChain and the LangChain logo are trademarks of LangChain, Inc. This course is independent and not endorsed by LangChain, Inc.</div>
+</div></body></html>

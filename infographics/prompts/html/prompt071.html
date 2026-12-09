@@ -1,0 +1,57 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><title>Prompt 71 Infographic</title>
+<link rel="stylesheet" href="../prompt.css">
+<script>
+// Scale the body so it fills the 16:9 canvas without overflowing (widening it as it shrinks).
+addEventListener('load', () => {
+  const main = document.querySelector('.main'), fit = document.querySelector('.fit');
+  const W = 1488, avail = main.clientHeight - 24;
+  let s = 1;
+  for (let i = 0; i < 8; i++) {
+    fit.style.width = (W / s) + 'px';
+    const next = Math.max(0.55, Math.min(1.18, avail / fit.offsetHeight));
+    if (Math.abs(next - s) < 0.003) break;
+    s = next;
+  }
+  fit.style.width = (W / s) + 'px';
+  while (fit.offsetHeight * s > avail && s > 0.55) { s -= 0.01; fit.style.width = (W / s) + 'px'; }
+  fit.style.transform = `scale(${s})`;
+  document.body.dataset.s = s.toFixed(3);
+  document.body.dataset.over = fit.offsetHeight * s > avail + 2 ? '1' : '0';
+});
+</script>
+</head><body><div class="page">
+<header class="hero">
+  <div>
+    <div class="kicker">LangChain Masterclass · Section 5 · <b>Prompt 71</b></div>
+    <h1>A TypedDict as the output</h1>
+    <div class="hook">You can also describe the shape with a <b>TypedDict</b> or a <b>JSON Schema</b> dict. Then the result is a plain <code class="i">dict</code>, not a validated object.</div>
+    <div class="badges"><span class="badge kind">Concept</span><span class="badge">Section 5 · Structured Output</span><span class="badge">Lecture 37</span></div>
+  </div>
+  <div class="ask"><div class="k"><span class="who">💬</span>Prompt #71 · send this to Claude</div>
+    <p>Show me with_structured_output() with a TypedDict and with a JSON Schema dict, and how the results differ from a Pydantic model.</p></div>
+</header>
+<div class="main"><div class="fit"><div class="cols two"><div class="col"><div class="blk"><div class="label"><div class="num">1</div><h2>Three ways to give the schema</h2></div><table class="t"><tr><th>Schema</th><th>Result</th><th>Validated?</th></tr><tr><td>Pydantic <code class="i">BaseModel</code></td><td>an object: <code class="i">capital.city</code></td><td>yes</td></tr><tr><td><code class="i">TypedDict</code></td><td>a dict: <code class="i">capital[&quot;city&quot;]</code></td><td>no</td></tr><tr><td>JSON Schema <code class="i">dict</code></td><td>a dict: <code class="i">capital[&quot;city&quot;]</code></td><td>no</td></tr></table></div><div class="takeaways"><h3>Key takeaways</h3><div class="tk">TypedDict and JSON Schema work too.</div><div class="tk">They return plain dicts.</div><div class="tk">Nothing is validated.</div><div class="tk"><code class="i">Annotated</code> adds a description.</div></div></div><div class="col"><div class="blk"><div class="label"><div class="num">2</div><h2>p071_typeddict_output.py (JSON Schema shortened)</h2></div><div class="col" style="gap:12px"><pre class="code"><span class="kw">class</span> <span class="ty">Capital</span>(<span class="ty">TypedDict</span>):
+    <span class="st">&quot;&quot;&quot;Facts about a capital city.&quot;&quot;&quot;</span>
+
+    city: <span class="ty">str</span>
+    <span class="cm"># Annotated[type, default, description]: ... = required</span>
+    country: <span class="ty">Annotated</span>[<span class="ty">str</span>, ...,
+                       <span class="st">&quot;The country it is the capital of&quot;</span>]
+    population: <span class="ty">Annotated</span>[<span class="ty">int</span>, ..., <span class="st">&quot;Approximate population&quot;</span>]
+
+capital_schema = {<span class="st">&quot;title&quot;</span>: <span class="st">&quot;Capital&quot;</span>, <span class="st">&quot;type&quot;</span>: <span class="st">&quot;object&quot;</span>, ...}
+
+model = init_chat_model(<span class="st">&quot;anthropic:claude-haiku-5-5&quot;</span>)
+<span class="kw">for</span> schema <span class="kw">in</span> [<span class="ty">Capital</span>, capital_schema]:
+    structured = model.with_structured_output(schema)
+    result = structured.invoke(<span class="st">&quot;Tell me about Paris.&quot;</span>)
+    print(type(result).__name__, result)</pre><pre class="out"><span class="p">&gt;</span> python p071_typeddict_output.py
+dict {&#x27;city&#x27;: &#x27;Paris&#x27;, &#x27;country&#x27;: &#x27;France&#x27;,
+      &#x27;population&#x27;: 2100000}
+dict {&#x27;city&#x27;: &#x27;Paris&#x27;, &#x27;country&#x27;: &#x27;France&#x27;,
+      &#x27;population&#x27;: 2161000}</pre></div></div><div class="callout tip"><div class="ct">Which one?</div>Pydantic for checks and methods. A JSON Schema when the shape comes from a file or an API.</div></div></div></div></div>
+<div class="foot"><span class="try"><b>Try it:</b> ask about Tokyo and compare the populations you get.</span>
+  <span class="brand"><img class="flogo" src="../../brand/logo-light.svg" alt="LangChain">The 250-Prompt Method</span></div>
+<div class="legal">LangChain and the LangChain logo are trademarks of LangChain, Inc. This course is independent and not endorsed by LangChain, Inc.</div>
+</div></body></html>

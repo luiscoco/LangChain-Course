@@ -1,0 +1,41 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><title>Lecture 110 Infographic</title>
+<link rel="stylesheet" href="infographic.css">
+<script>addEventListener('load',()=>{document.body.dataset.h=Math.ceil(document.querySelector('.page').getBoundingClientRect().height)})</script>
+</head><body><div class="page">
+<header class="hero">
+  <img class="logo" src="brand/logo-dark.svg" alt="LangChain">
+  <div class="kicker">LangChain Masterclass · Section 14 · Lecture 110</div>
+  <h1>Tracing with LangSmith</h1>
+  <div class="hook"><b>LangSmith</b> records every run as a <b>trace</b>: prompts, answers, tool calls, tokens and time. Three environment variables, no code changes.</div>
+  <div class="badges"><span class="badge">Prompt #225 · Turn on tracing</span><span class="badge">Prompt #226 · Read a trace</span><span class="badge">API key + LangSmith key</span></div>
+</header>
+<section><div class="label"><div class="num">1</div><h2>Three variables, and everything is traced</h2><span class="ptag">PROMPT #225</span></div><div class="grid2" style="grid-template-columns: 1fr 1.3fr;"><div><div class="filelabel">Terminal (PowerShell)</div><pre class="code">$env:LANGSMITH_TRACING = <span class="st">&quot;true&quot;</span>
+$env:LANGSMITH_API_KEY = <span class="st">&quot;lsv2_...&quot;</span>
+$env:LANGSMITH_PROJECT = <span class="st">&quot;lumen-books&quot;</span></pre></div><div><pre class="code">agent = build_agent(<span class="st">&quot;anthropic:claude-sonnet-5-5&quot;</span>)  <span class="cm"># no tracing code</span>
+result = agent.invoke({<span class="st">&quot;messages&quot;</span>: [(<span class="st">&quot;user&quot;</span>, question)]})
+wait_for_all_tracers()   <span class="cm"># short script: send the last traces</span></pre></div></div></section>
+<section><div class="label"><div class="num">2</div><h2>A trace is a tree</h2><span class="ptag">PROMPT #226</span></div><div class="grid2" style="grid-template-columns: 1.3fr 1fr;"><div><pre class="code"><span class="kw">class</span> <span class="ty">TraceTree</span>(<span class="ty">BaseTracer</span>):
+    <span class="st">&quot;&quot;&quot;Keeps the finished run tree instead of sending it.&quot;&quot;&quot;</span>
+    <span class="kw">def</span> _persist_run(self, run):
+        self.root = run   <span class="cm"># the top run, with all its children</span>
+
+agent.invoke({<span class="st">&quot;messages&quot;</span>: [(<span class="st">&quot;user&quot;</span>, question)]},
+             config={<span class="st">&quot;callbacks&quot;</span>: [tree], <span class="st">&quot;run_name&quot;</span>: <span class="st">&quot;shop-chat&quot;</span>})
+show(tree.root)</pre></div><pre class="out"><span class="p">&gt;</span> output
+shop-chat [chain] 4.87 s
+  model [chain] 2.31 s
+    ChatAnthropic [llm] 2.30 s
+<span class="ok">    742 in, 98 out</span>
+  tools [chain] 0.01 s
+    check_stock [tool]
+  tools [chain] 0.01 s
+    order_status [tool]
+  model [chain] 2.53 s
+    ChatAnthropic [llm] 2.52 s
+<span class="ok">    912 in, 41 out</span></pre></div><div class="grid4 mt"><div class="card"><div class="icon">⏱️</div><h3>Latency</h3><p>The slow step: almost always a model call</p></div><div class="card"><div class="icon">💶</div><h3>Tokens and cost</h3><p>Expensive prompts, long histories</p></div><div class="card"><div class="icon">🔍</div><h3>Inputs and outputs</h3><p>The exact prompt the model saw</p></div><div class="card"><div class="icon">🟥</div><h3>Errors</h3><p>The failing step, with its stack trace</p></div></div></section>
+<section><div class="takeaways"><h3>Key takeaways</h3><div class="tk">Tracing: 3 env variables.</div><div class="tk">Sent in the background.</div><div class="tk">Tree: chains, LLMs, tools.</div><div class="tk">Find slow, costly steps.</div></div></section>
+<div class="run"><h3>Run it<small>Free LangSmith account</small></h3><ol><li><b>Prompt #225</b><code>python course_code\s14_testing\<br>p225_turn_on_tracing.py</code></li><li><b>Prompt #226</b><code>python course_code\s14_testing\<br>p226_read_trace.py</code></li></ol></div>
+<div class="foot"><span>Try it: ask about a book you <b>don&#x27;t sell</b> and find the tool&#x27;s answer in the trace.</span><span>LangChain Masterclass · The 250-Prompt Method</span></div>
+<div class="legal">LangChain and the LangChain logo are trademarks of LangChain, Inc. This course is independent and not endorsed by LangChain, Inc.</div>
+</div></body></html>

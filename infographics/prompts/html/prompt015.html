@@ -1,0 +1,54 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><title>Prompt 15 Infographic</title>
+<link rel="stylesheet" href="../prompt.css">
+<script>
+// Scale the body so it fills the 16:9 canvas without overflowing (widening it as it shrinks).
+addEventListener('load', () => {
+  const main = document.querySelector('.main'), fit = document.querySelector('.fit');
+  const W = 1488, avail = main.clientHeight - 24;
+  let s = 1;
+  for (let i = 0; i < 8; i++) {
+    fit.style.width = (W / s) + 'px';
+    const next = Math.max(0.55, Math.min(1.18, avail / fit.offsetHeight));
+    if (Math.abs(next - s) < 0.003) break;
+    s = next;
+  }
+  fit.style.width = (W / s) + 'px';
+  while (fit.offsetHeight * s > avail && s > 0.55) { s -= 0.01; fit.style.width = (W / s) + 'px'; }
+  fit.style.transform = `scale(${s})`;
+  document.body.dataset.s = s.toFixed(3);
+  document.body.dataset.over = fit.offsetHeight * s > avail + 2 ? '1' : '0';
+});
+</script>
+</head><body><div class="page">
+<header class="hero">
+  <div>
+    <div class="kicker">LangChain Masterclass · Section 2 · <b>Prompt 15</b></div>
+    <h1>TypedDict: dicts with known keys</h1>
+    <div class="hook">A <b>TypedDict</b> describes a plain dict: which keys it has and the type of each value. It helps your editor, and LangChain can fill it with a model.</div>
+    <div class="badges"><span class="badge kind">Concept</span><span class="badge">Section 2 · Python Foundations for LangChain</span><span class="badge">Lecture 10</span></div>
+  </div>
+  <div class="ask"><div class="k"><span class="who">💬</span>Prompt #15 · send this to Claude</div>
+    <p>What is a TypedDict in Python? How is it different from a normal dict and from a class? Show a small example. Then let a real model fill the TypedDict with with_structured_output.</p></div>
+</header>
+<div class="main"><div class="fit"><div class="cols two"><div class="col"><div class="blk"><div class="label"><div class="num">1</div><h2>TypedDict or BaseModel?</h2></div><div class="compare neutral"><div class="col left"><h3>TypedDict</h3><ul><li>Describes a plain <code class="i">dict</code></li><li>Keys and types for your editor</li><li><b>Not</b> checked at run time</li><li>Read with <code class="i">movie[&quot;title&quot;]</code></li></ul></div><div class="col right"><h3>BaseModel (next lecture)</h3><ul><li>Creates a real object</li><li>Types plus limits</li><li><b>Validated</b> at run time</li><li>Read with <code class="i">movie.title</code></li></ul></div></div></div><div class="takeaways"><h3>Key takeaways</h3><div class="tk">A TypedDict lists a dict&#x27;s keys and types.</div><div class="tk">At run time it is just a <code class="i">dict</code>.</div><div class="tk">Wrong types are not caught.</div><div class="tk"><code class="i">with_structured_output(Movie)</code> returns a dict.</div></div></div><div class="col"><div class="blk"><div class="label"><div class="num">2</div><h2>p015_typeddict.py (shortened)</h2></div><div class="col" style="gap:12px"><pre class="code"><span class="kw">class</span> <span class="ty">Movie</span>(<span class="ty">TypedDict</span>):
+    <span class="st">&quot;&quot;&quot;A movie.&quot;&quot;&quot;</span>
+    title: <span class="ty">str</span>
+    year: <span class="ty">int</span>
+
+movie: <span class="ty">Movie</span> = {<span class="st">&quot;title&quot;</span>: <span class="st">&quot;The Matrix&quot;</span>, <span class="st">&quot;year&quot;</span>: 1999}
+print(type(movie))
+
+wrong: <span class="ty">Movie</span> = {<span class="st">&quot;title&quot;</span>: <span class="st">&quot;Alien&quot;</span>, <span class="st">&quot;year&quot;</span>: <span class="st">&quot;1979&quot;</span>}
+print(wrong)  <span class="cm"># accepted: no run-time check</span>
+
+model = init_chat_model(<span class="st">&quot;anthropic:claude-haiku-5-5&quot;</span>)
+reader = model.with_structured_output(<span class="ty">Movie</span>)
+print(reader.invoke(<span class="st">&quot;The first Matrix film&quot;</span>))</pre><pre class="out"><span class="p">&gt;</span> python p015_typeddict.py
+&lt;class &#x27;dict&#x27;&gt;
+{&#x27;title&#x27;: &#x27;Alien&#x27;, &#x27;year&#x27;: &#x27;1979&#x27;}
+{&#x27;title&#x27;: &#x27;The Matrix&#x27;, &#x27;year&#x27;: 1999}</pre></div></div><div class="callout idea"><div class="ct">You will meet it again</div>LangGraph <b>state</b> is usually a TypedDict (Section 12), and so is an agent&#x27;s state.</div></div></div></div></div>
+<div class="foot"><span class="try"><b>Try it:</b> add <code class="i">director: str</code> and ask about another film.</span>
+  <span class="brand"><img class="flogo" src="../../brand/logo-light.svg" alt="LangChain">The 250-Prompt Method</span></div>
+<div class="legal">LangChain and the LangChain logo are trademarks of LangChain, Inc. This course is independent and not endorsed by LangChain, Inc.</div>
+</div></body></html>

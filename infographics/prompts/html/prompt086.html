@@ -1,0 +1,59 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><title>Prompt 86 Infographic</title>
+<link rel="stylesheet" href="../prompt.css">
+<script>
+// Scale the body so it fills the 16:9 canvas without overflowing (widening it as it shrinks).
+addEventListener('load', () => {
+  const main = document.querySelector('.main'), fit = document.querySelector('.fit');
+  const W = 1488, avail = main.clientHeight - 24;
+  let s = 1;
+  for (let i = 0; i < 8; i++) {
+    fit.style.width = (W / s) + 'px';
+    const next = Math.max(0.55, Math.min(1.18, avail / fit.offsetHeight));
+    if (Math.abs(next - s) < 0.003) break;
+    s = next;
+  }
+  fit.style.width = (W / s) + 'px';
+  while (fit.offsetHeight * s > avail && s > 0.55) { s -= 0.01; fit.style.width = (W / s) + 'px'; }
+  fit.style.transform = `scale(${s})`;
+  document.body.dataset.s = s.toFixed(3);
+  document.body.dataset.over = fit.offsetHeight * s > avail + 2 ? '1' : '0';
+});
+</script>
+</head><body><div class="page">
+<header class="hero">
+  <div>
+    <div class="kicker">LangChain Masterclass · Section 6 · <b>Prompt 86</b></div>
+    <h1>The @tool decorator</h1>
+    <div class="hook"><code class="i">@tool</code> turns a plain function into a <b>tool</b>: the function name becomes its name, the docstring its description. Call it yourself with <code class="i">invoke()</code>.</div>
+    <div class="badges"><span class="badge kind">Concept</span><span class="badge">Section 6 · Tools</span><span class="badge">Lecture 44</span></div>
+  </div>
+  <div class="ask"><div class="k"><span class="who">💬</span>Prompt #86 · send this to Claude</div>
+    <p>Teach me the @tool decorator. Show the tool&#x27;s name and description, and call it myself with invoke(). Then show a real model asking for the tool.</p></div>
+</header>
+<div class="main"><div class="fit"><div class="cols two"><div class="col"><div class="blk"><div class="label"><div class="num">1</div><h2>What @tool reads</h2></div><table class="t"><tr><th>From the function</th><th>Becomes</th><th>Here</th></tr><tr><td>function name</td><td><code class="i">name</code></td><td>word_count</td></tr><tr><td>docstring</td><td><code class="i">description</code></td><td>Count the words in a text.</td></tr><tr><td>type hints</td><td>the argument schema</td><td><code class="i">text: str</code></td></tr><tr><td>the body</td><td>what runs on <code class="i">invoke()</code></td><td><code class="i">len(text.split())</code></td></tr></table></div><div class="takeaways"><h3>Key takeaways</h3><div class="tk"><code class="i">@tool</code> makes a tool from a function.</div><div class="tk">The docstring is the description.</div><div class="tk">A tool is a Runnable: <code class="i">invoke()</code>.</div><div class="tk">Arguments go in as a dict.</div></div></div><div class="col"><div class="blk"><div class="label"><div class="num">2</div><h2>p086_tool_decorator.py (imports left out)</h2></div><div class="col" style="gap:12px"><pre class="code"><span class="fn">@tool</span>
+<span class="kw">def</span> word_count(text: <span class="ty">str</span>) -&gt; <span class="ty">int</span>:
+    <span class="st">&quot;&quot;&quot;Count the words in a text.&quot;&quot;&quot;</span>
+    <span class="kw">return</span> len(text.split())
+
+print(<span class="st">&quot;name:       &quot;</span>, word_count.name)
+print(<span class="st">&quot;description:&quot;</span>, word_count.description)
+print(<span class="st">&quot;result:     &quot;</span>,
+      word_count.invoke({<span class="st">&quot;text&quot;</span>: <span class="st">&quot;Tools are just functions&quot;</span>}))
+
+model = init_chat_model(<span class="st">&quot;anthropic:claude-haiku-5-5&quot;</span>)
+reply = model.bind_tools([word_count]).invoke(
+    <span class="st">&quot;How many words are in: the quick brown fox jumps?&quot;</span>)
+args = reply.tool_calls[0][<span class="st">&quot;args&quot;</span>]
+print(<span class="st">&quot;model asks: &quot;</span>, args)
+print(<span class="st">&quot;tool says:  &quot;</span>, word_count.invoke(args))</pre><pre class="out"><span class="p">&gt;</span> python p086_tool_decorator.py
+name:        word_count
+description: Count the words in a text.
+result:      4
+model asks:  {&#x27;text&#x27;: &#x27;the quick brown fox
+              jumps?&#x27;}
+tool says:   5</pre></div></div></div></div></div></div>
+<div class="foot"><span class="try"><b>Try it:</b> write a <code class="i">char_count</code> tool and bind both tools.</span>
+  <span class="brand"><img class="flogo" src="../../brand/logo-light.svg" alt="LangChain">The 250-Prompt Method</span></div>
+<div class="legal">LangChain and the LangChain logo are trademarks of LangChain, Inc. This course is independent and not endorsed by LangChain, Inc.</div>
+</div></body></html>

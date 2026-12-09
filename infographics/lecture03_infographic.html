@@ -1,0 +1,41 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><title>Lecture 3 Infographic</title>
+<link rel="stylesheet" href="infographic.css">
+<script>addEventListener('load',()=>{document.body.dataset.h=Math.ceil(document.querySelector('.page').getBoundingClientRect().height)})</script>
+</head><body><div class="page">
+<header class="hero">
+  <img class="logo" src="brand/logo-dark.svg" alt="LangChain">
+  <div class="kicker">LangChain Masterclass · Section 1 · Lecture 3</div>
+  <h1>How LLMs, chains and agents work</h1>
+  <div class="hook">An LLM reads messages and writes <b>the next message</b>. A <b>chain</b> calls it in an order you choose; an <b>agent</b> lets the model choose, with tools.</div>
+  <div class="badges"><span class="badge">Prompt #4 · One LLM call</span><span class="badge">Prompt #5 · The agent loop</span><span class="badge">API key needed</span></div>
+</header>
+<section><div class="label"><div class="num">1</div><h2>One call: messages in, a message out</h2><span class="ptag">PROMPT #4</span></div><div class="grid2" style="grid-template-columns: 1.35fr 1fr;"><div><pre class="code">model = init_chat_model(<span class="st">&quot;anthropic:claude-sonnet-5-5&quot;</span>)
+response = model.invoke(<span class="st">&quot;Complete the sentence: The sky is&quot;</span>)
+
+print(<span class="st">&quot;Answer:&quot;</span>, response.text)
+print(<span class="st">&quot;Type:  &quot;</span>, type(response).__name__)
+usage = response.usage_metadata
+print(<span class="st">&quot;Tokens:&quot;</span>, usage[<span class="st">&quot;input_tokens&quot;</span>], <span class="st">&quot;in,&quot;</span>,
+      usage[<span class="st">&quot;output_tokens&quot;</span>], <span class="st">&quot;out&quot;</span>)</pre></div><pre class="out"><span class="p">&gt;</span> output
+Answer: blue on a clear day.
+<span class="ok">Type:   AIMessage</span>
+Tokens: 14 in, 9 out</pre></div><div class="callout idea"><div class="ct">Tokens are your bill</div>Tokens are the pieces of words the model reads and writes. Providers charge per token (Lecture 21).</div></section>
+<section><div class="label"><div class="num">2</div><h2>The agent loop: model, tools, repeat</h2><span class="ptag">PROMPT #5</span></div><div class="grid2" style="grid-template-columns: 1.15fr 1fr;"><div><pre class="code"><span class="fn">@tool</span>
+<span class="kw">def</span> roll_dice() -&gt; <span class="ty">int</span>:
+    <span class="st">&quot;&quot;&quot;Roll a six-sided die.&quot;&quot;&quot;</span>
+    <span class="kw">return</span> random.randint(1, 6)
+
+agent = create_agent(<span class="st">&quot;anthropic:claude-sonnet-5-5&quot;</span>,
+                     tools=[roll_dice])
+result = agent.invoke({<span class="st">&quot;messages&quot;</span>: [question]})</pre></div><pre class="out"><span class="p">&gt;</span> output
+human -&gt; Roll the dice and tell me...
+<span class="ok">ai    -&gt; calls [&#x27;roll_dice&#x27;]</span>
+tool  -&gt; 4
+ai    -&gt; You rolled a 4!</pre></div><div class="flow mt"><div class="fbox c-slate"><div class="k">1 · human</div><div class="v">question</div><p>goes to the model with the tool list</p></div><div class="sep">→</div><div class="fbox c-purple"><div class="k">2 · ai</div><div class="v">tool call</div><p>&quot;run roll_dice&quot;</p></div><div class="sep">→</div><div class="fbox c-teal"><div class="k">3 · tool</div><div class="v">roll_dice()</div><p>LangChain runs it: 4</p></div><div class="sep">→</div><div class="fbox c-green"><div class="k">4 · ai</div><div class="v">answer</div><p>no more tool calls: stop</p></div></div></section>
+<section><div class="label"><div class="num">3</div><h2>Chain or agent?</h2></div><div class="compare mt neutral"><div class="col left"><h3>Chain · you decide the steps</h3><ul><li>A fixed number of model calls</li><li>Translate, summarize, extract data</li><li>Sections 4–5</li></ul></div><div class="col right"><h3>Agent · the model decides</h3><ul><li>As many calls as it needs</li><li>Tasks that need tools or several steps</li><li>Sections 7–9, LangGraph in 12</li></ul></div></div></section>
+<section><div class="takeaways"><h3>Key takeaways</h3><div class="tk">An LLM call: messages in, one <code class="i">AIMessage</code> out.</div><div class="tk"><code class="i">usage_metadata</code> counts the tokens you pay for.</div><div class="tk">An agent loops model → tool → model until done.</div><div class="tk">Chain when you know the steps; agent when the model must choose.</div></div></section>
+<div class="run"><h3>Run it<small>Set ANTHROPIC_API_KEY first</small></h3><ol><li><b>Prompt #4</b><code>python course_code\s01_welcome\<br>p004_one_llm_call.py</code></li><li><b>Prompt #5</b><code>python course_code\s01_welcome\<br>p005_agent_loop.py</code></li></ol></div>
+<div class="foot"><span>Try it: ask the agent to <b>roll twice and add the results</b>, and count the tool messages.</span><span>LangChain Masterclass · The 250-Prompt Method</span></div>
+<div class="legal">LangChain and the LangChain logo are trademarks of LangChain, Inc. This course is independent and not endorsed by LangChain, Inc.</div>
+</div></body></html>

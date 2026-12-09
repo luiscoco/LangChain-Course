@@ -1,0 +1,57 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><title>Prompt 170 Infographic</title>
+<link rel="stylesheet" href="../prompt.css">
+<script>
+// Scale the body so it fills the 16:9 canvas without overflowing (widening it as it shrinks).
+addEventListener('load', () => {
+  const main = document.querySelector('.main'), fit = document.querySelector('.fit');
+  const W = 1488, avail = main.clientHeight - 24;
+  let s = 1;
+  for (let i = 0; i < 8; i++) {
+    fit.style.width = (W / s) + 'px';
+    const next = Math.max(0.55, Math.min(1.18, avail / fit.offsetHeight));
+    if (Math.abs(next - s) < 0.003) break;
+    s = next;
+  }
+  fit.style.width = (W / s) + 'px';
+  while (fit.offsetHeight * s > avail && s > 0.55) { s -= 0.01; fit.style.width = (W / s) + 'px'; }
+  fit.style.transform = `scale(${s})`;
+  document.body.dataset.s = s.toFixed(3);
+  document.body.dataset.over = fit.offsetHeight * s > avail + 2 ? '1' : '0';
+});
+</script>
+</head><body><div class="page">
+<header class="hero">
+  <div>
+    <div class="kicker">LangChain Masterclass · Section 11 · <b>Prompt 170</b></div>
+    <h1>An answer model with sources</h1>
+    <div class="hook">Structured output gives you the answer <b>and</b> the ids of the documents behind it, so your code (not the model) prints the sources.</div>
+    <div class="badges"><span class="badge kind">Concept</span><span class="badge">Section 11 · RAG: Chat with Your Documents</span><span class="badge">Lecture 84</span></div>
+  </div>
+  <div class="ask"><div class="k"><span class="who">💬</span>Prompt #170 · send this to Claude</div>
+    <p>Answer from retrieved documents with structured output: the answer plus the ids of the documents that support it. Print the sources with their file names.</p></div>
+</header>
+<div class="main"><div class="fit"><div class="cols two"><div class="col"><div class="blk"><div class="label"><div class="num">1</div><h2>CitedAnswer</h2></div><table class="t"><tr><th>Field</th><th>Type</th><th>Example</th></tr><tr><td><code class="i">answer</code></td><td>str</td><td>No. E-books can&#x27;t be returned once downloaded...</td></tr><tr><td><code class="i">source_ids</code></td><td>list[int]</td><td>[1]</td></tr><tr><td>doc 1 →</td><td>metadata</td><td>returns.txt</td></tr></table></div><div class="takeaways"><h3>Key takeaways</h3><div class="tk">The ids come as a typed list.</div><div class="tk">Your code looks up the sources.</div><div class="tk">ids start at 1, lists at 0.</div><div class="tk">Show the reader where it came from.</div></div></div><div class="col"><div class="blk"><div class="label"><div class="num">2</div><h2>p170_cited_answer.py (shortened)</h2></div><div class="col" style="gap:12px"><pre class="code"><span class="kw">class</span> <span class="ty">CitedAnswer</span>(<span class="ty">BaseModel</span>):
+    <span class="st">&quot;&quot;&quot;An answer based only on the given documents.&quot;&quot;&quot;</span>
+    answer: <span class="ty">str</span> = <span class="ty">Field</span>(description=<span class="st">&quot;One or two sentences.&quot;</span>)
+    source_ids: <span class="ty">list</span>[<span class="ty">int</span>] = <span class="ty">Field</span>(
+        description=<span class="st">&quot;The ids of the documents that support it.&quot;</span>)
+
+docs = retriever.invoke(question)
+result = model.with_structured_output(<span class="ty">CitedAnswer</span>).invoke(
+    <span class="st">f&quot;&lt;documents&gt;\n{format_docs(docs)}\n&lt;/documents&gt;\n\n&quot;</span>
+    <span class="st">f&quot;Question: {question}&quot;</span>)
+
+print(result.answer)
+<span class="kw">for</span> source_id <span class="kw">in</span> result.source_ids:
+    doc = docs[source_id - 1]  <span class="cm"># ids start at 1</span>
+    print(<span class="st">f&quot;  [{source_id}] {doc.metadata[&#x27;source&#x27;]}: &quot;</span>
+          <span class="st">f&quot;{&#x27; &#x27;.join(doc.page_content.split())[:50]}...&quot;</span>)</pre><pre class="out"><span class="p">&gt;</span> python p170_cited_answer.py
+No. E-books can&#x27;t be returned once downloaded,
+but if the file doesn&#x27;t open, the shop sends a
+new link.
+  [1] returns.txt: E-books and audiobooks...</pre></div></div></div></div></div></div>
+<div class="foot"><span class="try"><b>Try it:</b> ask about shipping and print the page for PDF sources.</span>
+  <span class="brand"><img class="flogo" src="../../brand/logo-light.svg" alt="LangChain">The 250-Prompt Method</span></div>
+<div class="legal">LangChain and the LangChain logo are trademarks of LangChain, Inc. This course is independent and not endorsed by LangChain, Inc.</div>
+</div></body></html>

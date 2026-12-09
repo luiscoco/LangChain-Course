@@ -1,0 +1,35 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><title>Lecture 117 Infographic</title>
+<link rel="stylesheet" href="infographic.css">
+<script>addEventListener('load',()=>{document.body.dataset.h=Math.ceil(document.querySelector('.page').getBoundingClientRect().height)})</script>
+</head><body><div class="page">
+<header class="hero">
+  <img class="logo" src="brand/logo-dark.svg" alt="LangChain">
+  <div class="kicker">LangChain Masterclass · Section 15 · Lecture 117</div>
+  <h1>Cost control and the production checklist</h1>
+  <div class="hook"><b>Cache</b> repeated questions, send easy work to <b>cheaper models</b>, and set <b>limits</b>. Then check the list before every deployment.</div>
+  <div class="badges"><span class="badge">Prompt #240 · Cost control</span><span class="badge">Prompt #241 · The checklist</span><span class="badge">API key needed</span></div>
+</header>
+<section><div class="label"><div class="num">1</div><h2>Three levers, measured</h2><span class="ptag">PROMPT #240</span></div><div class="grid2" style="grid-template-columns: 1.45fr 1fr;"><div><pre class="code">set_llm_cache(<span class="ty">InMemoryCache</span>())                  <span class="cm"># 1. pay once</span>
+limits = [<span class="ty">ModelCallLimitMiddleware</span>(run_limit=4, exit_behavior=<span class="st">&quot;end&quot;</span>),
+          <span class="ty">ToolCallLimitMiddleware</span>(run_limit=3)]  <span class="cm"># 3. no runaway loops</span>
+
+<span class="kw">def</span> pick_agent(question: <span class="ty">str</span>):                  <span class="cm"># 2. cheapest that&#x27;s good enough</span>
+    hard = len(question) &gt; 80 <span class="kw">or</span> <span class="st">&quot;recommend&quot;</span> <span class="kw">in</span> question.lower()
+    <span class="kw">return</span> strong <span class="kw">if</span> hard <span class="kw">else</span> cheap
+
+<span class="kw">with</span> get_usage_metadata_callback() <span class="kw">as</span> usage:    <span class="cm"># tokens per model</span>
+    pick_agent(question).invoke({<span class="st">&quot;messages&quot;</span>: [(<span class="st">&quot;user&quot;</span>, question)]})</pre></div><pre class="out"><span class="p">&gt;</span> output
+1.21 s $0.00384 haiku
+  When do you open on Sunday?
+<span class="ok">0.00 s $0.00000 haiku</span>
+<span class="ok">  (the cache answered)</span>
+4.87 s $0.01530 sonnet
+  Recommend a book like
+  Dune for my dad...</pre></div></section>
+<section><div class="label"><div class="num">2</div><h2>The production checklist</h2><span class="ptag">PROMPT #241</span></div><div class="grid3 mt"><div class="card"><div class="icon">🔑</div><h3>Secrets</h3><p>Keys in the environment, never in code or images</p></div><div class="card"><div class="icon">🛟</div><h3>Reliability</h3><p>Timeouts, retries, a fallback model, call limits</p></div><div class="card"><div class="icon">🛡️</div><h3>Safety</h3><p>Approval for risky tools, PII redaction, injection defences</p></div><div class="card"><div class="icon">🗄️</div><h3>Data</h3><p>A persistent checkpointer; user ids from the login</p></div><div class="card"><div class="icon">✅</div><h3>Quality</h3><p>Tests pass; evals at or above the last release</p></div><div class="card"><div class="icon">📈</div><h3>Visibility</h3><p>Tracing on, version tags, alerts on errors and cost</p></div></div><div class="callout tip"><div class="ct">Automate what you can</div><code class="i">p241_checklist.py</code> checks the key, <code class="i">.dockerignore</code>, pinned packages, tracing, the database and <code class="i">/health</code>: <b>[x]</b> or <b>[ ]</b>.</div></section>
+<section><div class="takeaways"><h3>Key takeaways</h3><div class="tk">Cache: same prompt, no cost.</div><div class="tk">Route easy work to Haiku.</div><div class="tk">Limits stop runaway loops.</div><div class="tk">Check the list every release.</div></div></section>
+<div class="run"><h3>Run it<small>Prices are examples</small></h3><ol><li><b>Prompt #240</b><code>python course_code\s15_production\<br>p240_cost_control.py</code></li><li><b>Prompt #241</b><code>python course_code\s15_production\<br>p241_checklist.py</code></li></ol></div>
+<div class="foot"><span>Try it: set the model call limit to <b>1</b> and ask a question that needs a tool.</span><span>LangChain Masterclass · The 250-Prompt Method</span></div>
+<div class="legal">LangChain and the LangChain logo are trademarks of LangChain, Inc. This course is independent and not endorsed by LangChain, Inc.</div>
+</div></body></html>

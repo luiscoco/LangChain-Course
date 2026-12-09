@@ -1,0 +1,60 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><title>Prompt 50 Infographic</title>
+<link rel="stylesheet" href="../prompt.css">
+<script>
+// Scale the body so it fills the 16:9 canvas without overflowing (widening it as it shrinks).
+addEventListener('load', () => {
+  const main = document.querySelector('.main'), fit = document.querySelector('.fit');
+  const W = 1488, avail = main.clientHeight - 24;
+  let s = 1;
+  for (let i = 0; i < 8; i++) {
+    fit.style.width = (W / s) + 'px';
+    const next = Math.max(0.55, Math.min(1.18, avail / fit.offsetHeight));
+    if (Math.abs(next - s) < 0.003) break;
+    s = next;
+  }
+  fit.style.width = (W / s) + 'px';
+  while (fit.offsetHeight * s > avail && s > 0.55) { s -= 0.01; fit.style.width = (W / s) + 'px'; }
+  fit.style.transform = `scale(${s})`;
+  document.body.dataset.s = s.toFixed(3);
+  document.body.dataset.over = fit.offsetHeight * s > avail + 2 ? '1' : '0';
+});
+</script>
+</head><body><div class="page">
+<header class="hero">
+  <div>
+    <div class="kicker">LangChain Masterclass · Section 4 · <b>Prompt 50</b></div>
+    <h1>ChatPromptTemplate with variables</h1>
+    <div class="hook">A <b>chat template</b> is a list of messages, and each message can have its own blanks. Fill them all at once and send the messages to the model.</div>
+    <div class="badges"><span class="badge kind">Concept</span><span class="badge">Section 4 · Prompt Templates and LCEL</span><span class="badge">Lecture 26</span></div>
+  </div>
+  <div class="ask"><div class="k"><span class="who">💬</span>Prompt #50 · send this to Claude</div>
+    <p>Show me ChatPromptTemplate.from_messages() with a system message and a user message that both use variables, and send the result to a chat model.</p></div>
+</header>
+<div class="main"><div class="fit"><div class="cols two"><div class="col"><div class="blk"><div class="label"><div class="num">1</div><h2>One template, two messages</h2></div><table class="t"><tr><th>Role</th><th>Template text</th><th>Filled with</th></tr><tr><td>system</td><td>You are a <code class="i">{role}</code>. Answer in at most <code class="i">{words}</code> words.</td><td>friendly chef, 25</td></tr><tr><td>human</td><td><code class="i">{question}</code></td><td>How do I boil an egg?</td></tr></table></div><div class="takeaways"><h3>Key takeaways</h3><div class="tk"><code class="i">from_messages()</code> takes (role, text) pairs.</div><div class="tk">Any message can hold variables.</div><div class="tk">One <code class="i">invoke()</code> fills them all.</div><div class="tk">The result goes straight to the model.</div></div></div><div class="col"><div class="blk"><div class="label"><div class="num">2</div><h2>p050_chat_prompt_template.py (imports left out)</h2></div><div class="col" style="gap:12px"><pre class="code">prompt = <span class="ty">ChatPromptTemplate</span>.from_messages([
+    (<span class="st">&quot;system&quot;</span>, <span class="st">&quot;You are a {role}. &quot;</span>
+               <span class="st">&quot;Answer in at most {words} words.&quot;</span>),
+    (<span class="st">&quot;human&quot;</span>, <span class="st">&quot;{question}&quot;</span>),
+])
+
+messages = prompt.invoke({
+    <span class="st">&quot;role&quot;</span>: <span class="st">&quot;friendly chef&quot;</span>,
+    <span class="st">&quot;words&quot;</span>: 25,
+    <span class="st">&quot;question&quot;</span>: <span class="st">&quot;How do I boil an egg?&quot;</span>,
+})
+<span class="kw">for</span> message <span class="kw">in</span> messages.to_messages():
+    print(<span class="st">f&quot;{message.type:&lt;7} {message.text}&quot;</span>)
+
+model = init_chat_model(<span class="st">&quot;anthropic:claude-haiku-5-5&quot;</span>)
+print(<span class="st">&quot;answer &quot;</span>, model.invoke(messages).text)</pre><pre class="out"><span class="p">&gt;</span> python p050_chat_prompt_template.py
+system  You are a friendly chef. Answer
+        in at most 25 words.
+human   How do I boil an egg?
+answer  Place eggs in boiling water for
+        9-12 minutes for hard-boiled, or 6-7
+        minutes for soft. Then cool in ice
+        water.</pre></div></div></div></div></div></div>
+<div class="foot"><span class="try"><b>Try it:</b> change the role to &quot;pirate&quot; and ask the same question.</span>
+  <span class="brand"><img class="flogo" src="../../brand/logo-light.svg" alt="LangChain">The 250-Prompt Method</span></div>
+<div class="legal">LangChain and the LangChain logo are trademarks of LangChain, Inc. This course is independent and not endorsed by LangChain, Inc.</div>
+</div></body></html>

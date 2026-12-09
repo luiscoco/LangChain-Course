@@ -1,0 +1,52 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><title>Lecture 114 Infographic</title>
+<link rel="stylesheet" href="infographic.css">
+<script>addEventListener('load',()=>{document.body.dataset.h=Math.ceil(document.querySelector('.page').getBoundingClientRect().height)})</script>
+</head><body><div class="page">
+<header class="hero">
+  <img class="logo" src="brand/logo-dark.svg" alt="LangChain">
+  <div class="kicker">LangChain Masterclass · Section 15 · Lecture 114</div>
+  <h1>Serving an agent with FastAPI</h1>
+  <div class="hook">A <b>web API</b> answers any app. FastAPI turns an async function into an endpoint; Pydantic checks every request. Build the agent <b>once</b>.</div>
+  <div class="badges"><span class="badge">Prompt #234 · POST /chat</span><span class="badge">Prompt #235 · A thread per user</span><span class="badge">API key needed</span></div>
+</header>
+<section><div class="label"><div class="num">1</div><h2>An agent behind an endpoint</h2><span class="ptag">PROMPT #234</span></div><div class="grid2" style="grid-template-columns: 1.45fr 1fr;"><div><pre class="code">app = <span class="ty">FastAPI</span>(title=<span class="st">&quot;Lumen Books assistant&quot;</span>)
+agent = build_agent(<span class="st">&quot;anthropic:claude-haiku-5-5&quot;</span>)  <span class="cm"># built once, at startup</span>
+
+<span class="kw">class</span> <span class="ty">ChatRequest</span>(<span class="ty">BaseModel</span>):
+    message: <span class="ty">str</span>
+
+<span class="fn">@app.post</span>(<span class="st">&quot;/chat&quot;</span>)
+<span class="kw">async</span> <span class="kw">def</span> chat(request: <span class="ty">ChatRequest</span>) -&gt; <span class="ty">ChatResponse</span>:
+    result = <span class="kw">await</span> agent.ainvoke({<span class="st">&quot;messages&quot;</span>: [(<span class="st">&quot;user&quot;</span>, request.message)]})
+    <span class="kw">return</span> <span class="ty">ChatResponse</span>(answer=result[<span class="st">&quot;messages&quot;</span>][-1].text)</pre></div><pre class="out"><span class="p">&gt;</span> output
+&gt; POST /chat
+  {&quot;message&quot;: &quot;Do you have
+   Dune?&quot;}
+<span class="ok">{&quot;answer&quot;: &quot;Yes! We have 3</span>
+<span class="ok"> copies of Dune at 18.90 EUR.&quot;}</span>
+
+&gt; GET /health
+<span class="ok">{&quot;status&quot;: &quot;ok&quot;}</span></pre></div><div class="callout tip"><div class="ct">Free docs page</div>Open <b>/docs</b>: FastAPI builds a page to try every endpoint from your Pydantic models. A bad request gets <b>422</b> before your code runs.</div></section>
+<section><div class="label"><div class="num">2</div><h2>One thread per user</h2><span class="ptag">PROMPT #235</span></div><div class="grid2" style="grid-template-columns: 1.45fr 1fr;"><div><pre class="code">memory = <span class="ty">InMemorySaver</span>()        <span class="cm"># production: PostgresSaver</span>
+agent = build_agent(haiku, checkpointer=memory)
+
+<span class="fn">@app.post</span>(<span class="st">&quot;/chat&quot;</span>)
+<span class="kw">async</span> <span class="kw">def</span> chat(request: <span class="ty">ChatRequest</span>) -&gt; <span class="ty">dict</span>:
+    config = {<span class="st">&quot;configurable&quot;</span>: {<span class="st">&quot;thread_id&quot;</span>: request.user_id}}
+    result = <span class="kw">await</span> agent.ainvoke({<span class="st">&quot;messages&quot;</span>: [...]}, config)
+
+<span class="fn">@app.delete</span>(<span class="st">&quot;/chat/{user_id}&quot;</span>)   <span class="cm"># &quot;start a new chat&quot;</span>
+<span class="kw">async</span> <span class="kw">def</span> forget(user_id: <span class="ty">str</span>) -&gt; <span class="ty">dict</span>:
+    <span class="kw">await</span> memory.adelete_thread(user_id)</pre></div><pre class="out"><span class="p">&gt;</span> output
+<span class="ok">ana: Hi Ana! Yes, Kindred is</span>
+<span class="ok">  in stock. (4 messages)</span>
+<span class="ok">ana: Your name is Ana.</span>
+<span class="ok">  (6 messages)</span>
+leo: I don&#x27;t know your name
+  yet. (2 messages)</pre></div><div class="callout warn"><div class="ct">Take the user id from the login</div>Never trust a <code class="i">user_id</code> in the request body: anyone could read Ana&#x27;s chat.</div></section>
+<section><div class="takeaways"><h3>Key takeaways</h3><div class="tk">FastAPI + Pydantic = checked API.</div><div class="tk">async def + ainvoke.</div><div class="tk">/health for the platform.</div><div class="tk">user id = thread id, from login.</div></div></section>
+<div class="run"><h3>Run it<small>pip install fastapi uvicorn</small></h3><ol><li><b>Prompt #234</b><code>python course_code\s15_production\<br>p234_fastapi_agent.py</code></li><li><b>Prompt #235</b><code>python course_code\s15_production\<br>p235_threads.py</code></li></ol></div>
+<div class="foot"><span>Try it: add <b>GET /chat/{user_id}</b> that returns the thread&#x27;s messages.</span><span>LangChain Masterclass · The 250-Prompt Method</span></div>
+<div class="legal">LangChain and the LangChain logo are trademarks of LangChain, Inc. This course is independent and not endorsed by LangChain, Inc.</div>
+</div></body></html>

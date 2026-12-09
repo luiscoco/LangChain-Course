@@ -1,0 +1,57 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><title>Prompt 218 Infographic</title>
+<link rel="stylesheet" href="../prompt.css">
+<script>
+// Scale the body so it fills the 16:9 canvas without overflowing (widening it as it shrinks).
+addEventListener('load', () => {
+  const main = document.querySelector('.main'), fit = document.querySelector('.fit');
+  const W = 1488, avail = main.clientHeight - 24;
+  let s = 1;
+  for (let i = 0; i < 8; i++) {
+    fit.style.width = (W / s) + 'px';
+    const next = Math.max(0.55, Math.min(1.18, avail / fit.offsetHeight));
+    if (Math.abs(next - s) < 0.003) break;
+    s = next;
+  }
+  fit.style.width = (W / s) + 'px';
+  while (fit.offsetHeight * s > avail && s > 0.55) { s -= 0.01; fit.style.width = (W / s) + 'px'; }
+  fit.style.transform = `scale(${s})`;
+  document.body.dataset.s = s.toFixed(3);
+  document.body.dataset.over = fit.offsetHeight * s > avail + 2 ? '1' : '0';
+});
+</script>
+</head><body><div class="page">
+<header class="hero">
+  <div>
+    <div class="kicker">LangChain Masterclass · Section 14 · <b>Prompt 218</b></div>
+    <h1>GenericFakeChatModel in pytest</h1>
+    <div class="hook">A <b>fake model</b> returns the answers you script. Tests run in milliseconds, cost nothing, and give the same result every time.</div>
+    <div class="badges"><span class="badge kind">Concept</span><span class="badge">Section 14 · Testing, Evals and LangSmith</span><span class="badge">Lecture 107</span><span class="badge free">No API key needed</span></div>
+  </div>
+  <div class="ask"><div class="k"><span class="who">💬</span>Prompt #218 · send this to Claude</div>
+    <p>Write pytest tests for my reply chain with GenericFakeChatModel: check the returned text, that streaming works, and that the prompt contains the shop rules.</p></div>
+</header>
+<div class="main"><div class="fit"><div class="cols two"><div class="col"><div class="blk"><div class="label"><div class="num">1</div><h2>Three tests, no API call</h2></div><table class="t"><tr><th>Test</th><th>The fake returns</th><th>It checks</th></tr><tr><td>returns the model text</td><td>&quot;Happy reading!&quot;</td><td>the chain&#x27;s output</td></tr><tr><td>streams word by word</td><td>&quot;See you soon!&quot;</td><td>more than 1 chunk</td></tr><tr><td>prompt has the shop rules</td><td>nothing</td><td>the system message</td></tr></table></div><div class="takeaways"><h3>Key takeaways</h3><div class="tk">Script the answers.</div><div class="tk">Milliseconds, and free.</div><div class="tk">Inject the model.</div><div class="tk">Test the prompt without a model.</div></div></div><div class="col"><div class="blk"><div class="label"><div class="num">2</div><h2>p218_fake_model_test.py (shortened)</h2></div><div class="col" style="gap:12px"><pre class="code"><span class="kw">def</span> test_chain_returns_the_model_text():
+    fake = <span class="ty">GenericFakeChatModel</span>(
+        messages=iter([<span class="ty">AIMessage</span>(<span class="st">&quot;Happy reading!&quot;</span>)]))
+    reply = build_reply_chain(fake).invoke(
+        {<span class="st">&quot;message&quot;</span>: <span class="st">&quot;Thanks for the book!&quot;</span>})
+    <span class="kw">assert</span> reply == <span class="st">&quot;Happy reading!&quot;</span>
+
+<span class="kw">def</span> test_chain_streams_word_by_word():
+    fake = <span class="ty">GenericFakeChatModel</span>(
+        messages=iter([<span class="ty">AIMessage</span>(<span class="st">&quot;See you soon!&quot;</span>)]))
+    chain = build_reply_chain(fake)
+    chunks = <span class="ty">list</span>(chain.stream({<span class="st">&quot;message&quot;</span>: <span class="st">&quot;Bye!&quot;</span>}))
+    <span class="kw">assert</span> len(chunks) &gt; 1
+    <span class="kw">assert</span> <span class="st">&quot;&quot;</span>.join(chunks) == <span class="st">&quot;See you soon!&quot;</span>
+
+<span class="cm"># test_prompt_has_the_shop_rules: checks the system message</span></pre><pre class="out"><span class="p">&gt;</span> pytest p218_fake_model_test.py -v
+...::test_chain_returns_the_model_text PASSED
+...::test_chain_streams_word_by_word PASSED
+...::test_prompt_has_the_shop_rules PASSED
+3 passed in 0.15s</pre></div></div><div class="callout tip"><div class="ct">Take the model as an argument</div><code class="i">build_reply_chain(model)</code> receives the model, so tests pass a fake and the app passes Claude.</div></div></div></div></div>
+<div class="foot"><span class="try"><b>Try it:</b> add a test that the reply has no leading spaces.</span>
+  <span class="brand"><img class="flogo" src="../../brand/logo-light.svg" alt="LangChain">The 250-Prompt Method</span></div>
+<div class="legal">LangChain and the LangChain logo are trademarks of LangChain, Inc. This course is independent and not endorsed by LangChain, Inc.</div>
+</div></body></html>

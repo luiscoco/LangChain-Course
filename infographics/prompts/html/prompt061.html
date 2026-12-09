@@ -1,0 +1,60 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><title>Prompt 61 Infographic</title>
+<link rel="stylesheet" href="../prompt.css">
+<script>
+// Scale the body so it fills the 16:9 canvas without overflowing (widening it as it shrinks).
+addEventListener('load', () => {
+  const main = document.querySelector('.main'), fit = document.querySelector('.fit');
+  const W = 1488, avail = main.clientHeight - 24;
+  let s = 1;
+  for (let i = 0; i < 8; i++) {
+    fit.style.width = (W / s) + 'px';
+    const next = Math.max(0.55, Math.min(1.18, avail / fit.offsetHeight));
+    if (Math.abs(next - s) < 0.003) break;
+    s = next;
+  }
+  fit.style.width = (W / s) + 'px';
+  while (fit.offsetHeight * s > avail && s > 0.55) { s -= 0.01; fit.style.width = (W / s) + 'px'; }
+  fit.style.transform = `scale(${s})`;
+  document.body.dataset.s = s.toFixed(3);
+  document.body.dataset.over = fit.offsetHeight * s > avail + 2 ? '1' : '0';
+});
+</script>
+</head><body><div class="page">
+<header class="hero">
+  <div>
+    <div class="kicker">LangChain Masterclass · Section 4 · <b>Prompt 61</b></div>
+    <h1>An outline first, then the text</h1>
+    <div class="hook">Big tasks go better in <b>two calls</b>: first a plan, then the text that follows it. <code class="i">.assign()</code> keeps both results, so you can check each one.</div>
+    <div class="badges"><span class="badge kind">Concept</span><span class="badge">Section 4 · Prompt Templates and LCEL</span><span class="badge">Lecture 32</span></div>
+  </div>
+  <div class="ask"><div class="k"><span class="who">💬</span>Prompt #61 · send this to Claude</div>
+    <p>Show me how to chain two LLM calls: the first writes an outline, the second writes the text from it. Keep both results.</p></div>
+</header>
+<div class="main"><div class="fit"><div class="cols two"><div class="col"><div class="blk"><div class="label"><div class="num">1</div><h2>Two calls, one chain</h2></div><div class="flow"><div class="fbox c-slate"><div class="k">input</div><div class="v">{topic}</div><p>learning to code at 40</p></div><div class="sep">→</div><div class="fbox c-blue"><div class="k">call 1</div><div class="v">outline</div><p>3 points, one line each</p></div><div class="sep">→</div><div class="fbox c-purple"><div class="k">call 2</div><div class="v">post</div><p>80 words from the outline</p></div><div class="sep">→</div><div class="fbox c-teal"><div class="k">result</div><div class="v">{topic, outline, post}</div><p>everything kept</p></div></div></div><div class="takeaways"><h3>Key takeaways</h3><div class="tk">Split a big task into calls.</div><div class="tk">Step 2 reads step 1&#x27;s output.</div><div class="tk"><code class="i">.assign()</code> keeps both results.</div><div class="tk">Check each step on its own.</div></div></div><div class="col"><div class="blk"><div class="label"><div class="num">2</div><h2>p061_outline_then_text.py (shortened)</h2></div><div class="col" style="gap:12px"><pre class="code">outline = <span class="ty">ChatPromptTemplate</span>.from_template(
+    <span class="st">&quot;Write a 3-point outline for a short blog post about &quot;</span>
+    <span class="st">&quot;{topic}. Points only, one line each.&quot;</span>) | model | parser
+
+post = <span class="ty">ChatPromptTemplate</span>.from_template(
+    <span class="st">&quot;Write a blog post of about 80 words that follows &quot;</span>
+    <span class="st">&quot;this outline:\n{outline}&quot;</span>) | model | parser
+
+<span class="cm"># Call 1 adds &quot;outline&quot;; call 2 reads it and adds &quot;post&quot;.</span>
+chain = (<span class="ty">RunnablePassthrough</span>.assign(outline=outline)
+         .assign(post=post))
+
+result = chain.invoke({<span class="st">&quot;topic&quot;</span>: <span class="st">&quot;learning to code at 40&quot;</span>})
+print(<span class="st">&quot;OUTLINE\n&quot;</span> + result[<span class="st">&quot;outline&quot;</span>])
+print(<span class="st">&quot;\nPOST\n&quot;</span> + result[<span class="st">&quot;post&quot;</span>])</pre><pre class="out"><span class="p">&gt;</span> python p061_outline_then_text.py
+OUTLINE
+1. Why I started: a career plateau and ...
+2. What made it harder (and easier) ...
+3. What I&#x27;d tell someone starting now ...
+
+POST
+Two years ago, I hit a career plateau. My
+work was steady, but I felt stuck, and ...</pre></div></div><div class="callout tip"><div class="ct">Keep every step</div>A weak post? Read the outline first: the problem is often in step 1, not step 2.</div></div></div></div></div>
+<div class="foot"><span class="try"><b>Try it:</b> add a third call that writes a title from the post.</span>
+  <span class="brand"><img class="flogo" src="../../brand/logo-light.svg" alt="LangChain">The 250-Prompt Method</span></div>
+<div class="legal">LangChain and the LangChain logo are trademarks of LangChain, Inc. This course is independent and not endorsed by LangChain, Inc.</div>
+</div></body></html>

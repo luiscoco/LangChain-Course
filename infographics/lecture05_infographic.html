@@ -1,0 +1,28 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><title>Lecture 5 Infographic</title>
+<link rel="stylesheet" href="infographic.css">
+<script>addEventListener('load',()=>{document.body.dataset.h=Math.ceil(document.querySelector('.page').getBoundingClientRect().height)})</script>
+</head><body><div class="page">
+<header class="hero">
+  <img class="logo" src="brand/logo-dark.svg" alt="LangChain">
+  <div class="kicker">LangChain Masterclass · Section 1 · Lecture 5</div>
+  <h1>Installing Python and VS Code</h1>
+  <div class="hook">Three installs and one check. LangChain 1.x needs <b>Python 3.11 or newer</b>.</div>
+  <div class="badges"><span class="badge">Prompt #7 · Checking your Python version</span><span class="badge">Student Setup Guide · Steps 1–2</span><span class="badge">No API key needed</span></div>
+</header>
+<section><div class="label"><div class="num">1</div><h2>Set up your computer</h2></div><div class="grid3 mt"><div class="card"><div class="sn">1</div><div class="icon">🐍</div><h3>Install Python</h3><p><code class="i">winget install Python.Python.3.13</code>, or python.org. Tick <b>Add to PATH</b>.</p></div><div class="card"><div class="sn">2</div><div class="icon">🧩</div><h3>Install VS Code</h3><p>Then add the <b>Python</b> extension from Microsoft.</p></div><div class="card"><div class="sn">3</div><div class="icon">📂</div><h3>Open the course folder</h3><p>File → Open Folder → <code class="i">C:\langchain-course</code>.</p></div></div><div class="callout warn"><div class="ct">LangChain needs Python 3.11 or newer</div>LangChain 1.x does not install on Python 3.10 or older. If <code class="i">python --version</code> shows an older version, install 3.13.</div></section>
+<section><div class="label"><div class="num">2</div><h2>Check the version from Python</h2><span class="ptag">PROMPT #7</span></div><div class="grid2" style="grid-template-columns: 1.4fr 1fr;"><div><pre class="code"><span class="kw">import</span> sys
+
+print(<span class="st">&quot;Python&quot;</span>, sys.version.split()[0])
+
+<span class="kw">if</span> sys.version_info &gt;= (3, 11):
+    print(<span class="st">&quot;OK: LangChain needs Python 3.11 or newer.&quot;</span>)
+<span class="kw">else</span>:
+    print(<span class="st">&quot;Too old: install Python 3.11 or newer.&quot;</span>)</pre></div><pre class="out"><span class="p">&gt;</span> output
+Python 3.13.1
+<span class="ok">OK: LangChain needs Python 3.11 or newer.</span></pre></div></section>
+<section><div class="takeaways"><h3>Key takeaways</h3><div class="tk">Install Python <b>3.11+</b> and tick Add to PATH.</div><div class="tk">VS Code + the Python extension is the course editor.</div><div class="tk"><code class="i">python --version</code> checks it from the terminal.</div><div class="tk"><code class="i">sys.version_info</code> checks it from code.</div></div></section>
+<div class="run"><h3>Run it<small>No API key needed</small></h3><ol><li><b>Terminal</b><code>python --version</code></li><li><b>Prompt #7</b><code>python course_code\s01_welcome\<br>p007_python_version.py</code></li></ol></div>
+<div class="foot"><span>Try it: run <code class="i">py --list</code> to see every Python installed on your computer.</span><span>LangChain Masterclass · The 250-Prompt Method</span></div>
+<div class="legal">LangChain and the LangChain logo are trademarks of LangChain, Inc. This course is independent and not endorsed by LangChain, Inc.</div>
+</div></body></html>

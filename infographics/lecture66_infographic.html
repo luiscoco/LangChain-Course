@@ -1,0 +1,61 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><title>Lecture 66 Infographic</title>
+<link rel="stylesheet" href="infographic.css">
+<script>addEventListener('load',()=>{document.body.dataset.h=Math.ceil(document.querySelector('.page').getBoundingClientRect().height)})</script>
+</head><body><div class="page">
+<header class="hero">
+  <img class="logo" src="brand/logo-dark.svg" alt="LangChain">
+  <div class="kicker">LangChain Masterclass · Section 8 · Lecture 66</div>
+  <h1>Project: email agent with approval</h1>
+  <div class="hook">An <b>email agent</b> that finds the contact and writes the email, but <b>nothing leaves</b> until a person approves, edits or rejects it.</div>
+  <div class="badges"><span class="badge">Prompt #132 · The email tools</span><span class="badge">Prompt #133 · Approval before sending</span><span class="badge">API key needed</span></div>
+</header>
+<section><div class="label"><div class="num">1</div><h2>Two tools, limits in code</h2><span class="ptag">PROMPT #132</span></div><div class="grid2" style="grid-template-columns: 1.4fr 1fr;"><div><pre class="code"><span class="fn">@tool</span>
+<span class="kw">def</span> find_contact(name: <span class="ty">str</span>) -&gt; <span class="ty">str</span>:
+    <span class="st">&quot;&quot;&quot;Find the email address of a contact by first name.&quot;&quot;&quot;</span>
+    address = CONTACTS.get(name.strip().lower())
+    <span class="kw">if</span> address <span class="kw">is</span> <span class="kw">None</span>:
+        <span class="kw">raise</span> <span class="ty">ToolException</span>(<span class="st">f&quot;No contact named {name!r}.&quot;</span>)
+    <span class="kw">return</span> address
+
+<span class="fn">@tool</span>
+<span class="kw">def</span> send_email(to: <span class="ty">str</span>, subject: <span class="ty">str</span>, body: <span class="ty">str</span>) -&gt; <span class="ty">str</span>:
+    <span class="st">&quot;&quot;&quot;Send an email. Write the full subject and body yourself.&quot;&quot;&quot;</span>
+    <span class="kw">if</span> to <span class="kw">not</span> <span class="kw">in</span> CONTACTS.values():   <span class="cm"># only known contacts</span>
+        <span class="kw">raise</span> <span class="ty">ToolException</span>(<span class="st">f&quot;{to} is not a known contact.&quot;</span>)
+    SENT.append({<span class="st">&quot;to&quot;</span>: to, <span class="st">&quot;subject&quot;</span>: subject, <span class="st">&quot;body&quot;</span>: body})
+    <span class="kw">return</span> <span class="st">f&quot;Email sent to {to}.&quot;</span></pre></div><pre class="out"><span class="p">&gt;</span> output
+marta.ruiz@nortefoods.example
+<span class="err">No contact named &#x27;Zoe&#x27;.</span>
+<span class="err">someone@evil.example is not</span>
+<span class="err">  a known contact.</span>
+<span class="ok">Email sent to</span>
+<span class="ok">  marta.ruiz@nortefoods.example</span></pre></div></section>
+<section><div class="label"><div class="num">2</div><h2>A person reviews every email</h2><span class="ptag">PROMPT #133</span></div><div class="grid2" style="grid-template-columns: 1.4fr 1fr;"><div><pre class="code">agent = create_agent(
+    <span class="st">&quot;anthropic:claude-sonnet-5-5&quot;</span>, tools=[find_contact, send_email],
+    system_prompt=SYSTEM,
+    middleware=[<span class="ty">HumanInTheLoopMiddleware</span>(interrupt_on={
+        <span class="st">&quot;send_email&quot;</span>: {<span class="st">&quot;allowed_decisions&quot;</span>: [<span class="st">&quot;approve&quot;</span>, <span class="st">&quot;edit&quot;</span>,
+                                             <span class="st">&quot;reject&quot;</span>]}})],
+    checkpointer=<span class="ty">InMemorySaver</span>())
+
+result = agent.invoke(request, config)
+<span class="kw">while</span> <span class="st">&quot;__interrupt__&quot;</span> <span class="kw">in</span> result:      <span class="cm"># paused: a person decides</span>
+    requests = result[<span class="st">&quot;__interrupt__&quot;</span>][0].value[<span class="st">&quot;action_requests&quot;</span>]
+    decisions = [review(r[<span class="st">&quot;args&quot;</span>]) <span class="kw">for</span> r <span class="kw">in</span> requests]
+    result = agent.invoke(<span class="ty">Command</span>(resume={<span class="st">&quot;decisions&quot;</span>: decisions}),
+                          config)</pre></div><pre class="out"><span class="p">&gt;</span> output
+To: marta.ruiz@nortefoods...
+Subject: Your invoice
+  INV-2026-0157
+
+[a]pprove, [e]dit subject,
+[r]eject? e
+New subject: Correction for
+  invoice INV-2026-0157
+<span class="ok">emails sent: 1</span></pre></div><div class="compare mt neutral"><div class="col left"><h3>Limits in code</h3><ul><li>Stop what must <b>never</b> happen</li><li>Only known contacts</li><li>Even an injection can&#x27;t pass</li></ul></div><div class="col right"><h3>A person approves</h3><ul><li>Stops what needs a <b>human</b> check</li><li>Wrong tone, wrong facts</li><li>Approve, edit or reject</li></ul></div></div></section>
+<section><div class="takeaways"><h3>Key takeaways</h3><div class="tk">Limits in code stop what must never happen.</div><div class="tk">A person approves what needs a check.</div><div class="tk">A <code class="i">while</code> loop handles every pause.</div><div class="tk">In a web app, <code class="i">review()</code> is three buttons.</div></div></section>
+<div class="run"><h3>Run it<small>#132 needs no key · #133 needs a key</small></h3><ol><li><b>Prompt #132</b><code>python course_code\s08_middleware\<br>p132_email_tools.py</code></li><li><b>Prompt #133</b><code>python course_code\s08_middleware\<br>p133_email_agent.py</code></li></ol></div>
+<div class="foot"><span>Try it: ask the agent to email <b>Zoe</b>. What does it do?</span><span>LangChain Masterclass · The 250-Prompt Method</span></div>
+<div class="legal">LangChain and the LangChain logo are trademarks of LangChain, Inc. This course is independent and not endorsed by LangChain, Inc.</div>
+</div></body></html>

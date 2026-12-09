@@ -1,0 +1,61 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><title>Prompt 204 Infographic</title>
+<link rel="stylesheet" href="../prompt.css">
+<script>
+// Scale the body so it fills the 16:9 canvas without overflowing (widening it as it shrinks).
+addEventListener('load', () => {
+  const main = document.querySelector('.main'), fit = document.querySelector('.fit');
+  const W = 1488, avail = main.clientHeight - 24;
+  let s = 1;
+  for (let i = 0; i < 8; i++) {
+    fit.style.width = (W / s) + 'px';
+    const next = Math.max(0.55, Math.min(1.18, avail / fit.offsetHeight));
+    if (Math.abs(next - s) < 0.003) break;
+    s = next;
+  }
+  fit.style.width = (W / s) + 'px';
+  while (fit.offsetHeight * s > avail && s > 0.55) { s -= 0.01; fit.style.width = (W / s) + 'px'; }
+  fit.style.transform = `scale(${s})`;
+  document.body.dataset.s = s.toFixed(3);
+  document.body.dataset.over = fit.offsetHeight * s > avail + 2 ? '1' : '0';
+});
+</script>
+</head><body><div class="page">
+<header class="hero">
+  <div>
+    <div class="kicker">LangChain Masterclass · Section 13 · <b>Prompt 204</b></div>
+    <h1>A supervisor that calls subagents</h1>
+    <div class="hook">Wrap each specialist <b>agent</b> in a <code class="i">@tool</code>. The supervisor calls them like any tool, and only their <b>final answer</b> comes back.</div>
+    <div class="badges"><span class="badge kind">Concept</span><span class="badge">Section 13 · Multi-Agent Systems and MCP</span><span class="badge">Lecture 100</span></div>
+  </div>
+  <div class="ask"><div class="k"><span class="who">💬</span>Prompt #204 · send this to Claude</div>
+    <p>Build a supervisor agent that calls two subagents as tools: a catalogue agent with search_books and an orders agent with order_status. Print each request the supervisor sends.</p></div>
+</header>
+<div class="main"><div class="fit"><div class="cols two"><div class="col"><div class="blk"><div class="label"><div class="num">1</div><h2>One question, two specialists</h2></div><div class="steps n4"><div class="step"><div class="sn">1</div><h3>supervisor</h3><p>splits the question by topic</p></div><div class="step"><div class="sn">2</div><h3>ask_catalogue</h3><p>a full request → catalogue agent</p></div><div class="step"><div class="sn">3</div><h3>ask_orders</h3><p>a full request → orders agent</p></div><div class="step"><div class="sn">4</div><h3>supervisor</h3><p>one short answer for the customer</p></div></div></div><div class="takeaways"><h3>Key takeaways</h3><div class="tk">A subagent is a tool.</div><div class="tk">The docstring says what to send.</div><div class="tk">Only the final answer returns.</div><div class="tk">Each agent: few tools, clear job.</div></div></div><div class="col"><div class="blk"><div class="label"><div class="num">2</div><h2>p204_supervisor.py (shortened)</h2></div><div class="col" style="gap:12px"><pre class="code"><span class="cm"># catalogue_agent, orders_agent: create_agent with one tool each</span>
+<span class="cm"># ask(agent, request): a fresh chat; returns only the final text</span>
+<span class="fn">@tool</span>
+<span class="kw">def</span> ask_catalogue(request: <span class="ty">str</span>) -&gt; <span class="ty">str</span>:
+    <span class="st">&quot;&quot;&quot;Ask the catalogue specialist about books, stock and prices.
+    Write a complete request: the specialist can&#x27;t see the
+    conversation.&quot;&quot;&quot;</span>
+    print(<span class="st">f&quot;  -&gt; catalogue: {request}&quot;</span>)
+    <span class="kw">return</span> ask(catalogue_agent, request)
+
+<span class="cm"># ask_orders: the same, for orders_agent</span>
+supervisor = create_agent(
+    <span class="st">&quot;anthropic:claude-haiku-5-5&quot;</span>, tools=[ask_catalogue, ask_orders],
+    system_prompt=<span class="st">&quot;You are Lumen Books&#x27; assistant. Ask the &quot;</span>
+                  <span class="st">&quot;specialists for facts, then give the customer &quot;</span>
+                  <span class="st">&quot;one short answer.&quot;</span>)</pre><pre class="out"><span class="p">&gt;</span> python p204_supervisor.py
+<span class="p">&gt;</span> Do you have Dune in stock? And where is my
+  order 1042?
+  -&gt; catalogue: Is Dune (Frank Herbert)
+  currently in stock? Please give ...
+  -&gt; orders: What is the current status of
+  order number 1042? Please include ...
+Yes, *Dune* by Frank Herbert is in stock at
+€18.90, with 2 copies in Madrid and 1 in...</pre></div></div><div class="callout idea"><div class="ct">Clean context</div>Each specialist starts a fresh chat with one focused request. Its tool calls never fill the supervisor&#x27;s history: only the answer does.</div></div></div></div></div>
+<div class="foot"><span class="try"><b>Try it:</b> add an events specialist with its own tool.</span>
+  <span class="brand"><img class="flogo" src="../../brand/logo-light.svg" alt="LangChain">The 250-Prompt Method</span></div>
+<div class="legal">LangChain and the LangChain logo are trademarks of LangChain, Inc. This course is independent and not endorsed by LangChain, Inc.</div>
+</div></body></html>

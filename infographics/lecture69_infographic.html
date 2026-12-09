@@ -1,0 +1,57 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><title>Lecture 69 Infographic</title>
+<link rel="stylesheet" href="infographic.css">
+<script>addEventListener('load',()=>{document.body.dataset.h=Math.ceil(document.querySelector('.page').getBoundingClientRect().height)})</script>
+</head><body><div class="page">
+<header class="hero">
+  <img class="logo" src="brand/logo-dark.svg" alt="LangChain">
+  <div class="kicker">LangChain Masterclass · Section 9 · Lecture 69</div>
+  <h1>Persistent chats with SQLite</h1>
+  <div class="hook"><code class="i">SqliteSaver</code> writes threads to a <b>file</b>, so a chat survives restarts. On top of it: a real <b>terminal chat</b> with memory.</div>
+  <div class="badges"><span class="badge">Prompt #138 · SqliteSaver</span><span class="badge">Prompt #139 · A chat loop</span><span class="badge">API key needed</span></div>
+</header>
+<section><div class="label"><div class="num">1</div><h2>Run it twice: it remembers</h2><span class="ptag">PROMPT #138</span></div><div class="grid2" style="grid-template-columns: 1.4fr 1fr;"><div><pre class="code"><span class="cm"># pip install langgraph-checkpoint-sqlite</span>
+DB = <span class="ty">Path</span>(__file__).with_name(<span class="st">&quot;chats.db&quot;</span>)
+
+<span class="kw">with</span> <span class="ty">SqliteSaver</span>.from_conn_string(<span class="ty">str</span>(DB)) <span class="kw">as</span> saver:
+    agent = create_agent(<span class="st">&quot;anthropic:claude-sonnet-5-5&quot;</span>, tools=[],
+                         checkpointer=saver)
+    config = {<span class="st">&quot;configurable&quot;</span>: {<span class="st">&quot;thread_id&quot;</span>: <span class="st">&quot;user-ana&quot;</span>}}
+    saved = agent.get_state(config).values.get(<span class="st">&quot;messages&quot;</span>, [])
+    print(<span class="st">f&quot;messages saved in {DB.name}: {len(saved)}&quot;</span>)
+    result = agent.invoke({<span class="st">&quot;messages&quot;</span>: [
+        (<span class="st">&quot;user&quot;</span>, <span class="st">&quot;Hi, I&#x27;m Ana. Have we talked before?&quot;</span>)]}, config)</pre></div><pre class="out"><span class="p">&gt;</span> output
+messages saved: 0
+Nice to meet you, Ana! No, this
+is our first conversation.
+
+(second run)
+messages saved: 2
+<span class="ok">Yes, Ana! You asked me the same</span>
+<span class="ok">thing a moment ago.</span></pre></div></section>
+<section><div class="label"><div class="num">2</div><h2>A terminal chat with memory</h2><span class="ptag">PROMPT #139</span></div><div class="grid2" style="grid-template-columns: 1.4fr 1fr;"><div><pre class="code"><span class="kw">with</span> <span class="ty">SqliteSaver</span>.from_conn_string(<span class="ty">str</span>(DB)) <span class="kw">as</span> saver:
+    agent = create_agent(..., checkpointer=saver)
+    config = {<span class="st">&quot;configurable&quot;</span>: {<span class="st">&quot;thread_id&quot;</span>: <span class="st">&quot;terminal-chat&quot;</span>}}
+    saved = len(agent.get_state(config).values.get(<span class="st">&quot;messages&quot;</span>, []))
+    print(<span class="st">f&quot;Welcome back! {saved} messages saved.&quot;</span> <span class="kw">if</span> saved <span class="kw">else</span> <span class="st">&quot;New chat.&quot;</span>)
+
+    <span class="kw">while</span> <span class="kw">True</span>:
+        text = input(<span class="st">&quot;you: &quot;</span>).strip()
+        <span class="kw">if</span> text.lower() <span class="kw">in</span> {<span class="st">&quot;quit&quot;</span>, <span class="st">&quot;exit&quot;</span>}:
+            <span class="kw">break</span>
+        result = agent.invoke({<span class="st">&quot;messages&quot;</span>: [(<span class="st">&quot;user&quot;</span>, text)]}, config)
+        print(<span class="st">&quot;bot:&quot;</span>, result[<span class="st">&quot;messages&quot;</span>][-1].text)</pre></div><pre class="out"><span class="p">&gt;</span> output
+New chat.
+you: My name is Ana.
+<span class="ok">bot: Hi Ana!</span>
+you: quit
+
+(next day)
+Welcome back! 4 messages saved.
+you: Did I like that book?
+<span class="ok">bot: You haven&#x27;t told me yet!</span></pre></div><div class="callout warn"><div class="ct">The file holds whole conversations</div>Personal data ends up in <code class="i">chats.db</code>: keep it <b>out of git</b>, back it up, delete threads when users ask.</div></section>
+<section><div class="takeaways"><h3>Key takeaways</h3><div class="tk"><code class="i">SqliteSaver</code> keeps threads in a file.</div><div class="tk">Open it with <code class="i">with ... from_conn_string()</code>.</div><div class="tk">Delete the file and the agent forgets.</div><div class="tk">A chat loop: <code class="i">input</code>, <code class="i">invoke</code>, <code class="i">print</code>.</div></div></section>
+<div class="run"><h3>Run it<small>pip install langgraph-checkpoint-sqlite</small></h3><ol><li><b>Prompt #138</b><code>python course_code\s09_memory\<br>p138_sqlite_saver.py</code></li><li><b>Prompt #139</b><code>python course_code\s09_memory\<br>p139_chat_loop.py</code></li></ol></div>
+<div class="foot"><span>Try it: add a <b>/new</b> command that starts a fresh thread.</span><span>LangChain Masterclass · The 250-Prompt Method</span></div>
+<div class="legal">LangChain and the LangChain logo are trademarks of LangChain, Inc. This course is independent and not endorsed by LangChain, Inc.</div>
+</div></body></html>

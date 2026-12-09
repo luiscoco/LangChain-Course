@@ -1,0 +1,51 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><title>Lecture 28 Infographic</title>
+<link rel="stylesheet" href="infographic.css">
+<script>addEventListener('load',()=>{document.body.dataset.h=Math.ceil(document.querySelector('.page').getBoundingClientRect().height)})</script>
+</head><body><div class="page">
+<header class="hero">
+  <img class="logo" src="brand/logo-dark.svg" alt="LangChain">
+  <div class="kicker">LangChain Masterclass · Section 4 · Lecture 28</div>
+  <h1>Writing good system prompts</h1>
+  <div class="hook"><b>Role, task, rules, format</b>, and what to say when the model <b>does not know</b>. The most powerful lines in your app.</div>
+  <div class="badges"><span class="badge">Prompt #53 · Role, task, rules, format</span><span class="badge">Prompt #54 · &quot;I don&#x27;t know&quot;</span><span class="badge">API key needed</span></div>
+</header>
+<section><div class="label"><div class="num">1</div><h2>Before and after</h2><span class="ptag">PROMPT #53</span></div><div class="grid2" style="grid-template-columns: 1.4fr 1fr;"><div><div class="filelabel">The two system prompts</div><pre class="code">BEFORE = <span class="st">&quot;You are helpful. Help with code.&quot;</span>
+
+AFTER = <span class="st">&quot;&quot;&quot;\
+Role: You are a senior Python reviewer who teaches beginners.
+Task: Review the code the user sends.
+Rules:
+- Point out at most 2 problems, the most important first.
+- Never rewrite the whole program.
+Format:
+Problem: &lt;one sentence&gt;
+Fix: &lt;one line of code&gt;&quot;&quot;&quot;</span></pre></div><pre class="out"><span class="p">&gt;</span> output
+--- BEFORE (212 tokens)
+Sure! Your function works for most
+cases, but here are some things...
+1. Empty lists: ...
+2. Naming: ...
+
+--- AFTER (31 tokens)
+<span class="ok">Problem: An empty list raises</span>
+<span class="ok">ZeroDivisionError.</span>
+<span class="ok">Fix: if not xs: return 0.0</span></pre></div><div class="steps5 mt"><div class="card"><div class="sn">1</div><h3>Role</h3><p>Who is the model?</p></div><div class="card"><div class="sn">2</div><h3>Task</h3><p>What should it do with the input?</p></div><div class="card"><div class="sn">3</div><h3>Rules</h3><p>What must it never do? Limits?</p></div><div class="card"><div class="sn">4</div><h3>Format</h3><p>What does the answer look like?</p></div><div class="card"><div class="sn">5</div><h3>Unknowns</h3><p>What to say when it can&#x27;t answer?</p></div></div></section>
+<section><div class="label"><div class="num">2</div><h2>Answer from the facts, or say &quot;I don&#x27;t know&quot;</h2><span class="ptag">PROMPT #54</span></div><div class="grid2" style="grid-template-columns: 1.3fr 1fr;"><div><pre class="code">SYSTEM = <span class="st">&quot;&quot;&quot;\
+Answer ONLY from the facts below.
+If the facts do not contain the answer, reply exactly: I don&#x27;t know.
+Do not guess.
+
+Facts:
+{facts}&quot;&quot;&quot;</span>
+
+model = init_chat_model(<span class="st">&quot;anthropic:claude-sonnet-5-5&quot;</span>,
+                        temperature=0)</pre></div><pre class="out"><span class="p">&gt;</span> output
+When does the shop close?  19:00.
+<span class="ok">What is the owner&#x27;s name?  I don&#x27;t know.</span>
+<span class="ok">Is there parking?          I don&#x27;t know.</span></pre></div><div class="callout idea"><div class="ct">Three things make it work</div>The words <b>ONLY</b> and <b>Do not guess</b>, an <b>exact</b> reply your code can check, and <code class="i">temperature=0</code>. This is the heart of RAG (Section 11).</div></section>
+<section><div class="takeaways"><h3>Key takeaways</h3><div class="tk">Role, task, rules and format make answers predictable.</div><div class="tk">Structured prompts are often cheaper: shorter answers.</div><div class="tk">Give an exact reply for unknowns.</div><div class="tk">Low temperature for factual answers.</div></div></section>
+<div class="run"><h3>Run it<small>Set ANTHROPIC_API_KEY first</small></h3><ol><li><b>Prompt #53</b><code>python course_code\s04_prompts_lcel\<br>p053_system_prompt.py</code></li><li><b>Prompt #54</b><code>python course_code\s04_prompts_lcel\<br>p054_i_dont_know.py</code></li></ol></div>
+<div class="foot"><span>Try it: remove <b>&quot;Do not guess.&quot;</b> and ask about parking a few times. Does the model start guessing?</span><span>LangChain Masterclass · The 250-Prompt Method</span></div>
+<div class="legal">LangChain and the LangChain logo are trademarks of LangChain, Inc. This course is independent and not endorsed by LangChain, Inc.</div>
+</div></body></html>

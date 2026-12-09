@@ -1,0 +1,5 @@
+get_weather -> Get the weather forecast for a city.
+  city: string   City name, for example Madrid
+  days: integer  
+Sunny in Madrid for 2 day(s)
+Model call: {'city': 'Seville', 'days': 3} -> Sunny in Seville for 3 day(s)

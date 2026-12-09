@@ -1,0 +1,53 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><title>Lecture 10 Infographic</title>
+<link rel="stylesheet" href="infographic.css">
+<script>addEventListener('load',()=>{document.body.dataset.h=Math.ceil(document.querySelector('.page').getBoundingClientRect().height)})</script>
+</head><body><div class="page">
+<header class="hero">
+  <img class="logo" src="brand/logo-dark.svg" alt="LangChain">
+  <div class="kicker">LangChain Masterclass · Section 2 · Lecture 10</div>
+  <h1>TypedDict and Annotated</h1>
+  <div class="hook"><b>TypedDict</b> describes a dict with known keys. <b>Annotated</b> adds a note to a type, and LangChain passes that note <b>to the model</b>.</div>
+  <div class="badges"><span class="badge">Prompt #15 · TypedDict</span><span class="badge">Prompt #16 · Annotated</span><span class="badge">No API key needed</span></div>
+</header>
+<section><div class="label"><div class="num">1</div><h2>A dict with known keys</h2><span class="ptag">PROMPT #15</span></div><div class="grid2" style="grid-template-columns: 1.3fr 1fr;"><div><pre class="code"><span class="kw">class</span> <span class="ty">Movie</span>(<span class="ty">TypedDict</span>):
+    title: <span class="ty">str</span>
+    year: <span class="ty">int</span>
+
+
+movie: <span class="ty">Movie</span> = {<span class="st">&quot;title&quot;</span>: <span class="st">&quot;The Matrix&quot;</span>, <span class="st">&quot;year&quot;</span>: 1999}
+print(movie[<span class="st">&quot;title&quot;</span>], movie[<span class="st">&quot;year&quot;</span>])
+print(type(movie))          <span class="cm"># still a plain dict</span>
+print(<span class="ty">Movie</span>.__annotations__)
+
+wrong: <span class="ty">Movie</span> = {<span class="st">&quot;title&quot;</span>: <span class="st">&quot;Alien&quot;</span>, <span class="st">&quot;year&quot;</span>: <span class="st">&quot;1979&quot;</span>}
+print(wrong)                <span class="cm"># not checked!</span></pre></div><pre class="out"><span class="p">&gt;</span> output
+The Matrix 1999
+<span class="ok">&lt;class &#x27;dict&#x27;&gt;</span>
+{&#x27;title&#x27;: &lt;class &#x27;str&#x27;&gt;,
+ &#x27;year&#x27;: &lt;class &#x27;int&#x27;&gt;}
+<span class="err">{&#x27;title&#x27;: &#x27;Alien&#x27;, &#x27;year&#x27;: &#x27;1979&#x27;}</span></pre></div><div class="callout tip"><div class="ct">You will meet it again</div>LangGraph state is often a TypedDict (Section 12). For data that comes <b>from a model</b>, use Pydantic, which checks it.</div></section>
+<section><div class="label"><div class="num">2</div><h2>Annotated: a note the model reads</h2><span class="ptag">PROMPT #16</span></div><div class="grid2" style="grid-template-columns: 1.45fr 1fr;"><div><pre class="code"><span class="fn">@tool</span>
+<span class="kw">def</span> get_weather(
+    city: <span class="ty">Annotated</span>[<span class="ty">str</span>, <span class="st">&quot;City name, for example Madrid&quot;</span>],
+    days: <span class="ty">int</span> = 1,
+) -&gt; <span class="ty">str</span>:
+    <span class="st">&quot;&quot;&quot;Get the weather forecast for a city.&quot;&quot;&quot;</span>
+    <span class="kw">return</span> <span class="st">f&quot;Sunny in {city} for {days} day(s)&quot;</span>
+
+
+print(get_weather.name, <span class="st">&quot;-&gt;&quot;</span>, get_weather.description)
+<span class="kw">for</span> name, schema <span class="kw">in</span> get_weather.args.items():
+    print(<span class="st">f&quot;  {name}: {schema[&#x27;type&#x27;]:&lt;8} &quot;</span>
+          <span class="st">f&quot;{schema.get(&#x27;description&#x27;, &#x27;&#x27;)}&quot;</span>)</pre></div><pre class="out"><span class="p">&gt;</span> output
+get_weather -&gt; Get the weather
+  forecast for a city.
+<span class="ok">  city: string   City name, for</span>
+<span class="ok">                 example Madrid</span>
+  days: integer
+Sunny in Madrid for 2 day(s)</pre></div><table class="t mt"><tr><th>In your code</th><th>What the model receives</th></tr><tr><td>the function name</td><td>The tool name: <code class="i">get_weather</code>.</td></tr><tr><td>the docstring</td><td>The tool description: when to use it.</td></tr><tr><td><code class="i">Annotated[str, &quot;...&quot;]</code></td><td>A <code class="i">string</code> parameter <b>with</b> a description.</td></tr><tr><td><code class="i">days: int = 1</code></td><td>An optional <code class="i">integer</code> parameter.</td></tr></table></section>
+<section><div class="takeaways"><h3>Key takeaways</h3><div class="tk">A TypedDict describes keys and value types; it is still a dict.</div><div class="tk">Nothing checks a TypedDict at run time.</div><div class="tk"><code class="i">Annotated[type, &quot;note&quot;]</code> adds a note, not a check.</div><div class="tk">LangChain sends tool notes to the model as descriptions.</div></div></section>
+<div class="run"><h3>Run it<small>No API key needed</small></h3><ol><li><b>Prompt #15</b><code>python course_code\s02_python\<br>p015_typeddict.py</code></li><li><b>Prompt #16</b><code>python course_code\s02_python\<br>p016_annotated.py</code></li></ol></div>
+<div class="foot"><span>Try it: add <b>Annotated[int, &quot;Number of days, 1 to 7&quot;]</b> to <code class="i">days</code>.</span><span>LangChain Masterclass · The 250-Prompt Method</span></div>
+<div class="legal">LangChain and the LangChain logo are trademarks of LangChain, Inc. This course is independent and not endorsed by LangChain, Inc.</div>
+</div></body></html>

@@ -1,0 +1,48 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><title>Lecture 115 Infographic</title>
+<link rel="stylesheet" href="infographic.css">
+<script>addEventListener('load',()=>{document.body.dataset.h=Math.ceil(document.querySelector('.page').getBoundingClientRect().height)})</script>
+</head><body><div class="page">
+<header class="hero">
+  <img class="logo" src="brand/logo-dark.svg" alt="LangChain">
+  <div class="kicker">LangChain Masterclass · Section 15 · Lecture 115</div>
+  <h1>Streaming over HTTP</h1>
+  <div class="hook">Send each piece of text <b>as Claude writes it</b>. Plain text with <code class="i">StreamingResponse</code>, or named <b>server-sent events</b> a page can follow.</div>
+  <div class="badges"><span class="badge">Prompt #236 · StreamingResponse</span><span class="badge">Prompt #237 · Server-sent events</span><span class="badge">API key needed</span></div>
+</header>
+<section><div class="label"><div class="num">1</div><h2>Only the model&#x27;s text, as it arrives</h2><span class="ptag">PROMPT #236</span></div><div class="grid2" style="grid-template-columns: 1.45fr 1fr;"><div><pre class="code"><span class="kw">async</span> <span class="kw">def</span> answer_text(message: <span class="ty">str</span>):
+    <span class="kw">async</span> <span class="kw">for</span> chunk, metadata <span class="kw">in</span> agent.astream(
+            {<span class="st">&quot;messages&quot;</span>: [(<span class="st">&quot;user&quot;</span>, message)]}, stream_mode=<span class="st">&quot;messages&quot;</span>):
+        <span class="kw">if</span> metadata[<span class="st">&quot;langgraph_node&quot;</span>] == <span class="st">&quot;model&quot;</span> <span class="kw">and</span> chunk.text:
+            <span class="kw">yield</span> chunk.text
+
+<span class="fn">@app.post</span>(<span class="st">&quot;/chat/stream&quot;</span>)
+<span class="kw">async</span> <span class="kw">def</span> chat_stream(request: <span class="ty">ChatRequest</span>) -&gt; <span class="ty">StreamingResponse</span>:
+    <span class="kw">return</span> <span class="ty">StreamingResponse</span>(answer_text(request.message),
+                             media_type=<span class="st">&quot;text/plain&quot;</span>)</pre></div><pre class="out"><span class="p">&gt;</span> output
+&gt; python stream_client.py
+  /chat/stream
+<span class="ok">Yes, Dune is in stock</span>
+<span class="ok">(18.90 EUR). Order 1042</span>
+<span class="ok">arrives on Friday.</span></pre></div></section>
+<section><div class="label"><div class="num">2</div><h2>Named events: tool, token, done</h2><span class="ptag">PROMPT #237</span></div><div class="grid2" style="grid-template-columns: 1.45fr 1fr;"><div><pre class="code"><span class="fn">@app.post</span>(<span class="st">&quot;/chat/events&quot;</span>, response_class=<span class="ty">EventSourceResponse</span>)
+<span class="kw">async</span> <span class="kw">def</span> chat_events(request: <span class="ty">ChatRequest</span>):
+    <span class="kw">async</span> <span class="kw">for</span> chunk, metadata <span class="kw">in</span> agent.astream(..., stream_mode=<span class="st">&quot;messages&quot;</span>):
+        <span class="kw">if</span> metadata[<span class="st">&quot;langgraph_node&quot;</span>] == <span class="st">&quot;tools&quot;</span>:
+            <span class="kw">yield</span> <span class="ty">ServerSentEvent</span>(event=<span class="st">&quot;tool&quot;</span>, data={<span class="st">&quot;name&quot;</span>: chunk.name})
+        <span class="kw">elif</span> chunk.text:
+            <span class="kw">yield</span> <span class="ty">ServerSentEvent</span>(event=<span class="st">&quot;token&quot;</span>, data={<span class="st">&quot;text&quot;</span>: chunk.text})
+    <span class="kw">yield</span> <span class="ty">ServerSentEvent</span>(event=<span class="st">&quot;done&quot;</span>, data={})</pre></div><pre class="out"><span class="p">&gt;</span> output
+event: tool
+data: {&quot;name&quot;:&quot;check_stock&quot;}
+
+event: token
+<span class="ok">data: {&quot;text&quot;:&quot;Yes, Dune is&quot;}</span>
+
+event: done
+data: {}</pre></div><table class="t mt"><tr><th>Response</th><th>Use it for</th></tr><tr><td>JSON</td><td>Short answers; other services</td></tr><tr><td><code class="i">StreamingResponse</code></td><td>A chat window that shows text as it arrives</td></tr><tr><td><code class="i">EventSourceResponse</code></td><td>Rich progress: tools, text, errors, the end</td></tr></table></section>
+<section><div class="takeaways"><h3>Key takeaways</h3><div class="tk">stream_mode=&quot;messages&quot;.</div><div class="tk">Filter by langgraph_node.</div><div class="tk">SSE: event + data lines.</div><div class="tk">Progress makes waiting easier.</div></div></section>
+<div class="run"><h3>Run it<small>Start the server first</small></h3><ol><li><b>Prompt #236</b><code>python course_code\s15_production\<br>p236_streaming.py</code></li><li><b>Prompt #237</b><code>python course_code\s15_production\<br>p237_sse.py</code></li><li><b>Client</b><code>python course_code\s15_production\<br>stream_client.py /chat/events</code></li></ol></div>
+<div class="foot"><span>Try it: add an <b>error</b> event: wrap the loop in try.</span><span>LangChain Masterclass · The 250-Prompt Method</span></div>
+<div class="legal">LangChain and the LangChain logo are trademarks of LangChain, Inc. This course is independent and not endorsed by LangChain, Inc.</div>
+</div></body></html>

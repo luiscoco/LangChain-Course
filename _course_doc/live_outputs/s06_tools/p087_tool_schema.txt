@@ -1,0 +1,16 @@
+shipping_cost - Calculate the shipping cost of a parcel in euros.
+{
+  "weight_kg": {
+    "description": "The weight of the parcel in kilograms.",
+    "title": "Weight Kg",
+    "type": "number"
+  },
+  "express": {
+    "default": false,
+    "description": "True for next-day delivery.",
+    "title": "Express",
+    "type": "boolean"
+  }
+}
+required: ['weight_kg']
+model asks: {'weight_kg': 2.5, 'express': True} -> 15.5 EUR

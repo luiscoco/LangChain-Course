@@ -1,0 +1,3 @@
+Streaming shows the answer as it arrives 
+one two
+|Hello,| Hola, Bonjour|, Hallo, |Ciao||

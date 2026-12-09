@@ -1,0 +1,58 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><title>Prompt 84 Infographic</title>
+<link rel="stylesheet" href="../prompt.css">
+<script>
+// Scale the body so it fills the 16:9 canvas without overflowing (widening it as it shrinks).
+addEventListener('load', () => {
+  const main = document.querySelector('.main'), fit = document.querySelector('.fit');
+  const W = 1488, avail = main.clientHeight - 24;
+  let s = 1;
+  for (let i = 0; i < 8; i++) {
+    fit.style.width = (W / s) + 'px';
+    const next = Math.max(0.55, Math.min(1.18, avail / fit.offsetHeight));
+    if (Math.abs(next - s) < 0.003) break;
+    s = next;
+  }
+  fit.style.width = (W / s) + 'px';
+  while (fit.offsetHeight * s > avail && s > 0.55) { s -= 0.01; fit.style.width = (W / s) + 'px'; }
+  fit.style.transform = `scale(${s})`;
+  document.body.dataset.s = s.toFixed(3);
+  document.body.dataset.over = fit.offsetHeight * s > avail + 2 ? '1' : '0';
+});
+</script>
+</head><body><div class="page">
+<header class="hero">
+  <div>
+    <div class="kicker">LangChain Masterclass · Section 5 · <b>Prompt 84</b></div>
+    <h1>Validating invoice totals</h1>
+    <div class="hook"><b>Project, step 3.</b> The model reads; <b>Python checks the maths</b>: every line, the subtotal, the tax and the total. Invoices that don&#x27;t add up go to a person.</div>
+    <div class="badges"><span class="badge kind">Project</span><span class="badge">Section 5 · Structured Output</span><span class="badge">Lecture 42</span></div>
+  </div>
+  <div class="ask"><div class="k"><span class="who">💬</span>Prompt #84 · send this to Claude</div>
+    <p>Project, step 3: check the invoice totals in Python (each line, subtotal, tax and total) and flag the invoices that need a person to review them.</p></div>
+</header>
+<div class="main"><div class="fit"><div class="cols two"><div class="col"><div class="blk"><div class="label"><div class="num">1</div><h2>The checks</h2></div><table class="t"><tr><th>Check</th><th>Rule</th><th>invoice_bad.txt</th></tr><tr><td>each line</td><td>quantity × unit_price = amount</td><td><b>2 × 24.90 ≠ 59.80</b></td></tr><tr><td>subtotal</td><td>sum of the lines</td><td>ok</td></tr><tr><td>tax</td><td>subtotal × tax_rate</td><td>ok</td></tr><tr><td>total</td><td>subtotal + tax</td><td>ok</td></tr></table></div><div class="takeaways"><h3>Key takeaways</h3><div class="tk">Models read; code calculates.</div><div class="tk"><code class="i">isclose</code> handles rounding.</div><div class="tk">Return a list of problems.</div><div class="tk">Flag, don&#x27;t fix: a person decides.</div></div></div><div class="col"><div class="blk"><div class="label"><div class="num">2</div><h2>p084_invoice_totals.py (simplified)</h2></div><div class="col" style="gap:12px"><pre class="code"><span class="kw">def</span> check_totals(invoice: <span class="ty">Invoice</span>) -&gt; <span class="ty">list</span>[<span class="ty">str</span>]:
+    problems = []  <span class="cm"># plain Python: the model never does maths</span>
+    <span class="kw">for</span> item <span class="kw">in</span> invoice.items:
+        expected = item.quantity * item.unit_price
+        <span class="kw">if</span> <span class="kw">not</span> isclose(expected, item.amount, abs_tol=0.01):
+            problems.append(
+                <span class="st">f&quot;{item.description}: ... is {expected:.2f}, &quot;</span>
+                <span class="st">f&quot;not {item.amount:.2f}&quot;</span>)
+    <span class="kw">return</span> problems  <span class="cm"># (+ the subtotal, tax and total checks)</span>
+<span class="kw">for</span> name <span class="kw">in</span> [<span class="st">&quot;invoice.txt&quot;</span>, <span class="st">&quot;invoice_bad.txt&quot;</span>]:
+    invoice = extract.invoke({<span class="st">&quot;invoice&quot;</span>: read(name)})
+    problems = check_totals(invoice)
+    status = <span class="st">&quot;NEEDS REVIEW&quot;</span> <span class="kw">if</span> problems <span class="kw">else</span> <span class="st">&quot;OK&quot;</span>
+    print(<span class="st">f&quot;{invoice.number}: {status}  ({invoice.total:.2f}&quot;</span>
+          <span class="st">f&quot; {invoice.currency})&quot;</span>)
+    <span class="kw">for</span> problem <span class="kw">in</span> problems:
+        print(<span class="st">&quot;  -&quot;</span>, problem)</pre><pre class="out"><span class="p">&gt;</span> python p084_invoice_totals.py
+INV-2026-0142: OK  (105.03 EUR)
+INV-2026-0157: NEEDS REVIEW  (117.13 EUR)
+  - Desk lamp: 2 x 24.90 is 49.80, not
+    59.80</pre></div></div><div class="callout idea"><div class="ct">Model reads, code checks</div>This split is the pattern for any extraction you trust with money.</div></div></div></div></div>
+<div class="foot"><span class="try"><b>Try it:</b> break the total in a copy of invoice.txt and run the check.</span>
+  <span class="brand"><img class="flogo" src="../../brand/logo-light.svg" alt="LangChain">The 250-Prompt Method</span></div>
+<div class="legal">LangChain and the LangChain logo are trademarks of LangChain, Inc. This course is independent and not endorsed by LangChain, Inc.</div>
+</div></body></html>

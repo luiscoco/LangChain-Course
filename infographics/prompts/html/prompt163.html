@@ -1,0 +1,56 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><title>Prompt 163 Infographic</title>
+<link rel="stylesheet" href="../prompt.css">
+<script>
+// Scale the body so it fills the 16:9 canvas without overflowing (widening it as it shrinks).
+addEventListener('load', () => {
+  const main = document.querySelector('.main'), fit = document.querySelector('.fit');
+  const W = 1488, avail = main.clientHeight - 24;
+  let s = 1;
+  for (let i = 0; i < 8; i++) {
+    fit.style.width = (W / s) + 'px';
+    const next = Math.max(0.55, Math.min(1.18, avail / fit.offsetHeight));
+    if (Math.abs(next - s) < 0.003) break;
+    s = next;
+  }
+  fit.style.width = (W / s) + 'px';
+  while (fit.offsetHeight * s > avail && s > 0.55) { s -= 0.01; fit.style.width = (W / s) + 'px'; }
+  fit.style.transform = `scale(${s})`;
+  document.body.dataset.s = s.toFixed(3);
+  document.body.dataset.over = fit.offsetHeight * s > avail + 2 ? '1' : '0';
+});
+</script>
+</head><body><div class="page">
+<header class="hero">
+  <div>
+    <div class="kicker">LangChain Masterclass · Section 10 · <b>Prompt 163</b></div>
+    <h1>MMR and score thresholds</h1>
+    <div class="hook"><b>MMR</b> picks results that are relevant <b>and</b> different from each other. A <b>score threshold</b> returns only close-enough chunks: maybe none.</div>
+    <div class="badges"><span class="badge kind">Concept</span><span class="badge">Section 10 · Documents, Embeddings and Vector Stores</span><span class="badge">Lecture 80</span><span class="badge free">No API key needed</span></div>
+  </div>
+  <div class="ask"><div class="k"><span class="who">💬</span>Prompt #163 · send this to Claude</div>
+    <p>Compare a normal retriever with an MMR retriever on the same question, then show a retriever with a score threshold that returns nothing for an unrelated question.</p></div>
+</header>
+<div class="main"><div class="fit"><div class="cols two"><div class="col"><div class="blk"><div class="label"><div class="num">1</div><h2>Three retriever settings</h2></div><table class="t"><tr><th>search_type</th><th>Settings</th><th>Result</th></tr><tr><td>similarity</td><td>k=3</td><td>3 shipping chunks</td></tr><tr><td>mmr</td><td>k=3, fetch_k=10, lambda_mult=0.5</td><td>2 shipping + 1 returns</td></tr><tr><td>similarity_score_threshold</td><td>score_threshold=0.5</td><td>3 chunks / World Cup: <b>0</b></td></tr></table></div><div class="takeaways"><h3>Key takeaways</h3><div class="tk">MMR adds variety.</div><div class="tk"><code class="i">fetch_k</code> = candidates to pick from.</div><div class="tk">Thresholds can return nothing.</div><div class="tk">Chroma supports thresholds.</div></div></div><div class="col"><div class="blk"><div class="label"><div class="num">2</div><h2>p163_mmr_threshold.py (shortened)</h2></div><div class="col" style="gap:12px"><pre class="code">similar = store.as_retriever(search_kwargs={<span class="st">&quot;k&quot;</span>: 3})
+diverse = store.as_retriever(search_type=<span class="st">&quot;mmr&quot;</span>, search_kwargs={
+    <span class="st">&quot;k&quot;</span>: 3, <span class="st">&quot;fetch_k&quot;</span>: 10,   <span class="cm"># pick 3 out of the 10 most similar</span>
+    <span class="st">&quot;lambda_mult&quot;</span>: 0.5})     <span class="cm"># 1 = only similarity, 0 = variety</span>
+
+chroma = <span class="ty">Chroma</span>.from_documents(
+    chunks, embeddings, collection_name=<span class="st">&quot;lumen-mmr&quot;</span>,
+    collection_metadata={<span class="st">&quot;hnsw:space&quot;</span>: <span class="st">&quot;cosine&quot;</span>})
+strict = chroma.as_retriever(
+    search_type=<span class="st">&quot;similarity_score_threshold&quot;</span>,
+    search_kwargs={<span class="st">&quot;score_threshold&quot;</span>: 0.5, <span class="st">&quot;k&quot;</span>: 3})
+<span class="kw">for</span> q <span class="kw">in</span> [question, <span class="st">&quot;Who won the 2022 World Cup?&quot;</span>]:
+    print(<span class="st">f&quot;threshold 0.5: {q} -&gt; {len(strict.invoke(q))} chunks&quot;</span>)</pre><pre class="out"><span class="p">&gt;</span> python p163_mmr_threshold.py
+<span class="dim"># similarity: 3 chunks from shipping.txt</span>
+<span class="dim"># mmr: 2 from shipping.txt, 1 from returns.txt</span>
+threshold 0.5: How much does shipping cost?
+  -&gt; 3 chunks
+threshold 0.5: Who won the 2022 World Cup?
+  -&gt; 0 chunks</pre></div></div><div class="callout tip"><div class="ct">Zero is a good answer</div>No chunks means your app can say &quot;I don&#x27;t know&quot; instead of guessing.</div></div></div></div></div>
+<div class="foot"><span class="try"><b>Try it:</b> set <code class="i">lambda_mult</code> to 0.1 and see the variety grow.</span>
+  <span class="brand"><img class="flogo" src="../../brand/logo-light.svg" alt="LangChain">The 250-Prompt Method</span></div>
+<div class="legal">LangChain and the LangChain logo are trademarks of LangChain, Inc. This course is independent and not endorsed by LangChain, Inc.</div>
+</div></body></html>

@@ -1,0 +1,42 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><title>Lecture 67 Infographic</title>
+<link rel="stylesheet" href="infographic.css">
+<script>addEventListener('load',()=>{document.body.dataset.h=Math.ceil(document.querySelector('.page').getBoundingClientRect().height)})</script>
+</head><body><div class="page">
+<header class="hero">
+  <img class="logo" src="brand/logo-dark.svg" alt="LangChain">
+  <div class="kicker">LangChain Masterclass · Section 9 · Lecture 67</div>
+  <h1>Why agents forget</h1>
+  <div class="hook">A model remembers <b>nothing</b> between calls. It only knows the messages you send <b>this time</b>: memory means sending the right messages again.</div>
+  <div class="badges"><span class="badge">Prompt #134 · No memory</span><span class="badge">Prompt #135 · History by hand</span><span class="badge">API key needed</span></div>
+</header>
+<section><div class="label"><div class="num">1</div><h2>Two calls, no memory</h2><span class="ptag">PROMPT #134</span></div><div class="grid2" style="grid-template-columns: 1.4fr 1fr;"><div><pre class="code">agent = create_agent(<span class="st">&quot;anthropic:claude-sonnet-5-5&quot;</span>, tools=[])
+
+first = agent.invoke({<span class="st">&quot;messages&quot;</span>: [(<span class="st">&quot;user&quot;</span>, <span class="st">&quot;Hi, I&#x27;m Ana.&quot;</span>)]})
+print(<span class="st">&quot;1:&quot;</span>, first[<span class="st">&quot;messages&quot;</span>][-1].text)
+
+second = agent.invoke({<span class="st">&quot;messages&quot;</span>: [(<span class="st">&quot;user&quot;</span>, <span class="st">&quot;What is my name?&quot;</span>)]})
+print(<span class="st">&quot;2:&quot;</span>, second[<span class="st">&quot;messages&quot;</span>][-1].text)
+print(<span class="st">&quot;messages the model saw in call 2:&quot;</span>, len(second[<span class="st">&quot;messages&quot;</span>]) - 1)</pre></div><pre class="out"><span class="p">&gt;</span> output
+1: Nice to meet you, Ana!
+<span class="err">2: I don&#x27;t know your name: you</span>
+<span class="err">  haven&#x27;t told me.</span>
+messages the model saw in
+  call 2: 1</pre></div></section>
+<section><div class="label"><div class="num">2</div><h2>Keep the history yourself</h2><span class="ptag">PROMPT #135</span></div><div class="grid2" style="grid-template-columns: 1.4fr 1fr;"><div><pre class="code">messages = []                      <span class="cm"># the whole chat, kept by YOU</span>
+
+<span class="kw">for</span> question <span class="kw">in</span> [<span class="st">&quot;Hi, I&#x27;m Ana.&quot;</span>, <span class="st">&quot;What is my name?&quot;</span>]:
+    messages.append((<span class="st">&quot;user&quot;</span>, question))
+    result = agent.invoke({<span class="st">&quot;messages&quot;</span>: messages})   <span class="cm"># send everything</span>
+    messages = result[<span class="st">&quot;messages&quot;</span>]  <span class="cm"># everything + the new answer</span>
+    print(<span class="st">f&quot;&gt; {question}\n  {messages[-1].text}&quot;</span>)</pre></div><pre class="out"><span class="p">&gt;</span> output
+&gt; Hi, I&#x27;m Ana.
+  Nice to meet you, Ana!
+&gt; What is my name?
+<span class="ok">  Your name is Ana.</span>
+messages kept: 4</pre></div><table class="t mt"><tr><th>Problem with a list</th><th>Solved in</th></tr><tr><td>One list per user and per chat</td><td>Threads · Lecture 68</td></tr><tr><td>Lost when the program stops</td><td>SQLite · Lecture 69</td></tr><tr><td>Grows with every turn</td><td>Trim and summarize · Lecture 70</td></tr><tr><td>Facts lost in a new chat</td><td>A store · Lecture 73</td></tr></table></section>
+<section><div class="takeaways"><h3>Key takeaways</h3><div class="tk">Models remember nothing between calls.</div><div class="tk">Memory = sending the history again.</div><div class="tk"><code class="i">result[&quot;messages&quot;]</code> is the next history.</div><div class="tk">A list works, but doesn&#x27;t scale.</div></div></section>
+<div class="run"><h3>Run it<small>Set ANTHROPIC_API_KEY first</small></h3><ol><li><b>Prompt #134</b><code>python course_code\s09_memory\<br>p134_no_memory.py</code></li><li><b>Prompt #135</b><code>python course_code\s09_memory\<br>p135_history_by_hand.py</code></li></ol></div>
+<div class="foot"><span>Try it: add a third question: <b>&quot;What did I ask you first?&quot;</b></span><span>LangChain Masterclass · The 250-Prompt Method</span></div>
+<div class="legal">LangChain and the LangChain logo are trademarks of LangChain, Inc. This course is independent and not endorsed by LangChain, Inc.</div>
+</div></body></html>

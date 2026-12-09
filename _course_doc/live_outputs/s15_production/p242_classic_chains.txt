@@ -1,0 +1,3 @@
+old: Bonjour
+warning: The class `LLMChain` was deprecated in LangChain 0.1.17 and  ...
+new: Bonjour

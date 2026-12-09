@@ -1,0 +1,59 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><title>Prompt 39 Infographic</title>
+<link rel="stylesheet" href="../prompt.css">
+<script>
+// Scale the body so it fills the 16:9 canvas without overflowing (widening it as it shrinks).
+addEventListener('load', () => {
+  const main = document.querySelector('.main'), fit = document.querySelector('.fit');
+  const W = 1488, avail = main.clientHeight - 24;
+  let s = 1;
+  for (let i = 0; i < 8; i++) {
+    fit.style.width = (W / s) + 'px';
+    const next = Math.max(0.55, Math.min(1.18, avail / fit.offsetHeight));
+    if (Math.abs(next - s) < 0.003) break;
+    s = next;
+  }
+  fit.style.width = (W / s) + 'px';
+  while (fit.offsetHeight * s > avail && s > 0.55) { s -= 0.01; fit.style.width = (W / s) + 'px'; }
+  fit.style.transform = `scale(${s})`;
+  document.body.dataset.s = s.toFixed(3);
+  document.body.dataset.over = fit.offsetHeight * s > avail + 2 ? '1' : '0';
+});
+</script>
+</head><body><div class="page">
+<header class="hero">
+  <div>
+    <div class="kicker">LangChain Masterclass · Section 3 · <b>Prompt 39</b></div>
+    <h1>reasoning_effort and max_tokens</h1>
+    <div class="hook"><code class="i">reasoning_effort</code> sets <b>how much the model thinks</b> before it answers. <code class="i">max_tokens</code> sets a <b>hard limit</b> on how long the answer can be.</div>
+    <div class="badges"><span class="badge kind">Concept</span><span class="badge">Section 3 · Chat Models and Messages</span><span class="badge">Lecture 22</span></div>
+  </div>
+  <div class="ask"><div class="k"><span class="who">💬</span>Prompt #39 · send this to Claude</div>
+    <p>Explain reasoning_effort and max_tokens with a snippet that shows their effect: a trick question at low and high effort with the tokens each one used, and an answer cut off by max_tokens.</p></div>
+</header>
+<div class="main"><div class="fit"><div class="cols two"><div class="col"><div class="blk"><div class="label"><div class="num">1</div><h2>Two dials</h2></div><div class="compare neutral"><div class="col left"><h3>reasoning_effort</h3><ul><li>low | medium | high | xhigh | max</li><li>more effort = more thinking tokens</li><li>for tricky questions, not simple ones</li></ul></div><div class="col right"><h3>max_tokens</h3><ul><li>the most tokens it may write</li><li>a long answer is cut off</li><li><code class="i">stop_reason</code> becomes <code class="i">max_tokens</code></li></ul></div></div></div><div class="takeaways"><h3>Key takeaways</h3><div class="tk">Effort = thinking before answering.</div><div class="tk">Thinking tokens are output tokens.</div><div class="tk"><code class="i">max_tokens</code> cuts long answers.</div><div class="tk">Check <code class="i">stop_reason</code> for a cut.</div></div></div><div class="col"><div class="blk"><div class="label"><div class="num">2</div><h2>p039_effort_max_tokens.py (shortened)</h2></div><div class="col" style="gap:12px"><pre class="code">question = (<span class="st">&quot;A bat and a ball cost 1.10 euros. The bat costs &quot;</span>
+            <span class="st">&quot;1.00 euro more than the ball. How much is the ball? &quot;</span>
+            <span class="st">&quot;Answer with the number only.&quot;</span>)
+<span class="kw">for</span> effort <span class="kw">in</span> (<span class="st">&quot;low&quot;</span>, <span class="st">&quot;high&quot;</span>):
+    model = init_chat_model(<span class="st">&quot;anthropic:claude-haiku-5-5&quot;</span>,
+                            reasoning_effort=effort)
+    response = model.invoke(question)
+    tokens = response.usage_metadata[<span class="st">&quot;output_tokens&quot;</span>]
+    print(<span class="st">f&quot;effort={effort:&lt;4} answer={response.text!r:8} &quot;</span>
+          <span class="st">f&quot;{tokens} output tokens&quot;</span>)
+
+short = init_chat_model(<span class="st">&quot;anthropic:claude-haiku-5-5&quot;</span>,
+                        max_tokens=40, reasoning_effort=<span class="st">&quot;low&quot;</span>)
+response = short.invoke(<span class="st">&quot;Explain photosynthesis.&quot;</span>)
+print(response.text)
+print(<span class="st">&quot;stop_reason:&quot;</span>, response.response_metadata[<span class="st">&quot;stop_reason&quot;</span>])</pre><pre class="out"><span class="p">&gt;</span> python p039_effort_max_tokens.py
+effort=low  answer=&#x27;0.05&#x27;   5 output tokens
+effort=high answer=&#x27;0.05&#x27;   35 output tokens
+Photosynthesis is the process by which
+plants, algae, and some bacteria use light
+energy to convert carbon dioxide and water
+stop_reason: max_tokens</pre></div></div><div class="callout warn"><div class="ct">No temperature</div>Current Claude models reject <code class="i">temperature</code>, <code class="i">top_p</code> and <code class="i">top_k</code>. Effort is the dial to turn.</div></div></div></div></div>
+<div class="foot"><span class="try"><b>Try it:</b> set <code class="i">max_tokens=400</code> and check that <code class="i">stop_reason</code> is <code class="i">end_turn</code> again.</span>
+  <span class="brand"><img class="flogo" src="../../brand/logo-light.svg" alt="LangChain">The 250-Prompt Method</span></div>
+<div class="legal">LangChain and the LangChain logo are trademarks of LangChain, Inc. This course is independent and not endorsed by LangChain, Inc.</div>
+</div></body></html>

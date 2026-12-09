@@ -1,0 +1,57 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><title>Prompt 149 Infographic</title>
+<link rel="stylesheet" href="../prompt.css">
+<script>
+// Scale the body so it fills the 16:9 canvas without overflowing (widening it as it shrinks).
+addEventListener('load', () => {
+  const main = document.querySelector('.main'), fit = document.querySelector('.fit');
+  const W = 1488, avail = main.clientHeight - 24;
+  let s = 1;
+  for (let i = 0; i < 8; i++) {
+    fit.style.width = (W / s) + 'px';
+    const next = Math.max(0.55, Math.min(1.18, avail / fit.offsetHeight));
+    if (Math.abs(next - s) < 0.003) break;
+    s = next;
+  }
+  fit.style.width = (W / s) + 'px';
+  while (fit.offsetHeight * s > avail && s > 0.55) { s -= 0.01; fit.style.width = (W / s) + 'px'; }
+  fit.style.transform = `scale(${s})`;
+  document.body.dataset.s = s.toFixed(3);
+  document.body.dataset.over = fit.offsetHeight * s > avail + 2 ? '1' : '0';
+});
+</script>
+</head><body><div class="page">
+<header class="hero">
+  <div>
+    <div class="kicker">LangChain Masterclass · Section 10 · <b>Prompt 149</b></div>
+    <h1>The five steps of RAG</h1>
+    <div class="hook"><b>RAG</b> (retrieval-augmented generation): find the few pieces of <b>your</b> documents that matter for a question, and let the model answer <b>from them</b>.</div>
+    <div class="badges"><span class="badge kind">Concept</span><span class="badge">Section 10 · Documents, Embeddings and Vector Stores</span><span class="badge">Lecture 74</span></div>
+  </div>
+  <div class="ask"><div class="k"><span class="who">💬</span>Prompt #149 · send this to Claude</div>
+    <p>Explain RAG with one small example: load the shop&#x27;s text files, split them, embed and store the chunks, retrieve the best 2 for a question, and let Claude answer from them.</p></div>
+</header>
+<div class="main"><div class="fit"><div class="cols two"><div class="col"><div class="blk"><div class="label"><div class="num">1</div><h2>Five steps, then the answer</h2></div><div class="flow"><div class="fbox c-slate"><div class="k">1 load</div><div class="v">4 files</div><p>the shop&#x27;s pages</p></div><div class="sep">→</div><div class="fbox c-blue"><div class="k">2 split</div><div class="v">13 chunks</div><p>300 characters each</p></div><div class="sep">→</div><div class="fbox c-purple"><div class="k">3+4 embed, store</div><div class="v">vectors</div><p>text → numbers</p></div><div class="sep">→</div><div class="fbox c-teal"><div class="k">5 retrieve</div><div class="v">2 chunks</div><p>closest in meaning</p></div><div class="sep">→</div><div class="fbox c-green"><div class="k">answer</div><div class="v">the model</div><p>from those chunks only</p></div></div></div><div class="takeaways"><h3>Key takeaways</h3><div class="tk">Retrieve first, then generate.</div><div class="tk">Small chunks, only the useful ones.</div><div class="tk">Embeddings find meaning, not words.</div><div class="tk">Section 11 builds it properly.</div></div></div><div class="col"><div class="blk"><div class="label"><div class="num">2</div><h2>p149_rag_steps.py (shortened)</h2></div><div class="col" style="gap:12px"><pre class="code">texts = [p.read_text(encoding=<span class="st">&quot;utf-8&quot;</span>) <span class="kw">for</span> p <span class="kw">in</span> DATA.glob(<span class="st">&quot;*.txt&quot;</span>)]
+
+splitter = <span class="ty">RecursiveCharacterTextSplitter</span>(chunk_size=300)
+chunks = splitter.create_documents(texts)
+
+embeddings = init_embeddings(<span class="st">&quot;ollama:nomic-embed-text&quot;</span>)
+store = <span class="ty">InMemoryVectorStore</span>.from_documents(chunks, embeddings)
+
+found = store.similarity_search(question, k=2)
+print(len(texts), <span class="st">&quot;files -&gt;&quot;</span>, len(chunks), <span class="st">&quot;chunks -&gt;&quot;</span>,
+      len(found), <span class="st">&quot;found&quot;</span>)
+
+context = <span class="st">&quot;\n\n&quot;</span>.join(doc.page_content <span class="kw">for</span> doc <span class="kw">in</span> found)
+model = init_chat_model(<span class="st">&quot;anthropic:claude-haiku-5-5&quot;</span>)
+answer = model.invoke(<span class="st">f&quot;Answer using only this text:\n{context}&quot;</span>
+                      <span class="st">f&quot;\n\nQuestion: {question}&quot;</span>)
+print(answer.text)</pre><pre class="out"><span class="p">&gt;</span> python p149_rag_steps.py
+4 files -&gt; 13 chunks -&gt; 2 found
+Delivery to Portugal takes 3 working days,
+and shipping costs 5.90 EUR.</pre></div></div></div></div></div></div>
+<div class="foot"><span class="try"><b>Try it:</b> ask about something the files don&#x27;t cover and read the answer.</span>
+  <span class="brand"><img class="flogo" src="../../brand/logo-light.svg" alt="LangChain">The 250-Prompt Method</span></div>
+<div class="legal">LangChain and the LangChain logo are trademarks of LangChain, Inc. This course is independent and not endorsed by LangChain, Inc.</div>
+</div></body></html>

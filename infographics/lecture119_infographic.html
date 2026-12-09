@@ -1,0 +1,53 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><title>Lecture 119 Infographic</title>
+<link rel="stylesheet" href="infographic.css">
+<script>addEventListener('load',()=>{document.body.dataset.h=Math.ceil(document.querySelector('.page').getBoundingClientRect().height)})</script>
+</head><body><div class="page">
+<header class="hero">
+  <img class="logo" src="brand/logo-dark.svg" alt="LangChain">
+  <div class="kicker">LangChain Masterclass · Section 15 · Lecture 119</div>
+  <h1>Capstone part 1: design and build</h1>
+  <div class="hook">The <b>Lumen Books help desk</b>: RAG, tools, memory, refunds with <b>staff approval</b> and a hard limit, all behind a <b>web API</b>.</div>
+  <div class="badges"><span class="badge">Prompts #244-245 · Contract, RAG, tools</span><span class="badge">Prompts #246-247 · Agent and API</span><span class="badge">API key + Ollama</span></div>
+</header>
+<section><div class="label"><div class="num">1</div><h2>The whole course in one app</h2></div><div class="flow mt"><div class="fbox c-slate"><div class="k">#244</div><div class="v">Pydantic contract</div><p>Settings, ChatRequest, ChatReply</p></div><div class="sep">→</div><div class="fbox c-teal"><div class="k">#245</div><div class="v">RAG + 4 tools</div><p>search, stock, orders, refund</p></div><div class="sep">→</div><div class="fbox c-purple"><div class="k">#246</div><div class="v">the agent</div><p>memory, approval, limits</p></div><div class="sep">→</div><div class="fbox c-green"><div class="k">#247</div><div class="v">FastAPI</div><p>/chat and /approvals</p></div></div></section>
+<section><div class="label"><div class="num">2</div><h2>Hard rules in code, risky tools behind approval</h2><span class="ptag">PROMPT #245</span></div><div class="grid2" style="grid-template-columns: 1.45fr 1fr;"><div><pre class="code"><span class="fn">@tool</span>
+<span class="kw">def</span> refund_order(order_id: <span class="ty">str</span>, reason: <span class="ty">str</span>) -&gt; <span class="ty">str</span>:
+    <span class="st">&quot;&quot;&quot;Refund an order in full. Staff must approve it before it runs.&quot;&quot;&quot;</span>
+    order = ORDERS.get(order_id.strip(<span class="st">&quot;# &quot;</span>))
+    <span class="kw">if</span> order[1] &gt; settings.max_refund_eur:   <span class="cm"># a Python if can&#x27;t be</span>
+        <span class="kw">return</span> <span class="st">&quot;Not refunded: above the limit.&quot;</span>  <span class="cm"># talked around</span>
+
+create_agent(model, tools=build_tools(settings, store),
+    middleware=[<span class="ty">HumanInTheLoopMiddleware</span>(interrupt_on={<span class="st">&quot;refund_order&quot;</span>: {
+                    <span class="st">&quot;allowed_decisions&quot;</span>: [<span class="st">&quot;approve&quot;</span>, <span class="st">&quot;reject&quot;</span>]}}),
+                <span class="ty">ModelCallLimitMiddleware</span>(run_limit=8, exit_behavior=<span class="st">&quot;end&quot;</span>)],
+    checkpointer=<span class="ty">InMemorySaver</span>())</pre></div><pre class="out"><span class="p">&gt;</span> output
+waiting for: refund_order
+  {&#x27;order_id&#x27;: &#x27;1042&#x27;}
+&gt; staff approves
+<span class="ok">I&#x27;ve refunded 18.90 EUR for</span>
+<span class="ok">your Dune. [&#x27;returns.txt&#x27;]</span>
+<span class="ok">That was order 1042, your</span>
+<span class="ok">copy of Dune.</span></pre></div></section>
+<section><div class="label"><div class="num">3</div><h2>The API: a factory, chat and approvals</h2><span class="ptag">PROMPT #247</span></div><div class="grid2" style="grid-template-columns: 1.45fr 1fr;"><div><pre class="code"><span class="kw">def</span> create_app(helpdesk=<span class="kw">None</span>) -&gt; <span class="ty">FastAPI</span>:   <span class="cm"># tests pass a fake</span>
+    <span class="fn">@asynccontextmanager</span>
+    <span class="kw">async</span> <span class="kw">def</span> lifespan(app):
+        state[<span class="st">&quot;helpdesk&quot;</span>] = helpdesk <span class="kw">or</span> build_helpdesk(<span class="ty">Settings</span>.from_env())
+        <span class="kw">yield</span>
+
+    <span class="fn">@app.post</span>(<span class="st">&quot;/approvals/{user_id}&quot;</span>)     <span class="cm"># staff only</span>
+    <span class="kw">async</span> <span class="kw">def</span> approve(user_id: <span class="ty">str</span>, decision: <span class="ty">Decision</span>) -&gt; <span class="ty">ChatReply</span>:
+        snapshot = <span class="kw">await</span> state[<span class="st">&quot;helpdesk&quot;</span>].aget_state(config)
+        <span class="kw">if</span> <span class="kw">not</span> snapshot.interrupts:
+            <span class="kw">raise</span> <span class="ty">HTTPException</span>(404, <span class="st">&quot;Nothing waits for approval&quot;</span>)</pre></div><pre class="out"><span class="p">&gt;</span> output
+POST /chat -&gt; 200
+  waiting_for: refund_order
+POST /approvals/ana -&gt; 200
+<span class="ok">  answer: I&#x27;ve refunded...</span>
+<span class="err">POST /approvals/leo -&gt; 404</span></pre></div></section>
+<section><div class="takeaways"><h3>Key takeaways</h3><div class="tk">Contract first: Pydantic.</div><div class="tk">Sources as a tool artifact.</div><div class="tk">Limits in code, not prompts.</div><div class="tk">A factory makes it testable.</div></div></section>
+<div class="run"><h3>Run it<small>ollama pull nomic-embed-text</small></h3><ol><li><b>Prompt #246</b><code>python course_code\s15_production\<br>p246_helpdesk_agent.py</code></li><li><b>Prompt #247</b><code>python course_code\s15_production\<br>p247_capstone_api.py</code></li></ol></div>
+<div class="foot"><span>Try it: approve a refund of order <b>1050</b> and read what the code does.</span><span>LangChain Masterclass · The 250-Prompt Method</span></div>
+<div class="legal">LangChain and the LangChain logo are trademarks of LangChain, Inc. This course is independent and not endorsed by LangChain, Inc.</div>
+</div></body></html>

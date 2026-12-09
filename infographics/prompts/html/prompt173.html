@@ -1,0 +1,59 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><title>Prompt 173 Infographic</title>
+<link rel="stylesheet" href="../prompt.css">
+<script>
+// Scale the body so it fills the 16:9 canvas without overflowing (widening it as it shrinks).
+addEventListener('load', () => {
+  const main = document.querySelector('.main'), fit = document.querySelector('.fit');
+  const W = 1488, avail = main.clientHeight - 24;
+  let s = 1;
+  for (let i = 0; i < 8; i++) {
+    fit.style.width = (W / s) + 'px';
+    const next = Math.max(0.55, Math.min(1.18, avail / fit.offsetHeight));
+    if (Math.abs(next - s) < 0.003) break;
+    s = next;
+  }
+  fit.style.width = (W / s) + 'px';
+  while (fit.offsetHeight * s > avail && s > 0.55) { s -= 0.01; fit.style.width = (W / s) + 'px'; }
+  fit.style.transform = `scale(${s})`;
+  document.body.dataset.s = s.toFixed(3);
+  document.body.dataset.over = fit.offsetHeight * s > avail + 2 ? '1' : '0';
+});
+</script>
+</head><body><div class="page">
+<header class="hero">
+  <div>
+    <div class="kicker">LangChain Masterclass · Section 11 · <b>Prompt 173</b></div>
+    <h1>Hybrid search with BM25</h1>
+    <div class="hook"><b>Keyword search</b> (BM25) finds exact words like &quot;24 December&quot;. <b>Vector search</b> finds meaning. <b>Reciprocal rank fusion</b> gives you both.</div>
+    <div class="badges"><span class="badge kind">Concept</span><span class="badge">Section 11 · RAG: Chat with Your Documents</span><span class="badge">Lecture 85</span></div>
+  </div>
+  <div class="ask"><div class="k"><span class="who">💬</span>Prompt #173 · send this to Claude</div>
+    <p>Show me hybrid search: BM25 keyword search with rank-bm25 plus vector search, combined with reciprocal rank fusion.</p></div>
+</header>
+<div class="main"><div class="fit"><div class="cols two"><div class="col"><div class="blk"><div class="label"><div class="num">1</div><h2>Are you open on 24 December?</h2></div><table class="t"><tr><th>Search</th><th>Top result</th><th>Why</th></tr><tr><td>keyword (BM25)</td><td>We are closed on 25 December...</td><td>shares &quot;December&quot;</td></tr><tr><td>vector</td><td>Opening hours and visiting us...</td><td>similar meaning</td></tr><tr><td>hybrid (RRF)</td><td>We are closed on 25 December...</td><td>high in both lists</td></tr></table></div><div class="takeaways"><h3>Key takeaways</h3><div class="tk">BM25: exact words, codes, dates.</div><div class="tk">Vectors: meaning and synonyms.</div><div class="tk">RRF: 1 / (60 + rank), summed.</div><div class="tk">Hybrid is a safe default.</div></div></div><div class="col"><div class="blk"><div class="label"><div class="num">2</div><h2>p173_hybrid_bm25.py (shortened)</h2></div><div class="col" style="gap:12px"><pre class="code">tokens = <span class="kw">lambda</span> text: re.findall(<span class="st">r&quot;\w+&quot;</span>, text.lower())
+bm25 = <span class="ty">BM25Okapi</span>([tokens(c.page_content) <span class="kw">for</span> c <span class="kw">in</span> chunks])
+scores = bm25.get_scores(tokens(question))
+keyword_hits = [chunks[i] <span class="kw">for</span> i <span class="kw">in</span> sorted(range(len(chunks)),
+                key=<span class="kw">lambda</span> i: -scores[i])[:4]]
+vector_hits = store.similarity_search(question, k=4)
+
+<span class="kw">def</span> fuse(*rankings, k: <span class="ty">int</span> = 60) -&gt; <span class="ty">list</span>:
+    points, docs = {}, {}
+    <span class="kw">for</span> ranking <span class="kw">in</span> rankings:
+        <span class="kw">for</span> rank, doc <span class="kw">in</span> enumerate(ranking):
+            key = doc.page_content
+            points[key] = points.get(key, 0) + 1 / (k + rank + 1)
+            docs[key] = doc
+    <span class="kw">return</span> [docs[key] <span class="kw">for</span> key <span class="kw">in</span> sorted(points, key=points.get,
+                                        reverse=<span class="kw">True</span>)]</pre><pre class="out"><span class="p">&gt;</span> python p173_hybrid_bm25.py
+keyword  [hours.txt] We are closed on 25
+         December, 1 January and 6 Janu...
+vector   [hours.txt] Opening hours and
+         visiting us Lumen Books is at C...
+hybrid   [hours.txt] We are closed on 25
+         December, 1 January and 6 Janu...</pre></div></div><div class="callout tip"><div class="ct">Install it</div><code class="i">pip install rank-bm25</code>. BM25 needs no model and no API key: it only counts words.</div></div></div></div></div>
+<div class="foot"><span class="try"><b>Try it:</b> search for an order code like <code class="i">LB-2041</code> with each method.</span>
+  <span class="brand"><img class="flogo" src="../../brand/logo-light.svg" alt="LangChain">The 250-Prompt Method</span></div>
+<div class="legal">LangChain and the LangChain logo are trademarks of LangChain, Inc. This course is independent and not endorsed by LangChain, Inc.</div>
+</div></body></html>

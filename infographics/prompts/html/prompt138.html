@@ -1,0 +1,54 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><title>Prompt 138 Infographic</title>
+<link rel="stylesheet" href="../prompt.css">
+<script>
+// Scale the body so it fills the 16:9 canvas without overflowing (widening it as it shrinks).
+addEventListener('load', () => {
+  const main = document.querySelector('.main'), fit = document.querySelector('.fit');
+  const W = 1488, avail = main.clientHeight - 24;
+  let s = 1;
+  for (let i = 0; i < 8; i++) {
+    fit.style.width = (W / s) + 'px';
+    const next = Math.max(0.55, Math.min(1.18, avail / fit.offsetHeight));
+    if (Math.abs(next - s) < 0.003) break;
+    s = next;
+  }
+  fit.style.width = (W / s) + 'px';
+  while (fit.offsetHeight * s > avail && s > 0.55) { s -= 0.01; fit.style.width = (W / s) + 'px'; }
+  fit.style.transform = `scale(${s})`;
+  document.body.dataset.s = s.toFixed(3);
+  document.body.dataset.over = fit.offsetHeight * s > avail + 2 ? '1' : '0';
+});
+</script>
+</head><body><div class="page">
+<header class="hero">
+  <div>
+    <div class="kicker">LangChain Masterclass · Section 9 · <b>Prompt 138</b></div>
+    <h1>SqliteSaver</h1>
+    <div class="hook"><code class="i">InMemorySaver</code> forgets when the program ends. <code class="i">SqliteSaver</code> writes the threads to a <b>file</b>, so the chat is still there next time.</div>
+    <div class="badges"><span class="badge kind">Concept</span><span class="badge">Section 9 · Memory and Context</span><span class="badge">Lecture 69</span></div>
+  </div>
+  <div class="ask"><div class="k"><span class="who">💬</span>Prompt #138 · send this to Claude</div>
+    <p>Show me SqliteSaver: save the chat in a chats.db file, and prove that the memory survives when I run the program again.</p></div>
+</header>
+<div class="main"><div class="fit"><div class="cols two"><div class="col"><div class="blk"><div class="label"><div class="num">1</div><h2>Run the file twice</h2></div><div class="compare neutral"><div class="col left"><h3>Run 1</h3><ul><li>messages saved in chats.db: 0</li><li>&quot;I don&#x27;t have any memory of past conversations&quot;</li></ul></div><div class="col right"><h3>Run 2</h3><ul><li>messages saved in chats.db: 2</li><li>the first chat is in the history</li></ul></div></div></div><div class="takeaways"><h3>Key takeaways</h3><div class="tk">SqliteSaver saves to a file.</div><div class="tk"><code class="i">with</code> opens and closes the database.</div><div class="tk">Same <code class="i">thread_id</code> = same chat.</div><div class="tk">Survives restarts.</div></div></div><div class="col"><div class="blk"><div class="label"><div class="num">2</div><h2>p138_sqlite_saver.py (imports left out)</h2></div><div class="col" style="gap:12px"><pre class="code">DB = <span class="ty">Path</span>(__file__).with_name(<span class="st">&quot;chats.db&quot;</span>)  <span class="cm"># delete it to forget</span>
+
+<span class="kw">with</span> <span class="ty">SqliteSaver</span>.from_conn_string(<span class="ty">str</span>(DB)) <span class="kw">as</span> saver:
+    agent = create_agent(<span class="st">&quot;anthropic:claude-haiku-5-5&quot;</span>, tools=[],
+                         checkpointer=saver)
+    config = {<span class="st">&quot;configurable&quot;</span>: {<span class="st">&quot;thread_id&quot;</span>: <span class="st">&quot;user-ana&quot;</span>}}
+
+    saved = agent.get_state(config).values.get(<span class="st">&quot;messages&quot;</span>, [])
+    print(<span class="st">f&quot;messages saved in {DB.name}: {len(saved)}&quot;</span>)
+
+    result = agent.invoke({<span class="st">&quot;messages&quot;</span>: [
+        (<span class="st">&quot;user&quot;</span>, <span class="st">&quot;Hi, I&#x27;m Ana. Have we talked before?&quot;</span>)]}, config)
+    print(result[<span class="st">&quot;messages&quot;</span>][-1].text)</pre><pre class="out"><span class="p">&gt;</span> python p138_sqlite_saver.py
+messages saved in chats.db: 0
+Hi Ana, nice to meet you. I don&#x27;t have any
+memory of past conversations, so I can&#x27;t
+tell whether we&#x27;ve talked before. ...</pre></div></div><div class="callout tip"><div class="ct">Install it</div><code class="i">pip install langgraph-checkpoint-sqlite</code>. For servers, the Postgres saver works the same way.</div></div></div></div></div>
+<div class="foot"><span class="try"><b>Try it:</b> run the file a second time and read the count.</span>
+  <span class="brand"><img class="flogo" src="../../brand/logo-light.svg" alt="LangChain">The 250-Prompt Method</span></div>
+<div class="legal">LangChain and the LangChain logo are trademarks of LangChain, Inc. This course is independent and not endorsed by LangChain, Inc.</div>
+</div></body></html>

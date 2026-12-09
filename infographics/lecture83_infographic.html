@@ -1,0 +1,47 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><title>Lecture 83 Infographic</title>
+<link rel="stylesheet" href="infographic.css">
+<script>addEventListener('load',()=>{document.body.dataset.h=Math.ceil(document.querySelector('.page').getBoundingClientRect().height)})</script>
+</head><body><div class="page">
+<header class="hero">
+  <img class="logo" src="brand/logo-dark.svg" alt="LangChain">
+  <div class="kicker">LangChain Masterclass · Section 11 · Lecture 83</div>
+  <h1>Agentic RAG</h1>
+  <div class="hook">In <b>agentic RAG</b> the retriever is a <b>tool</b>: the agent decides when to search, what for, and how many times.</div>
+  <div class="badges"><span class="badge">Prompt #168 · A retriever tool</span><span class="badge">Prompt #169 · Two-step vs agentic</span><span class="badge">Ollama + API key</span></div>
+</header>
+<section><div class="label"><div class="num">1</div><h2>One search per topic</h2><span class="ptag">PROMPT #168</span></div><div class="grid2" style="grid-template-columns: 1.4fr 1fr;"><div><pre class="code"><span class="fn">@tool</span>
+<span class="kw">def</span> search_shop_docs(query: <span class="ty">str</span>) -&gt; <span class="ty">str</span>:
+    <span class="st">&quot;&quot;&quot;Search the Lumen Books pages and staff handbook. Use short
+    queries about ONE topic; call it again for other topics.&quot;&quot;&quot;</span>
+    <span class="kw">return</span> format_docs(retriever.invoke(query))
+
+agent = create_agent(<span class="st">&quot;anthropic:claude-sonnet-5-5&quot;</span>,
+    tools=[search_shop_docs],
+    system_prompt=<span class="st">&quot;Search the shop documents before answering. &quot;</span>
+                  <span class="st">&quot;If they don&#x27;t say, tell the user.&quot;</span>)</pre></div><pre class="out"><span class="p">&gt;</span> output
+search: shipping to Portugal
+search: return a book by post
+<span class="ok">5.90 EUR (3 working days).</span>
+<span class="ok">Yes, by post: free for damaged</span>
+<span class="ok">books, otherwise 3.90 EUR.</span></pre></div></section>
+<section><div class="label"><div class="num">2</div><h2>Two-step or agentic?</h2><span class="ptag">PROMPT #169</span></div><div class="grid2" style="grid-template-columns: 1.4fr 1fr;"><div><pre class="code"><span class="kw">def</span> two_step(question: <span class="ty">str</span>) -&gt; <span class="ty">str</span>:
+    <span class="st">&quot;&quot;&quot;Always search, then answer: 1 search + 1 model call.&quot;&quot;&quot;</span>
+    context = format_docs(retriever.invoke(question))
+    <span class="kw">return</span> model.invoke(<span class="st">f&quot;Context:\n{context}\n\n&quot;</span>
+                        <span class="st">f&quot;Question: {question}&quot;</span>).text
+
+agent = create_agent(model, tools=[search_shop_docs])
+
+<span class="kw">for</span> question <span class="kw">in</span> [<span class="st">&quot;Hi! Thanks for your help.&quot;</span>,
+                 <span class="st">&quot;What time do you open on Sunday?&quot;</span>]: ...</pre></div><pre class="out"><span class="p">&gt;</span> output
+[two-step] Hi! -&gt; 1 search
+<span class="ok">[agentic]  Hi! -&gt; 0 searches</span>
+[two-step] Sunday? -&gt; 1 search
+[agentic]  Sunday? -&gt; 1 search
+<span class="ok">  10:00 to 14:00.</span></pre></div><div class="compare mt neutral"><div class="col left"><h3>Two-step</h3><ul><li>Always one search, with the question</li><li>1 model call: fast, predictable</li><li>Q&amp;A over documents</li></ul></div><div class="col right"><h3>Agentic</h3><ul><li>Zero, one or many searches</li><li>2+ model calls: slower, varies</li><li>Chats, mixed questions, many sources</li></ul></div></div></section>
+<section><div class="takeaways"><h3>Key takeaways</h3><div class="tk">The retriever becomes a tool.</div><div class="tk">The agent writes its own queries.</div><div class="tk">No search for &quot;thanks&quot;.</div><div class="tk">Two-step is cheaper; agentic is flexible.</div></div></section>
+<div class="run"><h3>Run it<small>Ollama + ANTHROPIC_API_KEY</small></h3><ol><li><b>Prompt #168</b><code>python course_code\s11_rag\<br>p168_retriever_tool.py</code></li><li><b>Prompt #169</b><code>python course_code\s11_rag\<br>p169_two_step_vs_agentic.py</code></li></ol></div>
+<div class="foot"><span>Try it: ask a question about <b>three topics</b>: how many searches does each version make?</span><span>LangChain Masterclass · The 250-Prompt Method</span></div>
+<div class="legal">LangChain and the LangChain logo are trademarks of LangChain, Inc. This course is independent and not endorsed by LangChain, Inc.</div>
+</div></body></html>

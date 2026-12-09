@@ -1,0 +1,1 @@
+LangChain is an open-source framework that simplifies building applications powered by large language models by providing tools for chaining together prompts, models, data sources, and external tools.

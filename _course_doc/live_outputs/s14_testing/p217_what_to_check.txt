@@ -1,0 +1,7 @@
+- Welcome to Lumen Books, where every page is a new light to explore!
+- Welcome to Lumen Books, where every page brings new light to your reading journey!
+- Welcome to Lumen Books, where every page brings you closer to your next great read!
+exact match: False
+PASS
+PASS
+PASS

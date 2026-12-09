@@ -1,0 +1,8 @@
+[user-ana] > Hi, I'm Ana. I love sci-fi.
+  Hi Ana, nice to meet you! Sci-fi is a great genre to love. Do you have a favorite author, show, or movie? I'd be happy to talk about it or suggest something new based on what you enjoy. Are you more into hard science fiction with lots of technical detail, or do you prefer the wilder, more imaginative side of the genre?
+[user-leo] > Hi, I'm Leo. I love history books.
+  Hi Leo, nice to meet you! History books are a great passion to have. Is there a particular era or topic you gravitate toward? Ancient civilizations, world wars, the medieval period, or something more specific? I'd be happy to talk about what you've been reading or suggest a few books you might enjoy.
+[user-ana] > What is my name, and what do I like?
+  Your name is Ana, and you told me you love sci-fi. That's all I know about you so far. If you'd like to share more, like your favorite books, shows, or movies, I'd be glad to keep that in mind for our conversation.
+[user-leo] > What is my name, and what do I like?
+  Your name is Leo, and you told me you love history books. That's all I know about you so far. If you'd like to share more, like what you've been reading lately or which periods interest you most, I'd be glad to hear it.

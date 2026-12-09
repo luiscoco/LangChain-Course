@@ -1,0 +1,13 @@
+INVOICE  INV-2026-0142
+Date: 28 November 2026
+From: Lumen Books S.L., Calle Mayor 10, Madrid
+To:   Norte Foods S.A., Avenida del Puerto 5, Bilbao
+
+Description            Qty   Unit price    Amount
+Notebook A5             10         3.20     32.00
+Desk lamp                2        24.90     49.80
+Delivery                 1         5.00      5.00
+
+Subtotal                                    86.80
+VAT 21%                                     18.23
+Total (EUR)                                105.03

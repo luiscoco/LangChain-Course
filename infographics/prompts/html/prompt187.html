@@ -1,0 +1,58 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><title>Prompt 187 Infographic</title>
+<link rel="stylesheet" href="../prompt.css">
+<script>
+// Scale the body so it fills the 16:9 canvas without overflowing (widening it as it shrinks).
+addEventListener('load', () => {
+  const main = document.querySelector('.main'), fit = document.querySelector('.fit');
+  const W = 1488, avail = main.clientHeight - 24;
+  let s = 1;
+  for (let i = 0; i < 8; i++) {
+    fit.style.width = (W / s) + 'px';
+    const next = Math.max(0.55, Math.min(1.18, avail / fit.offsetHeight));
+    if (Math.abs(next - s) < 0.003) break;
+    s = next;
+  }
+  fit.style.width = (W / s) + 'px';
+  while (fit.offsetHeight * s > avail && s > 0.55) { s -= 0.01; fit.style.width = (W / s) + 'px'; }
+  fit.style.transform = `scale(${s})`;
+  document.body.dataset.s = s.toFixed(3);
+  document.body.dataset.over = fit.offsetHeight * s > avail + 2 ? '1' : '0';
+});
+</script>
+</head><body><div class="page">
+<header class="hero">
+  <div>
+    <div class="kicker">LangChain Masterclass · Section 12 · <b>Prompt 187</b></div>
+    <h1>A loop with a stop condition</h1>
+    <div class="hook">An edge can point <b>back</b>: write, check, write again with the feedback. Every loop needs a <b>stop condition</b>, or it runs until the recursion limit.</div>
+    <div class="badges"><span class="badge kind">Concept</span><span class="badge">Section 12 · LangGraph: Stateful Workflows</span><span class="badge">Lecture 92</span></div>
+  </div>
+  <div class="ask"><div class="k"><span class="who">💬</span>Prompt #187 · send this to Claude</div>
+    <p>Build a loop: Haiku writes a tagline, a plain-Python check rejects it if it is longer than 40 characters, and the graph goes back to write with the feedback. Stop when it passes or after 3 tries.</p></div>
+</header>
+<div class="main"><div class="fit"><div class="cols two"><div class="col"><div class="blk"><div class="label"><div class="num">1</div><h2>Write, check, repeat</h2></div><div class="steps n4"><div class="step"><div class="sn">1</div><h3>write</h3><p>Haiku writes a tagline (+ the feedback)</p></div><div class="step"><div class="sn">2</div><h3>check</h3><p>plain Python: more than 40 characters?</p></div><div class="step"><div class="sn">3</div><h3>next_step</h3><p>too long and tries &lt; 3: back to write</p></div><div class="step"><div class="sn">4</div><h3>END</h3><p>it passes, or it&#x27;s out of tries</p></div></div></div><div class="takeaways"><h3>Key takeaways</h3><div class="tk">Edges can loop back.</div><div class="tk">Checks in code are cheap and exact.</div><div class="tk">Feed the reason back to the model.</div><div class="tk">Count the tries in the state.</div></div></div><div class="col"><div class="blk"><div class="label"><div class="num">2</div><h2>p187_loop.py (shortened)</h2></div><div class="col" style="gap:12px"><pre class="code"><span class="cm"># write(): Haiku writes a tagline (+ feedback), counts tries</span>
+
+<span class="kw">def</span> check(state: <span class="ty">State</span>) -&gt; <span class="ty">dict</span>:  <span class="cm"># a check in plain Python</span>
+    n = len(state[<span class="st">&quot;tagline&quot;</span>])
+    <span class="kw">if</span> n &gt; MAX_LENGTH:
+        <span class="kw">return</span> {<span class="st">&quot;feedback&quot;</span>: <span class="st">f&quot;it has {n} characters, &quot;</span>
+                            <span class="st">f&quot;the limit is {MAX_LENGTH}.&quot;</span>}
+    <span class="kw">return</span> {<span class="st">&quot;feedback&quot;</span>: <span class="st">&quot;&quot;</span>}
+
+<span class="kw">def</span> next_step(state: <span class="ty">State</span>) -&gt; <span class="ty">str</span>:
+    <span class="kw">if</span> state[<span class="st">&quot;feedback&quot;</span>] <span class="kw">and</span> state[<span class="st">&quot;tries&quot;</span>] &lt; MAX_TRIES:
+        <span class="kw">return</span> <span class="st">&quot;write&quot;</span>  <span class="cm"># loop back</span>
+    <span class="kw">return</span> END          <span class="cm"># good enough, or out of tries</span>
+
+builder.add_edge(<span class="st">&quot;write&quot;</span>, <span class="st">&quot;check&quot;</span>)
+builder.add_conditional_edges(<span class="st">&quot;check&quot;</span>, next_step, [<span class="st">&quot;write&quot;</span>, END])</pre><pre class="out"><span class="p">&gt;</span> python p187_loop.py
+try 1: Lumen Books: where every page feels
+like coming home (52 characters)
+try 2: Lumen Books: pages that feel like home
+(38 characters)
+final: Lumen Books: pages that feel like home</pre></div></div><div class="callout warn"><div class="ct">Always cap the loop</div>If the check can never pass, the graph keeps looping. <code class="i">MAX_TRIES</code> is your stop; the recursion limit is only the last safety net.</div></div></div></div></div>
+<div class="foot"><span class="try"><b>Try it:</b> set <code class="i">MAX_LENGTH = 20</code> and watch it run out of tries.</span>
+  <span class="brand"><img class="flogo" src="../../brand/logo-light.svg" alt="LangChain">The 250-Prompt Method</span></div>
+<div class="legal">LangChain and the LangChain logo are trademarks of LangChain, Inc. This course is independent and not endorsed by LangChain, Inc.</div>
+</div></body></html>

@@ -1,0 +1,57 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><title>Prompt 224 Infographic</title>
+<link rel="stylesheet" href="../prompt.css">
+<script>
+// Scale the body so it fills the 16:9 canvas without overflowing (widening it as it shrinks).
+addEventListener('load', () => {
+  const main = document.querySelector('.main'), fit = document.querySelector('.fit');
+  const W = 1488, avail = main.clientHeight - 24;
+  let s = 1;
+  for (let i = 0; i < 8; i++) {
+    fit.style.width = (W / s) + 'px';
+    const next = Math.max(0.55, Math.min(1.18, avail / fit.offsetHeight));
+    if (Math.abs(next - s) < 0.003) break;
+    s = next;
+  }
+  fit.style.width = (W / s) + 'px';
+  while (fit.offsetHeight * s > avail && s > 0.55) { s -= 0.01; fit.style.width = (W / s) + 'px'; }
+  fit.style.transform = `scale(${s})`;
+  document.body.dataset.s = s.toFixed(3);
+  document.body.dataset.over = fit.offsetHeight * s > avail + 2 ? '1' : '0';
+});
+</script>
+</head><body><div class="page">
+<header class="hero">
+  <div>
+    <div class="kicker">LangChain Masterclass · Section 14 · <b>Prompt 224</b></div>
+    <h1>Recording and replaying responses</h1>
+    <div class="hook">Record a real answer <b>once</b>, then replay it from a JSON <b>cassette</b>. A custom LangChain cache does it: run 2 takes 0.00 s and costs nothing.</div>
+    <div class="badges"><span class="badge kind">Concept</span><span class="badge">Section 14 · Testing, Evals and LangSmith</span><span class="badge">Lecture 109</span></div>
+  </div>
+  <div class="ask"><div class="k"><span class="who">💬</span>Prompt #224 · send this to Claude</div>
+    <p>Record real model answers in a JSON file the first time, and replay them after that, with a custom LangChain cache. Show the time of both calls.</p></div>
+</header>
+<div class="main"><div class="fit"><div class="cols two"><div class="col"><div class="blk"><div class="label"><div class="num">1</div><h2>Two runs, one model call</h2></div><table class="t"><tr><th>Run</th><th>Where the answer comes from</th><th>Time</th></tr><tr><td>1</td><td>Claude (then saved to cassette.json)</td><td>0.79 s</td></tr><tr><td>2</td><td>cassette.json</td><td>0.00 s</td></tr></table></div><div class="takeaways"><h3>Key takeaways</h3><div class="tk">Record once, replay forever.</div><div class="tk"><code class="i">BaseCache</code>: lookup + update.</div><div class="tk"><code class="i">set_llm_cache()</code> turns it on.</div><div class="tk">Commit the cassette for tests.</div></div></div><div class="col"><div class="blk"><div class="label"><div class="num">2</div><h2>p224_record_replay.py (shortened)</h2></div><div class="col" style="gap:12px"><pre class="code"><span class="kw">class</span> <span class="ty">Cassette</span>(<span class="ty">BaseCache</span>):
+    <span class="cm"># key(prompt, llm_string): a hash of prompt + model settings</span>
+
+    <span class="kw">def</span> lookup(self, prompt, llm_string):
+        saved = self.data.get(self.key(prompt, llm_string))
+        <span class="kw">if</span> saved <span class="kw">is</span> <span class="kw">None</span>:
+            <span class="kw">return</span> <span class="kw">None</span>  <span class="cm"># not recorded yet: call the model</span>
+        <span class="kw">return</span> [<span class="ty">ChatGeneration</span>(message=m)
+                <span class="kw">for</span> m <span class="kw">in</span> messages_from_dict(saved)]
+
+    <span class="kw">def</span> update(self, prompt, llm_string, return_val):
+        messages = [g.message <span class="kw">for</span> g <span class="kw">in</span> return_val]
+        key = self.key(prompt, llm_string)
+        self.data[key] = messages_to_dict(messages)
+        self.path.write_text(json.dumps(self.data, indent=2))
+
+set_llm_cache(<span class="ty">Cassette</span>(CASSETTE))  <span class="cm"># checked before each call</span></pre><pre class="out"><span class="p">&gt;</span> python p224_record_replay.py
+run 1: &#x27;Turn Pages&#x27; in 0.79 s
+run 2: &#x27;Turn Pages&#x27; in 0.00 s
+recorded answers: 1</pre></div></div><div class="callout tip"><div class="ct">The key includes the settings</div><code class="i">llm_string</code> holds the model name and parameters: change the model or the temperature and it records a new answer.</div></div></div></div></div>
+<div class="foot"><span class="try"><b>Try it:</b> delete cassette.json and run it twice again.</span>
+  <span class="brand"><img class="flogo" src="../../brand/logo-light.svg" alt="LangChain">The 250-Prompt Method</span></div>
+<div class="legal">LangChain and the LangChain logo are trademarks of LangChain, Inc. This course is independent and not endorsed by LangChain, Inc.</div>
+</div></body></html>

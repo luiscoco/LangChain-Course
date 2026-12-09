@@ -1,0 +1,6 @@
+{
+  "dependencies": ["."],
+  "graphs": {
+    "shop_agent": "./p201_studio.py:graph"
+  }
+}

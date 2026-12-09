@@ -1,0 +1,55 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><title>Prompt 110 Infographic</title>
+<link rel="stylesheet" href="../prompt.css">
+<script>
+// Scale the body so it fills the 16:9 canvas without overflowing (widening it as it shrinks).
+addEventListener('load', () => {
+  const main = document.querySelector('.main'), fit = document.querySelector('.fit');
+  const W = 1488, avail = main.clientHeight - 24;
+  let s = 1;
+  for (let i = 0; i < 8; i++) {
+    fit.style.width = (W / s) + 'px';
+    const next = Math.max(0.55, Math.min(1.18, avail / fit.offsetHeight));
+    if (Math.abs(next - s) < 0.003) break;
+    s = next;
+  }
+  fit.style.width = (W / s) + 'px';
+  while (fit.offsetHeight * s > avail && s > 0.55) { s -= 0.01; fit.style.width = (W / s) + 'px'; }
+  fit.style.transform = `scale(${s})`;
+  document.body.dataset.s = s.toFixed(3);
+  document.body.dataset.over = fit.offsetHeight * s > avail + 2 ? '1' : '0';
+});
+</script>
+</head><body><div class="page">
+<header class="hero">
+  <div>
+    <div class="kicker">LangChain Masterclass · Section 7 · <b>Prompt 110</b></div>
+    <h1>stream_mode=&quot;messages&quot;</h1>
+    <div class="hook"><code class="i">stream_mode=&quot;messages&quot;</code> streams <b>every token</b> as it is generated, with metadata that says which step it came from: show words live and tool results as they arrive.</div>
+    <div class="badges"><span class="badge kind">Concept</span><span class="badge">Section 7 · Agents with create_agent</span><span class="badge">Lecture 55</span></div>
+  </div>
+  <div class="ask"><div class="k"><span class="who">💬</span>Prompt #110 · send this to Claude</div>
+    <p>Show me agent.stream with stream_mode=&quot;messages&quot; to print the answer token by token, and show tool results as they arrive.</p></div>
+</header>
+<div class="main"><div class="fit"><div class="cols two"><div class="col"><div class="blk"><div class="label"><div class="num">1</div><h2>updates or messages?</h2></div><div class="compare neutral"><div class="col left"><h3>&quot;updates&quot;</h3><ul><li>one chunk per finished step</li><li>whole messages</li><li>good for progress logs</li></ul></div><div class="col right"><h3>&quot;messages&quot;</h3><ul><li>one chunk per token</li><li>(token, metadata) pairs</li><li>good for chat UIs</li></ul></div></div></div><div class="takeaways"><h3>Key takeaways</h3><div class="tk">&quot;messages&quot; streams tokens.</div><div class="tk">Each chunk is (token, metadata).</div><div class="tk"><code class="i">langgraph_node</code> says the source.</div><div class="tk">Use <code class="i">flush=True</code> to print live.</div></div></div><div class="col"><div class="blk"><div class="label"><div class="num">2</div><h2>p110_stream_messages.py (tools left out)</h2></div><div class="col" style="gap:12px"><pre class="code">agent = create_agent(<span class="st">&quot;anthropic:claude-haiku-5-5&quot;</span>,
+                     tools=[add, multiply])
+question = {<span class="st">&quot;messages&quot;</span>: [
+    (<span class="st">&quot;user&quot;</span>, <span class="st">&quot;What is (3 + 4) x 5? Explain in two sentences.&quot;</span>)]}
+
+<span class="kw">for</span> token, metadata <span class="kw">in</span> agent.stream(question,
+                                    stream_mode=<span class="st">&quot;messages&quot;</span>):
+    <span class="kw">if</span> metadata[<span class="st">&quot;langgraph_node&quot;</span>] == <span class="st">&quot;tools&quot;</span>:
+        print(<span class="st">f&quot;\n[tool {token.name} -&gt; {token.content}]&quot;</span>)
+    <span class="kw">elif</span> token.text:
+        print(token.text, end=<span class="st">&quot;&quot;</span>, flush=<span class="kw">True</span>)  <span class="cm"># word by word</span>
+print()</pre><pre class="out"><span class="p">&gt;</span> python p110_stream_messages.py
+I&#x27;ll first add 3 and 4.
+[tool add -&gt; 7.0]
+Now I&#x27;ll multiply the result by 5.
+[tool multiply -&gt; 35.0]
+First, 3 + 4 = 7. Then 7 x 5 = 35, so the
+answer is **35**.</pre></div></div></div></div></div></div>
+<div class="foot"><span class="try"><b>Try it:</b> stream with both modes at once: <code class="i">stream_mode=[&quot;updates&quot;, &quot;messages&quot;]</code>.</span>
+  <span class="brand"><img class="flogo" src="../../brand/logo-light.svg" alt="LangChain">The 250-Prompt Method</span></div>
+<div class="legal">LangChain and the LangChain logo are trademarks of LangChain, Inc. This course is independent and not endorsed by LangChain, Inc.</div>
+</div></body></html>

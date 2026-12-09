@@ -1,0 +1,57 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><title>Prompt 29 Infographic</title>
+<link rel="stylesheet" href="../prompt.css">
+<script>
+// Scale the body so it fills the 16:9 canvas without overflowing (widening it as it shrinks).
+addEventListener('load', () => {
+  const main = document.querySelector('.main'), fit = document.querySelector('.fit');
+  const W = 1488, avail = main.clientHeight - 24;
+  let s = 1;
+  for (let i = 0; i < 8; i++) {
+    fit.style.width = (W / s) + 'px';
+    const next = Math.max(0.55, Math.min(1.18, avail / fit.offsetHeight));
+    if (Math.abs(next - s) < 0.003) break;
+    s = next;
+  }
+  fit.style.width = (W / s) + 'px';
+  while (fit.offsetHeight * s > avail && s > 0.55) { s -= 0.01; fit.style.width = (W / s) + 'px'; }
+  fit.style.transform = `scale(${s})`;
+  document.body.dataset.s = s.toFixed(3);
+  document.body.dataset.over = fit.offsetHeight * s > avail + 2 ? '1' : '0';
+});
+</script>
+</head><body><div class="page">
+<header class="hero">
+  <div>
+    <div class="kicker">LangChain Masterclass · Section 2 · <b>Prompt 29</b></div>
+    <h1>Many calls at once with gather</h1>
+    <div class="hook"><code class="i">asyncio.gather</code> starts several <code class="i">ainvoke</code> calls <b>at the same time</b>. Three questions take about as long as the slowest one.</div>
+    <div class="badges"><span class="badge kind">Concept</span><span class="badge">Section 2 · Python Foundations for LangChain</span><span class="badge">Lecture 16</span></div>
+  </div>
+  <div class="ask"><div class="k"><span class="who">💬</span>Prompt #29 · send this to Claude</div>
+    <p>How do I run several LangChain model calls at the same time with asyncio.gather and ainvoke? How much faster is it than calling invoke in a loop?</p></div>
+</header>
+<div class="main"><div class="fit"><div class="cols two"><div class="col"><div class="blk"><div class="label"><div class="num">1</div><h2>One by one vs all at once</h2></div><div class="compare"><div class="col left"><h3>invoke in a loop</h3><ul><li>Call 2 waits for call 1</li><li>Total time = sum of all calls</li><li>About 3 × one call</li></ul></div><div class="col right"><h3>gather + ainvoke</h3><ul><li>All three calls start at once</li><li>Total time ≈ the slowest call</li><li>0.9 s for three calls here</li></ul></div></div></div><div class="takeaways"><h3>Key takeaways</h3><div class="tk"><code class="i">gather</code> runs coroutines at the same time.</div><div class="tk">Total time ≈ the slowest call.</div><div class="tk">Results come back in the same order.</div><div class="tk">Watch rate limits when you send many calls.</div></div></div><div class="col"><div class="blk"><div class="label"><div class="num">2</div><h2>p029_gather.py (imports left out)</h2></div><div class="col" style="gap:12px"><pre class="code">model = init_chat_model(<span class="st">&quot;anthropic:claude-haiku-5-5&quot;</span>)
+questions = [<span class="st">&quot;Capital of Spain?&quot;</span>, <span class="st">&quot;Capital of Italy?&quot;</span>,
+             <span class="st">&quot;Capital of Japan?&quot;</span>]
+
+<span class="kw">async</span> <span class="kw">def</span> main():
+    start = time.perf_counter()
+    answers = <span class="kw">await</span> asyncio.gather(
+        *(model.ainvoke(q) <span class="kw">for</span> q <span class="kw">in</span> questions))
+    <span class="kw">for</span> q, answer <span class="kw">in</span> zip(questions, answers):
+        print(<span class="st">f&quot;{q:&lt;18} {answer.text}&quot;</span>)
+    print(<span class="st">f&quot;3 calls in {time.perf_counter() - start:.1f} s&quot;</span>)
+
+asyncio.run(main())</pre><pre class="out"><span class="p">&gt;</span> python p029_gather.py
+Capital of Spain?  The capital of Spain
+  is **Madrid**.
+Capital of Italy?  The capital of Italy
+  is **Rome** (Roma).
+Capital of Japan?  The capital of Japan
+  is **Tokyo**.
+3 calls in 0.9 s</pre></div></div><div class="callout idea"><div class="ct">Even shorter: batch</div><code class="i">model.batch(questions)</code> does the same in one line, using threads (Prompt #42).</div></div></div></div></div>
+<div class="foot"><span class="try"><b>Try it:</b> ask for 10 capitals and compare with a plain <code class="i">invoke</code> loop.</span>
+  <span class="brand"><img class="flogo" src="../../brand/logo-light.svg" alt="LangChain">The 250-Prompt Method</span></div>
+<div class="legal">LangChain and the LangChain logo are trademarks of LangChain, Inc. This course is independent and not endorsed by LangChain, Inc.</div>
+</div></body></html>

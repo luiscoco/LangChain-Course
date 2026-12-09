@@ -1,0 +1,57 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><title>Prompt 64 Infographic</title>
+<link rel="stylesheet" href="../prompt.css">
+<script>
+// Scale the body so it fills the 16:9 canvas without overflowing (widening it as it shrinks).
+addEventListener('load', () => {
+  const main = document.querySelector('.main'), fit = document.querySelector('.fit');
+  const W = 1488, avail = main.clientHeight - 24;
+  let s = 1;
+  for (let i = 0; i < 8; i++) {
+    fit.style.width = (W / s) + 'px';
+    const next = Math.max(0.55, Math.min(1.18, avail / fit.offsetHeight));
+    if (Math.abs(next - s) < 0.003) break;
+    s = next;
+  }
+  fit.style.width = (W / s) + 'px';
+  while (fit.offsetHeight * s > avail && s > 0.55) { s -= 0.01; fit.style.width = (W / s) + 'px'; }
+  fit.style.transform = `scale(${s})`;
+  document.body.dataset.s = s.toFixed(3);
+  document.body.dataset.over = fit.offsetHeight * s > avail + 2 ? '1' : '0';
+});
+</script>
+</head><body><div class="page">
+<header class="hero">
+  <div>
+    <div class="kicker">LangChain Masterclass · Section 4 · <b>Prompt 64</b></div>
+    <h1>with_retry</h1>
+    <div class="hook">Some errors go away if you <b>try again</b>. <code class="i">.with_retry()</code> retries one step, only for the errors you name, and only a few times.</div>
+    <div class="badges"><span class="badge kind">Concept</span><span class="badge">Section 4 · Prompt Templates and LCEL</span><span class="badge">Lecture 33</span></div>
+  </div>
+  <div class="ask"><div class="k"><span class="who">💬</span>Prompt #64 · send this to Claude</div>
+    <p>Teach me .with_retry(): retry a step that fails, only for some errors, and a limited number of times.</p></div>
+</header>
+<div class="main"><div class="fit"><div class="cols two"><div class="col"><div class="blk"><div class="label"><div class="num">1</div><h2>The flaky save step</h2></div><table class="t"><tr><th>Attempt</th><th>Result</th><th>Next</th></tr><tr><td>1</td><td><code class="i">ConnectionError</code></td><td>retry</td></tr><tr><td>2</td><td><code class="i">ConnectionError</code></td><td>retry</td></tr><tr><td>3</td><td>saved</td><td>done</td></tr><tr><td>4+</td><td>never tried</td><td><code class="i">stop_after_attempt=3</code></td></tr></table></div><div class="takeaways"><h3>Key takeaways</h3><div class="tk">Retry one step, not the chain.</div><div class="tk">Name the errors to retry.</div><div class="tk">Always set a limit.</div><div class="tk">Models already retry: <code class="i">max_retries</code>.</div></div></div><div class="col"><div class="blk"><div class="label"><div class="num">2</div><h2>p064_with_retry.py (shortened)</h2></div><div class="col" style="gap:12px"><pre class="code">attempts = 0
+<span class="kw">def</span> save(text: <span class="ty">str</span>) -&gt; <span class="ty">str</span>:
+    <span class="st">&quot;&quot;&quot;A pretend database: fails twice, then works.&quot;&quot;&quot;</span>
+    <span class="kw">global</span> attempts
+    attempts += 1
+    print(<span class="st">f&quot;  save attempt {attempts}&quot;</span>)
+    <span class="kw">if</span> attempts &lt; 3:
+        <span class="kw">raise</span> <span class="ty">ConnectionError</span>(<span class="st">&quot;database busy&quot;</span>)
+    <span class="kw">return</span> <span class="st">f&quot;saved: {text}&quot;</span>
+
+flaky_save = <span class="ty">RunnableLambda</span>(save).with_retry(
+    stop_after_attempt=3,
+    retry_if_exception_type=(<span class="ty">ConnectionError</span>,))
+model = init_chat_model(<span class="st">&quot;anthropic:claude-haiku-5-5&quot;</span>)
+chain = model | <span class="ty">StrOutputParser</span>() | flaky_save
+print(chain.invoke(<span class="st">&quot;Write a one-line motto for a bakery.&quot;</span>))</pre><pre class="out"><span class="p">&gt;</span> python p064_with_retry.py
+  save attempt 1
+  save attempt 2
+  save attempt 3
+saved: &quot;Baked fresh with love, every single day.&quot;</pre></div></div><div class="callout tip"><div class="ct">Retry only the flaky step</div>Retrying the whole chain would call the model again, and you would pay again.</div></div></div></div></div>
+<div class="foot"><span class="try"><b>Try it:</b> raise a <code class="i">ValueError</code> instead and watch it fail at once.</span>
+  <span class="brand"><img class="flogo" src="../../brand/logo-light.svg" alt="LangChain">The 250-Prompt Method</span></div>
+<div class="legal">LangChain and the LangChain logo are trademarks of LangChain, Inc. This course is independent and not endorsed by LangChain, Inc.</div>
+</div></body></html>

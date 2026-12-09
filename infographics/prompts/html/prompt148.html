@@ -1,0 +1,56 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><title>Prompt 148 Infographic</title>
+<link rel="stylesheet" href="../prompt.css">
+<script>
+// Scale the body so it fills the 16:9 canvas without overflowing (widening it as it shrinks).
+addEventListener('load', () => {
+  const main = document.querySelector('.main'), fit = document.querySelector('.fit');
+  const W = 1488, avail = main.clientHeight - 24;
+  let s = 1;
+  for (let i = 0; i < 8; i++) {
+    fit.style.width = (W / s) + 'px';
+    const next = Math.max(0.55, Math.min(1.18, avail / fit.offsetHeight));
+    if (Math.abs(next - s) < 0.003) break;
+    s = next;
+  }
+  fit.style.width = (W / s) + 'px';
+  while (fit.offsetHeight * s > avail && s > 0.55) { s -= 0.01; fit.style.width = (W / s) + 'px'; }
+  fit.style.transform = `scale(${s})`;
+  document.body.dataset.s = s.toFixed(3);
+  document.body.dataset.over = fit.offsetHeight * s > avail + 2 ? '1' : '0';
+});
+</script>
+</head><body><div class="page">
+<header class="hero">
+  <div>
+    <div class="kicker">LangChain Masterclass · Section 9 · <b>Prompt 148</b></div>
+    <h1>Memory and context compared</h1>
+    <div class="hook">One agent, all three: the <b>checkpointer</b> keeps one thread&#x27;s messages, the <b>store</b> keeps facts for every thread, and the <b>context</b> says who is asking.</div>
+    <div class="badges"><span class="badge kind">Concept</span><span class="badge">Section 9 · Memory and Context</span><span class="badge">Lecture 73</span></div>
+  </div>
+  <div class="ask"><div class="k"><span class="who">💬</span>Prompt #148 · send this to Claude</div>
+    <p>Compare the three kinds of memory in one agent: a checkpointer, a store and a context. Tell it two facts in one chat, then ask about them in a new chat.</p></div>
+</header>
+<div class="main"><div class="fit"><div class="cols two"><div class="col"><div class="blk"><div class="label"><div class="num">1</div><h2>Three kinds of memory</h2></div><table class="t"><tr><th></th><th>Lives in</th><th>Lasts</th><th>Here</th></tr><tr><td>short-term</td><td>checkpointer</td><td>one thread</td><td>&quot;my cat is called Miso&quot;</td></tr><tr><td>long-term</td><td>store</td><td>every thread</td><td>&quot;allergic to nuts&quot;</td></tr><tr><td>context</td><td><code class="i">context=</code></td><td>one run</td><td>who is asking: ana</td></tr></table></div><div class="takeaways"><h3>Key takeaways</h3><div class="tk">Checkpointer: one conversation.</div><div class="tk">Store: facts across conversations.</div><div class="tk">Context: who is asking, per run.</div><div class="tk">Use all three together.</div></div></div><div class="col"><div class="blk"><div class="label"><div class="num">2</div><h2>p148_memory_compared.py (ask() left out)</h2></div><div class="col" style="gap:12px"><pre class="code">agent = create_agent(
+    <span class="st">&quot;anthropic:claude-haiku-5-5&quot;</span>, tools=[remember, recall],
+    system_prompt=SYSTEM,
+    context_schema=<span class="ty">User</span>,           <span class="cm"># context: who asks, per run</span>
+    checkpointer=<span class="ty">InMemorySaver</span>(),  <span class="cm"># short-term: one thread</span>
+    store=<span class="ty">InMemoryStore</span>(),         <span class="cm"># long-term: every thread</span>
+)
+
+ask(<span class="st">&quot;chat-1&quot;</span>, <span class="st">&quot;I&#x27;m allergic to nuts. Also, my cat is Miso.&quot;</span>)
+ask(<span class="st">&quot;chat-1&quot;</span>, <span class="st">&quot;What is my cat called?&quot;</span>)  <span class="cm"># the history knows</span>
+ask(<span class="st">&quot;chat-2&quot;</span>, <span class="st">&quot;What is my cat called? And suggest a snack.&quot;</span>)</pre><pre class="out"><span class="p">&gt;</span> python p148_memory_compared.py
+[chat-1] ... I&#x27;ve saved your nut allergy ...
+I didn&#x27;t save your cat&#x27;s name, since it
+isn&#x27;t a health or diet detail.
+[chat-1] &gt; What is my cat called?
+  Your cat is called Miso. ...
+[chat-2] &gt; What is my cat called? ...
+  I don&#x27;t have your cat&#x27;s name saved. ...
+  For a snack, how about apple slices ...</pre></div></div><div class="callout idea"><div class="ct">The system prompt decides</div>&quot;Remember ONLY lasting, important facts&quot;: the cat&#x27;s name stayed in chat-1.</div></div></div></div></div>
+<div class="foot"><span class="try"><b>Try it:</b> change the rule so pets are saved too, and ask chat-2 again.</span>
+  <span class="brand"><img class="flogo" src="../../brand/logo-light.svg" alt="LangChain">The 250-Prompt Method</span></div>
+<div class="legal">LangChain and the LangChain logo are trademarks of LangChain, Inc. This course is independent and not endorsed by LangChain, Inc.</div>
+</div></body></html>

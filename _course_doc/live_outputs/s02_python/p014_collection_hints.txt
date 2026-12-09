@@ -1,0 +1,7 @@
+8.166666666666666
+ana@example.com
+None
+system  You are a helpful assistant.
+user    Hello!
+The model sends: {'scores': [7.5, 9, 8]}
+Average: 8.166666666666666

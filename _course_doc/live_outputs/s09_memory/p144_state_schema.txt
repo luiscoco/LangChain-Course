@@ -1,0 +1,11 @@
+1: Since you've read *Dune* and *Foundation*, you might enjoy:
+
+- **Children of Dune** by Frank Herbert: the direct sequel, if you want more of the Dune saga.
+- **Hyperion** by Dan Simmons: a sweeping, multi-narrator space epic in the same grand-scale spirit.
+- **The Left Hand of Darkness** by Ursula K. Le Guin: thoughtful worldbuilding and political intrigue on an alien planet.
+- **A Fire Upon the Deep** by Vernor Vinge: big ideas about galactic civilizations and a unique take on faster-than-light travel.
+- **Neuromancer** by William Gibson: if you want something grittier and more cyberpunk.
+
+If you tell me what you enjoyed most, whether it's the politics, the big ideas, or the world itself, I can narrow it down.
+2: *Foundation* is the older of the two. Isaac Asimov's stories first appeared in magazines in the early 1940s, and the novel was published in 1951. *Dune* followed in 1965.
+saved: ['Dune', 'Foundation']

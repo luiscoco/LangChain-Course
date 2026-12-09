@@ -1,0 +1,57 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><title>Lecture 49 Infographic</title>
+<link rel="stylesheet" href="infographic.css">
+<script>addEventListener('load',()=>{document.body.dataset.h=Math.ceil(document.querySelector('.page').getBoundingClientRect().height)})</script>
+</head><body><div class="page">
+<header class="hero">
+  <img class="logo" src="brand/logo-dark.svg" alt="LangChain">
+  <div class="kicker">LangChain Masterclass · Section 6 · Lecture 49</div>
+  <h1>Ready-made tools and toolkits</h1>
+  <div class="hook">Providers offer <b>built-in tools</b> like web search that run on <b>their</b> servers. A <b>toolkit</b> is a group of tools that share one connection.</div>
+  <div class="badges"><span class="badge">Prompt #96 · Web search</span><span class="badge">Prompt #97 · A toolkit</span><span class="badge">API key needed</span></div>
+</header>
+<section><div class="label"><div class="num">1</div><h2>Claude&#x27;s built-in web search</h2><span class="ptag">PROMPT #96</span></div><div class="grid2" style="grid-template-columns: 1.35fr 1fr;"><div><pre class="code"><span class="cm"># Anthropic runs the search, not your code. No extra key,</span>
+<span class="cm"># but each search has a small extra cost.</span>
+web_search = {<span class="st">&quot;type&quot;</span>: <span class="st">&quot;web_search_20250305&quot;</span>,
+              <span class="st">&quot;name&quot;</span>: <span class="st">&quot;web_search&quot;</span>, <span class="st">&quot;max_uses&quot;</span>: 2}
+model_with_search = model.bind_tools([web_search])
+
+response = model_with_search.invoke(
+    <span class="st">&quot;What is the latest version of the langchain &quot;</span>
+    <span class="st">&quot;package on PyPI? One sentence.&quot;</span>)
+
+print(response.text)
+print([block[<span class="st">&quot;type&quot;</span>] <span class="kw">for</span> block <span class="kw">in</span> response.content_blocks])</pre></div><pre class="out"><span class="p">&gt;</span> output
+<span class="ok">The latest version of the langchain</span>
+<span class="ok">package on PyPI is 1.5.2.</span>
+[&#x27;server_tool_call&#x27;,
+ &#x27;server_tool_result&#x27;, &#x27;text&#x27;]</pre></div><div class="compare mt neutral"><div class="col left"><h3>Your own tool</h3><ul><li>Runs in <b>your</b> code</li><li>Needs the tool-calling loop</li><li>Works with every tool-calling model</li></ul></div><div class="col right"><h3>A built-in (server) tool</h3><ul><li>Runs on the <b>provider&#x27;s</b> servers</li><li>No loop: one call</li><li>Web search, web fetch, code execution</li></ul></div></div></section>
+<section><div class="label"><div class="num">2</div><h2>A toolkit: one connection, three tools</h2><span class="ptag">PROMPT #97</span></div><div class="grid2" style="grid-template-columns: 1.35fr 1fr;"><div><pre class="code"><span class="kw">class</span> <span class="ty">ShopDatabaseToolkit</span>:
+    <span class="kw">def</span> __init__(self, connection):
+        self.db = connection
+
+    <span class="kw">def</span> get_tools(self):
+        db = self.db
+
+        <span class="fn">@tool</span>
+        <span class="kw">def</span> list_tables() -&gt; <span class="ty">str</span>: ...
+        <span class="fn">@tool</span>
+        <span class="kw">def</span> describe_table(table: <span class="ty">str</span>) -&gt; <span class="ty">str</span>: ...
+        <span class="fn">@tool</span>
+        <span class="kw">def</span> run_select(sql: <span class="ty">str</span>) -&gt; <span class="ty">str</span>:
+            <span class="st">&quot;&quot;&quot;Run one read-only SELECT query.&quot;&quot;&quot;</span>
+        <span class="kw">return</span> [list_tables, describe_table, run_select]</pre></div><pre class="out"><span class="p">&gt;</span> output
+  list_tables({})
+  describe_table({&#x27;table&#x27;:
+    &#x27;products&#x27;})
+  run_select(... WHERE stock = 0)
+  run_select(... ORDER BY price
+    LIMIT 1)
+<span class="ok">Out of stock: White mug and</span>
+<span class="ok">Sticker. The cheapest product</span>
+<span class="ok">is the Sticker, at 2.00.</span></pre></div><div class="callout tip"><div class="ct">Finding more tools</div>Integration packages such as <code class="i">langchain-tavily</code>, and <b>MCP servers</b> (Section 13). Avoid the old <code class="i">langchain-community</code> package: it is being retired.</div></section>
+<section><div class="takeaways"><h3>Key takeaways</h3><div class="tk">Built-in tools run on the provider&#x27;s servers.</div><div class="tk">Web search costs extra: limit it with <code class="i">max_uses</code>.</div><div class="tk">A toolkit groups tools around one connection.</div><div class="tk">More tools: integration packages and MCP.</div></div></section>
+<div class="run"><h3>Run it<small>Set ANTHROPIC_API_KEY first</small></h3><ol><li><b>Prompt #96</b><code>python course_code\s06_tools\<br>p096_web_search.py</code></li><li><b>Prompt #97</b><code>python course_code\s06_tools\<br>p097_toolkit.py</code></li></ol></div>
+<div class="foot"><span>Try it: add a <b>sales</b> table and ask &quot;What is our best-selling product?&quot;</span><span>LangChain Masterclass · The 250-Prompt Method</span></div>
+<div class="legal">LangChain and the LangChain logo are trademarks of LangChain, Inc. This course is independent and not endorsed by LangChain, Inc.</div>
+</div></body></html>

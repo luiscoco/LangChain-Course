@@ -1,0 +1,58 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><title>Lecture 24 Infographic</title>
+<link rel="stylesheet" href="infographic.css">
+<script>addEventListener('load',()=>{document.body.dataset.h=Math.ceil(document.querySelector('.page').getBoundingClientRect().height)})</script>
+</head><body><div class="page">
+<header class="hero">
+  <img class="logo" src="brand/logo-dark.svg" alt="LangChain">
+  <div class="kicker">LangChain Masterclass · Section 3 · Lecture 24</div>
+  <h1>Local, fake and configurable models</h1>
+  <div class="hook">A <b>local</b> model runs on your computer, a <b>fake</b> model tests for free, a <b>configurable</b> model is chosen at run time. Same <code class="i">invoke()</code> for all.</div>
+  <div class="badges"><span class="badge">Prompt #44 · ChatOllama</span><span class="badge">Prompt #45 · GenericFakeChatModel</span><span class="badge">Prompt #46 · Configurable model</span></div>
+</header>
+<section><div class="label"><div class="num">1</div><h2>A local model next to a cloud model</h2><span class="ptag">PROMPT #44</span></div><p class="lead">One-time setup: <code class="i">winget install Ollama.Ollama</code> · <code class="i">ollama pull llama3.2</code> · <code class="i">pip install langchain-ollama</code></p><div class="grid2" style="grid-template-columns: 1.35fr 1fr;"><div><pre class="code"><span class="kw">from</span> langchain_ollama <span class="kw">import</span> <span class="ty">ChatOllama</span>
+
+local = <span class="ty">ChatOllama</span>(model=<span class="st">&quot;llama3.2&quot;</span>)  <span class="cm"># free, private, offline</span>
+cloud = init_chat_model(<span class="st">&quot;anthropic:claude-sonnet-5-5&quot;</span>)
+<span class="cm"># same local model by string: init_chat_model(&quot;ollama:llama3.2&quot;)</span>
+
+question = <span class="st">&quot;What is a virtual environment? One sentence.&quot;</span>
+<span class="kw">for</span> name, model <span class="kw">in</span> [(<span class="st">&quot;local&quot;</span>, local), (<span class="st">&quot;cloud&quot;</span>, cloud)]:
+    print(<span class="st">f&quot;{name}: {model.invoke(question).text}&quot;</span>)</pre></div><pre class="out"><span class="p">&gt;</span> output
+<span class="ok">local: A virtual environment is an</span>
+<span class="ok">  isolated Python setup for one project.</span>
+cloud: A virtual environment is a
+  self-contained folder with its own
+  Python and packages...</pre></div></section>
+<section><div class="label"><div class="num">2</div><h2>A fake model for free, repeatable runs</h2><span class="ptag">PROMPT #45</span></div><div class="grid2" style="grid-template-columns: 1.3fr 1fr;"><div><pre class="code">model = <span class="ty">GenericFakeChatModel</span>(messages=iter([
+    <span class="ty">AIMessage</span>(<span class="st">&quot;Hello! I am a fake model.&quot;</span>),
+    <span class="ty">AIMessage</span>(<span class="st">&quot;I answer in order, whatever you ask.&quot;</span>),
+]))
+
+print(model.invoke(<span class="st">&quot;Who are you?&quot;</span>).text)
+print(model.invoke(<span class="st">&quot;What is 2 + 2?&quot;</span>).text)
+<span class="kw">try</span>:
+    model.invoke(<span class="st">&quot;One more?&quot;</span>)
+<span class="kw">except</span> <span class="ty">StopIteration</span>:
+    print(<span class="st">&quot;No answers left.&quot;</span>)</pre></div><pre class="out"><span class="p">&gt;</span> output
+Hello! I am a fake model.
+I answer in order, whatever you ask.
+<span class="err">No answers left.</span></pre></div></section>
+<section><div class="label"><div class="num">3</div><h2>One model object, chosen per call</h2><span class="ptag">PROMPT #46</span></div><div class="grid2" style="grid-template-columns: 1.3fr 1fr;"><div><pre class="code">model = init_chat_model(<span class="st">&quot;anthropic:claude-sonnet-5-5&quot;</span>,
+                        configurable_fields=(<span class="st">&quot;model&quot;</span>,))
+
+question = <span class="st">&quot;Name one planet. One word.&quot;</span>
+print(<span class="st">&quot;default -&gt;&quot;</span>, model.invoke(question).text)
+
+<span class="kw">for</span> name <span class="kw">in</span> [<span class="st">&quot;claude-sonnet-5-5&quot;</span>, <span class="st">&quot;claude-haiku-5-5&quot;</span>]:
+    config = {<span class="st">&quot;configurable&quot;</span>: {<span class="st">&quot;model&quot;</span>: name}}
+    print(name, <span class="st">&quot;-&gt;&quot;</span>,
+          model.invoke(question, config=config).text)</pre></div><pre class="out"><span class="p">&gt;</span> output
+default -&gt; Mars
+claude-sonnet-5-5 -&gt; Mars
+<span class="ok">claude-haiku-5-5 -&gt; Jupiter</span></pre></div><div class="grid3 mt"><div class="card"><div class="icon">💻</div><h3>ChatOllama</h3><p>Free, private, offline. Slower and weaker without a good GPU.</p></div><div class="card"><div class="icon">🧪</div><h3>GenericFakeChatModel</h3><p>Same answer every time, instantly: perfect for <b>tests</b> (Section 14).</p></div><div class="card"><div class="icon">🎛️</div><h3>configurable_fields</h3><p>Let the user pick a model from a menu. <code class="i">&quot;any&quot;</code> makes every setting configurable.</p></div></div></section>
+<section><div class="takeaways"><h3>Key takeaways</h3><div class="tk"><code class="i">ChatOllama</code> runs open models with the same code.</div><div class="tk"><code class="i">GenericFakeChatModel</code> plays back answers for free tests.</div><div class="tk"><code class="i">configurable_fields</code> chooses the model at run time.</div><div class="tk">All three share <code class="i">invoke()</code>, <code class="i">stream()</code> and <code class="i">batch()</code>.</div></div></section>
+<div class="run"><h3>Run it<small>#44 needs Ollama · #45 no key · #46 key</small></h3><ol><li><b>Prompt #44</b><code>python course_code\s03_chat_models\<br>p044_chat_ollama.py</code></li><li><b>Prompt #45</b><code>python course_code\s03_chat_models\<br>p045_fake_model.py</code></li><li><b>Prompt #46</b><code>python course_code\s03_chat_models\<br>p046_configurable_model.py</code></li></ol></div>
+<div class="foot"><span>Try it: build a <b>model switcher</b>: read the model name from <code class="i">sys.argv</code> and pass it in the config.</span><span>LangChain Masterclass · The 250-Prompt Method</span></div>
+<div class="legal">LangChain and the LangChain logo are trademarks of LangChain, Inc. This course is independent and not endorsed by LangChain, Inc.</div>
+</div></body></html>

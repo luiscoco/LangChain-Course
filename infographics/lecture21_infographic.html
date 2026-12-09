@@ -1,0 +1,43 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><title>Lecture 21 Infographic</title>
+<link rel="stylesheet" href="infographic.css">
+<script>addEventListener('load',()=>{document.body.dataset.h=Math.ceil(document.querySelector('.page').getBoundingClientRect().height)})</script>
+</head><body><div class="page">
+<header class="hero">
+  <img class="logo" src="brand/logo-dark.svg" alt="LangChain">
+  <div class="kicker">LangChain Masterclass · Section 3 · Lecture 21</div>
+  <h1>Tokens, usage and cost</h1>
+  <div class="hook">Models read and write <b>tokens</b>, and providers charge per million. <b>Output</b> tokens cost several times more than <b>input</b> tokens.</div>
+  <div class="badges"><span class="badge">Prompt #37 · usage_metadata</span><span class="badge">Prompt #38 · Estimating cost</span><span class="badge">API key needed</span></div>
+</header>
+<section><div class="label"><div class="num">1</div><h2>Count the tokens of every call</h2><span class="ptag">PROMPT #37</span></div><div class="grid2" style="grid-template-columns: 1.15fr 1fr;"><div><pre class="code"><span class="kw">for</span> prompt <span class="kw">in</span> [<span class="st">&quot;Hi!&quot;</span>,
+               <span class="st">&quot;Write a four-line poem about the sea.&quot;</span>]:
+    usage = model.invoke(prompt).usage_metadata
+    print(<span class="st">f&quot;{prompt:&lt;40} &quot;</span>
+          <span class="st">f&quot;in={usage[&#x27;input_tokens&#x27;]:&lt;4} &quot;</span>
+          <span class="st">f&quot;out={usage[&#x27;output_tokens&#x27;]:&lt;4} &quot;</span>
+          <span class="st">f&quot;total={usage[&#x27;total_tokens&#x27;]}&quot;</span>)</pre></div><pre class="out"><span class="p">&gt;</span> output
+Hi!            in=9   out=12  total=21
+Write a four-  in=16  out=41  total=57
+line poem...</pre></div><div class="flow mt"><div class="fbox c-blue"><div class="k">Input tokens</div><div class="v">everything you send</div><p>system message + history + question</p></div><div class="sep">→</div><div class="fbox c-purple"><div class="k">Output tokens</div><div class="v">the answer</div><p>the <b>expensive</b> part</p></div><div class="sep">→</div><div class="fbox c-green"><div class="k">Your bill</div><div class="v">tokens × price</div><p>per million tokens, per model</p></div></div></section>
+<section><div class="label"><div class="num">2</div><h2>From tokens to dollars</h2><span class="ptag">PROMPT #38</span></div><div class="grid2" style="grid-template-columns: 1.3fr 1fr;"><div><pre class="code"><span class="cm"># EXAMPLE prices per million tokens: check your provider!</span>
+PRICE_IN = 3.00
+PRICE_OUT = 15.00
+
+
+<span class="kw">def</span> cost(usage: <span class="ty">dict</span>) -&gt; <span class="ty">float</span>:
+    spent = (usage[<span class="st">&quot;input_tokens&quot;</span>] * PRICE_IN
+             + usage[<span class="st">&quot;output_tokens&quot;</span>] * PRICE_OUT)
+    <span class="kw">return</span> spent / 1_000_000
+
+
+response = model.invoke(<span class="st">&quot;Summarize the history of Rome ...&quot;</span>)
+print(<span class="st">f&quot;This call:     ${cost(response.usage_metadata):.6f}&quot;</span>)</pre></div><pre class="out"><span class="p">&gt;</span> output
+17 tokens in, 142 tokens out
+This call:        $0.002181
+<span class="ok">1,000 like it:    $2.18</span></pre></div><div class="grid4 mt"><div class="card"><div class="icon">✂️</div><h3>Short answers</h3><p>&quot;In 50 words&quot;: output tokens are the expensive ones.</p></div><div class="card"><div class="icon">🧱</div><h3>max_tokens</h3><p>A hard limit on the answer (Lecture 22).</p></div><div class="card"><div class="icon">🐇</div><h3>Smaller models</h3><p>Often many times cheaper for easy tasks.</p></div><div class="card"><div class="icon">💾</div><h3>Cache</h3><p>A repeated question costs nothing (Lecture 25).</p></div></div></section>
+<section><div class="takeaways"><h3>Key takeaways</h3><div class="tk"><code class="i">usage_metadata</code>: input, output and total tokens.</div><div class="tk">Output tokens cost more than input tokens.</div><div class="tk">Long chat histories make input tokens grow.</div><div class="tk">Cost = tokens × price per million ÷ 1,000,000.</div></div></section>
+<div class="run"><h3>Run it<small>Set ANTHROPIC_API_KEY first</small></h3><ol><li><b>Prompt #37</b><code>python course_code\s03_chat_models\<br>p037_usage_metadata.py</code></li><li><b>Prompt #38</b><code>python course_code\s03_chat_models\<br>p038_estimate_cost.py</code></li></ol></div>
+<div class="foot"><span>Try it: write a script that asks you a question with <b>input()</b> and prints the answer and its tokens.</span><span>LangChain Masterclass · The 250-Prompt Method</span></div>
+<div class="legal">LangChain and the LangChain logo are trademarks of LangChain, Inc. This course is independent and not endorsed by LangChain, Inc.</div>
+</div></body></html>

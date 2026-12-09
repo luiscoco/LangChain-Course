@@ -1,0 +1,51 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><title>Prompt 105 Infographic</title>
+<link rel="stylesheet" href="../prompt.css">
+<script>
+// Scale the body so it fills the 16:9 canvas without overflowing (widening it as it shrinks).
+addEventListener('load', () => {
+  const main = document.querySelector('.main'), fit = document.querySelector('.fit');
+  const W = 1488, avail = main.clientHeight - 24;
+  let s = 1;
+  for (let i = 0; i < 8; i++) {
+    fit.style.width = (W / s) + 'px';
+    const next = Math.max(0.55, Math.min(1.18, avail / fit.offsetHeight));
+    if (Math.abs(next - s) < 0.003) break;
+    s = next;
+  }
+  fit.style.width = (W / s) + 'px';
+  while (fit.offsetHeight * s > avail && s > 0.55) { s -= 0.01; fit.style.width = (W / s) + 'px'; }
+  fit.style.transform = `scale(${s})`;
+  document.body.dataset.s = s.toFixed(3);
+  document.body.dataset.over = fit.offsetHeight * s > avail + 2 ? '1' : '0';
+});
+</script>
+</head><body><div class="page">
+<header class="hero">
+  <div>
+    <div class="kicker">LangChain Masterclass · Section 7 · <b>Prompt 105</b></div>
+    <h1>system_prompt</h1>
+    <div class="hook"><code class="i">system_prompt=</code> gives the agent its <b>standing instructions</b>: who it is, which rules to follow, how long to answer.</div>
+    <div class="badges"><span class="badge kind">Concept</span><span class="badge">Section 7 · Agents with create_agent</span><span class="badge">Lecture 53</span></div>
+  </div>
+  <div class="ask"><div class="k"><span class="who">💬</span>Prompt #105 · send this to Claude</div>
+    <p>Show me create_agent with a system_prompt, and compare the same question with and without it.</p></div>
+</header>
+<div class="main"><div class="fit"><div class="cols two"><div class="col"><div class="blk"><div class="label"><div class="num">1</div><h2>&quot;Do you have The Martian?&quot;</h2></div><div class="compare neutral"><div class="col left"><h3>Without system prompt</h3><ul><li>Yes, we have The Martian in stock, with 3 copies available.</li><li>used the tool anyway</li></ul></div><div class="col right"><h3>With system prompt</h3><ul><li>Yes, we have 3 copies of The Martian in stock. Would you like to reserve one?</li><li>speaks as Lumen Books</li></ul></div></div></div><div class="takeaways"><h3>Key takeaways</h3><div class="tk"><code class="i">system_prompt=</code> sets the rules.</div><div class="tk">Rules as a short list.</div><div class="tk">It is sent before every model call.</div><div class="tk">Test with and without.</div></div></div><div class="col"><div class="blk"><div class="label"><div class="num">2</div><h2>p105_system_prompt.py (tool left out)</h2></div><div class="col" style="gap:12px"><pre class="code">SYSTEM = <span class="st">&quot;&quot;&quot;\
+You are the assistant of Lumen Books, a small bookshop.
+- Always check the stock with the tool before you answer.
+- Answer in one or two short sentences.
+- Prices are in euros.&quot;&quot;&quot;</span>
+
+question = {<span class="st">&quot;messages&quot;</span>: [(<span class="st">&quot;user&quot;</span>, <span class="st">&quot;Do you have The Martian?&quot;</span>)]}
+<span class="kw">for</span> prompt <span class="kw">in</span> [<span class="kw">None</span>, SYSTEM]:
+    agent = create_agent(<span class="st">&quot;anthropic:claude-haiku-5-5&quot;</span>,
+                         tools=[check_stock],
+                         system_prompt=prompt)
+    answer = agent.invoke(question)[<span class="st">&quot;messages&quot;</span>][-1].text
+    print(<span class="st">&quot;WITH&quot;</span> <span class="kw">if</span> prompt <span class="kw">else</span> <span class="st">&quot;WITHOUT&quot;</span>, <span class="st">&quot;system prompt:\n &quot;</span>,
+          answer, <span class="st">&quot;\n&quot;</span>)</pre></div></div></div></div></div></div>
+<div class="foot"><span class="try"><b>Try it:</b> add the rule &quot;Always mention the price&quot; and give the tool prices.</span>
+  <span class="brand"><img class="flogo" src="../../brand/logo-light.svg" alt="LangChain">The 250-Prompt Method</span></div>
+<div class="legal">LangChain and the LangChain logo are trademarks of LangChain, Inc. This course is independent and not endorsed by LangChain, Inc.</div>
+</div></body></html>

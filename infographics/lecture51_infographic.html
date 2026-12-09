@@ -1,0 +1,53 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><title>Lecture 51 Infographic</title>
+<link rel="stylesheet" href="infographic.css">
+<script>addEventListener('load',()=>{document.body.dataset.h=Math.ceil(document.querySelector('.page').getBoundingClientRect().height)})</script>
+</head><body><div class="page">
+<header class="hero">
+  <img class="logo" src="brand/logo-dark.svg" alt="LangChain">
+  <div class="kicker">LangChain Masterclass · Section 7 · Lecture 51</div>
+  <h1>Your first agent</h1>
+  <div class="hook">An agent is a <b>model + tools + the loop</b>. <code class="i">create_agent</code> builds all three in <b>one call</b>: you give it tools, not steps.</div>
+  <div class="badges"><span class="badge">Prompt #101 · create_agent</span><span class="badge">Prompt #102 · Reading the result</span><span class="badge">API key needed</span></div>
+</header>
+<section><div class="label"><div class="num">1</div><h2>A bookshop agent</h2><span class="ptag">PROMPT #101</span></div><div class="grid2" style="grid-template-columns: 1.4fr 1fr;"><div><pre class="code"><span class="kw">from</span> langchain.agents <span class="kw">import</span> create_agent
+
+<span class="fn">@tool</span>
+<span class="kw">def</span> search_books(topic: <span class="ty">str</span>) -&gt; <span class="ty">str</span>:
+    <span class="st">&quot;&quot;&quot;Find book titles about a topic, such as space.&quot;&quot;&quot;</span>
+
+<span class="fn">@tool</span>
+<span class="kw">def</span> get_price(title: <span class="ty">str</span>) -&gt; <span class="ty">str</span>:
+    <span class="st">&quot;&quot;&quot;Get the price of one book, in euros.&quot;&quot;&quot;</span>
+
+agent = create_agent(<span class="st">&quot;anthropic:claude-sonnet-5-5&quot;</span>,
+                     tools=[search_books, get_price])
+
+question = <span class="st">&quot;Recommend a book about space and its price.&quot;</span>
+result = agent.invoke(
+    {<span class="st">&quot;messages&quot;</span>: [{<span class="st">&quot;role&quot;</span>: <span class="st">&quot;user&quot;</span>, <span class="st">&quot;content&quot;</span>: question}]})
+print(result[<span class="st">&quot;messages&quot;</span>][-1].text)</pre></div><pre class="out"><span class="p">&gt;</span> output
+<span class="ok">I&#x27;d recommend **Cosmos** by Carl</span>
+<span class="ok">Sagan, a classic tour of the</span>
+<span class="ok">universe. It costs 14.90 EUR.</span></pre></div><div class="flow mt"><div class="fbox c-slate"><div class="k">you</div><div class="v">question</div><p>no steps, just the goal</p></div><div class="sep">→</div><div class="fbox c-purple"><div class="k">model</div><div class="v">search_books</div><p>picks a <b>tool</b></p></div><div class="sep">→</div><div class="fbox c-teal"><div class="k">model</div><div class="v">get_price</div><p>uses the <b>result</b></p></div><div class="sep">→</div><div class="fbox c-green"><div class="k">model</div><div class="v">answer</div><p>no more tool calls</p></div></div></section>
+<section><div class="label"><div class="num">2</div><h2>What invoke returns</h2><span class="ptag">PROMPT #102</span></div><div class="grid2" style="grid-template-columns: 1.35fr 1fr;"><div><pre class="code">print(<span class="st">&quot;keys:&quot;</span>, <span class="ty">list</span>(result))
+messages = result[<span class="st">&quot;messages&quot;</span>]
+print(<span class="st">&quot;answer:&quot;</span>, messages[-1].text)
+
+tool_calls = [c[<span class="st">&quot;name&quot;</span>] <span class="kw">for</span> m <span class="kw">in</span> messages
+              <span class="kw">if</span> isinstance(m, <span class="ty">AIMessage</span>) <span class="kw">for</span> c <span class="kw">in</span> m.tool_calls]
+model_calls = sum(isinstance(m, <span class="ty">AIMessage</span>) <span class="kw">for</span> m <span class="kw">in</span> messages)
+tokens = sum(m.usage_metadata[<span class="st">&quot;total_tokens&quot;</span>]
+             <span class="kw">for</span> m <span class="kw">in</span> messages <span class="kw">if</span> isinstance(m, <span class="ty">AIMessage</span>))</pre></div><pre class="out"><span class="p">&gt;</span> output
+keys: [&#x27;messages&#x27;]
+answer: I&#x27;d recommend **Cosmos**...
+<span class="ok">tools used: [&#x27;search_books&#x27;,</span>
+<span class="ok">  &#x27;get_price&#x27;]</span>
+tool results: [&#x27;Cosmos, The Martian&#x27;,
+  &#x27;14.90 EUR&#x27;]
+model calls: 3, tokens: 2817</pre></div><div class="callout tip"><div class="ct">An agent is a LangGraph graph</div>That&#x27;s why it has <code class="i">invoke</code>, <code class="i">stream</code> and a <b>state</b> dict. In Section 12 you build graphs yourself.</div></section>
+<section><div class="takeaways"><h3>Key takeaways</h3><div class="tk"><code class="i">create_agent(model, tools)</code> builds the loop.</div><div class="tk">You give tools and a goal, not steps.</div><div class="tk">invoke returns the state: <code class="i">result[&quot;messages&quot;]</code>.</div><div class="tk">The last message is the answer.</div></div></section>
+<div class="run"><h3>Run it<small>Set ANTHROPIC_API_KEY first</small></h3><ol><li><b>Prompt #101</b><code>python course_code\s07_agents\<br>p101_first_agent.py</code></li><li><b>Prompt #102</b><code>python course_code\s07_agents\<br>p102_agent_result.py</code></li></ol></div>
+<div class="foot"><span>Try it: give the agent the <b>travel tools</b> from Lecture 50 instead.</span><span>LangChain Masterclass · The 250-Prompt Method</span></div>
+<div class="legal">LangChain and the LangChain logo are trademarks of LangChain, Inc. This course is independent and not endorsed by LangChain, Inc.</div>
+</div></body></html>

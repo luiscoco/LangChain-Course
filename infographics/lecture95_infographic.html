@@ -1,0 +1,43 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><title>Lecture 95 Infographic</title>
+<link rel="stylesheet" href="infographic.css">
+<script>addEventListener('load',()=>{document.body.dataset.h=Math.ceil(document.querySelector('.page').getBoundingClientRect().height)})</script>
+</head><body><div class="page">
+<header class="hero">
+  <img class="logo" src="brand/logo-dark.svg" alt="LangChain">
+  <div class="kicker">LangChain Masterclass · Section 12 · Lecture 95</div>
+  <h1>Human in the loop with interrupt</h1>
+  <div class="hook"><code class="i">interrupt()</code> <b>pauses</b> the graph inside a node and saves it. <code class="i">Command(resume=...)</code> continues, seconds or days later, with the person&#x27;s answer.</div>
+  <div class="badges"><span class="badge">Prompt #192 · interrupt()</span><span class="badge">Prompt #193 · Command(resume=...)</span><span class="badge">API key needed</span></div>
+</header>
+<section><div class="label"><div class="num">1</div><h2>Pause for a review</h2><span class="ptag">PROMPT #192</span></div><div class="grid2" style="grid-template-columns: 1.4fr 1fr;"><div><pre class="code"><span class="kw">def</span> review(state: <span class="ty">State</span>) -&gt; <span class="ty">dict</span>:
+    decision = interrupt({<span class="st">&quot;draft&quot;</span>: state[<span class="st">&quot;draft&quot;</span>]})   <span class="cm"># pause here</span>
+    <span class="kw">return</span> {<span class="st">&quot;decision&quot;</span>: decision}                     <span class="cm"># after a resume</span>
+
+graph = builder.compile(checkpointer=<span class="ty">InMemorySaver</span>())  <span class="cm"># needed to pause</span>
+result = graph.invoke({<span class="st">&quot;question&quot;</span>: <span class="st">&quot;Can I return a gift?&quot;</span>}, config)
+print(result[<span class="st">&quot;__interrupt__&quot;</span>][0].value)
+print(graph.get_state(config).next)</pre></div><pre class="out"><span class="p">&gt;</span> output
+paused with: {&#x27;draft&#x27;: &#x27;Yes!
+  Bring it within 30 days with
+  the gift receipt...&#x27;}
+<span class="ok">next node: (&#x27;review&#x27;,)</span></pre></div></section>
+<section><div class="label"><div class="num">2</div><h2>Approve or rewrite, then resume</h2><span class="ptag">PROMPT #193</span></div><div class="grid2" style="grid-template-columns: 1.4fr 1fr;"><div><pre class="code"><span class="kw">def</span> review(state: <span class="ty">State</span>) -&gt; <span class="ty">dict</span>:
+    <span class="cm"># On resume this node runs AGAIN, and interrupt() returns the answer.</span>
+    answer = interrupt({<span class="st">&quot;draft&quot;</span>: state[<span class="st">&quot;draft&quot;</span>]})
+    <span class="kw">return</span> {<span class="st">&quot;reply&quot;</span>: state[<span class="st">&quot;draft&quot;</span>] <span class="kw">if</span> answer == <span class="st">&quot;ok&quot;</span> <span class="kw">else</span> answer}
+
+paused = graph.invoke({<span class="st">&quot;question&quot;</span>: question}, config)
+answer = input(<span class="st">&quot;  ok, or your own reply: &quot;</span>)
+graph.invoke(<span class="ty">Command</span>(resume=answer), config)   <span class="cm"># same thread_id</span></pre></div><pre class="out"><span class="p">&gt;</span> output
+draft: Sorry, we only deliver
+  within Spain and Portugal.
+ok, or your own reply: Yes!
+  Andorra is 9.90 EUR...
+<span class="ok">SENT: Yes! Andorra is 9.90 EUR,</span>
+<span class="ok">  5 to 7 working days.</span></pre></div><div class="callout warn"><div class="ct">The node runs again</div>On resume the node starts from its <b>first line</b>. Put side effects (emails, payments) <b>after</b> <code class="i">interrupt()</code> or in the next node.</div></section>
+<section><div class="takeaways"><h3>Key takeaways</h3><div class="tk">interrupt() pauses inside a node.</div><div class="tk">It needs a checkpointer.</div><div class="tk">Resume with Command(resume=...).</div><div class="tk">Side effects after the interrupt.</div></div></section>
+<div class="run"><h3>Run it<small>ANTHROPIC_API_KEY</small></h3><ol><li><b>Prompt #192</b><code>python course_code\s12_langgraph\<br>p192_interrupt.py</code></li><li><b>Prompt #193</b><code>python course_code\s12_langgraph\<br>p193_resume.py</code></li></ol></div>
+<div class="foot"><span>Try it: use <b>SqliteSaver</b> and resume in a second run.</span><span>LangChain Masterclass · The 250-Prompt Method</span></div>
+<div class="legal">LangChain and the LangChain logo are trademarks of LangChain, Inc. This course is independent and not endorsed by LangChain, Inc.</div>
+</div></body></html>

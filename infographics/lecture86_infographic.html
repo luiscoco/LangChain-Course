@@ -1,0 +1,37 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><title>Lecture 86 Infographic</title>
+<link rel="stylesheet" href="infographic.css">
+<script>addEventListener('load',()=>{document.body.dataset.h=Math.ceil(document.querySelector('.page').getBoundingClientRect().height)})</script>
+</head><body><div class="page">
+<header class="hero">
+  <img class="logo" src="brand/logo-dark.svg" alt="LangChain">
+  <div class="kicker">LangChain Masterclass · Section 11 · Lecture 86</div>
+  <h1>Keeping the index up to date</h1>
+  <div class="hook">Documents change. The <b>indexing API</b> with a <b>record manager</b> embeds only what changed and <b>removes</b> old chunks, so answers stay current.</div>
+  <div class="badges"><span class="badge">Prompt #175 · The indexing API</span><span class="badge">No API key needed</span></div>
+</header>
+<section><div class="label"><div class="num">1</div><h2>Index three times, with one change</h2><span class="ptag">PROMPT #175</span></div><div class="grid2" style="grid-template-columns: 1.4fr 1fr;"><div><pre class="code">store = <span class="ty">InMemoryVectorStore</span>(embedding=init_embeddings(EMBEDDINGS))
+records = <span class="ty">InMemoryRecordManager</span>(namespace=<span class="st">&quot;lumen&quot;</span>)  <span class="cm"># what was indexed</span>
+records.create_schema()
+
+<span class="kw">def</span> update(docs: <span class="ty">list</span>[<span class="ty">Document</span>], label: <span class="ty">str</span>) -&gt; <span class="kw">None</span>:
+    result = index(splitter.split_documents(docs), records, store,
+                   cleanup=<span class="st">&quot;incremental&quot;</span>,  <span class="cm"># remove old chunks of changed files</span>
+                   source_id_key=<span class="st">&quot;source&quot;</span>, <span class="cm"># which file a chunk comes from</span>
+                   key_encoder=<span class="st">&quot;sha256&quot;</span>)   <span class="cm"># how chunks are fingerprinted</span>
+
+update(docs, <span class="st">&quot;first run:&quot;</span>)
+update(docs, <span class="st">&quot;nothing new:&quot;</span>)
+docs[0] = ...  <span class="cm"># Sunday: 10:00 to 16:00</span>
+update(docs, <span class="st">&quot;hours changed:&quot;</span>)</pre></div><pre class="out"><span class="p">&gt;</span> output
+first run:     added 20,
+  skipped  0, deleted 0
+nothing new:   added  0,
+  skipped 20, deleted 0
+<span class="ok">hours changed: added  1,</span>
+<span class="ok">  skipped 19, deleted 1</span></pre></div><table class="t mt"><tr><th>cleanup</th><th>What it deletes</th></tr><tr><td><code class="i">None</code></td><td>Nothing: only adds new chunks</td></tr><tr><td><code class="i">&quot;incremental&quot;</code></td><td>Old chunks of the sources you index now</td></tr><tr><td><code class="i">&quot;full&quot;</code></td><td>Also chunks of deleted sources</td></tr></table><div class="callout warn"><div class="ct">Keep the record manager with the store</div><code class="i">InMemoryRecordManager</code> forgets on restart. With a persistent store, use a persistent record manager, or the fingerprint ids of the project (Lecture 88).</div></section>
+<section><div class="takeaways"><h3>Key takeaways</h3><div class="tk">A record manager remembers what was indexed.</div><div class="tk">Only changed chunks are embedded again.</div><div class="tk">Cleanup removes outdated chunks.</div><div class="tk">Old chunks = old, wrong answers.</div></div></section>
+<div class="run"><h3>Run it<small>No model call</small></h3><ol><li><b>Prompt #175</b><code>python course_code\s11_rag\<br>p175_indexing_api.py</code></li></ol></div>
+<div class="foot"><span>Try it: remove <b>loyalty.txt</b> and index with <code class="i">cleanup=&quot;full&quot;</code>. How many chunks go?</span><span>LangChain Masterclass · The 250-Prompt Method</span></div>
+<div class="legal">LangChain and the LangChain logo are trademarks of LangChain, Inc. This course is independent and not endorsed by LangChain, Inc.</div>
+</div></body></html>

@@ -1,0 +1,45 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><title>Lecture 94 Infographic</title>
+<link rel="stylesheet" href="infographic.css">
+<script>addEventListener('load',()=>{document.body.dataset.h=Math.ceil(document.querySelector('.page').getBoundingClientRect().height)})</script>
+</head><body><div class="page">
+<header class="hero">
+  <img class="logo" src="brand/logo-dark.svg" alt="LangChain">
+  <div class="kicker">LangChain Masterclass · Section 12 · Lecture 94</div>
+  <h1>Persistence and threads</h1>
+  <div class="hook">With a <b>checkpointer</b> the graph saves its state after <b>every step</b>: memory per thread, a full history, and replay from any point.</div>
+  <div class="badges"><span class="badge">Prompt #190 · A checkpointer</span><span class="badge">Prompt #191 · State history</span><span class="badge">API key for #190</span></div>
+</header>
+<section><div class="label"><div class="num">1</div><h2>One thread per conversation</h2><span class="ptag">PROMPT #190</span></div><div class="grid2" style="grid-template-columns: 1.4fr 1fr;"><div><pre class="code">graph = builder.compile(checkpointer=<span class="ty">InMemorySaver</span>())  <span class="cm"># every step saved</span>
+
+<span class="kw">def</span> chat(thread: <span class="ty">str</span>, text: <span class="ty">str</span>) -&gt; <span class="kw">None</span>:
+    config = {<span class="st">&quot;configurable&quot;</span>: {<span class="st">&quot;thread_id&quot;</span>: thread}}
+    result = graph.invoke({<span class="st">&quot;messages&quot;</span>: [(<span class="st">&quot;user&quot;</span>, text)]}, config)
+
+chat(<span class="st">&quot;ana&quot;</span>, <span class="st">&quot;Hi, I&#x27;m Ana. I love poetry.&quot;</span>)
+chat(<span class="st">&quot;ana&quot;</span>, <span class="st">&quot;What do I love?&quot;</span>)
+chat(<span class="st">&quot;ben&quot;</span>, <span class="st">&quot;What do I love?&quot;</span>)</pre></div><pre class="out"><span class="p">&gt;</span> output
+[ana] What do I love?
+<span class="ok">  You love poetry.</span>
+[ben] What do I love?
+<span class="err">  I don&#x27;t know yet: you</span>
+<span class="err">  haven&#x27;t told me.</span></pre></div></section>
+<section><div class="label"><div class="num">2</div><h2>Read the history, replay from a step</h2><span class="ptag">PROMPT #191</span></div><div class="grid2" style="grid-template-columns: 1.4fr 1fr;"><div><pre class="code">graph.invoke({<span class="st">&quot;status&quot;</span>: <span class="st">&quot;new&quot;</span>}, config)        <span class="cm"># pay -&gt; pack -&gt; ship</span>
+
+state = graph.get_state(config)                <span class="cm"># the latest checkpoint</span>
+<span class="kw">for</span> snapshot <span class="kw">in</span> graph.get_state_history(config):   <span class="cm"># newest first</span>
+    print(snapshot.metadata[<span class="st">&quot;step&quot;</span>], snapshot.values, snapshot.next)
+
+after_pay = next(s <span class="kw">for</span> s <span class="kw">in</span> history <span class="kw">if</span> s.next == (<span class="st">&quot;pack&quot;</span>,))
+graph.invoke(<span class="kw">None</span>, after_pay.config)           <span class="cm"># replay from there</span></pre></div><pre class="out"><span class="p">&gt;</span> output
+step 3: shipped, next ()
+step 2: packed, next (&#x27;ship&#x27;,)
+step 1: paid, next (&#x27;pack&#x27;,)
+step 0: new, next (&#x27;pay&#x27;,)
+<span class="ok">replay from &#x27;pack&#x27;:</span>
+<span class="ok">  {&#x27;status&#x27;: &#x27;shipped&#x27;}</span></pre></div><div class="callout idea"><div class="ct">Time travel</div><code class="i">invoke(None, snapshot.config)</code> continues from an old checkpoint. <code class="i">update_state(config, {...})</code> changes the state first: try another path.</div></section>
+<section><div class="takeaways"><h3>Key takeaways</h3><div class="tk">compile(checkpointer=...)</div><div class="tk">thread_id separates conversations.</div><div class="tk">next == () means finished.</div><div class="tk">Replay from any checkpoint.</div></div></section>
+<div class="run"><h3>Run it<small>#191 needs no key</small></h3><ol><li><b>Prompt #190</b><code>python course_code\s12_langgraph\<br>p190_checkpointer.py</code></li><li><b>Prompt #191</b><code>python course_code\s12_langgraph\<br>p191_state_history.py</code></li></ol></div>
+<div class="foot"><span>Try it: <b>update_state</b> after pay, then replay.</span><span>LangChain Masterclass · The 250-Prompt Method</span></div>
+<div class="legal">LangChain and the LangChain logo are trademarks of LangChain, Inc. This course is independent and not endorsed by LangChain, Inc.</div>
+</div></body></html>

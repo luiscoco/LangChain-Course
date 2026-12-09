@@ -1,0 +1,44 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><title>Prompt 3 Infographic</title>
+<link rel="stylesheet" href="../prompt.css">
+<script>
+// Scale the body so it fills the 16:9 canvas without overflowing (widening it as it shrinks).
+addEventListener('load', () => {
+  const main = document.querySelector('.main'), fit = document.querySelector('.fit');
+  const W = 1488, avail = main.clientHeight - 24;
+  let s = 1;
+  for (let i = 0; i < 8; i++) {
+    fit.style.width = (W / s) + 'px';
+    const next = Math.max(0.55, Math.min(1.18, avail / fit.offsetHeight));
+    if (Math.abs(next - s) < 0.003) break;
+    s = next;
+  }
+  fit.style.width = (W / s) + 'px';
+  while (fit.offsetHeight * s > avail && s > 0.55) { s -= 0.01; fit.style.width = (W / s) + 'px'; }
+  fit.style.transform = `scale(${s})`;
+  document.body.dataset.s = s.toFixed(3);
+  document.body.dataset.over = fit.offsetHeight * s > avail + 2 ? '1' : '0';
+});
+</script>
+</head><body><div class="page">
+<header class="hero">
+  <div>
+    <div class="kicker">LangChain Masterclass · Section 1 · <b>Prompt 3</b></div>
+    <h1>The LangChain family of packages</h1>
+    <div class="hook">LangChain is a <b>family of packages</b>. To start you need two: <code class="i">langchain</code> and a provider package such as <code class="i">langchain-anthropic</code>. The rest comes along or is optional.</div>
+    <div class="badges"><span class="badge kind">Concept</span><span class="badge">Section 1 · Welcome and Setup</span><span class="badge">Lecture 2</span><span class="badge free">No API key needed</span></div>
+  </div>
+  <div class="ask"><div class="k"><span class="who">💬</span>Prompt #3 · send this to Claude</div>
+    <p>Explain the LangChain family of packages: langchain, langchain-core, provider packages like langchain-anthropic, langchain-community, LangGraph and LangSmith. Which ones do I need to start?</p></div>
+</header>
+<div class="main"><div class="fit"><div class="cols two"><div class="col"><div class="blk"><div class="label"><div class="num">1</div><h2>Who does what</h2></div><table class="t"><tr><th>Package</th><th>Job</th><th>In this course</th></tr><tr><td><code class="i">langchain-core</code></td><td>messages, prompts, runnables</td><td>everywhere</td></tr><tr><td><code class="i">langchain</code></td><td>models, tools, agents</td><td>Sections 3–8</td></tr><tr><td><code class="i">langchain-anthropic</code></td><td>the connection to Claude</td><td>from lecture 1</td></tr><tr><td><code class="i">langgraph</code></td><td>the engine agents run on</td><td>Section 12</td></tr><tr><td><code class="i">langsmith</code></td><td>tracing and evaluations</td><td>Section 14</td></tr><tr><td><code class="i">langchain-community</code></td><td>extra third-party integrations</td><td>optional, not needed</td></tr></table></div><div class="takeaways"><h3>Key takeaways</h3><div class="tk">Install <code class="i">langchain</code> + <code class="i">langchain-anthropic</code>.</div><div class="tk"><code class="i">langchain-core</code> and <code class="i">langgraph</code> come along.</div><div class="tk">LangSmith is a separate tracing service.</div><div class="tk">Each provider is its own small package.</div></div></div><div class="col"><div class="blk"><div class="label"><div class="num">2</div><h2>What p003_ecosystem.py prints</h2></div><div class="col" style="gap:12px"><pre class="out"><span class="p">&gt;</span> python p003_ecosystem.py
+langchain-core       1.9.0
+langchain            1.5.2
+langchain-anthropic  1.8.0
+langgraph            1.2.25
+langsmith            0.16.7
+langchain-community  -</pre></div></div><div class="callout warn"><div class="ct">Old tutorials</div>This course uses <b>LangChain 1.x</b>. Code with <code class="i">LLMChain</code> or <code class="i">initialize_agent</code> is from the 0.x days and no longer applies.</div></div></div></div></div>
+<div class="foot"><span class="try"><b>Try it:</b> run <code class="i">pip show langchain</code> and read its <code class="i">Requires:</code> line.</span>
+  <span class="brand"><img class="flogo" src="../../brand/logo-light.svg" alt="LangChain">The 250-Prompt Method</span></div>
+<div class="legal">LangChain and the LangChain logo are trademarks of LangChain, Inc. This course is independent and not endorsed by LangChain, Inc.</div>
+</div></body></html>

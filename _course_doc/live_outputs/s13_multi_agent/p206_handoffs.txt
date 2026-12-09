@@ -1,0 +1,6 @@
+> Do you have Dune?
+  [sales] Yes, we have *Dune* by Frank Herbert. It's priced at €18.90, and we currently have 2 copies in stock at our Madrid branch and 1 at our Valencia branch.
+> My copy of Emma arrived damaged, order 1042.
+  [returns] I'm sorry your copy of *Emma* arrived damaged. I've emailed you a free return label for order 1042 (label reference RL-1042). Please check your inbox for it.
+
+Earlier, I tried to hand you to a returns team, but that isn't a function I have, so I've set that aside. The return label is the step that handles this.

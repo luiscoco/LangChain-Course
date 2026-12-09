@@ -1,0 +1,54 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><title>Prompt 112 Infographic</title>
+<link rel="stylesheet" href="../prompt.css">
+<script>
+// Scale the body so it fills the 16:9 canvas without overflowing (widening it as it shrinks).
+addEventListener('load', () => {
+  const main = document.querySelector('.main'), fit = document.querySelector('.fit');
+  const W = 1488, avail = main.clientHeight - 24;
+  let s = 1;
+  for (let i = 0; i < 8; i++) {
+    fit.style.width = (W / s) + 'px';
+    const next = Math.max(0.55, Math.min(1.18, avail / fit.offsetHeight));
+    if (Math.abs(next - s) < 0.003) break;
+    s = next;
+  }
+  fit.style.width = (W / s) + 'px';
+  while (fit.offsetHeight * s > avail && s > 0.55) { s -= 0.01; fit.style.width = (W / s) + 'px'; }
+  fit.style.transform = `scale(${s})`;
+  document.body.dataset.s = s.toFixed(3);
+  document.body.dataset.over = fit.offsetHeight * s > avail + 2 ? '1' : '0';
+});
+</script>
+</head><body><div class="page">
+<header class="hero">
+  <div>
+    <div class="kicker">LangChain Masterclass · Section 7 · <b>Prompt 112</b></div>
+    <h1>Updating state with Command</h1>
+    <div class="hook">A tool can <b>change the agent&#x27;s state</b>, not just answer. Return a <code class="i">Command(update=...)</code> to add to a <code class="i">cart</code> key, plus the ToolMessage for the model.</div>
+    <div class="badges"><span class="badge kind">Concept</span><span class="badge">Section 7 · Agents with create_agent</span><span class="badge">Lecture 56</span></div>
+  </div>
+  <div class="ask"><div class="k"><span class="who">💬</span>Prompt #112 · send this to Claude</div>
+    <p>Show me a tool that updates the agent state with Command: add books to a cart key in the state, even with parallel tool calls.</p></div>
+</header>
+<div class="main"><div class="fit"><div class="cols two"><div class="col"><div class="blk"><div class="label"><div class="num">1</div><h2>&quot;Add Cosmos and Dune to my cart.&quot;</h2></div><div class="flow"><div class="fbox c-slate"><div class="k">state</div><div class="v">cart: []</div><p>a custom key</p></div><div class="sep">→</div><div class="fbox c-blue"><div class="k">2 tool calls</div><div class="v">in parallel</div><p><code class="i">add_to_cart</code> × 2</p></div><div class="sep">→</div><div class="fbox c-purple"><div class="k"><code class="i">operator.add</code></div><div class="v">joins the lists</div><p>both updates count</p></div><div class="sep">→</div><div class="fbox c-teal"><div class="k">state</div><div class="v">cart: [Cosmos, Dune]</div><p></p></div></div></div><div class="takeaways"><h3>Key takeaways</h3><div class="tk">Extend <code class="i">AgentState</code> with your keys.</div><div class="tk">Tools return <code class="i">Command(update=...)</code>.</div><div class="tk">Include a ToolMessage for the model.</div><div class="tk">A reducer merges parallel updates.</div></div></div><div class="col"><div class="blk"><div class="label"><div class="num">2</div><h2>p112_command_update.py (the state and tools)</h2></div><div class="col" style="gap:12px"><pre class="code"><span class="kw">class</span> <span class="ty">ShopState</span>(<span class="ty">AgentState</span>):
+    <span class="cm"># operator.add JOINS the lists: parallel calls both count.</span>
+    cart: <span class="ty">Annotated</span>[<span class="ty">list</span>[<span class="ty">str</span>], operator.add]
+
+<span class="fn">@tool</span>
+<span class="kw">def</span> add_to_cart(title: <span class="ty">str</span>, runtime: <span class="ty">ToolRuntime</span>) -&gt; <span class="ty">Command</span>:
+    <span class="st">&quot;&quot;&quot;Add one book to the shopping cart.&quot;&quot;&quot;</span>
+    msg = <span class="ty">ToolMessage</span>(<span class="st">f&quot;Added {title}.&quot;</span>,
+                      tool_call_id=runtime.tool_call_id)
+    <span class="kw">return</span> <span class="ty">Command</span>(update={<span class="st">&quot;cart&quot;</span>: [title], <span class="st">&quot;messages&quot;</span>: [msg]})
+
+<span class="fn">@tool</span>
+<span class="kw">def</span> show_cart(runtime: <span class="ty">ToolRuntime</span>) -&gt; <span class="ty">str</span>:
+    <span class="st">&quot;&quot;&quot;Show the books in the cart.&quot;&quot;&quot;</span>
+    <span class="kw">return</span> <span class="st">&quot;, &quot;</span>.join(runtime.state[<span class="st">&quot;cart&quot;</span>]) <span class="kw">or</span> <span class="st">&quot;Empty cart.&quot;</span></pre><pre class="out"><span class="p">&gt;</span> python p112_command_update.py
+cart in state: [&#x27;Cosmos&#x27;, &#x27;Dune&#x27;]
+Both books are in your cart: Cosmos and Dune.</pre></div></div><div class="callout tip"><div class="ct">Use state_schema</div><code class="i">create_agent(..., state_schema=ShopState)</code> adds the <code class="i">cart</code> key to the agent.</div></div></div></div></div>
+<div class="foot"><span class="try"><b>Try it:</b> add a <code class="i">remove_from_cart</code> tool. Why is it harder with <code class="i">operator.add</code>?</span>
+  <span class="brand"><img class="flogo" src="../../brand/logo-light.svg" alt="LangChain">The 250-Prompt Method</span></div>
+<div class="legal">LangChain and the LangChain logo are trademarks of LangChain, Inc. This course is independent and not endorsed by LangChain, Inc.</div>
+</div></body></html>

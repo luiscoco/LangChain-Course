@@ -1,0 +1,61 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><title>Prompt 179 Infographic</title>
+<link rel="stylesheet" href="../prompt.css">
+<script>
+// Scale the body so it fills the 16:9 canvas without overflowing (widening it as it shrinks).
+addEventListener('load', () => {
+  const main = document.querySelector('.main'), fit = document.querySelector('.fit');
+  const W = 1488, avail = main.clientHeight - 24;
+  let s = 1;
+  for (let i = 0; i < 8; i++) {
+    fit.style.width = (W / s) + 'px';
+    const next = Math.max(0.55, Math.min(1.18, avail / fit.offsetHeight));
+    if (Math.abs(next - s) < 0.003) break;
+    s = next;
+  }
+  fit.style.width = (W / s) + 'px';
+  while (fit.offsetHeight * s > avail && s > 0.55) { s -= 0.01; fit.style.width = (W / s) + 'px'; }
+  fit.style.transform = `scale(${s})`;
+  document.body.dataset.s = s.toFixed(3);
+  document.body.dataset.over = fit.offsetHeight * s > avail + 2 ? '1' : '0';
+});
+</script>
+</head><body><div class="page">
+<header class="hero">
+  <div>
+    <div class="kicker">LangChain Masterclass · Section 11 · <b>Prompt 179</b></div>
+    <h1>Project: chatting with citations</h1>
+    <div class="hook"><b>Project, step 2.</b> A terminal chat: the agent <b>searches</b> the index, <b>remembers</b> the conversation and <b>cites</b> the file after each fact.</div>
+    <div class="badges"><span class="badge kind">Project</span><span class="badge">Section 11 · RAG: Chat with Your Documents</span><span class="badge">Lecture 88</span></div>
+  </div>
+  <div class="ask"><div class="k"><span class="who">💬</span>Prompt #179 · send this to Claude</div>
+    <p>Project, step 2: a terminal chat with an agent that searches the index, remembers the conversation and cites its sources in brackets after each fact.</p></div>
+</header>
+<div class="main"><div class="fit"><div class="cols two"><div class="col"><div class="blk"><div class="label"><div class="num">1</div><h2>The pieces</h2></div><div class="grid4"><div class="card"><div class="icon">1</div><div class="tag">index</div><h3>update_index()</h3><p>cheap when nothing changed</p></div><div class="card"><div class="icon">2</div><div class="tag">tool</div><h3>search_docs</h3><p>a complete query, once per topic</p></div><div class="card"><div class="icon">3</div><div class="tag">prompt</div><h3>Cite in brackets</h3><p>[shipping.txt], [handbook.pdf, page 2]</p></div><div class="card"><div class="icon">4</div><div class="tag">memory</div><h3>InMemorySaver</h3><p>follow-ups like &quot;Who pays?&quot;</p></div></div></div><div class="takeaways"><h3>Key takeaways</h3><div class="tk">Reuse step 1&#x27;s index.</div><div class="tk">Search, remember, cite.</div><div class="tk">A fixed &quot;couldn&#x27;t find&quot; answer.</div><div class="tk">Type quit to stop.</div></div></div><div class="col"><div class="blk"><div class="label"><div class="num">2</div><h2>p179_chat_citations.py (shortened)</h2></div><div class="col" style="gap:12px"><pre class="code">store = open_index()
+update_index(store)  <span class="cm"># cheap when nothing changed</span>
+
+SYSTEM = <span class="st">&quot;&quot;&quot;You answer questions about Lumen Books from its
+documents. Always search first. After each fact, cite its source
+in brackets, like [shipping.txt] or [handbook.pdf, page 2]. If
+the documents don&#x27;t say, answer &quot;I couldn&#x27;t find that in our
+documents.&quot; Be brief.&quot;&quot;&quot;</span>
+
+agent = create_agent(<span class="st">&quot;anthropic:claude-haiku-5-5&quot;</span>,
+                     tools=[search_docs], system_prompt=SYSTEM,
+                     checkpointer=<span class="ty">InMemorySaver</span>())
+config = {<span class="st">&quot;configurable&quot;</span>: {<span class="st">&quot;thread_id&quot;</span>: <span class="st">&quot;terminal&quot;</span>}}
+<span class="kw">while</span> (question := input(<span class="st">&quot;you: &quot;</span>).strip()) != <span class="st">&quot;quit&quot;</span>:
+    new = {<span class="st">&quot;messages&quot;</span>: [(<span class="st">&quot;user&quot;</span>, question)]}
+    result = agent.invoke(new, config)
+    print(<span class="st">&quot;bot:&quot;</span>, result[<span class="st">&quot;messages&quot;</span>][-1].text)</pre><pre class="out"><span class="p">&gt;</span> python p179_chat_citations.py
+you: Can I return a book by post?
+bot: Yes: online orders can be returned in the
+shop or by post [returns.txt].
+you: Who pays the postage?
+bot: You do: 3.90 EUR, unless the book is
+damaged, then it&#x27;s free [returns.txt].
+you: quit</pre></div></div></div></div></div></div>
+<div class="foot"><span class="try"><b>Try it:</b> ask something the documents don&#x27;t cover.</span>
+  <span class="brand"><img class="flogo" src="../../brand/logo-light.svg" alt="LangChain">The 250-Prompt Method</span></div>
+<div class="legal">LangChain and the LangChain logo are trademarks of LangChain, Inc. This course is independent and not endorsed by LangChain, Inc.</div>
+</div></body></html>

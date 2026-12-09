@@ -1,0 +1,54 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><title>Prompt 134 Infographic</title>
+<link rel="stylesheet" href="../prompt.css">
+<script>
+// Scale the body so it fills the 16:9 canvas without overflowing (widening it as it shrinks).
+addEventListener('load', () => {
+  const main = document.querySelector('.main'), fit = document.querySelector('.fit');
+  const W = 1488, avail = main.clientHeight - 24;
+  let s = 1;
+  for (let i = 0; i < 8; i++) {
+    fit.style.width = (W / s) + 'px';
+    const next = Math.max(0.55, Math.min(1.18, avail / fit.offsetHeight));
+    if (Math.abs(next - s) < 0.003) break;
+    s = next;
+  }
+  fit.style.width = (W / s) + 'px';
+  while (fit.offsetHeight * s > avail && s > 0.55) { s -= 0.01; fit.style.width = (W / s) + 'px'; }
+  fit.style.transform = `scale(${s})`;
+  document.body.dataset.s = s.toFixed(3);
+  document.body.dataset.over = fit.offsetHeight * s > avail + 2 ? '1' : '0';
+});
+</script>
+</head><body><div class="page">
+<header class="hero">
+  <div>
+    <div class="kicker">LangChain Masterclass · Section 9 · <b>Prompt 134</b></div>
+    <h1>Two invoke calls, no memory</h1>
+    <div class="hook">Each <code class="i">invoke()</code> starts <b>from nothing</b>. The model only sees the messages you send in that call, so it forgets your name one call later.</div>
+    <div class="badges"><span class="badge kind">Concept</span><span class="badge">Section 9 · Memory and Context</span><span class="badge">Lecture 67</span></div>
+  </div>
+  <div class="ask"><div class="k"><span class="who">💬</span>Prompt #134 · send this to Claude</div>
+    <p>Show me that an agent has no memory: tell it my name in one invoke call and ask for it in the next.</p></div>
+</header>
+<div class="main"><div class="fit"><div class="cols two"><div class="col"><div class="blk"><div class="label"><div class="num">1</div><h2>Two separate calls</h2></div><div class="compare"><div class="col left"><h3>Call 1: Hi, I&#x27;m Ana.</h3><ul><li>the model sees 1 message</li><li>Hi Ana, nice to meet you!</li></ul></div><div class="col right"><h3>Call 2: What is my name?</h3><ul><li>the model sees 1 message</li><li>I don&#x27;t know your name.</li></ul></div></div></div><div class="takeaways"><h3>Key takeaways</h3><div class="tk">Models are stateless.</div><div class="tk">Each call sees only what you send.</div><div class="tk">Memory = sending the history again.</div><div class="tk">LangChain can do that for you.</div></div></div><div class="col"><div class="blk"><div class="label"><div class="num">2</div><h2>p134_no_memory.py (imports left out)</h2></div><div class="col" style="gap:12px"><pre class="code">agent = create_agent(<span class="st">&quot;anthropic:claude-haiku-5-5&quot;</span>, tools=[])
+
+first = agent.invoke({<span class="st">&quot;messages&quot;</span>: [(<span class="st">&quot;user&quot;</span>, <span class="st">&quot;Hi, I&#x27;m Ana.&quot;</span>)]})
+print(<span class="st">&quot;1:&quot;</span>, first[<span class="st">&quot;messages&quot;</span>][-1].text)
+
+second = agent.invoke(
+    {<span class="st">&quot;messages&quot;</span>: [(<span class="st">&quot;user&quot;</span>, <span class="st">&quot;What is my name?&quot;</span>)]})
+print(<span class="st">&quot;2:&quot;</span>, second[<span class="st">&quot;messages&quot;</span>][-1].text)
+print(<span class="st">&quot;messages the model saw in call 2:&quot;</span>,
+      len(second[<span class="st">&quot;messages&quot;</span>]) - 1)</pre><pre class="out"><span class="p">&gt;</span> python p134_no_memory.py
+1: Hi Ana, nice to meet you! How can I help
+you today?
+2: I don&#x27;t know your name. I don&#x27;t have
+access to any information about you beyond
+what you&#x27;ve shared with me in this
+conversation, and you haven&#x27;t told me ...
+messages the model saw in call 2: 1</pre></div></div></div></div></div></div>
+<div class="foot"><span class="try"><b>Try it:</b> put both questions in one <code class="i">messages</code> list and invoke once.</span>
+  <span class="brand"><img class="flogo" src="../../brand/logo-light.svg" alt="LangChain">The 250-Prompt Method</span></div>
+<div class="legal">LangChain and the LangChain logo are trademarks of LangChain, Inc. This course is independent and not endorsed by LangChain, Inc.</div>
+</div></body></html>

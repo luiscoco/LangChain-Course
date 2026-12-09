@@ -1,0 +1,61 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><title>Prompt 202 Infographic</title>
+<link rel="stylesheet" href="../prompt.css">
+<script>
+// Scale the body so it fills the 16:9 canvas without overflowing (widening it as it shrinks).
+addEventListener('load', () => {
+  const main = document.querySelector('.main'), fit = document.querySelector('.fit');
+  const W = 1488, avail = main.clientHeight - 24;
+  let s = 1;
+  for (let i = 0; i < 8; i++) {
+    fit.style.width = (W / s) + 'px';
+    const next = Math.max(0.55, Math.min(1.18, avail / fit.offsetHeight));
+    if (Math.abs(next - s) < 0.003) break;
+    s = next;
+  }
+  fit.style.width = (W / s) + 'px';
+  while (fit.offsetHeight * s > avail && s > 0.55) { s -= 0.01; fit.style.width = (W / s) + 'px'; }
+  fit.style.transform = `scale(${s})`;
+  document.body.dataset.s = s.toFixed(3);
+  document.body.dataset.over = fit.offsetHeight * s > avail + 2 ? '1' : '0';
+});
+</script>
+</head><body><div class="page">
+<header class="hero">
+  <div>
+    <div class="kicker">LangChain Masterclass · Section 13 · <b>Prompt 202</b></div>
+    <h1>One agent or several: a checklist</h1>
+    <div class="hook">More agents mean more calls, more cost and more to debug. Split only when the project says so: <b>4 yes/no questions</b> decide.</div>
+    <div class="badges"><span class="badge kind">Concept</span><span class="badge">Section 13 · Multi-Agent Systems and MCP</span><span class="badge">Lecture 99</span></div>
+  </div>
+  <div class="ask"><div class="k"><span class="who">💬</span>Prompt #202 · send this to Claude</div>
+    <p>Give me a checklist to decide between one agent and several, as a Pydantic model, and let Claude apply it to two project ideas.</p></div>
+</header>
+<div class="main"><div class="fit"><div class="cols two"><div class="col"><div class="blk"><div class="label"><div class="num">1</div><h2>Two projects, four questions</h2></div><table class="t"><tr><th>Question</th><th>Hours bot</th><th>Shop assistant</th></tr><tr><td>More than ~10 tools?</td><td>no</td><td>yes</td></tr><tr><td>Separate areas with their own rules?</td><td>no</td><td>yes</td></tr><tr><td>Parts that can run at the same time?</td><td>no</td><td>yes</td></tr><tr><td>Data some parts must not see?</td><td>no</td><td>yes</td></tr><tr><td>Verdict</td><td>0/4: one agent</td><td>4/4: several agents</td></tr></table></div><div class="takeaways"><h3>Key takeaways</h3><div class="tk">Start with one agent.</div><div class="tk">Split for many tools or areas.</div><div class="tk">Split for parallel work or access.</div><div class="tk">Two or more yes: consider several.</div></div></div><div class="col"><div class="blk"><div class="label"><div class="num">2</div><h2>p202_one_or_many.py (shortened)</h2></div><div class="col" style="gap:12px"><pre class="code"><span class="kw">class</span> <span class="ty">Checklist</span>(<span class="ty">BaseModel</span>):
+    <span class="st">&quot;&quot;&quot;Answer each question about the project honestly.&quot;&quot;&quot;</span>
+    many_tools: <span class="ty">bool</span> = <span class="ty">Field</span>(
+        description=<span class="st">&quot;Does it need more than ~10 tools?&quot;</span>)
+    separate_areas: <span class="ty">bool</span> = <span class="ty">Field</span>(
+        description=<span class="st">&quot;Does it cover separate areas, each with &quot;</span>
+                    <span class="st">&quot;its own rules?&quot;</span>)
+    <span class="cm"># parallel_work, different_access: two more yes/no questions</span>
+    reason: <span class="ty">str</span> = <span class="ty">Field</span>(description=<span class="st">&quot;One sentence that explains &quot;</span>
+                                    <span class="st">&quot;the answers.&quot;</span>)
+
+checker = init_chat_model(<span class="st">&quot;anthropic:claude-haiku-5-5&quot;</span>)
+checker = checker.with_structured_output(<span class="ty">Checklist</span>)
+checklist = checker.invoke(<span class="st">f&quot;Project: {idea}&quot;</span>)
+yes = sum([checklist.many_tools, checklist.separate_areas,
+           checklist.parallel_work, checklist.different_access])
+verdict = <span class="st">&quot;several agents&quot;</span> <span class="kw">if</span> yes &gt;= 2 <span class="kw">else</span> <span class="st">&quot;one agent&quot;</span></pre><pre class="out"><span class="p">&gt;</span> python p202_one_or_many.py
+<span class="p">&gt;</span> A bot that answers questions about opening
+  hours and shipping.
+  0/4 yes -&gt; one agent. A bot answering ...
+<span class="p">&gt;</span> An assistant for orders, returns, the
+  catalogue, author events and staff rotas.
+  4/4 yes -&gt; several agents. The project
+  spans five distinct domains (orders, ...</pre></div></div></div></div></div></div>
+<div class="foot"><span class="try"><b>Try it:</b> run the checklist on your own project idea.</span>
+  <span class="brand"><img class="flogo" src="../../brand/logo-light.svg" alt="LangChain">The 250-Prompt Method</span></div>
+<div class="legal">LangChain and the LangChain logo are trademarks of LangChain, Inc. This course is independent and not endorsed by LangChain, Inc.</div>
+</div></body></html>

@@ -1,0 +1,52 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><title>Prompt 10 Infographic</title>
+<link rel="stylesheet" href="../prompt.css">
+<script>
+// Scale the body so it fills the 16:9 canvas without overflowing (widening it as it shrinks).
+addEventListener('load', () => {
+  const main = document.querySelector('.main'), fit = document.querySelector('.fit');
+  const W = 1488, avail = main.clientHeight - 24;
+  let s = 1;
+  for (let i = 0; i < 8; i++) {
+    fit.style.width = (W / s) + 'px';
+    const next = Math.max(0.55, Math.min(1.18, avail / fit.offsetHeight));
+    if (Math.abs(next - s) < 0.003) break;
+    s = next;
+  }
+  fit.style.width = (W / s) + 'px';
+  while (fit.offsetHeight * s > avail && s > 0.55) { s -= 0.01; fit.style.width = (W / s) + 'px'; }
+  fit.style.transform = `scale(${s})`;
+  document.body.dataset.s = s.toFixed(3);
+  document.body.dataset.over = fit.offsetHeight * s > avail + 2 ? '1' : '0';
+});
+</script>
+</head><body><div class="page">
+<header class="hero">
+  <div>
+    <div class="kicker">LangChain Masterclass · Section 1 · <b>Prompt 10</b></div>
+    <h1>An API key in an environment variable</h1>
+    <div class="hook">An API key is a <b>password for the API</b>. Put it in the <code class="i">ANTHROPIC_API_KEY</code> environment variable and LangChain finds it by itself.</div>
+    <div class="badges"><span class="badge kind">Concept</span><span class="badge">Section 1 · Welcome and Setup</span><span class="badge">Lecture 7</span></div>
+  </div>
+  <div class="ask"><div class="k"><span class="who">💬</span>Prompt #10 · send this to Claude</div>
+    <p>What is an API key, how do I set it as an environment variable in PowerShell, and how does LangChain find it? Then prove the key works with one tiny model call.</p></div>
+</header>
+<div class="main"><div class="fit"><div class="cols two"><div class="col"><div class="blk"><div class="label"><div class="num">1</div><h2>Where the key travels</h2></div><div class="flow"><div class="fbox c-slate"><div class="k">PowerShell</div><div class="v">$env:ANTHROPIC_API_KEY</div><p>set for this terminal</p></div><div class="sep">→</div><div class="fbox c-blue"><div class="k">Python</div><div class="v">os.environ</div><p>your script can read it</p></div><div class="sep">→</div><div class="fbox c-purple"><div class="k">LangChain</div><div class="v">ChatAnthropic</div><p>reads it: no key in your code</p></div><div class="sep">→</div><div class="fbox c-teal"><div class="k">Claude API</div><div class="v">one call</div><p>a wrong key raises <code class="i">AuthenticationError</code></p></div></div></div><div class="takeaways"><h3>Key takeaways</h3><div class="tk">Keys live in environment variables.</div><div class="tk"><code class="i">$env:NAME = &quot;...&quot;</code> lasts for one terminal.</div><div class="tk">LangChain reads <code class="i">ANTHROPIC_API_KEY</code> itself.</div><div class="tk">Print only the start and end of a key.</div></div></div><div class="col"><div class="blk"><div class="label"><div class="num">2</div><h2>p010_api_key_env.py</h2></div><div class="col" style="gap:12px"><pre class="code"><span class="kw">import</span> os
+<span class="kw">from</span> langchain.chat_models <span class="kw">import</span> init_chat_model
+
+key = os.environ.get(<span class="st">&quot;ANTHROPIC_API_KEY&quot;</span>)
+<span class="kw">if</span> <span class="kw">not</span> key:
+    <span class="kw">raise</span> <span class="ty">SystemExit</span>(<span class="st">&quot;ANTHROPIC_API_KEY is NOT set.&quot;</span>)
+print(<span class="st">&quot;ANTHROPIC_API_KEY is set:&quot;</span>, key[:7] + <span class="st">&quot;...&quot;</span> + key[-4:])
+
+model = init_chat_model(<span class="st">&quot;anthropic:claude-haiku-5-5&quot;</span>,
+                        max_tokens=20)
+reply = model.invoke(<span class="st">&quot;Reply with exactly: Key accepted.&quot;</span>)
+print(<span class="st">&quot;Claude says:&quot;</span>, reply.text)</pre><pre class="out"><span class="p">&gt;</span> $env:ANTHROPIC_API_KEY = &quot;sk-ant-...&quot;
+<span class="p">&gt;</span> python p010_api_key_env.py
+ANTHROPIC_API_KEY is set: sk-ant-...WXYZ
+Claude says: Key accepted.</pre></div></div><div class="callout warn"><div class="ct">Treat it like a password</div>Never paste a key into code, chats or screenshots. If one leaks, revoke it in the Claude Console and create a new one.</div></div></div></div></div>
+<div class="foot"><span class="try"><b>Try it:</b> set a wrong key and read the <code class="i">AuthenticationError</code> message.</span>
+  <span class="brand"><img class="flogo" src="../../brand/logo-light.svg" alt="LangChain">The 250-Prompt Method</span></div>
+<div class="legal">LangChain and the LangChain logo are trademarks of LangChain, Inc. This course is independent and not endorsed by LangChain, Inc.</div>
+</div></body></html>

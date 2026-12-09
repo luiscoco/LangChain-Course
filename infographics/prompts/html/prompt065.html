@@ -1,0 +1,58 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><title>Prompt 65 Infographic</title>
+<link rel="stylesheet" href="../prompt.css">
+<script>
+// Scale the body so it fills the 16:9 canvas without overflowing (widening it as it shrinks).
+addEventListener('load', () => {
+  const main = document.querySelector('.main'), fit = document.querySelector('.fit');
+  const W = 1488, avail = main.clientHeight - 24;
+  let s = 1;
+  for (let i = 0; i < 8; i++) {
+    fit.style.width = (W / s) + 'px';
+    const next = Math.max(0.55, Math.min(1.18, avail / fit.offsetHeight));
+    if (Math.abs(next - s) < 0.003) break;
+    s = next;
+  }
+  fit.style.width = (W / s) + 'px';
+  while (fit.offsetHeight * s > avail && s > 0.55) { s -= 0.01; fit.style.width = (W / s) + 'px'; }
+  fit.style.transform = `scale(${s})`;
+  document.body.dataset.s = s.toFixed(3);
+  document.body.dataset.over = fit.offsetHeight * s > avail + 2 ? '1' : '0';
+});
+</script>
+</head><body><div class="page">
+<header class="hero">
+  <div>
+    <div class="kicker">LangChain Masterclass · Section 4 · <b>Prompt 65</b></div>
+    <h1>RunnableConfig: tags and metadata</h1>
+    <div class="hook">The second argument of <code class="i">invoke()</code> is the <b>config</b>: a name for the run, tags, metadata and <b>callbacks</b>, code that runs while the chain works.</div>
+    <div class="badges"><span class="badge kind">Concept</span><span class="badge">Section 4 · Prompt Templates and LCEL</span><span class="badge">Lecture 33</span></div>
+  </div>
+  <div class="ask"><div class="k"><span class="who">💬</span>Prompt #65 · send this to Claude</div>
+    <p>Explain RunnableConfig: run_name, tags, metadata and callbacks. Show a small callback that prints when the model starts and ends.</p></div>
+</header>
+<div class="main"><div class="fit"><div class="cols two"><div class="col"><div class="blk"><div class="label"><div class="num">1</div><h2>The config keys</h2></div><table class="t"><tr><th>Key</th><th>Example</th><th>Used for</th></tr><tr><td><code class="i">run_name</code></td><td>joke-chain</td><td>finding the run later</td></tr><tr><td><code class="i">tags</code></td><td>demo, section-4</td><td>filtering runs</td></tr><tr><td><code class="i">metadata</code></td><td>user_id: ana</td><td>any extra data</td></tr><tr><td><code class="i">callbacks</code></td><td><code class="i">Logger()</code></td><td>code on events</td></tr></table></div><div class="takeaways"><h3>Key takeaways</h3><div class="tk">Config is the 2nd argument of <code class="i">invoke()</code>.</div><div class="tk">Tags and metadata label a run.</div><div class="tk">Callbacks run on events.</div><div class="tk">LangSmith reads all of it (Section 14).</div></div></div><div class="col"><div class="blk"><div class="label"><div class="num">2</div><h2>p065_runnable_config.py (shortened)</h2></div><div class="col" style="gap:12px"><pre class="code"><span class="kw">class</span> <span class="ty">Logger</span>(<span class="ty">BaseCallbackHandler</span>):
+    <span class="kw">def</span> on_chat_model_start(self, serialized, messages, *,
+                            tags=<span class="kw">None</span>, metadata=<span class="kw">None</span>, **kwargs):
+        print(<span class="st">&quot;model start | tags:&quot;</span>, tags,
+              <span class="st">&quot;| user:&quot;</span>, metadata.get(<span class="st">&quot;user_id&quot;</span>))
+    <span class="kw">def</span> on_llm_end(self, response, **kwargs):
+        text = response.generations[0][0].text
+        print(<span class="st">&quot;model end   | chars:&quot;</span>, len(text))
+
+config = {
+    <span class="st">&quot;run_name&quot;</span>: <span class="st">&quot;joke-chain&quot;</span>,
+    <span class="st">&quot;tags&quot;</span>: [<span class="st">&quot;demo&quot;</span>, <span class="st">&quot;section-4&quot;</span>],
+    <span class="st">&quot;metadata&quot;</span>: {<span class="st">&quot;user_id&quot;</span>: <span class="st">&quot;ana&quot;</span>},
+    <span class="st">&quot;callbacks&quot;</span>: [<span class="ty">Logger</span>()],
+}
+print(chain.invoke({<span class="st">&quot;topic&quot;</span>: <span class="st">&quot;penguins&quot;</span>}, config=config))</pre><pre class="out"><span class="p">&gt;</span> python p065_runnable_config.py
+model start | tags: [&#x27;seq:step:2&#x27;, &#x27;demo&#x27;,
+  &#x27;section-4&#x27;] | user: ana
+model end   | chars: 83
+Why don&#x27;t penguins fly? They&#x27;d be too busy
+trying to tux-plain why they&#x27;re so cool.</pre></div></div><div class="callout idea"><div class="ct">seq:step:2?</div>LangChain adds its own tag: the model is step 2 of the sequence.</div></div></div></div></div>
+<div class="foot"><span class="try"><b>Try it:</b> add an <code class="i">on_chain_end</code> method that prints when the chain finishes.</span>
+  <span class="brand"><img class="flogo" src="../../brand/logo-light.svg" alt="LangChain">The 250-Prompt Method</span></div>
+<div class="legal">LangChain and the LangChain logo are trademarks of LangChain, Inc. This course is independent and not endorsed by LangChain, Inc.</div>
+</div></body></html>

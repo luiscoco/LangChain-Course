@@ -1,0 +1,4 @@
+ToolStrategy     word='Heartwarming' score=9
+                 messages: Human > AI > Tool
+ProviderStrategy word='Heartwarming' score=9
+                 messages: Human > AI

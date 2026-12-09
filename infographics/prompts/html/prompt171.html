@@ -1,0 +1,60 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><title>Prompt 171 Infographic</title>
+<link rel="stylesheet" href="../prompt.css">
+<script>
+// Scale the body so it fills the 16:9 canvas without overflowing (widening it as it shrinks).
+addEventListener('load', () => {
+  const main = document.querySelector('.main'), fit = document.querySelector('.fit');
+  const W = 1488, avail = main.clientHeight - 24;
+  let s = 1;
+  for (let i = 0; i < 8; i++) {
+    fit.style.width = (W / s) + 'px';
+    const next = Math.max(0.55, Math.min(1.18, avail / fit.offsetHeight));
+    if (Math.abs(next - s) < 0.003) break;
+    s = next;
+  }
+  fit.style.width = (W / s) + 'px';
+  while (fit.offsetHeight * s > avail && s > 0.55) { s -= 0.01; fit.style.width = (W / s) + 'px'; }
+  fit.style.transform = `scale(${s})`;
+  document.body.dataset.s = s.toFixed(3);
+  document.body.dataset.over = fit.offsetHeight * s > avail + 2 ? '1' : '0';
+});
+</script>
+</head><body><div class="page">
+<header class="hero">
+  <div>
+    <div class="kicker">LangChain Masterclass · Section 11 · <b>Prompt 171</b></div>
+    <h1>Checking that the sources exist</h1>
+    <div class="hook">Ask for <b>exact quotes</b>, then check in code that each quote really is in the document it cites. A citation that isn&#x27;t there is a <b>made-up</b> one.</div>
+    <div class="badges"><span class="badge kind">Concept</span><span class="badge">Section 11 · RAG: Chat with Your Documents</span><span class="badge">Lecture 84</span></div>
+  </div>
+  <div class="ask"><div class="k"><span class="who">💬</span>Prompt #171 · send this to Claude</div>
+    <p>Make the model support its answer with exact quotes, then check in code that every quote really appears in the document it cites.</p></div>
+</header>
+<div class="main"><div class="fit"><div class="cols two"><div class="col"><div class="blk"><div class="label"><div class="num">1</div><h2>Trust, but check in code</h2></div><div class="compare"><div class="col left"><h3>OK [2]</h3><ul><li>&quot;Replace damaged books for free, even after 30 days.&quot;</li><li>found in document 2</li></ul></div><div class="col right"><h3>NOT FOUND [1]</h3><ul><li>&quot;Staff must keep the damaged copy for the supplier.&quot;</li><li>not in document 1: invented</li></ul></div></div></div><div class="takeaways"><h3>Key takeaways</h3><div class="tk">Ask for exact quotes.</div><div class="tk">Check them with a substring test.</div><div class="tk">Normalize case and spaces.</div><div class="tk">Flag or drop what isn&#x27;t found.</div></div></div><div class="col"><div class="blk"><div class="label"><div class="num">2</div><h2>p171_check_sources.py (shortened)</h2></div><div class="col" style="gap:12px"><pre class="code"><span class="kw">class</span> <span class="ty">Quote</span>(<span class="ty">BaseModel</span>):
+    source_id: <span class="ty">int</span> = <span class="ty">Field</span>(description=<span class="st">&quot;The id of the document.&quot;</span>)
+    quote: <span class="ty">str</span> = <span class="ty">Field</span>(description=<span class="st">&quot;The exact words from it.&quot;</span>)
+<span class="kw">class</span> <span class="ty">QuotedAnswer</span>(<span class="ty">BaseModel</span>):
+    answer: <span class="ty">str</span>
+    quotes: <span class="ty">list</span>[<span class="ty">Quote</span>]
+
+<span class="kw">def</span> normalize(text: <span class="ty">str</span>) -&gt; <span class="ty">str</span>:
+    <span class="kw">return</span> <span class="st">&quot; &quot;</span>.join(text.lower().split())  <span class="cm"># case, line breaks</span>
+
+<span class="kw">for</span> quote <span class="kw">in</span> result.quotes:  <span class="cm"># trust, but check in code</span>
+    found = (1 &lt;= quote.source_id &lt;= len(docs) <span class="kw">and</span>
+             normalize(quote.quote) <span class="kw">in</span>
+             normalize(docs[quote.source_id - 1].page_content))
+    print(<span class="st">f&quot;  {&#x27;OK &#x27; if found else &#x27;NOT FOUND&#x27;} &quot;</span>
+          <span class="st">f&quot;[{quote.source_id}] {quote.quote!r}&quot;</span>)</pre><pre class="out"><span class="p">&gt;</span> python p171_check_sources.py
+Replace it for free, even after 30 days, send a
+photo to the supplier, and don&#x27;t ask the
+customer to bring it back.
+  OK  [2] &#x27;Replace damaged books for free,
+even after 30 days.&#x27;
+  NOT FOUND [1] &#x27;Staff must keep the damaged
+copy for the supplier.&#x27;</pre></div></div><div class="callout warn"><div class="ct">Models invent quotes</div>A neat citation is not proof. A plain substring check catches quotes that aren&#x27;t in the document, before your user sees them.</div></div></div></div></div>
+<div class="foot"><span class="try"><b>Try it:</b> drop the NOT FOUND quotes and print only the checked ones.</span>
+  <span class="brand"><img class="flogo" src="../../brand/logo-light.svg" alt="LangChain">The 250-Prompt Method</span></div>
+<div class="legal">LangChain and the LangChain logo are trademarks of LangChain, Inc. This course is independent and not endorsed by LangChain, Inc.</div>
+</div></body></html>

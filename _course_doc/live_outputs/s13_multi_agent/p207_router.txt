@@ -1,0 +1,3 @@
+> Is Kindred in stock, and has order 1043 shipped yet?
+  [catalogue] Yes, *Kindred* by Octavia E. Butler is in stock. The Madrid location has 5 copies available, and the price is 14.00 EUR.
+  [orders] Order 1043 hasn't shipped yet. It's currently being packed and is scheduled to ship tomorrow.

@@ -1,0 +1,57 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><title>Prompt 107 Infographic</title>
+<link rel="stylesheet" href="../prompt.css">
+<script>
+// Scale the body so it fills the 16:9 canvas without overflowing (widening it as it shrinks).
+addEventListener('load', () => {
+  const main = document.querySelector('.main'), fit = document.querySelector('.fit');
+  const W = 1488, avail = main.clientHeight - 24;
+  let s = 1;
+  for (let i = 0; i < 8; i++) {
+    fit.style.width = (W / s) + 'px';
+    const next = Math.max(0.55, Math.min(1.18, avail / fit.offsetHeight));
+    if (Math.abs(next - s) < 0.003) break;
+    s = next;
+  }
+  fit.style.width = (W / s) + 'px';
+  while (fit.offsetHeight * s > avail && s > 0.55) { s -= 0.01; fit.style.width = (W / s) + 'px'; }
+  fit.style.transform = `scale(${s})`;
+  document.body.dataset.s = s.toFixed(3);
+  document.body.dataset.over = fit.offsetHeight * s > avail + 2 ? '1' : '0';
+});
+</script>
+</head><body><div class="page">
+<header class="hero">
+  <div>
+    <div class="kicker">LangChain Masterclass · Section 7 · <b>Prompt 107</b></div>
+    <h1>response_format</h1>
+    <div class="hook"><code class="i">response_format=</code> makes the agent finish with a <b>Pydantic object</b>. It uses its tools first, then fills your model: <code class="i">result[&quot;structured_response&quot;]</code>.</div>
+    <div class="badges"><span class="badge kind">Concept</span><span class="badge">Section 7 · Agents with create_agent</span><span class="badge">Lecture 54</span></div>
+  </div>
+  <div class="ask"><div class="k"><span class="who">💬</span>Prompt #107 · send this to Claude</div>
+    <p>Show me response_format in create_agent: the agent uses a tool, then returns a Pydantic object.</p></div>
+</header>
+<div class="main"><div class="fit"><div class="cols two"><div class="col"><div class="blk"><div class="label"><div class="num">1</div><h2>Tools first, then the object</h2></div><div class="flow"><div class="fbox c-slate"><div class="k">question</div><div class="v">space, under 13 €</div><p></p></div><div class="sep">→</div><div class="fbox c-blue"><div class="k">tool</div><div class="v">search_space_books</div><p>3 books with prices</p></div><div class="sep">→</div><div class="fbox c-purple"><div class="k">response_format</div><div class="v">BookPick</div><p>title, price, reason</p></div><div class="sep">→</div><div class="fbox c-teal"><div class="k">result</div><div class="v">structured_response</div><p>The Martian, 11.50</p></div></div></div><div class="takeaways"><h3>Key takeaways</h3><div class="tk"><code class="i">response_format=</code> takes a Pydantic model.</div><div class="tk">Tools run first, as usual.</div><div class="tk">Read <code class="i">structured_response</code>.</div><div class="tk"><code class="i">messages</code> are still there.</div></div></div><div class="col"><div class="blk"><div class="label"><div class="num">2</div><h2>p107_response_format.py (tool left out)</h2></div><div class="col" style="gap:12px"><pre class="code"><span class="kw">class</span> <span class="ty">BookPick</span>(<span class="ty">BaseModel</span>):
+    <span class="st">&quot;&quot;&quot;The book you recommend.&quot;&quot;&quot;</span>
+    title: <span class="ty">str</span>
+    price: <span class="ty">float</span> = <span class="ty">Field</span>(description=<span class="st">&quot;Price in euros&quot;</span>)
+    reason: <span class="ty">str</span> = <span class="ty">Field</span>(description=<span class="st">&quot;One short sentence&quot;</span>)
+
+agent = create_agent(<span class="st">&quot;anthropic:claude-haiku-5-5&quot;</span>,
+                     tools=[search_space_books],
+                     response_format=<span class="ty">BookPick</span>)
+result = agent.invoke({<span class="st">&quot;messages&quot;</span>: [
+    (<span class="st">&quot;user&quot;</span>, <span class="st">&quot;Recommend a book about space under 13 euros.&quot;</span>)]})
+
+pick = result[<span class="st">&quot;structured_response&quot;</span>]  <span class="cm"># next to the messages</span>
+print(type(pick).__name__, <span class="st">&quot;-&gt;&quot;</span>, pick.title,
+      <span class="st">f&quot;{pick.price:.2f} EUR&quot;</span>)
+print(<span class="st">&quot;Why:&quot;</span>, pick.reason)</pre><pre class="out"><span class="p">&gt;</span> python p107_response_format.py
+BookPick -&gt; The Martian 11.50 EUR
+Why: A gripping, humorous survival story
+about an astronaut stranded on Mars, and it
+fits under your 13 euro budget.</pre></div></div></div></div></div></div>
+<div class="foot"><span class="try"><b>Try it:</b> add <code class="i">pages: int</code> to BookPick and give the tool page counts.</span>
+  <span class="brand"><img class="flogo" src="../../brand/logo-light.svg" alt="LangChain">The 250-Prompt Method</span></div>
+<div class="legal">LangChain and the LangChain logo are trademarks of LangChain, Inc. This course is independent and not endorsed by LangChain, Inc.</div>
+</div></body></html>

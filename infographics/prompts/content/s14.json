@@ -1,0 +1,741 @@
+[
+ {
+  "n": 217,
+  "title": "What to test when the output changes",
+  "hook": "Ask the same question three times and you get three different answers. Don't test the **exact words**: test the **properties** every good answer has.",
+  "kind": "concept",
+  "visual": {
+   "title": "Exact match or properties?",
+   "type": "compare",
+   "mode": "good-bad",
+   "right": {
+    "h": "Exact match",
+    "items": [
+     "answers[0] == answers[1]",
+     "False on every run",
+     "a test that always fails is useless"
+    ]
+   },
+   "left": {
+    "h": "Properties",
+    "items": [
+     "names the shop",
+     "one line",
+     "120 characters at most",
+     "PASS for all three"
+    ]
+   }
+  },
+  "code": "model = init_chat_model(\"anthropic:claude-haiku-5-5\")\nquestion = (\"Write a one-line welcome for a new \"\n            \"Lumen Books customer.\")\nanswers = [model.invoke(question).text for _ in range(3)]\nfor answer in answers:\n    print(\"-\", answer)\n# Brittle: the exact words change on every run.\nprint(\"exact match:\", answers[0] == answers[1] == answers[2])\n\n# Robust: check what EVERY good answer has in common.\nfor answer in answers:\n    checks = {\"names the shop\": \"Lumen Books\" in answer,\n              \"one line\": \"\\n\" not in answer.strip(),\n              \"short\": len(answer) <= 120}\n    failed = [name for name, ok in checks.items() if not ok]\n    print(\"PASS\" if not failed else f\"FAIL: {failed}\")",
+  "codeLabel": "p217_what_to_check.py (shortened)",
+  "output": "> python p217_what_to_check.py\n- Welcome to Lumen Books, where every page is\n  a new light to explore!\n# - two more welcomes, each worded differently\nexact match: False\nPASS\nPASS\nPASS",
+  "takeaways": [
+   "Same input, different words.",
+   "Never assert the exact text.",
+   "Assert facts, format, length.",
+   "Plain Python checks are free."
+  ],
+  "tryit": "add a check that the answer ends with \"!\"."
+ },
+ {
+  "n": 218,
+  "title": "GenericFakeChatModel in pytest",
+  "hook": "A **fake model** returns the answers you script. Tests run in milliseconds, cost nothing, and give the same result every time.",
+  "kind": "concept",
+  "nokey": true,
+  "visual": {
+   "title": "Three tests, no API call",
+   "type": "table",
+   "head": [
+    "Test",
+    "The fake returns",
+    "It checks"
+   ],
+   "rows": [
+    [
+     "returns the model text",
+     "\"Happy reading!\"",
+     "the chain's output"
+    ],
+    [
+     "streams word by word",
+     "\"See you soon!\"",
+     "more than 1 chunk"
+    ],
+    [
+     "prompt has the shop rules",
+     "nothing",
+     "the system message"
+    ]
+   ]
+  },
+  "code": "def test_chain_returns_the_model_text():\n    fake = GenericFakeChatModel(\n        messages=iter([AIMessage(\"Happy reading!\")]))\n    reply = build_reply_chain(fake).invoke(\n        {\"message\": \"Thanks for the book!\"})\n    assert reply == \"Happy reading!\"\n\ndef test_chain_streams_word_by_word():\n    fake = GenericFakeChatModel(\n        messages=iter([AIMessage(\"See you soon!\")]))\n    chain = build_reply_chain(fake)\n    chunks = list(chain.stream({\"message\": \"Bye!\"}))\n    assert len(chunks) > 1\n    assert \"\".join(chunks) == \"See you soon!\"\n\n# test_prompt_has_the_shop_rules: checks the system message",
+  "codeLabel": "p218_fake_model_test.py (shortened)",
+  "output": "> pytest p218_fake_model_test.py -v\n...::test_chain_returns_the_model_text PASSED\n...::test_chain_streams_word_by_word PASSED\n...::test_prompt_has_the_shop_rules PASSED\n3 passed in 0.15s",
+  "callout": {
+   "type": "tip",
+   "title": "Take the model as an argument",
+   "text": "`build_reply_chain(model)` receives the model, so tests pass a fake and the app passes Claude."
+  },
+  "takeaways": [
+   "Script the answers.",
+   "Milliseconds, and free.",
+   "Inject the model.",
+   "Test the prompt without a model."
+  ],
+  "tryit": "add a test that the reply has no leading spaces."
+ },
+ {
+  "n": 219,
+  "title": "Scripting tool calls in a fake model",
+  "hook": "`GenericFakeChatModel` can't take tools. A small `fake_model` that **can** lets you script a tool call, then an answer, and test a whole agent.",
+  "kind": "concept",
+  "nokey": true,
+  "visual": {
+   "title": "A scripted agent run",
+   "type": "steps",
+   "items": [
+    {
+     "h": "1st model call",
+     "p": "`tool_call(\"check_stock\", title=\"Dune\")`"
+    },
+    {
+     "h": "the real tool",
+     "p": "\"Dune: 3 in stock, 18.90 EUR\""
+    },
+    {
+     "h": "2nd model call",
+     "p": "AIMessage(\"Yes! Dune is in stock...\")"
+    },
+    {
+     "h": "assert",
+     "p": "the answer and the tool result"
+    }
+   ]
+  },
+  "code": "def test_plain_fake_cannot_take_tools():\n    fake = GenericFakeChatModel(messages=iter([]))\n    with pytest.raises(NotImplementedError):\n        fake.bind_tools([check_stock])\n\ndef test_agent_calls_a_tool_then_answers():\n    model = fake_model(\n        tool_call(\"check_stock\", title=\"Dune\"),  # 1st: a tool\n        AIMessage(\"Yes! Dune is in stock at 18.90 EUR.\"))\n    result = build_agent(model).invoke(\n        {\"messages\": [(\"user\", \"Do you have Dune?\")]})\n    tool_result = result[\"messages\"][2].content\n    assert tool_result == \"Dune: 3 in stock, 18.90 EUR\"\n\n# test_structured_output_with_a_fake: Category is a tool call",
+  "codeLabel": "p219_tool_calls_test.py (shortened)",
+  "output": "> pytest p219_tool_calls_test.py -v\n...::test_plain_fake_cannot_take_tools PASSED\n...::test_agent_calls_a_tool_then_answers\nPASSED\n...::test_structured_output_with_a_fake PASSED\n3 passed in 0.07s",
+  "callout": {
+   "type": "idea",
+   "title": "fakes.py",
+   "text": "`fake_model` is `GenericFakeChatModel` plus a `bind_tools` that returns itself; `tool_call()` builds an AIMessage with one tool call."
+  },
+  "takeaways": [
+   "Script tool calls, then answers.",
+   "The real tools still run.",
+   "Structured output is a tool call too.",
+   "No network, no key."
+  ],
+  "tryit": "script two tool calls before the answer."
+ },
+ {
+  "n": 220,
+  "title": "Testing tools as plain functions",
+  "hook": "A tool is a function with a schema. Test it **directly** with `invoke`: normal cases, odd input, bad arguments, and what the **model sees**.",
+  "kind": "concept",
+  "nokey": true,
+  "visual": {
+   "title": "What to test in a tool",
+   "type": "cards",
+   "items": [
+    {
+     "icon": "1",
+     "tag": "normal",
+     "h": "The happy path",
+     "p": "Dune → 3 in stock, 18.90 EUR"
+    },
+    {
+     "icon": "2",
+     "tag": "odd input",
+     "h": "Case and spaces",
+     "p": "`parametrize`: dune, \"  DUNE \""
+    },
+    {
+     "icon": "3",
+     "tag": "errors",
+     "h": "Unknown or missing",
+     "p": "a message, or ValidationError"
+    },
+    {
+     "icon": "4",
+     "tag": "schema",
+     "h": "What the model sees",
+     "p": "name, args, description"
+    }
+   ]
+  },
+  "code": "@pytest.mark.parametrize(\"title\", [\"dune\", \"  DUNE \", \"Dune\"])\ndef test_title_ignores_case_and_spaces(title):\n    result = check_stock.invoke({\"title\": title})\n    assert result.startswith(\"Dune:\")\n\ndef test_missing_argument_is_rejected():\n    with pytest.raises(ValidationError):\n        check_stock.invoke({})\n\ndef test_what_the_model_sees():  # name, arguments, description\n    assert check_stock.name == \"check_stock\"\n    assert list(check_stock.args) == [\"title\"]\n    assert \"in stock\" in check_stock.description\n\n# + test_book_in_stock, test_unknown_title,\n#   test_order_number_with_hash",
+  "codeLabel": "p220_tools_test.py (shortened)",
+  "output": "> pytest p220_tools_test.py -v\n...::test_book_in_stock PASSED\n...::test_title_ignores_case_and_spaces[dune]\n...::test_title_ignores_case_and_spaces[  DUNE ]\n...::test_title_ignores_case_and_spaces[Dune]\n# ... 4 more tests, all PASSED\n8 passed in 0.09s",
+  "takeaways": [
+   "Tools are plain functions.",
+   "`parametrize` covers variants.",
+   "Bad input: a clear error.",
+   "Test the description too."
+  ],
+  "tryit": "add a test for an empty title."
+ },
+ {
+  "n": 221,
+  "title": "Asserting on agent messages",
+  "hook": "An agent run is a **list of messages**. Assert on the tools it called, the tool results, the answer and the count, and on how it handles a **wrong** tool name.",
+  "kind": "concept",
+  "nokey": true,
+  "visual": {
+   "title": "6 messages, in order",
+   "type": "table",
+   "head": [
+    "#",
+    "Message",
+    "What you can assert"
+   ],
+   "rows": [
+    [
+     "1",
+     "human: the question",
+     ""
+    ],
+    [
+     "2, 4",
+     "ai: tool calls",
+     "check_stock, order_status"
+    ],
+    [
+     "3, 5",
+     "tool: results",
+     "\"Emma: 0 in stock...\""
+    ],
+    [
+     "6",
+     "ai: the answer",
+     "\"Friday\" in the text"
+    ]
+   ]
+  },
+  "code": "def tools_called(messages: list) -> list[str]:\n    return [call[\"name\"] for m in messages\n            if isinstance(m, AIMessage) for call in m.tool_calls]\n\ndef test_two_tools_then_an_answer():\n    messages = run_agent(\n        \"Is Emma in stock? And where is order 1042?\",\n        tool_call(\"check_stock\", title=\"Emma\"),\n        tool_call(\"order_status\", order_id=\"1042\"),\n        AIMessage(\"Emma is sold out. Order 1042 arrives \"\n                  \"on Friday.\"))\n    called = tools_called(messages)\n    assert called == [\"check_stock\", \"order_status\"]\n    assert \"Friday\" in messages[-1].text\n    assert len(messages) == 6  # 1 + 2 x (call, result) + 1\n# test_wrong_tool_name...: unknown tool -> status \"error\"",
+  "codeLabel": "p221_agent_messages_test.py (shortened)",
+  "output": "> pytest p221_agent_messages_test.py -v\n...::test_two_tools_then_an_answer PASSED\n...::test_wrong_tool_name_becomes_an_error_\nmessage PASSED\n2 passed in 0.08s",
+  "callout": {
+   "type": "tip",
+   "title": "Wrong tools don't crash",
+   "text": "An unknown tool name becomes a ToolMessage with `status=\"error\"`, so the model can recover. Test that it does."
+  },
+  "takeaways": [
+   "Assert the tools called.",
+   "Assert the tool results.",
+   "Count the messages.",
+   "Test the error path too."
+  ],
+  "tryit": "assert the order of the two tool results."
+ },
+ {
+  "n": 222,
+  "title": "Testing a graph node",
+  "hook": "Test a graph at three levels: a **node** alone (it's just a function), one node of the **compiled** graph, and the **whole** graph with a fake model.",
+  "kind": "concept",
+  "nokey": true,
+  "visual": {
+   "title": "Three levels",
+   "type": "steps",
+   "items": [
+    {
+     "h": "the function",
+     "p": "`priority({...})` → {'priority': 'high'}"
+    },
+    {
+     "h": "one node",
+     "p": "`graph.nodes[\"classify\"].invoke(...)`"
+    },
+    {
+     "h": "the whole graph",
+     "p": "`graph.invoke(...)` with a fake model"
+    },
+    {
+     "h": "assert",
+     "p": "team = returns, priority = high"
+    }
+   ]
+  },
+  "code": "def test_priority_node_alone():  # a node is a function\n    update = priority({\"message\": \"I want a refund, please.\",\n                       \"team\": \"orders\"})\n    assert update == {\"priority\": \"high\"}\n\ndef test_one_node_of_the_compiled_graph():\n    fake = fake_model(tool_call(\"Category\", team=\"orders\"))\n    update = build_router(fake).nodes[\"classify\"].invoke(\n        {\"message\": \"Where is my parcel?\"})\n    assert update == {\"team\": \"orders\"}\n\ndef test_the_whole_graph():\n    fake = fake_model(tool_call(\"Category\", team=\"returns\"))\n    message = \"My book arrived with a torn cover.\"\n    result = build_router(fake).invoke({\"message\": message})\n    assert result[\"priority\"] == \"high\"",
+  "codeLabel": "p222_graph_node_test.py (shortened)",
+  "output": "> pytest p222_graph_node_test.py -v\n...::test_priority_node_alone PASSED\n...::test_priority_normal PASSED\n...::test_one_node_of_the_compiled_graph PASSED\n...::test_the_whole_graph PASSED\n4 passed in 0.07s",
+  "takeaways": [
+   "Nodes: state in, update out.",
+   "`graph.nodes[name]` runs one node.",
+   "The whole graph with a fake.",
+   "Small tests first."
+  ],
+  "tryit": "test the router edge with a \"returns\" state."
+ },
+ {
+  "n": 223,
+  "title": "A guard that blocks paid API calls",
+  "hook": "A `conftest.py` **guard** blocks the network and hides your real key, so no test can call Claude by accident. A `live` marker opts in on purpose.",
+  "kind": "concept",
+  "nokey": true,
+  "visual": {
+   "title": "What the guard does",
+   "type": "cards",
+   "items": [
+    {
+     "icon": "1",
+     "tag": "key",
+     "h": "Hides the real key",
+     "p": "ANTHROPIC_API_KEY = \"blocked-in-tests\""
+    },
+    {
+     "icon": "2",
+     "tag": "network",
+     "h": "Blocks sockets",
+     "p": "a real call fails fast"
+    },
+    {
+     "icon": "3",
+     "tag": "live",
+     "h": "Opt in on purpose",
+     "p": "`@pytest.mark.live` + RUN_LIVE=1"
+    }
+   ]
+  },
+  "code": "def test_the_real_key_is_hidden():\n    assert os.environ[\"ANTHROPIC_API_KEY\"] == \"blocked-in-tests\"\n\ndef test_a_real_model_call_fails_fast():\n    model = init_chat_model(\"anthropic:claude-haiku-5-5\",\n                            max_retries=0)\n    with pytest.raises(Exception, match=\"Connection error\"):\n        model.invoke(\"Hi\")\n\n@pytest.mark.live  # runs only with RUN_LIVE=1, and costs money\ndef test_claude_answers_for_real():\n    model = init_chat_model(\"anthropic:claude-haiku-5-5\")\n    answer = model.invoke(\"Capital of France? One word.\")\n    assert \"Paris\" in answer.text",
+  "codeLabel": "p223_guard_test.py (shortened)",
+  "output": "> pytest p223_guard_test.py -v -rs\n...::test_the_real_key_is_hidden PASSED\n...::test_a_real_model_call_fails_fast PASSED\n...::test_claude_answers_for_real SKIPPED\nSKIPPED [1] p223_guard_test.py:21: live test:\nset RUN_LIVE=1 to run it\n2 passed, 1 skipped in 0.21s",
+  "callout": {
+   "type": "warn",
+   "title": "A forgotten fake costs money",
+   "text": "Without the guard, one test that builds a real model calls Claude on every run, in CI too. The guard turns that into a failing test."
+  },
+  "takeaways": [
+   "Hide the key in tests.",
+   "Block the network.",
+   "Mark live tests.",
+   "Skip them by default."
+  ],
+  "tryit": "run `RUN_LIVE=1 pytest -m live` once."
+ },
+ {
+  "n": 224,
+  "title": "Recording and replaying responses",
+  "hook": "Record a real answer **once**, then replay it from a JSON **cassette**. A custom LangChain cache does it: run 2 takes 0.00 s and costs nothing.",
+  "kind": "concept",
+  "visual": {
+   "title": "Two runs, one model call",
+   "type": "table",
+   "head": [
+    "Run",
+    "Where the answer comes from",
+    "Time"
+   ],
+   "rows": [
+    [
+     "1",
+     "Claude (then saved to cassette.json)",
+     "0.79 s"
+    ],
+    [
+     "2",
+     "cassette.json",
+     "0.00 s"
+    ]
+   ]
+  },
+  "code": "class Cassette(BaseCache):\n    # key(prompt, llm_string): a hash of prompt + model settings\n\n    def lookup(self, prompt, llm_string):\n        saved = self.data.get(self.key(prompt, llm_string))\n        if saved is None:\n            return None  # not recorded yet: call the model\n        return [ChatGeneration(message=m)\n                for m in messages_from_dict(saved)]\n\n    def update(self, prompt, llm_string, return_val):\n        messages = [g.message for g in return_val]\n        key = self.key(prompt, llm_string)\n        self.data[key] = messages_to_dict(messages)\n        self.path.write_text(json.dumps(self.data, indent=2))\n\nset_llm_cache(Cassette(CASSETTE))  # checked before each call",
+  "codeLabel": "p224_record_replay.py (shortened)",
+  "output": "> python p224_record_replay.py\nrun 1: 'Turn Pages' in 0.79 s\nrun 2: 'Turn Pages' in 0.00 s\nrecorded answers: 1",
+  "callout": {
+   "type": "tip",
+   "title": "The key includes the settings",
+   "text": "`llm_string` holds the model name and parameters: change the model or the temperature and it records a new answer."
+  },
+  "takeaways": [
+   "Record once, replay forever.",
+   "`BaseCache`: lookup + update.",
+   "`set_llm_cache()` turns it on.",
+   "Commit the cassette for tests."
+  ],
+  "tryit": "delete cassette.json and run it twice again."
+ },
+ {
+  "n": 225,
+  "title": "Turning on tracing",
+  "hook": "**LangSmith** records every step of every run. Turning it on takes **environment variables only**: no change to the agent's code.",
+  "kind": "concept",
+  "visual": {
+   "title": "Three variables",
+   "type": "table",
+   "head": [
+    "Variable",
+    "Value"
+   ],
+   "rows": [
+    [
+     "`LANGSMITH_TRACING`",
+     "true"
+    ],
+    [
+     "`LANGSMITH_API_KEY`",
+     "your LangSmith key (in .env)"
+    ],
+    [
+     "`LANGSMITH_PROJECT`",
+     "lumen-books"
+    ]
+   ]
+  },
+  "code": "import os\n\nfrom langchain_core.tracers.langchain import wait_for_all_tracers\n\nfrom lumen_app import build_agent\n\nprint(\"tracing:\", os.getenv(\"LANGSMITH_TRACING\", \"off\"),\n      \"| project:\", os.getenv(\"LANGSMITH_PROJECT\", \"default\"))\n\nagent = build_agent(\"anthropic:claude-haiku-5-5\")\nquestion = \"Do you have Dune? And where is order 1042?\"\nresult = agent.invoke({\"messages\": [(\"user\", question)]})\nprint(result[\"messages\"][-1].text)\n\nwait_for_all_tracers()  # send the last traces before the end",
+  "codeLabel": "p225_turn_on_tracing.py",
+  "output": "> python p225_turn_on_tracing.py\ntracing: true | project: lumen-books\nYes, Dune is in stock: 3 copies at 18.90 EUR.\nOrder 1042 shipped on 2 December and arrives\non Friday.",
+  "callout": {
+   "type": "warn",
+   "title": "Short scripts end too soon",
+   "text": "Traces are sent in the background. Call `wait_for_all_tracers()` at the end, or the last run may never arrive."
+  },
+  "takeaways": [
+   "Tracing is set by env vars.",
+   "No code changes.",
+   "One project per app.",
+   "Flush before exit."
+  ],
+  "tryit": "set a different `LANGSMITH_PROJECT` and run again."
+ },
+ {
+  "n": 226,
+  "title": "Reading a trace",
+  "hook": "A trace is a **tree of runs**: the agent, its model and tool steps, each with its time and tokens. A tiny tracer prints it like LangSmith shows it.",
+  "kind": "concept",
+  "visual": {
+   "title": "What each run has",
+   "type": "cards",
+   "items": [
+    {
+     "icon": "1",
+     "tag": "name + type",
+     "h": "What ran",
+     "p": "chain, llm, tool"
+    },
+    {
+     "icon": "2",
+     "tag": "time",
+     "h": "How long",
+     "p": "start and end time"
+    },
+    {
+     "icon": "3",
+     "tag": "tokens",
+     "h": "What it cost",
+     "p": "input and output tokens"
+    },
+    {
+     "icon": "4",
+     "tag": "children",
+     "h": "What it called",
+     "p": "the steps inside it"
+    }
+   ]
+  },
+  "code": "class TraceTree(BaseTracer):\n    def _persist_run(self, run):\n        self.root = run  # the top run, with all its children\n\ndef show(run, depth: int = 0):\n    seconds = (run.end_time - run.start_time).total_seconds()\n    line = f\"{'  ' * depth}{run.name} [{run.run_type}]\"\n    line += f\" {seconds:.2f} s\"\n    if run.run_type == \"llm\":\n        message = run.outputs[\"generations\"][0][0][\"message\"]\n        usage = message[\"kwargs\"][\"usage_metadata\"]\n        line += (f\" | tokens {usage['input_tokens']} in,\"\n                 f\" {usage['output_tokens']} out\")\n    print(line)\n    for child in run.child_runs:\n        show(child, depth + 1)",
+  "codeLabel": "p226_read_trace.py (shortened)",
+  "output": "> python p226_read_trace.py\nshop-chat [chain] 2.03 s\n  model [chain] 0.98 s\n    ChatAnthropic [llm] 0.97 s | tokens 556 in,\n    97 out\n  tools [chain] 0.07 s\n    check_stock [tool] 0.00 s\n# ... order_status, then the model again",
+  "takeaways": [
+   "A trace is a tree.",
+   "Model steps show tokens.",
+   "Tool steps show time.",
+   "Read it top-down."
+  ],
+  "tryit": "print only the runs slower than 0.5 s."
+ },
+ {
+  "n": 227,
+  "title": "@traceable",
+  "hook": "`@traceable` puts **your own** functions in the trace. The model call then appears **inside** them, so you see the whole pipeline.",
+  "kind": "concept",
+  "visual": {
+   "title": "The run tree",
+   "type": "steps",
+   "items": [
+    {
+     "h": "gift-advice [chain]",
+     "p": "your pipeline function"
+    },
+    {
+     "h": "find_books [retriever]",
+     "p": "your plain-Python search"
+    },
+    {
+     "h": "ChatAnthropic [llm]",
+     "p": "the model call, nested inside"
+    },
+    {
+     "h": "the answer",
+     "p": "Kindred, 5 copies at 14.00 EUR"
+    }
+   ]
+  },
+  "code": "@traceable(run_type=\"retriever\")  # plain Python, now traced\ndef find_books(question: str) -> list[str]:\n    words = question.lower().replace(\"?\", \"\").split()\n    return [f\"{name}: {price:.2f} EUR, {copies} in stock\"\n            for key, (name, copies, price) in BOOKS.items()\n            if key in words]\n\n@traceable(name=\"gift-advice\")\ndef gift_advice(question: str) -> str:\n    books = find_books(question)\n    prompt = (f\"Books: {books}\\n\"\n              f\"Answer in one sentence: {question}\")\n    return model.invoke(prompt).text\n\nprint(gift_advice(\"Is Kindred a good gift for my sister?\",\n                  langsmith_extra={\"on_end\": print_tree}))",
+  "codeLabel": "p227_traceable.py (shortened)",
+  "output": "> python p227_traceable.py\ngift-advice [chain]\n  find_books [retriever]\n  ChatAnthropic [llm]\nYes: Kindred is a gripping, moving novel, and\nwe have 5 copies at 14.00 EUR.",
+  "takeaways": [
+   "`@traceable` on any function.",
+   "`run_type` labels the step.",
+   "`name` renames the run.",
+   "Model calls nest inside."
+  ],
+  "tryit": "add `@traceable` to a function that formats the answer."
+ },
+ {
+  "n": 228,
+  "title": "Tags and metadata on runs",
+  "hook": "**Tags** and **metadata** label a run: the channel, the prompt version, the user. Every child run inherits them, so you can filter traces later.",
+  "kind": "concept",
+  "visual": {
+   "title": "Labels in the config",
+   "type": "table",
+   "head": [
+    "Key",
+    "Example",
+    "Use it to"
+   ],
+   "rows": [
+    [
+     "`run_name`",
+     "shop-chat",
+     "find the run"
+    ],
+    [
+     "`tags`",
+     "web-chat, prompt-v2",
+     "compare versions"
+    ],
+    [
+     "`metadata`",
+     "user_id, shop",
+     "filter by user or shop"
+    ]
+   ]
+  },
+  "code": "agent = build_agent(\"anthropic:claude-haiku-5-5\")\n\nfor user, question in [(\"ana\", \"Do you have Emma?\"),\n                       (\"leo\", \"Where is order 1043?\")]:\n    tree = TraceTree()\n    agent.invoke(\n        {\"messages\": [(\"user\", question)]},\n        config={\"run_name\": \"shop-chat\",\n                \"tags\": [\"web-chat\", \"prompt-v2\"],\n                \"metadata\": {\"user_id\": user, \"shop\": \"madrid\"},\n                \"callbacks\": [tree]})\n    root = tree.root\n    model_run = root.child_runs[0].child_runs[0]  # a child run\n    print(f\"{root.name} | tags {root.tags} | \"\n          f\"user {root.metadata['user_id']}\")\n    print(f\"  {model_run.name} also has 'prompt-v2':\",\n          \"prompt-v2\" in model_run.tags)",
+  "codeLabel": "p228_tags_metadata.py (shortened)",
+  "output": "> python p228_tags_metadata.py\nshop-chat | tags ['web-chat', 'prompt-v2'] |\nuser ana\n  ChatAnthropic also has 'prompt-v2': True\nshop-chat | tags ['web-chat', 'prompt-v2'] |\nuser leo\n  ChatAnthropic also has 'prompt-v2': True",
+  "takeaways": [
+   "Tags: short labels.",
+   "Metadata: key-value pairs.",
+   "Children inherit both.",
+   "Filter traces in LangSmith."
+  ],
+  "tryit": "add the tag \"prompt-v3\" and filter on it."
+ },
+ {
+  "n": 229,
+  "title": "A LangSmith dataset",
+  "hook": "A **dataset** is your test set: questions with a **reference** answer, a key fact the answer must include, and the tools the agent should use.",
+  "kind": "concept",
+  "visual": {
+   "title": "One example",
+   "type": "table",
+   "head": [
+    "Part",
+    "Key",
+    "Value"
+   ],
+   "rows": [
+    [
+     "inputs",
+     "question",
+     "Where is my order 1042?"
+    ],
+    [
+     "outputs",
+     "answer",
+     "It shipped on 2 December and arrives on Friday."
+    ],
+    [
+     "outputs",
+     "must_include",
+     "Friday"
+    ],
+    [
+     "outputs",
+     "tools",
+     "order_status"
+    ]
+   ]
+  },
+  "code": "NAME = \"lumen-faq\"\nEXAMPLES = [  # (inputs, reference outputs)\n    ({\"question\": \"Do you have Dune?\"},\n     {\"answer\": \"Yes, 3 copies at 18.90 EUR.\",\n      \"must_include\": \"18.90\", \"tools\": [\"check_stock\"]}),\n    # ... 4 more: Emma, order 1042, Kindred, Sunday hours\n]\nclient = Client()\nif client.has_dataset(dataset_name=NAME):\n    print(f\"'{NAME}' already exists\")\nelse:\n    dataset = client.create_dataset(NAME,\n        description=\"Lumen Books questions with good answers.\")\n    client.create_examples(dataset_id=dataset.id, examples=[\n        {\"inputs\": i, \"outputs\": o} for i, o in EXAMPLES])\n    print(f\"created '{NAME}' with {len(EXAMPLES)} examples\")",
+  "codeLabel": "p229_dataset.py (shortened)",
+  "output": "> python p229_dataset.py\ncreated 'lumen-faq' with 5 examples\n- Do you have Dune?\n- Is Emma in stock?\n- Where is my order 1042?\n- Do you have Kindred? And has order 1043\nshipped?\n- When do you open on Sunday?",
+  "callout": {
+   "type": "tip",
+   "title": "Create it once",
+   "text": "`has_dataset` makes the script safe to run again: the second run only lists the examples."
+  },
+  "takeaways": [
+   "Inputs + reference outputs.",
+   "Add a key fact to check.",
+   "Add the expected tools.",
+   "Start with 5, grow to 50."
+  ],
+  "tryit": "add a question about returns to the dataset."
+ },
+ {
+  "n": 230,
+  "title": "evaluate() with a code evaluator",
+  "hook": "`evaluate()` runs your app on every example and scores each answer. A **code evaluator** is a plain function: is the key fact in the answer?",
+  "kind": "concept",
+  "visual": {
+   "title": "One experiment",
+   "type": "flow",
+   "steps": [
+    {
+     "k": "dataset",
+     "v": "lumen-faq",
+     "p": "5 examples"
+    },
+    {
+     "k": "target",
+     "v": "the agent",
+     "p": "inputs → outputs"
+    },
+    {
+     "k": "evaluator",
+     "v": "has_key_fact",
+     "p": "True / False"
+    },
+    {
+     "k": "score",
+     "v": "4/5",
+     "p": "Emma failed"
+    }
+   ]
+  },
+  "code": "def target(inputs: dict) -> dict:  # one example: in -> out\n    new = {\"messages\": [(\"user\", inputs[\"question\"])]}\n    result = agent.invoke(new)\n    return {\"answer\": result[\"messages\"][-1].text}\n\ndef has_key_fact(outputs: dict, reference_outputs: dict):\n    fact = reference_outputs[\"must_include\"].lower()\n    return fact in outputs[\"answer\"].lower()  # code evaluator\n\nresults = evaluate(target, data=\"lumen-faq\",\n                   evaluators=[has_key_fact],\n                   experiment_prefix=\"haiku-agent\")\nfor row in results:\n    score = row[\"evaluation_results\"][\"results\"][0].score\n    print(\"PASS\" if score else \"FAIL\",\n          row[\"example\"].inputs[\"question\"])",
+  "codeLabel": "p230_evaluate.py (shortened)",
+  "output": "> python p230_evaluate.py\n# View the evaluation results ... at: (a URL)\nPASS Do you have Dune?\nFAIL Is Emma in stock?\nPASS Where is my order 1042?\nPASS Do you have Kindred? And has order 1043\nshipped?\nPASS When do you open on Sunday?\nhas_key_fact: 4/5",
+  "callout": {
+   "type": "idea",
+   "title": "Why did Emma fail?",
+   "text": "The reference says \"sold out\"; the agent said \"out of stock\". Same meaning, different words: a job for an LLM judge (next prompt)."
+  },
+  "takeaways": [
+   "`target`: inputs → outputs.",
+   "Evaluators return a score.",
+   "Code checks are fast and free.",
+   "Every run is an experiment."
+  ],
+  "tryit": "make `has_key_fact` also accept \"out of stock\"."
+ },
+ {
+  "n": 231,
+  "title": "An LLM-as-a-judge evaluator",
+  "hook": "When the words can differ but the **facts** must match, let a second model **judge**: it compares each answer with the reference and explains its grade.",
+  "kind": "concept",
+  "visual": {
+   "title": "Code check or LLM judge?",
+   "type": "compare",
+   "mode": "neutral",
+   "left": {
+    "h": "Code evaluator",
+    "items": [
+     "\"sold out\" in the answer?",
+     "free and exact",
+     "fails on synonyms"
+    ]
+   },
+   "right": {
+    "h": "LLM judge",
+    "items": [
+     "same facts as the reference?",
+     "a model call per example",
+     "\"out of stock\" = \"sold out\""
+    ]
+   }
+  },
+  "code": "class Grade(BaseModel):\n    reasoning: str = Field(\n        description=\"One sentence: why this grade.\")\n    correct: bool = Field(\n        description=\"True if the answer has the same facts as \"\n                    \"the reference. Wording may differ.\")\njudge = init_chat_model(\"anthropic:claude-haiku-5-5\")\njudge = judge.with_structured_output(Grade)\n# JUDGE_PROMPT: the question, the reference and the answer\n\ndef correct(inputs, outputs, reference_outputs) -> dict:\n    grade = judge.invoke(JUDGE_PROMPT.format(\n        question=inputs[\"question\"],\n        reference=reference_outputs[\"answer\"],\n        answer=outputs[\"answer\"]))\n    return {\"key\": \"correct\", \"score\": grade.correct,\n            \"comment\": grade.reasoning}",
+  "codeLabel": "p231_llm_judge.py (shortened)",
+  "output": "> python p231_llm_judge.py\nPASS Do you have Dune?\n     Same price and in stock, as in the\n     reference.\nPASS Is Emma in stock?\n     'Out of stock' means the same as 'sold\n     out'.\nPASS Where is my order 1042?\n# ... 2 more PASS, each with a reason",
+  "callout": {
+   "type": "tip",
+   "title": "Reasoning first",
+   "text": "Put `reasoning` before `correct` in the schema: the judge explains, then decides, and you can read why it failed."
+  },
+  "takeaways": [
+   "A judge compares facts.",
+   "Structured output: a typed grade.",
+   "The comment explains it.",
+   "Costs one call per example."
+  ],
+  "tryit": "make the judge also grade the tone, from 1 to 5."
+ },
+ {
+  "n": 232,
+  "title": "Comparing two prompts in an experiment",
+  "hook": "Change the prompt, run the **same dataset** again, and compare the scores. Numbers, not impressions, decide which prompt ships.",
+  "kind": "concept",
+  "visual": {
+   "title": "Two experiments, same 5 questions",
+   "type": "table",
+   "head": [
+    "Prompt",
+    "has_key_fact",
+    "short"
+   ],
+   "rows": [
+    [
+     "prompt-a: \"You help customers of a bookshop.\"",
+     "3/5",
+     "3/5"
+    ],
+    [
+     "prompt-b: tools, hours, 1-2 sentences",
+     "5/5",
+     "5/5"
+    ]
+   ]
+  },
+  "code": "PROMPTS = {\n    \"prompt-a\": \"You help customers of a bookshop.\",\n    \"prompt-b\": PROMPT_B,  # tools, opening hours, 1-2 sentences\n}\n\ndef short(outputs: dict) -> bool:  # read on a phone\n    return len(outputs[\"answer\"]) <= 200\n\nfor name, system_prompt in PROMPTS.items():\n    agent = build_agent(\"anthropic:claude-haiku-5-5\",\n                        system_prompt=system_prompt)\n    # target(inputs): runs this agent on one question\n    results = evaluate(target, data=\"lumen-faq\",\n                       experiment_prefix=name,\n                       evaluators=[has_key_fact, short],\n                       metadata={\"system_prompt\": system_prompt})",
+  "codeLabel": "p232_compare_prompts.py (shortened)",
+  "output": "> python p232_compare_prompts.py\nprompt-a | has_key_fact 3/5 | short 3/5\nprompt-b | has_key_fact 5/5 | short 5/5",
+  "takeaways": [
+   "Same dataset, two experiments.",
+   "Save the prompt as metadata.",
+   "Several evaluators at once.",
+   "Compare them in LangSmith."
+  ],
+  "tryit": "write a prompt-c and run a third experiment."
+ },
+ {
+  "n": 233,
+  "title": "Evaluating an agent trajectory",
+  "hook": "A right answer can hide a wrong path. Evaluate the **trajectory**: did the agent call the right tools, with nothing missing, extra or repeated?",
+  "kind": "concept",
+  "visual": {
+   "title": "Kindred + order 1043",
+   "type": "compare",
+   "mode": "good-bad",
+   "left": {
+    "h": "Expected",
+    "items": [
+     "check_stock",
+     "order_status"
+    ]
+   },
+   "right": {
+    "h": "Used",
+    "items": [
+     "check_stock",
+     "order_status missing: FAIL"
+    ]
+   }
+  },
+  "code": "def target(inputs: dict) -> dict:\n    new = {\"messages\": [(\"user\", inputs[\"question\"])]}\n    messages = agent.invoke(new)[\"messages\"]\n    tools = [call[\"name\"] for m in messages\n             if isinstance(m, AIMessage) for call in m.tool_calls]\n    return {\"answer\": messages[-1].text, \"tools\": tools}\n\ndef right_tools(outputs: dict, reference_outputs: dict) -> dict:\n    used = set(outputs[\"tools\"])  # sets: any order\n    expected = set(reference_outputs[\"tools\"])\n    comment = f\"used {sorted(used)}, expected {sorted(expected)}\"\n    return {\"key\": \"right_tools\", \"score\": used == expected,\n            \"comment\": comment}\n\ndef no_repeats(outputs: dict) -> bool:  # same tool twice?\n    return len(outputs[\"tools\"]) == len(set(outputs[\"tools\"]))",
+  "codeLabel": "p233_trajectory.py (shortened)",
+  "output": "> python p233_trajectory.py\nPASS Do you have Dune?\nPASS Is Emma in stock?\nPASS Where is my order 1042?\nFAIL Do you have Kindred? And has order 1043\nshipped?\n     used ['check_stock'], expected\n     ['check_stock', 'order_status']\nPASS When do you open on Sunday?",
+  "takeaways": [
+   "Return the tools from `target`.",
+   "Compare as sets: any order.",
+   "Catch missing and extra tools.",
+   "Fail repeated calls."
+  ],
+  "tryit": "make `right_tools` also check the order of the calls."
+ }
+]

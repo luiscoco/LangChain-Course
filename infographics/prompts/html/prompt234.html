@@ -1,0 +1,61 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><title>Prompt 234 Infographic</title>
+<link rel="stylesheet" href="../prompt.css">
+<script>
+// Scale the body so it fills the 16:9 canvas without overflowing (widening it as it shrinks).
+addEventListener('load', () => {
+  const main = document.querySelector('.main'), fit = document.querySelector('.fit');
+  const W = 1488, avail = main.clientHeight - 24;
+  let s = 1;
+  for (let i = 0; i < 8; i++) {
+    fit.style.width = (W / s) + 'px';
+    const next = Math.max(0.55, Math.min(1.18, avail / fit.offsetHeight));
+    if (Math.abs(next - s) < 0.003) break;
+    s = next;
+  }
+  fit.style.width = (W / s) + 'px';
+  while (fit.offsetHeight * s > avail && s > 0.55) { s -= 0.01; fit.style.width = (W / s) + 'px'; }
+  fit.style.transform = `scale(${s})`;
+  document.body.dataset.s = s.toFixed(3);
+  document.body.dataset.over = fit.offsetHeight * s > avail + 2 ? '1' : '0';
+});
+</script>
+</head><body><div class="page">
+<header class="hero">
+  <div>
+    <div class="kicker">LangChain Masterclass · Section 15 · <b>Prompt 234</b></div>
+    <h1>A FastAPI endpoint that runs an agent</h1>
+    <div class="hook">Serve the agent as a <b>web API</b>: a <code class="i">POST /chat</code> endpoint with Pydantic request and response models, built once at startup, run by <b>uvicorn</b>.</div>
+    <div class="badges"><span class="badge kind">Concept</span><span class="badge">Section 15 · Production and Capstone Project</span><span class="badge">Lecture 114</span></div>
+  </div>
+  <div class="ask"><div class="k"><span class="who">💬</span>Prompt #234 · send this to Claude</div>
+    <p>Serve my Lumen Books agent as a web API with FastAPI: a POST /chat endpoint with Pydantic request and response models, a GET /health endpoint, and uvicorn to run it.</p></div>
+</header>
+<div class="main"><div class="fit"><div class="cols two"><div class="col"><div class="blk"><div class="label"><div class="num">1</div><h2>One request</h2></div><div class="flow"><div class="fbox c-slate"><div class="k">client</div><div class="v">POST /chat</div><p>{&quot;message&quot;: ...}</p></div><div class="sep">→</div><div class="fbox c-blue"><div class="k">FastAPI</div><div class="v">ChatRequest</div><p>validated by Pydantic</p></div><div class="sep">→</div><div class="fbox c-purple"><div class="k">agent</div><div class="v">`ainvoke`</div><p>async, built once</p></div><div class="sep">→</div><div class="fbox c-teal"><div class="k">reply</div><div class="v">ChatResponse</div><p>{&quot;answer&quot;: ...}</p></div></div></div><div class="takeaways"><h3>Key takeaways</h3><div class="tk">Build the agent once.</div><div class="tk">Pydantic models in and out.</div><div class="tk"><code class="i">async</code> + <code class="i">ainvoke</code>.</div><div class="tk">A /health endpoint for checks.</div></div></div><div class="col"><div class="blk"><div class="label"><div class="num">2</div><h2>p234_fastapi_agent.py (shortened)</h2></div><div class="col" style="gap:12px"><pre class="code">app = <span class="ty">FastAPI</span>(title=<span class="st">&quot;Lumen Books assistant&quot;</span>)
+agent = build_agent(<span class="st">&quot;anthropic:claude-haiku-5-5&quot;</span>)  <span class="cm"># once</span>
+
+<span class="kw">class</span> <span class="ty">ChatRequest</span>(<span class="ty">BaseModel</span>):
+    message: <span class="ty">str</span>
+
+<span class="kw">class</span> <span class="ty">ChatResponse</span>(<span class="ty">BaseModel</span>):
+    answer: <span class="ty">str</span>
+
+<span class="fn">@app.post</span>(<span class="st">&quot;/chat&quot;</span>)
+<span class="kw">async</span> <span class="kw">def</span> chat(request: <span class="ty">ChatRequest</span>) -&gt; <span class="ty">ChatResponse</span>:
+    new = {<span class="st">&quot;messages&quot;</span>: [(<span class="st">&quot;user&quot;</span>, request.message)]}
+    result = <span class="kw">await</span> agent.ainvoke(new)
+    <span class="kw">return</span> <span class="ty">ChatResponse</span>(answer=result[<span class="st">&quot;messages&quot;</span>][-1].text)
+
+<span class="cm"># + GET /health, and uvicorn.run(app, port=8000)</span></pre><pre class="out"><span class="p">&gt;</span> $body = @{ message = &quot;Do you have Dune?&quot; } |
+  ConvertTo-Json
+<span class="p">&gt;</span> Invoke-RestMethod http://127.0.0.1:8000/chat
+  -Method Post -Body $body
+  -ContentType &quot;application/json&quot;
+
+answer
+------
+Yes! We have 3 copies of Dune at 18.90 EUR.</pre></div></div><div class="callout tip"><div class="ct">Free docs</div>FastAPI builds interactive API docs from the Pydantic models: open <code class="i">http://127.0.0.1:8000/docs</code> and try the endpoint.</div></div></div></div></div>
+<div class="foot"><span class="try"><b>Try it:</b> add a <code class="i">sources</code> field to ChatResponse.</span>
+  <span class="brand"><img class="flogo" src="../../brand/logo-light.svg" alt="LangChain">The 250-Prompt Method</span></div>
+<div class="legal">LangChain and the LangChain logo are trademarks of LangChain, Inc. This course is independent and not endorsed by LangChain, Inc.</div>
+</div></body></html>

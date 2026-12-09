@@ -1,0 +1,57 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><title>Lecture 45 Infographic</title>
+<link rel="stylesheet" href="infographic.css">
+<script>addEventListener('load',()=>{document.body.dataset.h=Math.ceil(document.querySelector('.page').getBoundingClientRect().height)})</script>
+</head><body><div class="page">
+<header class="hero">
+  <img class="logo" src="brand/logo-dark.svg" alt="LangChain">
+  <div class="kicker">LangChain Masterclass · Section 6 · Lecture 45</div>
+  <h1>bind_tools and the tool-calling loop</h1>
+  <div class="hook"><code class="i">bind_tools</code> shows the model your tools. The <b>loop</b>: the model asks, your code runs the tool and sends a <b>ToolMessage</b>, repeat until it answers.</div>
+  <div class="badges"><span class="badge">Prompt #88 · bind_tools</span><span class="badge">Prompt #89 · The loop and ToolMessage</span><span class="badge">API key needed</span></div>
+</header>
+<section><div class="label"><div class="num">1</div><h2>Which questions need a tool?</h2><span class="ptag">PROMPT #88</span></div><div class="grid2" style="grid-template-columns: 1.35fr 1fr;"><div><pre class="code"><span class="fn">@tool</span>
+<span class="kw">def</span> multiply(a: <span class="ty">float</span>, b: <span class="ty">float</span>) -&gt; <span class="ty">float</span>:
+    <span class="st">&quot;&quot;&quot;Multiply two numbers.&quot;&quot;&quot;</span>
+    <span class="kw">return</span> a * b
+
+<span class="fn">@tool</span>
+<span class="kw">def</span> word_length(word: <span class="ty">str</span>) -&gt; <span class="ty">int</span>:
+    <span class="st">&quot;&quot;&quot;Count the letters in one word.&quot;&quot;&quot;</span>
+    <span class="kw">return</span> len(word)
+
+model_with_tools = model.bind_tools([multiply, word_length])
+response = model_with_tools.invoke(question)
+print(response.tool_calls <span class="kw">or</span> response.text)</pre></div><pre class="out"><span class="p">&gt;</span> output
+37 times 41?
+<span class="ok">  -&gt; multiply({&#x27;a&#x27;: 37, &#x27;b&#x27;: 41})</span>
+&#x27;serendipity&#x27;?
+<span class="ok">  -&gt; word_length({&#x27;word&#x27;:</span>
+<span class="ok">       &#x27;serendipity&#x27;})</span>
+Say hi!
+  -&gt; text: Hi! How can I help
+     you today?</pre></div></section>
+<section><div class="label"><div class="num">2</div><h2>The tool-calling loop by hand</h2><span class="ptag">PROMPT #89</span></div><div class="grid2" style="grid-template-columns: 1.35fr 1fr;"><div><pre class="code">messages = [<span class="ty">HumanMessage</span>(<span class="st">&quot;What is 37 times 41, plus 15% tip?&quot;</span>)]
+
+<span class="kw">while</span> <span class="kw">True</span>:
+    ai_message = model_with_tools.invoke(messages)
+    messages.append(ai_message)
+    <span class="kw">if</span> <span class="kw">not</span> ai_message.tool_calls:
+        <span class="kw">break</span>                       <span class="cm"># the final answer</span>
+    <span class="kw">for</span> call <span class="kw">in</span> ai_message.tool_calls:
+        tool_message = tools[call[<span class="st">&quot;name&quot;</span>]].invoke(call)
+        messages.append(tool_message)
+
+print(<span class="st">&quot;answer:&quot;</span>, ai_message.text)</pre></div><pre class="out"><span class="p">&gt;</span> output
+tool: multiply({&#x27;a&#x27;: 37, &#x27;b&#x27;: 41})
+  -&gt; 1517.0
+tool: multiply({&#x27;a&#x27;: 1517,
+  &#x27;b&#x27;: 1.15}) -&gt; 1744.55
+<span class="ok">answer: 37 x 41 = 1,517. With a</span>
+<span class="ok">15% tip, the total is 1,744.55.</span>
+Human &gt; AI &gt; Tool &gt; AI &gt; Tool &gt; AI</pre></div><div class="flow mt"><div class="fbox c-slate"><div class="k">HumanMessage</div><div class="v">question</div><p>starts the list</p></div><div class="sep">→</div><div class="fbox c-purple"><div class="k">AIMessage</div><div class="v">tool_calls</div><p>the model <b>asks</b></p></div><div class="sep">→</div><div class="fbox c-teal"><div class="k">ToolMessage</div><div class="v">result</div><p><code class="i">tool.invoke(call)</code>, same <b>id</b></p></div><div class="sep">→</div><div class="fbox c-green"><div class="k">AIMessage</div><div class="v">text</div><p>no tool calls: <b>done</b></p></div></div><div class="callout tip"><div class="ct">This loop is an agent</div><code class="i">create_agent</code> (Section 7) runs it for you, with limits, streaming and memory.</div></section>
+<section><div class="takeaways"><h3>Key takeaways</h3><div class="tk"><code class="i">bind_tools</code> gives the model the tool schemas.</div><div class="tk"><code class="i">tool.invoke(call)</code> returns a ToolMessage.</div><div class="tk">Loop while the model asks for tools.</div><div class="tk">This loop is what every agent runs.</div></div></section>
+<div class="run"><h3>Run it<small>Set ANTHROPIC_API_KEY first</small></h3><ol><li><b>Prompt #88</b><code>python course_code\s06_tools\<br>p088_bind_tools.py</code></li><li><b>Prompt #89</b><code>python course_code\s06_tools\<br>p089_tool_message.py</code></li></ol></div>
+<div class="foot"><span>Try it: add an <code class="i">add(a, b)</code> tool and ask <b>&quot;(12 + 30) x 3?&quot;</b></span><span>LangChain Masterclass · The 250-Prompt Method</span></div>
+<div class="legal">LangChain and the LangChain logo are trademarks of LangChain, Inc. This course is independent and not endorsed by LangChain, Inc.</div>
+</div></body></html>

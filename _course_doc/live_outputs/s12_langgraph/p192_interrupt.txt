@@ -1,0 +1,2 @@
+paused with: {'draft': "Yes, you can return a gift book, but you'll typically need a gift receipt or the order number, and returns are usually accepted within the store's return window. If you don't have a receipt, we can still help by offering store credit or an exchange, depending on the item's condition and purchase details."}
+next node: ('review',)

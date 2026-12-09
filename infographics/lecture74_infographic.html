@@ -1,0 +1,46 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><title>Lecture 74 Infographic</title>
+<link rel="stylesheet" href="infographic.css">
+<script>addEventListener('load',()=>{document.body.dataset.h=Math.ceil(document.querySelector('.page').getBoundingClientRect().height)})</script>
+</head><body><div class="page">
+<header class="hero">
+  <img class="logo" src="brand/logo-dark.svg" alt="LangChain">
+  <div class="kicker">LangChain Masterclass · Section 10 · Lecture 74</div>
+  <h1>RAG explained</h1>
+  <div class="hook">A model doesn&#x27;t know your documents. <b>RAG</b> finds the few pieces that answer a question and puts them in the prompt: <b>load, split, embed, store, retrieve</b>.</div>
+  <div class="badges"><span class="badge">Prompt #149 · The RAG steps</span><span class="badge">Prompt #150 · Keyword search</span><span class="badge">Ollama + API key</span></div>
+</header>
+<section><div class="label"><div class="num">1</div><h2>All five steps in 30 lines</h2><span class="ptag">PROMPT #149</span></div><div class="grid2" style="grid-template-columns: 1.4fr 1fr;"><div><pre class="code">texts = [p.read_text(encoding=<span class="st">&quot;utf-8&quot;</span>) <span class="kw">for</span> p <span class="kw">in</span> DATA.glob(<span class="st">&quot;*.txt&quot;</span>)]
+chunks = <span class="ty">RecursiveCharacterTextSplitter</span>(chunk_size=300) \
+    .create_documents(texts)                              <span class="cm"># split</span>
+embeddings = init_embeddings(<span class="st">&quot;ollama:nomic-embed-text&quot;</span>)
+store = <span class="ty">InMemoryVectorStore</span>.from_documents(chunks, embeddings)
+found = store.similarity_search(question, k=2)            <span class="cm"># retrieve</span>
+
+context = <span class="st">&quot;\n\n&quot;</span>.join(doc.page_content <span class="kw">for</span> doc <span class="kw">in</span> found)
+answer = model.invoke(<span class="st">f&quot;Answer using only this text:\n{context}&quot;</span>
+                      <span class="st">f&quot;\n\nQuestion: {question}&quot;</span>)</pre></div><pre class="out"><span class="p">&gt;</span> output
+4 files -&gt; 13 chunks -&gt; 2 found
+<span class="ok">Delivery to Portugal takes 3</span>
+<span class="ok">working days, and shipping</span>
+<span class="ok">costs 5.90 EUR.</span></pre></div><div class="flow mt"><div class="fbox c-slate"><div class="k">1 · load</div><div class="v">files</div><p>text, PDF, web</p></div><div class="sep">→</div><div class="fbox c-blue"><div class="k">2 · split</div><div class="v">chunks</div><p>~300 characters</p></div><div class="sep">→</div><div class="fbox c-purple"><div class="k">3 · embed</div><div class="v">vectors</div><p>text -&gt; numbers</p></div><div class="sep">→</div><div class="fbox c-teal"><div class="k">4 · store</div><div class="v">vector store</div><p>chunks + vectors</p></div><div class="sep">→</div><div class="fbox c-green"><div class="k">5 · retrieve</div><div class="v">top k</div><p>into the prompt</p></div></div></section>
+<section><div class="label"><div class="num">2</div><h2>Keywords match words, not meaning</h2><span class="ptag">PROMPT #150</span></div><div class="grid2" style="grid-template-columns: 1.4fr 1fr;"><div><pre class="code"><span class="kw">def</span> keyword_search(question: <span class="ty">str</span>, k: <span class="ty">int</span> = 1) -&gt; <span class="ty">list</span>[<span class="ty">str</span>]:
+    <span class="st">&quot;&quot;&quot;The paragraphs that share the most words with the question.&quot;&quot;&quot;</span>
+    asked = words(question)
+    ranked = sorted(paragraphs, key=<span class="kw">lambda</span> p: len(asked &amp; words(p)),
+                    reverse=<span class="kw">True</span>)
+    <span class="kw">return</span> ranked[:k]
+
+<span class="kw">for</span> question <span class="kw">in</span> [<span class="st">&quot;Can I return a book?&quot;</span>, <span class="st">&quot;Can I send a book back?&quot;</span>]:
+    found = keyword_search(question)</pre></div><pre class="out"><span class="p">&gt;</span> output
+&gt; Can I return a book?
+<span class="ok">  found: You can return any</span>
+<span class="ok">  printed book within 30 days</span>
+&gt; Can I send a book back?
+<span class="err">  found: If a book arrives</span>
+<span class="err">  damaged... (wrong paragraph)</span></pre></div><div class="callout idea"><div class="ct">Same question, different words</div>&quot;Send ... back&quot; matched the damaged-books paragraph. Keywords are great for codes like <code class="i">INV-2026-0157</code>; <b>embeddings</b> match meaning.</div></section>
+<section><div class="takeaways"><h3>Key takeaways</h3><div class="tk">RAG: load, split, embed, store, retrieve.</div><div class="tk">The model only sees the retrieved chunks.</div><div class="tk">Keywords match words, not meaning.</div><div class="tk">Each step has its own lecture next.</div></div></section>
+<div class="run"><h3>Run it<small>ollama pull nomic-embed-text</small></h3><ol><li><b>Prompt #149</b><code>python course_code\s10_documents\<br>p149_rag_steps.py</code></li><li><b>Prompt #150</b><code>python course_code\s10_documents\<br>p150_keyword_search.py</code></li></ol></div>
+<div class="foot"><span>Try it: ask <b>&quot;Do you ship to the USA?&quot;</b>. Is the answer in the 2 chunks?</span><span>LangChain Masterclass · The 250-Prompt Method</span></div>
+<div class="legal">LangChain and the LangChain logo are trademarks of LangChain, Inc. This course is independent and not endorsed by LangChain, Inc.</div>
+</div></body></html>

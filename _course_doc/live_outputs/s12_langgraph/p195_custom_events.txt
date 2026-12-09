@@ -1,0 +1,6 @@
+custom   checking 1/3: Dune
+custom   checking 2/3: Emma
+custom   checking 3/3: Kindred
+custom   writing a pitch for Dune
+custom   writing a pitch for Kindred
+updates  {'check_stock': {'in_stock': ['Dune', 'Kindred'], 'pitches': ['Desert prince, sandworms, spice wars, and prophecy collide on Arrakis.', 'Yanked into antebellum Maryland, Dana must save her slaveholding ancestor.']}}

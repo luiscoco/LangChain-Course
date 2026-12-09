@@ -1,0 +1,61 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><title>Prompt 183 Infographic</title>
+<link rel="stylesheet" href="../prompt.css">
+<script>
+// Scale the body so it fills the 16:9 canvas without overflowing (widening it as it shrinks).
+addEventListener('load', () => {
+  const main = document.querySelector('.main'), fit = document.querySelector('.fit');
+  const W = 1488, avail = main.clientHeight - 24;
+  let s = 1;
+  for (let i = 0; i < 8; i++) {
+    fit.style.width = (W / s) + 'px';
+    const next = Math.max(0.55, Math.min(1.18, avail / fit.offsetHeight));
+    if (Math.abs(next - s) < 0.003) break;
+    s = next;
+  }
+  fit.style.width = (W / s) + 'px';
+  while (fit.offsetHeight * s > avail && s > 0.55) { s -= 0.01; fit.style.width = (W / s) + 'px'; }
+  fit.style.transform = `scale(${s})`;
+  document.body.dataset.s = s.toFixed(3);
+  document.body.dataset.over = fit.offsetHeight * s > avail + 2 ? '1' : '0';
+});
+</script>
+</head><body><div class="page">
+<header class="hero">
+  <div>
+    <div class="kicker">LangChain Masterclass · Section 12 · <b>Prompt 183</b></div>
+    <h1>START, END and compile</h1>
+    <div class="hook"><code class="i">START</code> is where every run begins, <code class="i">END</code> is where it stops, and <code class="i">compile()</code> <b>checks</b> the graph before it runs: a typo in an edge fails right away.</div>
+    <div class="badges"><span class="badge kind">Concept</span><span class="badge">Section 12 · LangGraph: Stateful Workflows</span><span class="badge">Lecture 90</span></div>
+  </div>
+  <div class="ask"><div class="k"><span class="who">💬</span>Prompt #183 · send this to Claude</div>
+    <p>Explain START, END and compile with a graph that needs no model: draw it in the terminal, run it, and show what compile() says when an edge has a typo. Make one node call a real model.</p></div>
+</header>
+<div class="main"><div class="fit"><div class="cols two"><div class="col"><div class="blk"><div class="label"><div class="num">1</div><h2>Three things every graph needs</h2></div><div class="grid3"><div class="card"><div class="icon">1</div><div class="tag">START</div><h3>The entry</h3><p><code class="i">add_edge(START, &quot;clean&quot;)</code></p></div><div class="card"><div class="icon">2</div><div class="tag">END</div><h3>The exit</h3><p><code class="i">add_edge(&quot;shout&quot;, END)</code></p></div><div class="card"><div class="icon">3</div><div class="tag">compile()</div><h3>The check</h3><p>unknown nodes fail before any run</p></div></div></div><div class="takeaways"><h3>Key takeaways</h3><div class="tk"><code class="i">START</code> and <code class="i">END</code> are built in.</div><div class="tk">Function name = node name.</div><div class="tk"><code class="i">compile()</code> catches bad edges.</div><div class="tk"><code class="i">print_ascii()</code> draws the graph.</div></div></div><div class="col"><div class="blk"><div class="label"><div class="num">2</div><h2>p183_start_end_compile.py (shortened)</h2></div><div class="col" style="gap:12px"><pre class="code">builder = <span class="ty">StateGraph</span>(<span class="ty">State</span>)
+builder.add_node(clean)  <span class="cm"># the function name is the node name</span>
+builder.add_node(shout)  <span class="cm"># this one calls the model</span>
+builder.add_edge(START, <span class="st">&quot;clean&quot;</span>)  <span class="cm"># START: where runs begin</span>
+builder.add_edge(<span class="st">&quot;clean&quot;</span>, <span class="st">&quot;shout&quot;</span>)
+builder.add_edge(<span class="st">&quot;shout&quot;</span>, END)    <span class="cm"># END: where they stop</span>
+graph = builder.compile()  <span class="cm"># checks it, makes it runnable</span>
+
+graph.get_graph().print_ascii()
+print(graph.invoke({<span class="st">&quot;text&quot;</span>: <span class="st">&quot;  welcome   to lumen books &quot;</span>}))
+
+<span class="cm"># broken: the same graph, with &quot;shoot&quot; instead of &quot;shout&quot;</span>
+<span class="kw">try</span>:
+    broken.compile()
+<span class="kw">except</span> <span class="ty">ValueError</span> <span class="kw">as</span> error:
+    print(<span class="st">&quot;compile error:&quot;</span>, error)</pre><pre class="out"><span class="p">&gt;</span> python p183_start_end_compile.py
++-----------+
+| __start__ |
++-----------+
+<span class="dim"># ... then the clean, shout and __end__ boxes</span>
+{&#x27;text&#x27;: &#x27;Welcome to Lumen Books: Step In and
+Light Up Your World!&#x27;}
+compile error: Found edge ending at unknown
+node `shoot`</pre></div></div></div></div></div></div>
+<div class="foot"><span class="try"><b>Try it:</b> remove the edge to END and read the compile error.</span>
+  <span class="brand"><img class="flogo" src="../../brand/logo-light.svg" alt="LangChain">The 250-Prompt Method</span></div>
+<div class="legal">LangChain and the LangChain logo are trademarks of LangChain, Inc. This course is independent and not endorsed by LangChain, Inc.</div>
+</div></body></html>

@@ -1,0 +1,55 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><title>Prompt 34 Infographic</title>
+<link rel="stylesheet" href="../prompt.css">
+<script>
+// Scale the body so it fills the 16:9 canvas without overflowing (widening it as it shrinks).
+addEventListener('load', () => {
+  const main = document.querySelector('.main'), fit = document.querySelector('.fit');
+  const W = 1488, avail = main.clientHeight - 24;
+  let s = 1;
+  for (let i = 0; i < 8; i++) {
+    fit.style.width = (W / s) + 'px';
+    const next = Math.max(0.55, Math.min(1.18, avail / fit.offsetHeight));
+    if (Math.abs(next - s) < 0.003) break;
+    s = next;
+  }
+  fit.style.width = (W / s) + 'px';
+  while (fit.offsetHeight * s > avail && s > 0.55) { s -= 0.01; fit.style.width = (W / s) + 'px'; }
+  fit.style.transform = `scale(${s})`;
+  document.body.dataset.s = s.toFixed(3);
+  document.body.dataset.over = fit.offsetHeight * s > avail + 2 ? '1' : '0';
+});
+</script>
+</head><body><div class="page">
+<header class="hero">
+  <div>
+    <div class="kicker">LangChain Masterclass · Section 3 · <b>Prompt 34</b></div>
+    <h1>Message classes</h1>
+    <div class="hook">A conversation is a <b>list of messages</b>, each with a role. Send the whole list and the model reads all of it, so it can answer about earlier turns.</div>
+    <div class="badges"><span class="badge kind">Concept</span><span class="badge">Section 3 · Chat Models and Messages</span><span class="badge">Lecture 19</span></div>
+  </div>
+  <div class="ask"><div class="k"><span class="who">💬</span>Prompt #34 · send this to Claude</div>
+    <p>Explain the message types SystemMessage, HumanMessage, AIMessage and ToolMessage, with a snippet that sends a list of messages to a chat model.</p></div>
+</header>
+<div class="main"><div class="fit"><div class="cols two"><div class="col"><div class="blk"><div class="label"><div class="num">1</div><h2>Four kinds of message</h2></div><table class="t"><tr><th>Class</th><th>type</th><th>Who writes it</th></tr><tr><td><code class="i">SystemMessage</code></td><td>system</td><td>you: the rules and the role</td></tr><tr><td><code class="i">HumanMessage</code></td><td>human</td><td>the user</td></tr><tr><td><code class="i">AIMessage</code></td><td>ai</td><td>the model</td></tr><tr><td><code class="i">ToolMessage</code></td><td>tool</td><td>your tool&#x27;s result (section 6)</td></tr></table></div><div class="takeaways"><h3>Key takeaways</h3><div class="tk">A chat is a list of messages.</div><div class="tk">The system message sets role and rules.</div><div class="tk"><code class="i">AIMessage</code> holds earlier answers.</div><div class="tk">Send the whole list every time.</div></div></div><div class="col"><div class="blk"><div class="label"><div class="num">2</div><h2>p034_message_classes.py (imports and model left out)</h2></div><div class="col" style="gap:12px"><pre class="code">messages = [
+    <span class="ty">SystemMessage</span>(<span class="st">&quot;You are a pirate. &quot;</span>
+                  <span class="st">&quot;Answer in one short sentence.&quot;</span>),
+    <span class="ty">HumanMessage</span>(<span class="st">&quot;My name is Ana.&quot;</span>),
+    <span class="ty">AIMessage</span>(<span class="st">&quot;Ahoy, Ana! Welcome aboard.&quot;</span>),  <span class="cm"># an earlier answer</span>
+    <span class="ty">HumanMessage</span>(<span class="st">&quot;What is my name?&quot;</span>),
+]
+
+response = model.invoke(messages)  <span class="cm"># reads the whole list</span>
+
+<span class="kw">for</span> message <span class="kw">in</span> messages + [response]:
+    print(<span class="st">f&quot;{message.type:&lt;7} {message.text}&quot;</span>)</pre><pre class="out"><span class="p">&gt;</span> python p034_message_classes.py
+system  You are a pirate. Answer in one
+        short sentence.
+human   My name is Ana.
+ai      Ahoy, Ana! Welcome aboard.
+human   What is my name?
+ai      Ye be Ana, matey!</pre></div></div><div class="callout idea"><div class="ct">This is memory</div>The model remembers Ana only because the list carries the earlier turns. Memory in LangChain is always about what you send.</div></div></div></div></div>
+<div class="foot"><span class="try"><b>Try it:</b> remove the <code class="i">AIMessage</code> and the first <code class="i">HumanMessage</code> and ask again.</span>
+  <span class="brand"><img class="flogo" src="../../brand/logo-light.svg" alt="LangChain">The 250-Prompt Method</span></div>
+<div class="legal">LangChain and the LangChain logo are trademarks of LangChain, Inc. This course is independent and not endorsed by LangChain, Inc.</div>
+</div></body></html>

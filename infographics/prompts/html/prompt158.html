@@ -1,0 +1,49 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><title>Prompt 158 Infographic</title>
+<link rel="stylesheet" href="../prompt.css">
+<script>
+// Scale the body so it fills the 16:9 canvas without overflowing (widening it as it shrinks).
+addEventListener('load', () => {
+  const main = document.querySelector('.main'), fit = document.querySelector('.fit');
+  const W = 1488, avail = main.clientHeight - 24;
+  let s = 1;
+  for (let i = 0; i < 8; i++) {
+    fit.style.width = (W / s) + 'px';
+    const next = Math.max(0.55, Math.min(1.18, avail / fit.offsetHeight));
+    if (Math.abs(next - s) < 0.003) break;
+    s = next;
+  }
+  fit.style.width = (W / s) + 'px';
+  while (fit.offsetHeight * s > avail && s > 0.55) { s -= 0.01; fit.style.width = (W / s) + 'px'; }
+  fit.style.transform = `scale(${s})`;
+  document.body.dataset.s = s.toFixed(3);
+  document.body.dataset.over = fit.offsetHeight * s > avail + 2 ? '1' : '0';
+});
+</script>
+</head><body><div class="page">
+<header class="hero">
+  <div>
+    <div class="kicker">LangChain Masterclass · Section 10 · <b>Prompt 158</b></div>
+    <h1>InMemoryVectorStore</h1>
+    <div class="hook">A <b>vector store</b> keeps chunks <b>and</b> their vectors, and finds the closest ones to a question. <code class="i">InMemoryVectorStore</code> is the simplest: everything in memory.</div>
+    <div class="badges"><span class="badge kind">Concept</span><span class="badge">Section 10 · Documents, Embeddings and Vector Stores</span><span class="badge">Lecture 78</span><span class="badge free">No API key needed</span></div>
+  </div>
+  <div class="ask"><div class="k"><span class="who">💬</span>Prompt #158 · send this to Claude</div>
+    <p>Put the shop&#x27;s chunks in an InMemoryVectorStore and find the 3 chunks closest to a question.</p></div>
+</header>
+<div class="main"><div class="fit"><div class="cols two"><div class="col"><div class="blk"><div class="label"><div class="num">1</div><h2>Add, then search</h2></div><div class="steps n4"><div class="step"><div class="sn">1</div><h3>Create</h3><p>with an embeddings model</p></div><div class="step"><div class="sn">2</div><h3>add_documents()</h3><p>embeds and keeps 20 chunks</p></div><div class="step"><div class="sn">3</div><h3>similarity_search()</h3><p>embeds the question, compares</p></div><div class="step"><div class="sn">4</div><h3>Top k</h3><p>the 3 closest chunks</p></div></div></div><div class="takeaways"><h3>Key takeaways</h3><div class="tk">A store keeps chunks + vectors.</div><div class="tk"><code class="i">add_documents()</code> embeds for you.</div><div class="tk"><code class="i">similarity_search(q, k)</code> finds the closest.</div><div class="tk">Results are Documents.</div></div></div><div class="col"><div class="blk"><div class="label"><div class="num">2</div><h2>p158_in_memory_store.py (imports left out)</h2></div><div class="col" style="gap:12px"><pre class="code">chunks = load_chunks()  <span class="cm"># the shop&#x27;s pages and handbook (lumen.py)</span>
+
+store = <span class="ty">InMemoryVectorStore</span>(embedding=init_embeddings(EMBEDDINGS))
+ids = store.add_documents(chunks)  <span class="cm"># embeds and keeps the vectors</span>
+print(<span class="st">f&quot;stored {len(ids)} chunks&quot;</span>)
+
+<span class="kw">for</span> doc <span class="kw">in</span> store.similarity_search(<span class="st">&quot;Can I send a book back?&quot;</span>, k=3):
+    print(<span class="st">&quot;-&quot;</span>, preview(doc, 55))</pre><pre class="out"><span class="p">&gt;</span> python p158_in_memory_store.py
+stored 20 chunks
+- [returns.txt] Returns and refunds at ...
+- [returns.txt] If a book arrives damaged ...
+- [handbook.pdf] Returns: what staff must ...</pre></div></div><div class="callout warn"><div class="ct">Gone when the program ends</div>Every run embeds everything again. Lecture 79 saves the vectors to disk.</div></div></div></div></div>
+<div class="foot"><span class="try"><b>Try it:</b> search &quot;opening hours&quot; and check the sources.</span>
+  <span class="brand"><img class="flogo" src="../../brand/logo-light.svg" alt="LangChain">The 250-Prompt Method</span></div>
+<div class="legal">LangChain and the LangChain logo are trademarks of LangChain, Inc. This course is independent and not endorsed by LangChain, Inc.</div>
+</div></body></html>

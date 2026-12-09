@@ -1,0 +1,3 @@
+> Can I buy 5 copies of Dune for my book club?
+  catalogue -> StockReport(title='Dune', copies=3, shops=['Madrid', 'Valencia'], price_eur=18.9)
+We have 3 copies of *Dune* in stock, across our Madrid and Valencia shops, so we can't cover 5 right now. Each copy is €18.90. I can check another title or a different quantity if that helps.

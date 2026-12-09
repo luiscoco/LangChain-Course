@@ -1,0 +1,61 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><title>Prompt 147 Infographic</title>
+<link rel="stylesheet" href="../prompt.css">
+<script>
+// Scale the body so it fills the 16:9 canvas without overflowing (widening it as it shrinks).
+addEventListener('load', () => {
+  const main = document.querySelector('.main'), fit = document.querySelector('.fit');
+  const W = 1488, avail = main.clientHeight - 24;
+  let s = 1;
+  for (let i = 0; i < 8; i++) {
+    fit.style.width = (W / s) + 'px';
+    const next = Math.max(0.55, Math.min(1.18, avail / fit.offsetHeight));
+    if (Math.abs(next - s) < 0.003) break;
+    s = next;
+  }
+  fit.style.width = (W / s) + 'px';
+  while (fit.offsetHeight * s > avail && s > 0.55) { s -= 0.01; fit.style.width = (W / s) + 'px'; }
+  fit.style.transform = `scale(${s})`;
+  document.body.dataset.s = s.toFixed(3);
+  document.body.dataset.over = fit.offsetHeight * s > avail + 2 ? '1' : '0';
+});
+</script>
+</head><body><div class="page">
+<header class="hero">
+  <div>
+    <div class="kicker">LangChain Masterclass · Section 9 · <b>Prompt 147</b></div>
+    <h1>Remember and recall tools</h1>
+    <div class="hook">Give the agent <b>long-term memory</b>: a <code class="i">remember</code> tool saves facts in <code class="i">runtime.store</code>, a <code class="i">recall</code> tool reads them, one namespace <b>per user</b> from the context.</div>
+    <div class="badges"><span class="badge kind">Concept</span><span class="badge">Section 9 · Memory and Context</span><span class="badge">Lecture 73</span></div>
+  </div>
+  <div class="ask"><div class="k"><span class="who">💬</span>Prompt #147 · send this to Claude</div>
+    <p>Give my agent long-term memory: remember and recall tools that use runtime.store, with one namespace per user from the context. Prove it works in a new conversation.</p></div>
+</header>
+<div class="main"><div class="fit"><div class="cols two"><div class="col"><div class="blk"><div class="label"><div class="num">1</div><h2>Two chats, one store</h2></div><div class="steps n4"><div class="step"><div class="sn">1</div><h3>Chat 1</h3><p>&quot;I&#x27;m vegetarian and I hate coriander.&quot;</p></div><div class="step"><div class="sn">2</div><h3>remember × 2</h3><p>saved under (memories, ana)</p></div><div class="step"><div class="sn">3</div><h3>Chat 2: no history</h3><p>&quot;Suggest a dinner for tonight.&quot;</p></div><div class="step"><div class="sn">4</div><h3>recall</h3><p>vegetarian, no coriander: a chickpea curry</p></div></div></div><div class="takeaways"><h3>Key takeaways</h3><div class="tk"><code class="i">runtime.store</code> in tools.</div><div class="tk">One namespace per user.</div><div class="tk">The model decides what to remember.</div><div class="tk">Works across threads.</div></div></div><div class="col"><div class="blk"><div class="label"><div class="num">2</div><h2>p147_memory_tools.py (simplified)</h2></div><div class="col" style="gap:12px"><pre class="code"><span class="fn">@tool</span>
+<span class="kw">def</span> remember(topic: <span class="ty">str</span>, fact: <span class="ty">str</span>,
+             runtime: <span class="ty">ToolRuntime</span>[<span class="ty">User</span>]) -&gt; <span class="ty">str</span>:
+    <span class="st">&quot;&quot;&quot;Save a lasting fact about the user under a short topic.&quot;&quot;&quot;</span>
+    namespace = (<span class="st">&quot;memories&quot;</span>, runtime.context.user_id)
+    runtime.store.put(namespace, topic, {<span class="st">&quot;text&quot;</span>: fact})
+    <span class="kw">return</span> <span class="st">f&quot;Saved: {fact}&quot;</span>
+<span class="fn">@tool</span>
+<span class="kw">def</span> recall(runtime: <span class="ty">ToolRuntime</span>[<span class="ty">User</span>]) -&gt; <span class="ty">str</span>:
+    <span class="st">&quot;&quot;&quot;Get every saved fact about the user. Call before advice.&quot;&quot;&quot;</span>
+    namespace = (<span class="st">&quot;memories&quot;</span>, runtime.context.user_id)
+    items = runtime.store.search(namespace)
+    <span class="kw">return</span> <span class="st">&quot;\n&quot;</span>.join(<span class="st">f&quot;{i.key}: {i.value[&#x27;text&#x27;]}&quot;</span> <span class="kw">for</span> i <span class="kw">in</span> items)
+
+agent = create_agent(<span class="st">&quot;anthropic:claude-haiku-5-5&quot;</span>,
+                     tools=[remember, recall], store=<span class="ty">InMemoryStore</span>(),
+                     system_prompt=SYSTEM, context_schema=<span class="ty">User</span>)</pre><pre class="out"><span class="p">&gt;</span> python p147_memory_tools.py
+in the store: [&#x27;The user is vegetarian.&#x27;,
+  &#x27;The user hates coriander.&#x27;]
+Here&#x27;s a vegetarian dinner with no
+coriander:
+
+**Chickpea and Spinach Curry with Basmati
+Rice** ...</pre></div></div><div class="callout tip"><div class="ct">The store goes in create_agent</div><code class="i">store=</code> makes <code class="i">runtime.store</code> available in every tool.</div></div></div></div></div>
+<div class="foot"><span class="try"><b>Try it:</b> tell it you started eating fish and check the store.</span>
+  <span class="brand"><img class="flogo" src="../../brand/logo-light.svg" alt="LangChain">The 250-Prompt Method</span></div>
+<div class="legal">LangChain and the LangChain logo are trademarks of LangChain, Inc. This course is independent and not endorsed by LangChain, Inc.</div>
+</div></body></html>

@@ -1,0 +1,61 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><title>Prompt 133 Infographic</title>
+<link rel="stylesheet" href="../prompt.css">
+<script>
+// Scale the body so it fills the 16:9 canvas without overflowing (widening it as it shrinks).
+addEventListener('load', () => {
+  const main = document.querySelector('.main'), fit = document.querySelector('.fit');
+  const W = 1488, avail = main.clientHeight - 24;
+  let s = 1;
+  for (let i = 0; i < 8; i++) {
+    fit.style.width = (W / s) + 'px';
+    const next = Math.max(0.55, Math.min(1.18, avail / fit.offsetHeight));
+    if (Math.abs(next - s) < 0.003) break;
+    s = next;
+  }
+  fit.style.width = (W / s) + 'px';
+  while (fit.offsetHeight * s > avail && s > 0.55) { s -= 0.01; fit.style.width = (W / s) + 'px'; }
+  fit.style.transform = `scale(${s})`;
+  document.body.dataset.s = s.toFixed(3);
+  document.body.dataset.over = fit.offsetHeight * s > avail + 2 ? '1' : '0';
+});
+</script>
+</head><body><div class="page">
+<header class="hero">
+  <div>
+    <div class="kicker">LangChain Masterclass · Section 8 · <b>Prompt 133</b></div>
+    <h1>Approval before sending</h1>
+    <div class="hook"><b>Project, step 2.</b> The email agent with <code class="i">HumanInTheLoopMiddleware</code> on <code class="i">send_email</code>: the draft appears in the terminal, and <b>you</b> approve, edit the subject, or reject it.</div>
+    <div class="badges"><span class="badge kind">Project</span><span class="badge">Section 8 · Middleware and Human in the Loop</span><span class="badge">Lecture 66</span></div>
+  </div>
+  <div class="ask"><div class="k"><span class="who">💬</span>Prompt #133 · send this to Claude</div>
+    <p>Project, step 2: an email agent with HumanInTheLoopMiddleware on send_email. Show the draft in the terminal and let me approve, edit the subject or reject it with a reason.</p></div>
+</header>
+<div class="main"><div class="fit"><div class="cols two"><div class="col"><div class="blk"><div class="label"><div class="num">1</div><h2>The review loop</h2></div><div class="flow"><div class="fbox c-slate"><div class="k">agent</div><div class="v">drafts</div><p>find_contact, then send_email</p></div><div class="sep">→</div><div class="fbox c-blue"><div class="k">pause</div><div class="v">__interrupt__</div><p>send_email waits</p></div><div class="sep">→</div><div class="fbox c-purple"><div class="k">review()</div><div class="v">input()</div><p>[a]pprove, [e]dit, [r]eject</p></div><div class="sep">→</div><div class="fbox c-teal"><div class="k">resume</div><div class="v">Command</div><p>until no more pauses</p></div></div></div><div class="takeaways"><h3>Key takeaways</h3><div class="tk">Approval on the risky tool only.</div><div class="tk"><code class="i">input()</code> is a simple review screen.</div><div class="tk">Loop while the run is paused.</div><div class="tk">Edits keep the rest of the args.</div></div></div><div class="col"><div class="blk"><div class="label"><div class="num">2</div><h2>p133_email_agent.py (the review loop)</h2></div><div class="col" style="gap:12px"><pre class="code"><span class="kw">def</span> review(args: <span class="ty">dict</span>) -&gt; <span class="ty">dict</span>:  <span class="cm"># show the draft, get a decision</span>
+    print(<span class="st">f&quot;\nTo: {args[&#x27;to&#x27;]}\nSubject: {args[&#x27;subject&#x27;]}\n&quot;</span>)
+    print(args[<span class="st">&quot;body&quot;</span>])
+    choice = input(<span class="st">&quot;[a]pprove, [e]dit subject, [r]eject? &quot;</span>)
+    <span class="kw">if</span> choice.strip().lower() == <span class="st">&quot;a&quot;</span>:
+        <span class="kw">return</span> {<span class="st">&quot;type&quot;</span>: <span class="st">&quot;approve&quot;</span>}
+    <span class="kw">if</span> choice.strip().lower() == <span class="st">&quot;e&quot;</span>:
+        new = {**args, <span class="st">&quot;subject&quot;</span>: input(<span class="st">&quot;New subject: &quot;</span>)}
+        <span class="kw">return</span> {<span class="st">&quot;type&quot;</span>: <span class="st">&quot;edit&quot;</span>, <span class="st">&quot;edited_action&quot;</span>: {
+            <span class="st">&quot;name&quot;</span>: <span class="st">&quot;send_email&quot;</span>, <span class="st">&quot;args&quot;</span>: new}}
+    <span class="kw">return</span> {<span class="st">&quot;type&quot;</span>: <span class="st">&quot;reject&quot;</span>, <span class="st">&quot;message&quot;</span>: input(<span class="st">&quot;Why? &quot;</span>)}
+<span class="kw">while</span> <span class="st">&quot;__interrupt__&quot;</span> <span class="kw">in</span> result:  <span class="cm"># paused: a person must decide</span>
+    requests = result[<span class="st">&quot;__interrupt__&quot;</span>][0].value[<span class="st">&quot;action_requests&quot;</span>]
+    decisions = [review(r[<span class="st">&quot;args&quot;</span>]) <span class="kw">for</span> r <span class="kw">in</span> requests]
+    resume = <span class="ty">Command</span>(resume={<span class="st">&quot;decisions&quot;</span>: decisions})
+    result = agent.invoke(resume, config)</pre><pre class="out"><span class="p">&gt;</span> python p133_email_agent.py
+To: marta.ruiz@nortefoods.example
+Subject: Invoice INV-2026-0157: wrong line
+Hello Marta, ...
+[a]pprove, [e]dit subject, [r]eject? e
+New subject: Correction for invoice
+INV-2026-0157
+agent: I sent the email to Marta ... a
+reviewer replaced my subject line ...</pre></div></div></div></div></div></div>
+<div class="foot"><span class="try"><b>Try it:</b> reject with &quot;Too formal&quot; and see the agent write a new draft.</span>
+  <span class="brand"><img class="flogo" src="../../brand/logo-light.svg" alt="LangChain">The 250-Prompt Method</span></div>
+<div class="legal">LangChain and the LangChain logo are trademarks of LangChain, Inc. This course is independent and not endorsed by LangChain, Inc.</div>
+</div></body></html>

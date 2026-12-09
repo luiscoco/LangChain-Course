@@ -1,0 +1,60 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><title>Prompt 89 Infographic</title>
+<link rel="stylesheet" href="../prompt.css">
+<script>
+// Scale the body so it fills the 16:9 canvas without overflowing (widening it as it shrinks).
+addEventListener('load', () => {
+  const main = document.querySelector('.main'), fit = document.querySelector('.fit');
+  const W = 1488, avail = main.clientHeight - 24;
+  let s = 1;
+  for (let i = 0; i < 8; i++) {
+    fit.style.width = (W / s) + 'px';
+    const next = Math.max(0.55, Math.min(1.18, avail / fit.offsetHeight));
+    if (Math.abs(next - s) < 0.003) break;
+    s = next;
+  }
+  fit.style.width = (W / s) + 'px';
+  while (fit.offsetHeight * s > avail && s > 0.55) { s -= 0.01; fit.style.width = (W / s) + 'px'; }
+  fit.style.transform = `scale(${s})`;
+  document.body.dataset.s = s.toFixed(3);
+  document.body.dataset.over = fit.offsetHeight * s > avail + 2 ? '1' : '0';
+});
+</script>
+</head><body><div class="page">
+<header class="hero">
+  <div>
+    <div class="kicker">LangChain Masterclass · Section 6 · <b>Prompt 89</b></div>
+    <h1>Running a tool: the ToolMessage</h1>
+    <div class="hook">The <b>tool-calling loop</b>: ask the model, run the tools it wants, send the results back as <b>ToolMessages</b>, and repeat until it answers in text.</div>
+    <div class="badges"><span class="badge kind">Concept</span><span class="badge">Section 6 · Tools</span><span class="badge">Lecture 45</span></div>
+  </div>
+  <div class="ask"><div class="k"><span class="who">💬</span>Prompt #89 · send this to Claude</div>
+    <p>Show me the full tool-calling loop by hand: run the tools the model asks for, send ToolMessages back, and repeat until the final answer.</p></div>
+</header>
+<div class="main"><div class="fit"><div class="cols two"><div class="col"><div class="blk"><div class="label"><div class="num">1</div><h2>The loop</h2></div><div class="steps n4"><div class="step"><div class="sn">1</div><h3>Ask</h3><p><code class="i">model_with_tools.invoke(messages)</code></p></div><div class="step"><div class="sn">2</div><h3>Tool calls?</h3><p>none → this is the final answer</p></div><div class="step"><div class="sn">3</div><h3>Run them</h3><p><code class="i">tool.invoke(call)</code> returns a ToolMessage</p></div><div class="step"><div class="sn">4</div><h3>Send back</h3><p>append and ask again</p></div></div></div><div class="takeaways"><h3>Key takeaways</h3><div class="tk">Loop until there are no tool calls.</div><div class="tk">Each result goes back as a ToolMessage.</div><div class="tk">The <code class="i">id</code> links call and result.</div><div class="tk">Agents (Section 7) run this loop for you.</div></div></div><div class="col"><div class="blk"><div class="label"><div class="num">2</div><h2>p089_tool_message.py (multiply tool left out)</h2></div><div class="col" style="gap:12px"><pre class="code">tools = {<span class="st">&quot;multiply&quot;</span>: multiply}
+model = init_chat_model(<span class="st">&quot;anthropic:claude-haiku-5-5&quot;</span>)
+model_with_tools = model.bind_tools(<span class="ty">list</span>(tools.values()))
+messages = [<span class="ty">HumanMessage</span>(<span class="st">&quot;What is 37 times 41, plus 15% tip?&quot;</span>)]
+
+<span class="kw">while</span> <span class="kw">True</span>:
+    ai_message = model_with_tools.invoke(messages)
+    messages.append(ai_message)
+    <span class="kw">if</span> <span class="kw">not</span> ai_message.tool_calls:
+        <span class="kw">break</span>  <span class="cm"># no more tools wanted: the final answer</span>
+    <span class="kw">for</span> call <span class="kw">in</span> ai_message.tool_calls:
+        tool_message = tools[call[<span class="st">&quot;name&quot;</span>]].invoke(call)
+        print(<span class="st">&quot;tool:&quot;</span>, call[<span class="st">&quot;args&quot;</span>], <span class="st">&quot;-&gt;&quot;</span>, tool_message.content)
+        messages.append(tool_message)
+
+print(<span class="st">&quot;answer:&quot;</span>, ai_message.text)</pre><pre class="out"><span class="p">&gt;</span> python p089_tool_message.py
+tool: {&#x27;a&#x27;: 37, &#x27;b&#x27;: 41} -&gt; 1517.0
+tool: {&#x27;a&#x27;: 1517, &#x27;b&#x27;: 0.15} -&gt;
+  227.54999999999998
+answer: 37 times 41 is 1,517. A 15% tip on
+that is $227.55, so the total is
+**$1,744.55**.
+Human &gt; AI &gt; Tool &gt; AI &gt; Tool &gt; AI</pre></div></div><div class="callout tip"><div class="ct">Invoke with the whole call</div><code class="i">tool.invoke(call)</code> (not just the args) returns a ToolMessage with the right <code class="i">tool_call_id</code>.</div></div></div></div></div>
+<div class="foot"><span class="try"><b>Try it:</b> add an <code class="i">add</code> tool and ask for 37 × 41 + 100.</span>
+  <span class="brand"><img class="flogo" src="../../brand/logo-light.svg" alt="LangChain">The 250-Prompt Method</span></div>
+<div class="legal">LangChain and the LangChain logo are trademarks of LangChain, Inc. This course is independent and not endorsed by LangChain, Inc.</div>
+</div></body></html>

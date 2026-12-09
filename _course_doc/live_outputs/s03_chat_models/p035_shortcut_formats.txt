@@ -1,0 +1,6 @@
+SystemMessage -> Answer in one word.
+HumanMessage -> Capital of France?
+Same messages: True
+Paris
+Paris
+Paris

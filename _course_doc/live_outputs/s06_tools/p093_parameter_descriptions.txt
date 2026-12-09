@@ -1,0 +1,4 @@
+value      number  The temperature to convert 
+from_unit  string  The unit of value, NOT the target ['C', 'F']
+args:   {'value': 72, 'from_unit': 'F'}
+result: 22.2

@@ -1,0 +1,6 @@
+langchain-core       1.9.0    -> the building blocks: messages, prompts, runnables
+langchain            1.5.2    -> models, tools and agents (this course)
+langchain-anthropic  1.8.0    -> the connection to Claude models
+langgraph            1.2.25   -> the engine agents run on (Section 12)
+langsmith            0.16.7   -> tracing and evals (Section 14)
+langchain-community  -        -> hundreds of extra integrations (Section 10)

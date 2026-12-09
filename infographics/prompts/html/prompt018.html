@@ -1,0 +1,54 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><title>Prompt 18 Infographic</title>
+<link rel="stylesheet" href="../prompt.css">
+<script>
+// Scale the body so it fills the 16:9 canvas without overflowing (widening it as it shrinks).
+addEventListener('load', () => {
+  const main = document.querySelector('.main'), fit = document.querySelector('.fit');
+  const W = 1488, avail = main.clientHeight - 24;
+  let s = 1;
+  for (let i = 0; i < 8; i++) {
+    fit.style.width = (W / s) + 'px';
+    const next = Math.max(0.55, Math.min(1.18, avail / fit.offsetHeight));
+    if (Math.abs(next - s) < 0.003) break;
+    s = next;
+  }
+  fit.style.width = (W / s) + 'px';
+  while (fit.offsetHeight * s > avail && s > 0.55) { s -= 0.01; fit.style.width = (W / s) + 'px'; }
+  fit.style.transform = `scale(${s})`;
+  document.body.dataset.s = s.toFixed(3);
+  document.body.dataset.over = fit.offsetHeight * s > avail + 2 ? '1' : '0';
+});
+</script>
+</head><body><div class="page">
+<header class="hero">
+  <div>
+    <div class="kicker">LangChain Masterclass · Section 2 · <b>Prompt 18</b></div>
+    <h1>Validation and ValidationError</h1>
+    <div class="hook">Give a model wrong data and Pydantic raises a <b>ValidationError</b> that lists <b>every</b> problem: which field, and what is wrong.</div>
+    <div class="badges"><span class="badge kind">Concept</span><span class="badge">Section 2 · Python Foundations for LangChain</span><span class="badge">Lecture 11</span></div>
+  </div>
+  <div class="ask"><div class="k"><span class="who">💬</span>Prompt #18 · send this to Claude</div>
+    <p>What happens when I give a Pydantic model wrong data? Show me a ValidationError and how to read every problem in it. Then show a real model&#x27;s answer going through the same validation.</p></div>
+</header>
+<div class="main"><div class="fit"><div class="cols two"><div class="col"><div class="blk"><div class="label"><div class="num">1</div><h2>How a bad value is caught</h2></div><div class="steps n4"><div class="step"><div class="sn">1</div><h3>Wrong data in</h3><p>no <code class="i">author</code>, <code class="i">year=&quot;sixteen-oh-five&quot;</code></p></div><div class="step"><div class="sn">2</div><h3>Pydantic checks</h3><p>every field, not just the first</p></div><div class="step"><div class="sn">3</div><h3>ValidationError</h3><p><code class="i">error_count()</code> and <code class="i">errors()</code></p></div><div class="step"><div class="sn">4</div><h3>Read each problem</h3><p><code class="i">loc</code> = the field, <code class="i">msg</code> = what is wrong</p></div></div></div><div class="takeaways"><h3>Key takeaways</h3><div class="tk">Bad data raises <code class="i">ValidationError</code>.</div><div class="tk">It lists <b>every</b> problem at once.</div><div class="tk"><code class="i">loc</code> says where, <code class="i">msg</code> says what.</div><div class="tk">Model answers pass the same check.</div></div></div><div class="col"><div class="blk"><div class="label"><div class="num">2</div><h2>p018_validation_error.py (shortened)</h2></div><div class="col" style="gap:12px"><pre class="code"><span class="kw">try</span>:
+    <span class="ty">Book</span>(title=<span class="st">&quot;Don Quixote&quot;</span>, year=<span class="st">&quot;sixteen-oh-five&quot;</span>)
+<span class="kw">except</span> <span class="ty">ValidationError</span> <span class="kw">as</span> error:
+    print(error.error_count(), <span class="st">&quot;problems found:&quot;</span>)
+    <span class="kw">for</span> problem <span class="kw">in</span> error.errors():
+        print(<span class="st">&quot; -&quot;</span>, problem[<span class="st">&quot;loc&quot;</span>][0], <span class="st">&quot;-&gt;&quot;</span>, problem[<span class="st">&quot;msg&quot;</span>])
+
+model = init_chat_model(<span class="st">&quot;anthropic:claude-haiku-5-5&quot;</span>)
+reader = model.with_structured_output(<span class="ty">Book</span>)
+book = reader.invoke(
+    <span class="st">&quot;Who wrote One Hundred Years of Solitude, and when?&quot;</span>)
+print(<span class="st">&quot;Validated:&quot;</span>, book.author, book.year)</pre><pre class="out"><span class="p">&gt;</span> python p018_validation_error.py
+2 problems found:
+ - author -&gt; Field required
+ - year -&gt; Input should be a valid integer,
+   unable to parse string as an integer
+Validated: Gabriel García Márquez 1967</pre></div></div><div class="callout tip"><div class="ct">Errors are data</div><code class="i">error.errors()</code> is a list of dicts. In Section 5 you send these messages back to the model so it can fix its answer.</div></div></div></div></div>
+<div class="foot"><span class="try"><b>Try it:</b> pass <code class="i">year=1605.5</code> and read the message.</span>
+  <span class="brand"><img class="flogo" src="../../brand/logo-light.svg" alt="LangChain">The 250-Prompt Method</span></div>
+<div class="legal">LangChain and the LangChain logo are trademarks of LangChain, Inc. This course is independent and not endorsed by LangChain, Inc.</div>
+</div></body></html>

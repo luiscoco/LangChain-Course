@@ -1,0 +1,55 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><title>Prompt 16 Infographic</title>
+<link rel="stylesheet" href="../prompt.css">
+<script>
+// Scale the body so it fills the 16:9 canvas without overflowing (widening it as it shrinks).
+addEventListener('load', () => {
+  const main = document.querySelector('.main'), fit = document.querySelector('.fit');
+  const W = 1488, avail = main.clientHeight - 24;
+  let s = 1;
+  for (let i = 0; i < 8; i++) {
+    fit.style.width = (W / s) + 'px';
+    const next = Math.max(0.55, Math.min(1.18, avail / fit.offsetHeight));
+    if (Math.abs(next - s) < 0.003) break;
+    s = next;
+  }
+  fit.style.width = (W / s) + 'px';
+  while (fit.offsetHeight * s > avail && s > 0.55) { s -= 0.01; fit.style.width = (W / s) + 'px'; }
+  fit.style.transform = `scale(${s})`;
+  document.body.dataset.s = s.toFixed(3);
+  document.body.dataset.over = fit.offsetHeight * s > avail + 2 ? '1' : '0';
+});
+</script>
+</head><body><div class="page">
+<header class="hero">
+  <div>
+    <div class="kicker">LangChain Masterclass · Section 2 · <b>Prompt 16</b></div>
+    <h1>Annotated: notes on a type</h1>
+    <div class="hook"><code class="i">Annotated[str, &quot;note&quot;]</code> attaches a <b>note</b> to a type. LangChain&#x27;s <code class="i">@tool</code> turns that note into the argument description the model reads.</div>
+    <div class="badges"><span class="badge kind">Concept</span><span class="badge">Section 2 · Python Foundations for LangChain</span><span class="badge">Lecture 10</span></div>
+  </div>
+  <div class="ask"><div class="k"><span class="who">💬</span>Prompt #16 · send this to Claude</div>
+    <p>What does typing.Annotated do? Show me how LangChain uses Annotated to describe the parameters of a tool. Then show a real model filling both arguments.</p></div>
+</header>
+<div class="main"><div class="fit"><div class="cols two"><div class="col"><div class="blk"><div class="label"><div class="num">1</div><h2>From a note to a tool call</h2></div><div class="flow"><div class="fbox c-slate"><div class="k">You write</div><div class="v">Annotated[str, ...]</div><p>a type plus a note</p></div><div class="sep">→</div><div class="fbox c-blue"><div class="k">@tool reads it</div><div class="v">args schema</div><p>the note becomes the description</p></div><div class="sep">→</div><div class="fbox c-purple"><div class="k">The model reads</div><div class="v">tool definition</div><p>knows what goes in <code class="i">city</code></p></div><div class="sep">→</div><div class="fbox c-teal"><div class="k">The model calls</div><div class="v">city, days</div><p><code class="i">{&#x27;city&#x27;: &#x27;Seville&#x27;, &#x27;days&#x27;: 3}</code></p></div></div></div><div class="takeaways"><h3>Key takeaways</h3><div class="tk"><code class="i">Annotated[type, note]</code> adds a note to a type.</div><div class="tk"><code class="i">@tool</code> turns the note into a description.</div><div class="tk">A default (<code class="i">days: int = 1</code>) makes it optional.</div><div class="tk">Good notes lead to better tool calls.</div></div></div><div class="col"><div class="blk"><div class="label"><div class="num">2</div><h2>p016_annotated.py (shortened)</h2></div><div class="col" style="gap:12px"><pre class="code"><span class="fn">@tool</span>
+<span class="kw">def</span> get_weather(
+    city: <span class="ty">Annotated</span>[<span class="ty">str</span>, <span class="st">&quot;City name, for example Madrid&quot;</span>],
+    days: <span class="ty">int</span> = 1,
+) -&gt; <span class="ty">str</span>:
+    <span class="st">&quot;&quot;&quot;Get the weather forecast for a city.&quot;&quot;&quot;</span>
+    <span class="kw">return</span> <span class="st">f&quot;Sunny in {city} for {days} day(s)&quot;</span>
+
+<span class="kw">for</span> name, schema <span class="kw">in</span> get_weather.args.items():
+    print(name, schema[<span class="st">&quot;type&quot;</span>], schema.get(<span class="st">&quot;description&quot;</span>, <span class="st">&quot;&quot;</span>))
+
+model = init_chat_model(<span class="st">&quot;anthropic:claude-haiku-5-5&quot;</span>)
+model = model.bind_tools([get_weather])
+q = <span class="st">&quot;What will the weather be in Seville for the next 3 days?&quot;</span>
+print(<span class="st">&quot;Model call:&quot;</span>, model.invoke(q).tool_calls[0][<span class="st">&quot;args&quot;</span>])</pre><pre class="out"><span class="p">&gt;</span> python p016_annotated.py
+city string City name, for example Madrid
+days integer
+Model call: {&#x27;city&#x27;: &#x27;Seville&#x27;, &#x27;days&#x27;: 3}</pre></div></div><div class="callout tip"><div class="ct">Docstring = tool description</div>The docstring describes the <b>tool</b>; each <code class="i">Annotated</code> note describes one <b>argument</b>.</div></div></div></div></div>
+<div class="foot"><span class="try"><b>Try it:</b> remove the note and compare <code class="i">get_weather.args</code> before and after.</span>
+  <span class="brand"><img class="flogo" src="../../brand/logo-light.svg" alt="LangChain">The 250-Prompt Method</span></div>
+<div class="legal">LangChain and the LangChain logo are trademarks of LangChain, Inc. This course is independent and not endorsed by LangChain, Inc.</div>
+</div></body></html>

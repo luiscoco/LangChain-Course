@@ -1,0 +1,5 @@
+Answer: I rolled a **5**.
+human -> Roll the dice and tell me the result.
+ai    -> calls ['roll_dice']
+tool  -> 5
+ai    -> I rolled a **5**.

@@ -1,0 +1,6 @@
+  kept: human: I'm looking for a gift for my dad.
+  kept: ai: Nice! What does he like to read?
+  kept: human: History, especially ancient Rome.
+  kept: ai: Then try SPQR by Mary Beard.
+  model sees 3 of 7 messages
+I don't know your name. I only have what you've shared in this conversation, and you haven't told me. If you'd like me to use it, just tell me. Otherwise, I'm happy to keep talking about Rome or recommend more books.

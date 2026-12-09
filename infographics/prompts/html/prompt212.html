@@ -1,0 +1,59 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><title>Prompt 212 Infographic</title>
+<link rel="stylesheet" href="../prompt.css">
+<script>
+// Scale the body so it fills the 16:9 canvas without overflowing (widening it as it shrinks).
+addEventListener('load', () => {
+  const main = document.querySelector('.main'), fit = document.querySelector('.fit');
+  const W = 1488, avail = main.clientHeight - 24;
+  let s = 1;
+  for (let i = 0; i < 8; i++) {
+    fit.style.width = (W / s) + 'px';
+    const next = Math.max(0.55, Math.min(1.18, avail / fit.offsetHeight));
+    if (Math.abs(next - s) < 0.003) break;
+    s = next;
+  }
+  fit.style.width = (W / s) + 'px';
+  while (fit.offsetHeight * s > avail && s > 0.55) { s -= 0.01; fit.style.width = (W / s) + 'px'; }
+  fit.style.transform = `scale(${s})`;
+  document.body.dataset.s = s.toFixed(3);
+  document.body.dataset.over = fit.offsetHeight * s > avail + 2 ? '1' : '0';
+});
+</script>
+</head><body><div class="page">
+<header class="hero">
+  <div>
+    <div class="kicker">LangChain Masterclass · Section 13 · <b>Prompt 212</b></div>
+    <h1>Using your server from an agent</h1>
+    <div class="hook">Your server works like any other: point <code class="i">MultiServerMCPClient</code> at the file, and the agent calls <code class="i">check_stock</code> through MCP.</div>
+    <div class="badges"><span class="badge kind">Concept</span><span class="badge">Section 13 · Multi-Agent Systems and MCP</span><span class="badge">Lecture 104</span></div>
+  </div>
+  <div class="ask"><div class="k"><span class="who">💬</span>Prompt #212 · send this to Claude</div>
+    <p>Use my Lumen Books MCP server from an agent: start it over stdio with MultiServerMCPClient and ask about two books.</p></div>
+</header>
+<div class="main"><div class="fit"><div class="cols two"><div class="col"><div class="blk"><div class="label"><div class="num">1</div><h2>Agent → client → your server</h2></div><div class="flow"><div class="fbox c-slate"><div class="k">agent</div><div class="v">Haiku</div><p>&quot;Dune and Emma?&quot;</p></div><div class="sep">→</div><div class="fbox c-blue"><div class="k">client</div><div class="v">stdio</div><p>starts p211</p></div><div class="sep">→</div><div class="fbox c-purple"><div class="k">server</div><div class="v">check_stock × 2</div><p>3 and 0 in stock</p></div><div class="sep">→</div><div class="fbox c-teal"><div class="k">answer</div><div class="v">yes / no</div><p>with the prices</p></div></div></div><div class="takeaways"><h3>Key takeaways</h3><div class="tk">Your server, any client.</div><div class="tk">Tool results show as tool messages.</div><div class="tk">Two questions, two calls.</div><div class="tk">Reuse the server in other apps.</div></div></div><div class="col"><div class="blk"><div class="label"><div class="num">2</div><h2>p212_use_own_server.py (shortened)</h2></div><div class="col" style="gap:12px"><pre class="code">client = <span class="ty">MultiServerMCPClient</span>({
+    <span class="st">&quot;lumen&quot;</span>: {<span class="st">&quot;transport&quot;</span>: <span class="st">&quot;stdio&quot;</span>, <span class="st">&quot;command&quot;</span>: sys.executable,
+              <span class="st">&quot;args&quot;</span>: [<span class="ty">str</span>(SERVER)]},  <span class="cm"># p211_lumen_server.py</span>
+})
+<span class="kw">async</span> <span class="kw">def</span> main() -&gt; <span class="kw">None</span>:
+    tools = <span class="kw">await</span> client.get_tools()
+    agent = create_agent(
+        <span class="st">&quot;anthropic:claude-haiku-5-5&quot;</span>, tools=tools,
+        system_prompt=<span class="st">&quot;You are Lumen Books&#x27; assistant.&quot;</span>)
+    question = <span class="st">&quot;Do you have Dune and Emma?&quot;</span>
+    result = <span class="kw">await</span> agent.ainvoke({<span class="st">&quot;messages&quot;</span>: [(<span class="st">&quot;user&quot;</span>, question)]})
+    <span class="kw">for</span> message <span class="kw">in</span> result[<span class="st">&quot;messages&quot;</span>]:
+        <span class="kw">if</span> message.type == <span class="st">&quot;tool&quot;</span>:
+            print(<span class="st">f&quot;  {message.name} -&gt; {message.text}&quot;</span>)
+    print(result[<span class="st">&quot;messages&quot;</span>][-1].text)</pre><pre class="out"><span class="p">&gt;</span> python p212_use_own_server.py
+  check_stock -&gt; Dune: 3 in stock, 18.90 EUR
+  check_stock -&gt; Emma: 0 in stock, 9.50 EUR
+Yes to Dune, no to Emma:
+
+- **Dune**: In stock, 3 copies available at
+€18.90.
+- **Emma**: Currently out of stock. ...</pre></div></div></div></div></div></div>
+<div class="foot"><span class="try"><b>Try it:</b> ask about a book that isn&#x27;t in <code class="i">STOCK</code>.</span>
+  <span class="brand"><img class="flogo" src="../../brand/logo-light.svg" alt="LangChain">The 250-Prompt Method</span></div>
+<div class="legal">LangChain and the LangChain logo are trademarks of LangChain, Inc. This course is independent and not endorsed by LangChain, Inc.</div>
+</div></body></html>

@@ -1,0 +1,40 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><title>Lecture 106 Infographic</title>
+<link rel="stylesheet" href="infographic.css">
+<script>addEventListener('load',()=>{document.body.dataset.h=Math.ceil(document.querySelector('.page').getBoundingClientRect().height)})</script>
+</head><body><div class="page">
+<header class="hero">
+  <img class="logo" src="brand/logo-dark.svg" alt="LangChain">
+  <div class="kicker">LangChain Masterclass · Section 14 · Lecture 106</div>
+  <h1>Why testing LLM apps is different</h1>
+  <div class="hook">The words change on every run. So test what <b>doesn&#x27;t</b> change: your code, the <b>properties</b> of a good answer, and the <b>steps</b>.</div>
+  <div class="badges"><span class="badge">Prompt #217 · What to check</span><span class="badge">Three layers of tests</span><span class="badge">API key needed</span></div>
+</header>
+<section><div class="label"><div class="num">1</div><h2>Same question, three different answers</h2><span class="ptag">PROMPT #217</span></div><div class="grid2" style="grid-template-columns: 1.4fr 1fr;"><div><pre class="code">answers = [model.invoke(question).text <span class="kw">for</span> _ <span class="kw">in</span> range(3)]
+
+<span class="cm"># Brittle: the exact words change on every run.</span>
+print(<span class="st">&quot;exact match:&quot;</span>, answers[0] == answers[1] == answers[2])
+
+<span class="cm"># Robust: check what EVERY good answer has in common.</span>
+<span class="kw">for</span> answer <span class="kw">in</span> answers:
+    checks = {
+        <span class="st">&quot;names the shop&quot;</span>: <span class="st">&quot;Lumen Books&quot;</span> <span class="kw">in</span> answer,
+        <span class="st">&quot;one line&quot;</span>: <span class="st">&quot;\n&quot;</span> <span class="kw">not</span> <span class="kw">in</span> answer.strip(),
+        <span class="st">&quot;short&quot;</span>: len(answer) &lt;= 120,
+    }</pre></div><pre class="out"><span class="p">&gt;</span> output
+- Welcome to Lumen Books, where
+  your next favourite story...
+- Welcome aboard! Lumen Books
+  is glad to have a new reader.
+- Hello and welcome to Lumen
+  Books: happy reading!
+<span class="err">exact match: False</span>
+<span class="ok">PASS</span>
+<span class="ok">PASS</span>
+<span class="ok">PASS</span></pre></div></section>
+<section><div class="label"><div class="num">2</div><h2>Three layers of tests</h2></div><div class="grid3 mt"><div class="card"><div class="icon">🧩</div><div class="tag">Lectures 107-109</div><h3>Unit tests</h3><p>Your code: tools, prompts, graph nodes. <b>No model.</b> Free, instant.</p></div><div class="card"><div class="icon">🎭</div><div class="tag">Lectures 107-108</div><h3>Fake-model tests</h3><p>Your wiring: the agent calls tools and uses the results. <b>Scripted</b> replies.</p></div><div class="card"><div class="icon">📊</div><div class="tag">Lectures 112-113</div><h3>Evals</h3><p>Quality: are the <b>real</b> answers right? Costs money: run before a release.</p></div></div><div class="callout idea"><div class="ct">The one design rule</div>Every <code class="i">build_...</code> function in <code class="i">lumen_app.py</code> takes the <b>model as an argument</b>: Claude in the app, a fake in the tests.</div></section>
+<section><div class="takeaways"><h3>Key takeaways</h3><div class="tk">Don&#x27;t compare text: check properties.</div><div class="tk">Unit + fake-model tests are free.</div><div class="tk">Evals call the real model.</div><div class="tk">Pass the model in: testable.</div></div></section>
+<div class="run"><h3>Run it<small>pip install pytest</small></h3><ol><li><b>Prompt #217</b><code>python course_code\s14_testing\<br>p217_what_to_check.py</code></li></ol></div>
+<div class="foot"><span>Try it: add a <b>no emoji</b> check and run it a few times.</span><span>LangChain Masterclass · The 250-Prompt Method</span></div>
+<div class="legal">LangChain and the LangChain logo are trademarks of LangChain, Inc. This course is independent and not endorsed by LangChain, Inc.</div>
+</div></body></html>

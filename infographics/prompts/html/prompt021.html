@@ -1,0 +1,56 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><title>Prompt 21 Infographic</title>
+<link rel="stylesheet" href="../prompt.css">
+<script>
+// Scale the body so it fills the 16:9 canvas without overflowing (widening it as it shrinks).
+addEventListener('load', () => {
+  const main = document.querySelector('.main'), fit = document.querySelector('.fit');
+  const W = 1488, avail = main.clientHeight - 24;
+  let s = 1;
+  for (let i = 0; i < 8; i++) {
+    fit.style.width = (W / s) + 'px';
+    const next = Math.max(0.55, Math.min(1.18, avail / fit.offsetHeight));
+    if (Math.abs(next - s) < 0.003) break;
+    s = next;
+  }
+  fit.style.width = (W / s) + 'px';
+  while (fit.offsetHeight * s > avail && s > 0.55) { s -= 0.01; fit.style.width = (W / s) + 'px'; }
+  fit.style.transform = `scale(${s})`;
+  document.body.dataset.s = s.toFixed(3);
+  document.body.dataset.over = fit.offsetHeight * s > avail + 2 ? '1' : '0';
+});
+</script>
+</head><body><div class="page">
+<header class="hero">
+  <div>
+    <div class="kicker">LangChain Masterclass · Section 2 · <b>Prompt 21</b></div>
+    <h1>Nested models and lists of models</h1>
+    <div class="hook">A field can hold <b>another model</b>, or a <b>list</b> of them. One call fills the whole structure: an order with all its items.</div>
+    <div class="badges"><span class="badge kind">Concept</span><span class="badge">Section 2 · Python Foundations for LangChain</span><span class="badge">Lecture 13</span></div>
+  </div>
+  <div class="ask"><div class="k"><span class="who">💬</span>Prompt #21 · send this to Claude</div>
+    <p>How do I put Pydantic models inside other models, including a list of models? Show me an Order with a list of Items, and get one from an LLM with LangChain.</p></div>
+</header>
+<div class="main"><div class="fit"><div class="cols two"><div class="col"><div class="blk"><div class="label"><div class="num">1</div><h2>An order is a tree</h2></div><div class="grid3"><div class="card tint"><div class="icon">📦</div><h3>Order</h3><p><code class="i">customer: str</code> and <code class="i">items: list[Item]</code></p></div><div class="card"><div class="icon">☕</div><h3>Item</h3><p><code class="i">name</code>, <code class="i">quantity</code>, <code class="i">unit_price</code></p></div><div class="card"><div class="icon">🤖</div><h3>One call</h3><p>the model fills every level in one answer</p></div></div></div><div class="takeaways"><h3>Key takeaways</h3><div class="tk">A field can be another model.</div><div class="tk"><code class="i">list[Item]</code> holds many models.</div><div class="tk">One call fills the whole structure.</div><div class="tk">Loop over <code class="i">order.items</code> like any list.</div></div></div><div class="col"><div class="blk"><div class="label"><div class="num">2</div><h2>p021_nested_models.py (totals left out)</h2></div><div class="col" style="gap:12px"><pre class="code"><span class="kw">class</span> <span class="ty">Item</span>(<span class="ty">BaseModel</span>):
+    name: <span class="ty">str</span>
+    quantity: <span class="ty">int</span>
+    unit_price: <span class="ty">float</span>
+
+<span class="kw">class</span> <span class="ty">Order</span>(<span class="ty">BaseModel</span>):
+    customer: <span class="ty">str</span>
+    items: <span class="ty">list</span>[<span class="ty">Item</span>]  <span class="cm"># a list of other models</span>
+
+model = init_chat_model(<span class="st">&quot;anthropic:claude-haiku-5-5&quot;</span>)
+extract = model.with_structured_output(<span class="ty">Order</span>)
+order = extract.invoke(
+    <span class="st">&quot;2 coffees at 1.50 and 1 croissant at 2.20, for Ana.&quot;</span>)
+print(<span class="st">&quot;Customer:&quot;</span>, order.customer)
+<span class="kw">for</span> item <span class="kw">in</span> order.items:
+    print(item.quantity, <span class="st">&quot;x&quot;</span>, item.name, item.unit_price)</pre><pre class="out"><span class="p">&gt;</span> python p021_nested_models.py
+Customer: Ana
+2 x Coffee 1.5
+1 x Croissant 2.2</pre></div></div><div class="callout idea"><div class="ct">Checked at every level</div>Pydantic validates the whole tree: a bad <code class="i">quantity</code> in the third item is still caught.</div></div></div></div></div>
+<div class="foot"><span class="try"><b>Try it:</b> add <code class="i">notes: str | None = None</code> to Item and order a coffee &quot;with oat milk&quot;.</span>
+  <span class="brand"><img class="flogo" src="../../brand/logo-light.svg" alt="LangChain">The 250-Prompt Method</span></div>
+<div class="legal">LangChain and the LangChain logo are trademarks of LangChain, Inc. This course is independent and not endorsed by LangChain, Inc.</div>
+</div></body></html>

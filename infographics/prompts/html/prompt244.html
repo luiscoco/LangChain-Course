@@ -1,0 +1,59 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><title>Prompt 244 Infographic</title>
+<link rel="stylesheet" href="../prompt.css">
+<script>
+// Scale the body so it fills the 16:9 canvas without overflowing (widening it as it shrinks).
+addEventListener('load', () => {
+  const main = document.querySelector('.main'), fit = document.querySelector('.fit');
+  const W = 1488, avail = main.clientHeight - 24;
+  let s = 1;
+  for (let i = 0; i < 8; i++) {
+    fit.style.width = (W / s) + 'px';
+    const next = Math.max(0.55, Math.min(1.18, avail / fit.offsetHeight));
+    if (Math.abs(next - s) < 0.003) break;
+    s = next;
+  }
+  fit.style.width = (W / s) + 'px';
+  while (fit.offsetHeight * s > avail && s > 0.55) { s -= 0.01; fit.style.width = (W / s) + 'px'; }
+  fit.style.transform = `scale(${s})`;
+  document.body.dataset.s = s.toFixed(3);
+  document.body.dataset.over = fit.offsetHeight * s > avail + 2 ? '1' : '0';
+});
+</script>
+</head><body><div class="page">
+<header class="hero">
+  <div>
+    <div class="kicker">LangChain Masterclass · Section 15 · <b>Prompt 244</b></div>
+    <h1>Capstone: requirements as Pydantic models</h1>
+    <div class="hook"><b>Capstone, step 1.</b> The help desk starts as <b>types</b>: settings from <code class="i">LUMEN_</code> environment variables, a request with limits, a reply that can wait for approval.</div>
+    <div class="badges"><span class="badge kind">Project</span><span class="badge">Section 15 · Production and Capstone Project</span><span class="badge">Lecture 119</span><span class="badge free">No API key needed</span></div>
+  </div>
+  <div class="ask"><div class="k"><span class="who">💬</span>Prompt #244 · send this to Claude</div>
+    <p>Capstone, step 1: write the help desk&#x27;s requirements as Pydantic models: Settings read from LUMEN_ environment variables, ChatRequest with limits, ChatReply with sources and a pending approval, and Decision.</p></div>
+</header>
+<div class="main"><div class="fit"><div class="cols two"><div class="col"><div class="blk"><div class="label"><div class="num">1</div><h2>The help desk&#x27;s models</h2></div><table class="t"><tr><th>Model</th><th>Fields</th></tr><tr><td>Settings</td><td>model, embeddings, docs_dir, max_refund_eur (50), model_call_limit</td></tr><tr><td>ChatRequest</td><td>user_id (1-64 chars), message (1-2000 chars)</td></tr><tr><td>ChatReply</td><td>answer, sources, waiting_for: Approval | None</td></tr><tr><td>Approval / Decision</td><td>tool + args / approve + note</td></tr></table></div><div class="takeaways"><h3>Key takeaways</h3><div class="tk">Settings from the environment.</div><div class="tk">Limits on every input.</div><div class="tk">A reply can wait for staff.</div><div class="tk">Validation rejects bad input.</div></div></div><div class="col"><div class="blk"><div class="label"><div class="num">2</div><h2>p244_requirements.py (shortened)</h2></div><div class="col" style="gap:12px"><pre class="code"><span class="kw">class</span> <span class="ty">Settings</span>(<span class="ty">BaseModel</span>):
+    model: <span class="ty">str</span> = <span class="st">&quot;anthropic:claude-haiku-5-5&quot;</span>
+    embeddings: <span class="ty">str</span> = <span class="st">&quot;ollama:nomic-embed-text&quot;</span>
+    docs_dir: <span class="ty">Path</span> = DOCS
+    max_refund_eur: <span class="ty">float</span> = <span class="ty">Field</span>(50.0, gt=0)  <span class="cm"># then: manager</span>
+    model_call_limit: <span class="ty">int</span> = <span class="ty">Field</span>(8, ge=1)
+
+    <span class="fn">@classmethod</span>
+    <span class="kw">def</span> from_env(cls) -&gt; <span class="st">&quot;Settings&quot;</span>:
+        <span class="st">&quot;&quot;&quot;LUMEN_MODEL, ... override the defaults.&quot;&quot;&quot;</span>
+        names = {<span class="st">f&quot;LUMEN_{n.upper()}&quot;</span>: n
+                 <span class="kw">for</span> n <span class="kw">in</span> cls.model_fields}
+        <span class="kw">return</span> cls(**{name: os.environ[env]
+                      <span class="kw">for</span> env, name <span class="kw">in</span> names.items()
+                      <span class="kw">if</span> env <span class="kw">in</span> os.environ})
+<span class="cm"># + ChatRequest, Approval, ChatReply and Decision (the table)</span></pre><pre class="out"><span class="p">&gt;</span> python p244_requirements.py
+model=&#x27;anthropic:claude-haiku-5-5&#x27;
+embeddings=&#x27;ollama:nomic-embed-text&#x27; ...
+{&quot;answer&quot;:null,&quot;sources&quot;:[],&quot;waiting_for&quot;:
+{&quot;tool&quot;:&quot;refund_order&quot;,...}}
+rejected: (&#x27;user_id&#x27;,) String should have at
+least 1 character</pre></div></div><div class="callout idea"><div class="ct">Types first</div>The models are the contract between the agent, the API and the tests. The next steps only fill them in.</div></div></div></div></div>
+<div class="foot"><span class="try"><b>Try it:</b> set <code class="i">LUMEN_MAX_REFUND_EUR=80</code> and print the settings.</span>
+  <span class="brand"><img class="flogo" src="../../brand/logo-light.svg" alt="LangChain">The 250-Prompt Method</span></div>
+<div class="legal">LangChain and the LangChain logo are trademarks of LangChain, Inc. This course is independent and not endorsed by LangChain, Inc.</div>
+</div></body></html>

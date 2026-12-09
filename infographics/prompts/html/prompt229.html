@@ -1,0 +1,60 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><title>Prompt 229 Infographic</title>
+<link rel="stylesheet" href="../prompt.css">
+<script>
+// Scale the body so it fills the 16:9 canvas without overflowing (widening it as it shrinks).
+addEventListener('load', () => {
+  const main = document.querySelector('.main'), fit = document.querySelector('.fit');
+  const W = 1488, avail = main.clientHeight - 24;
+  let s = 1;
+  for (let i = 0; i < 8; i++) {
+    fit.style.width = (W / s) + 'px';
+    const next = Math.max(0.55, Math.min(1.18, avail / fit.offsetHeight));
+    if (Math.abs(next - s) < 0.003) break;
+    s = next;
+  }
+  fit.style.width = (W / s) + 'px';
+  while (fit.offsetHeight * s > avail && s > 0.55) { s -= 0.01; fit.style.width = (W / s) + 'px'; }
+  fit.style.transform = `scale(${s})`;
+  document.body.dataset.s = s.toFixed(3);
+  document.body.dataset.over = fit.offsetHeight * s > avail + 2 ? '1' : '0';
+});
+</script>
+</head><body><div class="page">
+<header class="hero">
+  <div>
+    <div class="kicker">LangChain Masterclass · Section 14 · <b>Prompt 229</b></div>
+    <h1>A LangSmith dataset</h1>
+    <div class="hook">A <b>dataset</b> is your test set: questions with a <b>reference</b> answer, a key fact the answer must include, and the tools the agent should use.</div>
+    <div class="badges"><span class="badge kind">Concept</span><span class="badge">Section 14 · Testing, Evals and LangSmith</span><span class="badge">Lecture 112</span></div>
+  </div>
+  <div class="ask"><div class="k"><span class="who">💬</span>Prompt #229 · send this to Claude</div>
+    <p>Create a LangSmith dataset for my shop agent: five questions with a reference answer, a key fact the answer must include, and the tools it should use. Create it only once.</p></div>
+</header>
+<div class="main"><div class="fit"><div class="cols two"><div class="col"><div class="blk"><div class="label"><div class="num">1</div><h2>One example</h2></div><table class="t"><tr><th>Part</th><th>Key</th><th>Value</th></tr><tr><td>inputs</td><td>question</td><td>Where is my order 1042?</td></tr><tr><td>outputs</td><td>answer</td><td>It shipped on 2 December and arrives on Friday.</td></tr><tr><td>outputs</td><td>must_include</td><td>Friday</td></tr><tr><td>outputs</td><td>tools</td><td>order_status</td></tr></table></div><div class="takeaways"><h3>Key takeaways</h3><div class="tk">Inputs + reference outputs.</div><div class="tk">Add a key fact to check.</div><div class="tk">Add the expected tools.</div><div class="tk">Start with 5, grow to 50.</div></div></div><div class="col"><div class="blk"><div class="label"><div class="num">2</div><h2>p229_dataset.py (shortened)</h2></div><div class="col" style="gap:12px"><pre class="code">NAME = <span class="st">&quot;lumen-faq&quot;</span>
+EXAMPLES = [  <span class="cm"># (inputs, reference outputs)</span>
+    ({<span class="st">&quot;question&quot;</span>: <span class="st">&quot;Do you have Dune?&quot;</span>},
+     {<span class="st">&quot;answer&quot;</span>: <span class="st">&quot;Yes, 3 copies at 18.90 EUR.&quot;</span>,
+      <span class="st">&quot;must_include&quot;</span>: <span class="st">&quot;18.90&quot;</span>, <span class="st">&quot;tools&quot;</span>: [<span class="st">&quot;check_stock&quot;</span>]}),
+    <span class="cm"># ... 4 more: Emma, order 1042, Kindred, Sunday hours</span>
+]
+client = <span class="ty">Client</span>()
+<span class="kw">if</span> client.has_dataset(dataset_name=NAME):
+    print(<span class="st">f&quot;&#x27;{NAME}&#x27; already exists&quot;</span>)
+<span class="kw">else</span>:
+    dataset = client.create_dataset(NAME,
+        description=<span class="st">&quot;Lumen Books questions with good answers.&quot;</span>)
+    client.create_examples(dataset_id=dataset.id, examples=[
+        {<span class="st">&quot;inputs&quot;</span>: i, <span class="st">&quot;outputs&quot;</span>: o} <span class="kw">for</span> i, o <span class="kw">in</span> EXAMPLES])
+    print(<span class="st">f&quot;created &#x27;{NAME}&#x27; with {len(EXAMPLES)} examples&quot;</span>)</pre><pre class="out"><span class="p">&gt;</span> python p229_dataset.py
+created &#x27;lumen-faq&#x27; with 5 examples
+- Do you have Dune?
+- Is Emma in stock?
+- Where is my order 1042?
+- Do you have Kindred? And has order 1043
+shipped?
+- When do you open on Sunday?</pre></div></div><div class="callout tip"><div class="ct">Create it once</div><code class="i">has_dataset</code> makes the script safe to run again: the second run only lists the examples.</div></div></div></div></div>
+<div class="foot"><span class="try"><b>Try it:</b> add a question about returns to the dataset.</span>
+  <span class="brand"><img class="flogo" src="../../brand/logo-light.svg" alt="LangChain">The 250-Prompt Method</span></div>
+<div class="legal">LangChain and the LangChain logo are trademarks of LangChain, Inc. This course is independent and not endorsed by LangChain, Inc.</div>
+</div></body></html>

@@ -1,0 +1,57 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><title>Prompt 145 Infographic</title>
+<link rel="stylesheet" href="../prompt.css">
+<script>
+// Scale the body so it fills the 16:9 canvas without overflowing (widening it as it shrinks).
+addEventListener('load', () => {
+  const main = document.querySelector('.main'), fit = document.querySelector('.fit');
+  const W = 1488, avail = main.clientHeight - 24;
+  let s = 1;
+  for (let i = 0; i < 8; i++) {
+    fit.style.width = (W / s) + 'px';
+    const next = Math.max(0.55, Math.min(1.18, avail / fit.offsetHeight));
+    if (Math.abs(next - s) < 0.003) break;
+    s = next;
+  }
+  fit.style.width = (W / s) + 'px';
+  while (fit.offsetHeight * s > avail && s > 0.55) { s -= 0.01; fit.style.width = (W / s) + 'px'; }
+  fit.style.transform = `scale(${s})`;
+  document.body.dataset.s = s.toFixed(3);
+  document.body.dataset.over = fit.offsetHeight * s > avail + 2 ? '1' : '0';
+});
+</script>
+</head><body><div class="page">
+<header class="hero">
+  <div>
+    <div class="kicker">LangChain Masterclass · Section 9 · <b>Prompt 145</b></div>
+    <h1>Tools that update state</h1>
+    <div class="hook">Tools change the reading list with <code class="i">Command</code>. Calls can run <b>in parallel</b>, so a <b>custom reducer</b> merges <code class="i">&quot;+title&quot;</code> and <code class="i">&quot;-title&quot;</code> changes in order.</div>
+    <div class="badges"><span class="badge kind">Concept</span><span class="badge">Section 9 · Memory and Context</span><span class="badge">Lecture 72</span></div>
+  </div>
+  <div class="ask"><div class="k"><span class="who">💬</span>Prompt #145 · send this to Claude</div>
+    <p>Write add_book and remove_book tools that update a reading_list in the state with Command. They may run in parallel, so use a custom reducer that applies &quot;+title&quot; and &quot;-title&quot; changes.</p></div>
+</header>
+<div class="main"><div class="fit"><div class="cols two"><div class="col"><div class="blk"><div class="label"><div class="num">1</div><h2>&quot;Swap Dune for Sapiens&quot;</h2></div><div class="flow"><div class="fbox c-slate"><div class="k">before</div><div class="v">[Dune, Cosmos]</div><p></p></div><div class="sep">→</div><div class="fbox c-blue"><div class="k">parallel calls</div><div class="v">-Dune, +Sapiens</div><p>remove_book + add_book</p></div><div class="sep">→</div><div class="fbox c-purple"><div class="k">reducer</div><div class="v">apply_changes</div><p>applies both</p></div><div class="sep">→</div><div class="fbox c-teal"><div class="k">after</div><div class="v">[Cosmos, Sapiens]</div><p></p></div></div></div><div class="takeaways"><h3>Key takeaways</h3><div class="tk">Tools return <code class="i">Command(update=...)</code>.</div><div class="tk">A reducer merges updates.</div><div class="tk">Parallel calls both count.</div><div class="tk">Write changes, not the whole list.</div></div></div><div class="col"><div class="blk"><div class="label"><div class="num">2</div><h2>p145_tools_update_state.py (reducer + one tool)</h2></div><div class="col" style="gap:12px"><pre class="code"><span class="kw">def</span> apply_changes(books: <span class="ty">list</span>[<span class="ty">str</span>], changes: <span class="ty">list</span>[<span class="ty">str</span>]):
+    <span class="st">&quot;&quot;&quot;A reducer: &quot;+Dune&quot; adds Dune, &quot;-Dune&quot; removes it.&quot;&quot;&quot;</span>
+    books = <span class="ty">list</span>(books)
+    <span class="kw">for</span> change <span class="kw">in</span> changes:
+        title = change[1:]
+        <span class="kw">if</span> change.startswith(<span class="st">&quot;+&quot;</span>) <span class="kw">and</span> title <span class="kw">not</span> <span class="kw">in</span> books:
+            books.append(title)
+        <span class="kw">elif</span> change.startswith(<span class="st">&quot;-&quot;</span>) <span class="kw">and</span> title <span class="kw">in</span> books:
+            books.remove(title)
+    <span class="kw">return</span> books
+<span class="kw">class</span> <span class="ty">ReaderState</span>(<span class="ty">AgentState</span>):
+    reading_list: <span class="ty">Annotated</span>[<span class="ty">list</span>[<span class="ty">str</span>], apply_changes]
+<span class="fn">@tool</span>
+<span class="kw">def</span> add_book(title: <span class="ty">str</span>, runtime: <span class="ty">ToolRuntime</span>) -&gt; <span class="ty">Command</span>:
+    <span class="st">&quot;&quot;&quot;Add a book to the user&#x27;s reading list.&quot;&quot;&quot;</span>
+    <span class="kw">return</span> change(<span class="st">f&quot;+{title}&quot;</span>, runtime, <span class="st">f&quot;Added {title}.&quot;</span>)</pre><pre class="out"><span class="p">&gt;</span> python p145_tools_update_state.py
+<span class="p">&gt;</span> Add Dune and Cosmos to my list.
+  list: [&#x27;Dune&#x27;, &#x27;Cosmos&#x27;]
+<span class="p">&gt;</span> Swap Dune for Sapiens.
+  list: [&#x27;Cosmos&#x27;, &#x27;Sapiens&#x27;]</pre></div></div><div class="callout idea"><div class="ct">Why not operator.add?</div><code class="i">operator.add</code> can only append. A custom reducer can add AND remove.</div></div></div></div></div>
+<div class="foot"><span class="try"><b>Try it:</b> add a <code class="i">clear_list</code> tool using a &quot;*&quot; change.</span>
+  <span class="brand"><img class="flogo" src="../../brand/logo-light.svg" alt="LangChain">The 250-Prompt Method</span></div>
+<div class="legal">LangChain and the LangChain logo are trademarks of LangChain, Inc. This course is independent and not endorsed by LangChain, Inc.</div>
+</div></body></html>

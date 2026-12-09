@@ -1,0 +1,47 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><title>Lecture 81 Infographic</title>
+<link rel="stylesheet" href="infographic.css">
+<script>addEventListener('load',()=>{document.body.dataset.h=Math.ceil(document.querySelector('.page').getBoundingClientRect().height)})</script>
+</head><body><div class="page">
+<header class="hero">
+  <img class="logo" src="brand/logo-dark.svg" alt="LangChain">
+  <div class="kicker">LangChain Masterclass · Section 10 · Lecture 81</div>
+  <h1>Metadata and filtering</h1>
+  <div class="hook">Chunks keep the <b>metadata</b> of their document. Use it to <b>cite</b> sources and to <b>filter</b> the search, so customers never get staff-only text.</div>
+  <div class="badges"><span class="badge">Prompt #164 · Source and page</span><span class="badge">Prompt #165 · Filtering</span><span class="badge">Ollama (free, local)</span></div>
+</header>
+<section><div class="label"><div class="num">1</div><h2>Cite the source and the page</h2><span class="ptag">PROMPT #164</span></div><div class="grid2" style="grid-template-columns: 1.4fr 1fr;"><div><pre class="code">chunks = load_chunks()   <span class="cm"># every chunk keeps its document&#x27;s metadata</span>
+print(<span class="st">&quot;a PDF chunk:&quot;</span>, chunks[-1].metadata)
+
+<span class="kw">def</span> cite(metadata: <span class="ty">dict</span>) -&gt; <span class="ty">str</span>:
+    <span class="st">&quot;&quot;&quot;File name, plus the page for PDFs.&quot;&quot;&quot;</span>
+    page = <span class="st">f&quot;, page {metadata[&#x27;page&#x27;]}&quot;</span> <span class="kw">if</span> <span class="st">&quot;page&quot;</span> <span class="kw">in</span> metadata <span class="kw">else</span> <span class="st">&quot;&quot;</span>
+    <span class="kw">return</span> metadata[<span class="st">&quot;source&quot;</span>] + page
+
+<span class="kw">for</span> doc <span class="kw">in</span> store.similarity_search(<span class="st">&quot;Who must approve a big refund?&quot;</span>, k=2):
+    print(<span class="st">f&quot;[{cite(doc.metadata)}] ...&quot;</span>)</pre></div><pre class="out"><span class="p">&gt;</span> output
+a PDF chunk: {&#x27;source&#x27;:
+  &#x27;handbook.pdf&#x27;, &#x27;page&#x27;: 3,
+  &#x27;audience&#x27;: &#x27;staff&#x27;, ...}
+<span class="ok">[handbook.pdf, page 2] Refunds</span>
+<span class="ok">  above 50 EUR...</span>
+[returns.txt] Refunds go back...</pre></div></section>
+<section><div class="label"><div class="num">2</div><h2>Filter by audience</h2><span class="ptag">PROMPT #165</span></div><div class="grid2" style="grid-template-columns: 1.4fr 1fr;"><div><pre class="code"><span class="kw">for</span> audience <span class="kw">in</span> [<span class="st">&quot;customers&quot;</span>, <span class="st">&quot;staff&quot;</span>]:
+    <span class="cm"># InMemoryVectorStore: a function, Document -&gt; bool</span>
+    found = store.similarity_search(question, k=1,
+        filter=<span class="kw">lambda</span> doc: doc.metadata[<span class="st">&quot;audience&quot;</span>] == audience)
+
+<span class="cm"># Chroma (and most stores): a dict, run inside the database</span>
+chroma.similarity_search(question, k=1,
+                         filter={<span class="st">&quot;audience&quot;</span>: <span class="st">&quot;customers&quot;</span>})</pre></div><pre class="out"><span class="p">&gt;</span> output
+customers: [returns.txt] If a
+  book arrives damaged...
+staff: [handbook.pdf] ...
+  Damaged books: replace...
+<span class="ok">chroma, customers only:</span>
+<span class="ok">  returns.txt</span></pre></div><div class="callout warn"><div class="ct">Filter in code, not in the prompt</div>A prompt rule can be talked around. A filter set <b>by your code</b> (from the user&#x27;s role in the context) keeps staff text out of the prompt entirely.</div></section>
+<section><div class="takeaways"><h3>Key takeaways</h3><div class="tk">Chunks inherit their document&#x27;s metadata.</div><div class="tk">Plan metadata when you load.</div><div class="tk">Citations: source and page.</div><div class="tk">Access rules belong in filters.</div></div></section>
+<div class="run"><h3>Run it<small>ollama pull nomic-embed-text</small></h3><ol><li><b>Prompt #164</b><code>python course_code\s10_documents\<br>p164_metadata.py</code></li><li><b>Prompt #165</b><code>python course_code\s10_documents\<br>p165_filter.py</code></li></ol></div>
+<div class="foot"><span>Try it: add a <b>year</b> to the metadata and search only this year&#x27;s documents.</span><span>LangChain Masterclass · The 250-Prompt Method</span></div>
+<div class="legal">LangChain and the LangChain logo are trademarks of LangChain, Inc. This course is independent and not endorsed by LangChain, Inc.</div>
+</div></body></html>

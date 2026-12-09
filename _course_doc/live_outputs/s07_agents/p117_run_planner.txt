@@ -1,0 +1,9 @@
+  [convert_currency] 300.00 EUR: same currency, nothing to convert
+  [get_weather] Lisbon: 13.4 °C, clear sky
+  [local_time] Lisbon: 2026-12-07 20:45 (Europe/Lisbon)
+
+LISBON  |  2026-12-07 20:45 (Europe/Lisbon)  |  13.4 °C, clear sky
+Budget: 300.00 EUR
+Day 1: Morning: Walk through Alfama and up to the São Jorge Castle viewpoints. Afternoon: Tram 28 ride and explore Baixa. Evening: Dinner and fado in Alfama.
+Day 2: Morning: Visit Belém for the Jerónimos Monastery and Belém Tower. Afternoon: Take the ferry across the Tagus and enjoy the riverside. Evening: Sunset drinks at Miradouro da Senhora do Monte.
+Pack: Warm jacket, Comfortable walking shoes, Sunglasses, Layers for evenings

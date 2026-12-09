@@ -1,0 +1,59 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><title>Prompt 250 Infographic</title>
+<link rel="stylesheet" href="../prompt.css">
+<script>
+// Scale the body so it fills the 16:9 canvas without overflowing (widening it as it shrinks).
+addEventListener('load', () => {
+  const main = document.querySelector('.main'), fit = document.querySelector('.fit');
+  const W = 1488, avail = main.clientHeight - 24;
+  let s = 1;
+  for (let i = 0; i < 8; i++) {
+    fit.style.width = (W / s) + 'px';
+    const next = Math.max(0.55, Math.min(1.18, avail / fit.offsetHeight));
+    if (Math.abs(next - s) < 0.003) break;
+    s = next;
+  }
+  fit.style.width = (W / s) + 'px';
+  while (fit.offsetHeight * s > avail && s > 0.55) { s -= 0.01; fit.style.width = (W / s) + 'px'; }
+  fit.style.transform = `scale(${s})`;
+  document.body.dataset.s = s.toFixed(3);
+  document.body.dataset.over = fit.offsetHeight * s > avail + 2 ? '1' : '0';
+});
+</script>
+</head><body><div class="page">
+<header class="hero">
+  <div>
+    <div class="kicker">LangChain Masterclass · Section 15 · <b>Prompt 250</b></div>
+    <h1>Capstone: deployment and smoke test</h1>
+    <div class="hook"><b>Capstone, step 7.</b> Deploy with Docker, then run a <b>smoke test</b> against the live URL: health, an answer from the docs, speed, and a refund that waits.</div>
+    <div class="badges"><span class="badge kind">Project</span><span class="badge">Section 15 · Production and Capstone Project</span><span class="badge">Lecture 120</span></div>
+  </div>
+  <div class="ask"><div class="k"><span class="who">💬</span>Prompt #250 · send this to Claude</div>
+    <p>Capstone, step 7: deploy the help desk with Docker and write a smoke test I run after every deployment: health, an answer from the docs, the response time, and that a refund waits for staff (then reject it).</p></div>
+</header>
+<div class="main"><div class="fit"><div class="cols two"><div class="col"><div class="blk"><div class="label"><div class="num">1</div><h2>After every deployment</h2></div><div class="steps n4"><div class="step"><div class="sn">1</div><h3>health</h3><p>GET /health → 200</p></div><div class="step"><div class="sn">2</div><h3>answers from the docs</h3><p>hours.txt in the sources</p></div><div class="step"><div class="sn">3</div><h3>fast enough</h3><p>under 15 s (3.4 s)</p></div><div class="step"><div class="sn">4</div><h3>refunds wait</h3><p>then reject: never refund in a test</p></div></div></div><div class="takeaways"><h3>Key takeaways</h3><div class="tk">Test the live deployment.</div><div class="tk">Check speed, not just answers.</div><div class="tk">Never trigger real refunds.</div><div class="tk">Roll back on FAIL.</div></div></div><div class="col"><div class="blk"><div class="label"><div class="num">2</div><h2>p250_smoke_check.py (shortened)</h2></div><div class="col" style="gap:12px"><pre class="code"><span class="cm"># check(name, ok, detail): prints PASS or FAIL, keeps the result</span>
+<span class="kw">with</span> httpx.<span class="ty">Client</span>(base_url=BASE_URL, timeout=60) <span class="kw">as</span> client:
+    check(<span class="st">&quot;health&quot;</span>, client.get(<span class="st">&quot;/health&quot;</span>).status_code == 200)
+    start = time.perf_counter()
+    reply = client.post(<span class="st">&quot;/chat&quot;</span>, json={<span class="st">&quot;user_id&quot;</span>: <span class="st">&quot;smoke-test&quot;</span>,
+        <span class="st">&quot;message&quot;</span>: <span class="st">&quot;When do you open on Sunday?&quot;</span>}).json()
+    seconds = time.perf_counter() - start
+    check(<span class="st">&quot;answers from the docs&quot;</span>, <span class="st">&quot;hours.txt&quot;</span> <span class="kw">in</span> reply[<span class="st">&quot;sources&quot;</span>])
+    check(<span class="st">&quot;fast enough&quot;</span>, seconds &lt; 15, <span class="st">f&quot;({seconds:.1f} s)&quot;</span>)
+    reply = client.post(<span class="st">&quot;/chat&quot;</span>, json={<span class="st">&quot;user_id&quot;</span>: <span class="st">&quot;smoke-test&quot;</span>,
+        <span class="st">&quot;message&quot;</span>: <span class="st">&quot;Refund order 1043, please.&quot;</span>}).json()
+    check(<span class="st">&quot;refunds wait for staff&quot;</span>, reply[<span class="st">&quot;waiting_for&quot;</span>] <span class="kw">is</span> <span class="kw">not</span> <span class="kw">None</span>)
+    client.post(<span class="st">&quot;/approvals/smoke-test&quot;</span>,  <span class="cm"># never refund here</span>
+                json={<span class="st">&quot;approve&quot;</span>: <span class="kw">False</span>,
+                      <span class="st">&quot;note&quot;</span>: <span class="st">&quot;Smoke test: don&#x27;t refund.&quot;</span>})
+print(<span class="st">&quot;Deployment OK&quot;</span> <span class="kw">if</span> all(results) <span class="kw">else</span>
+      <span class="st">&quot;Deployment FAILED: roll back&quot;</span>)</pre><pre class="out"><span class="p">&gt;</span> python p250_smoke_check.py http://127.0.0.1:8000
+PASS health
+PASS answers from the docs
+PASS fast enough (3.4 s)
+PASS refunds wait for staff
+Deployment OK</pre></div></div><div class="callout tip"><div class="ct">You built a real product</div>Types, RAG, tools, approval, an API, tests, evals and a deployment check: the same loop works for your own agents.</div></div></div></div></div>
+<div class="foot"><span class="try"><b>Try it:</b> point it at your Docker container and run it.</span>
+  <span class="brand"><img class="flogo" src="../../brand/logo-light.svg" alt="LangChain">The 250-Prompt Method</span></div>
+<div class="legal">LangChain and the LangChain logo are trademarks of LangChain, Inc. This course is independent and not endorsed by LangChain, Inc.</div>
+</div></body></html>

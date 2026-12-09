@@ -1,0 +1,3 @@
+rejected: ('origin',) String should have at most 3 characters
+args: {'origin': 'MAD', 'destination': 'FCO', 'date': '2026-12-20', 'adults': 2}
+3 flights MAD->FCO on 2026-12-20 for 2 adult(s).

@@ -1,0 +1,61 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><title>Prompt 191 Infographic</title>
+<link rel="stylesheet" href="../prompt.css">
+<script>
+// Scale the body so it fills the 16:9 canvas without overflowing (widening it as it shrinks).
+addEventListener('load', () => {
+  const main = document.querySelector('.main'), fit = document.querySelector('.fit');
+  const W = 1488, avail = main.clientHeight - 24;
+  let s = 1;
+  for (let i = 0; i < 8; i++) {
+    fit.style.width = (W / s) + 'px';
+    const next = Math.max(0.55, Math.min(1.18, avail / fit.offsetHeight));
+    if (Math.abs(next - s) < 0.003) break;
+    s = next;
+  }
+  fit.style.width = (W / s) + 'px';
+  while (fit.offsetHeight * s > avail && s > 0.55) { s -= 0.01; fit.style.width = (W / s) + 'px'; }
+  fit.style.transform = `scale(${s})`;
+  document.body.dataset.s = s.toFixed(3);
+  document.body.dataset.over = fit.offsetHeight * s > avail + 2 ? '1' : '0';
+});
+</script>
+</head><body><div class="page">
+<header class="hero">
+  <div>
+    <div class="kicker">LangChain Masterclass · Section 12 · <b>Prompt 191</b></div>
+    <h1>get_state and get_state_history</h1>
+    <div class="hook">With a checkpointer you can <b>look back</b>: <code class="i">get_state</code> shows the latest checkpoint, <code class="i">get_state_history</code> every step, and any checkpoint can be <b>replayed</b>.</div>
+    <div class="badges"><span class="badge kind">Concept</span><span class="badge">Section 12 · LangGraph: Stateful Workflows</span><span class="badge">Lecture 94</span><span class="badge free">No API key needed</span></div>
+  </div>
+  <div class="ask"><div class="k"><span class="who">💬</span>Prompt #191 · send this to Claude</div>
+    <p>Run a three-step order graph (pay, pack, ship) with a checkpointer, then print the current state, the full checkpoint history, and replay the run from the checkpoint before pack.</p></div>
+</header>
+<div class="main"><div class="fit"><div class="cols two"><div class="col"><div class="blk"><div class="label"><div class="num">1</div><h2>Look back and replay</h2></div><div class="steps n4"><div class="step"><div class="sn">1</div><h3>invoke</h3><p>pay → pack → ship, saved at every step</p></div><div class="step"><div class="sn">2</div><h3>get_state</h3><p>the latest values, and what runs next</p></div><div class="step"><div class="sn">3</div><h3>get_state_history</h3><p>every checkpoint, newest first</p></div><div class="step"><div class="sn">4</div><h3>invoke(None, old config)</h3><p>replay from that checkpoint</p></div></div></div><div class="takeaways"><h3>Key takeaways</h3><div class="tk"><code class="i">next</code> = what runs next.</div><div class="tk">History is newest first.</div><div class="tk">Each snapshot has a config.</div><div class="tk"><code class="i">invoke(None, config)</code> replays.</div></div></div><div class="col"><div class="blk"><div class="label"><div class="num">2</div><h2>p191_state_history.py (shortened)</h2></div><div class="col" style="gap:12px"><pre class="code"><span class="cm"># pay, pack and ship: each node sets &quot;status&quot;</span>
+graph = builder.compile(checkpointer=<span class="ty">InMemorySaver</span>())
+config = {<span class="st">&quot;configurable&quot;</span>: {<span class="st">&quot;thread_id&quot;</span>: <span class="st">&quot;order-1042&quot;</span>}}
+graph.invoke({<span class="st">&quot;status&quot;</span>: <span class="st">&quot;new&quot;</span>}, config)
+
+state = graph.get_state(config)  <span class="cm"># the latest checkpoint</span>
+print(<span class="st">&quot;now:&quot;</span>, state.values, <span class="st">&quot;next:&quot;</span>, state.next)
+
+print(<span class="st">&quot;history, newest first:&quot;</span>)
+history = <span class="ty">list</span>(graph.get_state_history(config))
+<span class="kw">for</span> snap <span class="kw">in</span> history:
+    print(<span class="st">f&quot;  step {snap.metadata[&#x27;step&#x27;]:2}: {snap.values}, &quot;</span>
+          <span class="st">f&quot;next {snap.next}&quot;</span>)
+
+after_pay = next(s <span class="kw">for</span> s <span class="kw">in</span> history <span class="kw">if</span> s.next == (<span class="st">&quot;pack&quot;</span>,))
+print(<span class="st">&quot;replay from &#x27;pack&#x27;:&quot;</span>, graph.invoke(<span class="kw">None</span>, after_pay.config))</pre><pre class="out"><span class="p">&gt;</span> python p191_state_history.py
+now: {&#x27;status&#x27;: &#x27;shipped&#x27;} next: ()
+history, newest first:
+  step  3: {&#x27;status&#x27;: &#x27;shipped&#x27;}, next ()
+  step  2: {&#x27;status&#x27;: &#x27;packed&#x27;}, next (&#x27;ship&#x27;,)
+  step  1: {&#x27;status&#x27;: &#x27;paid&#x27;}, next (&#x27;pack&#x27;,)
+  step  0: {&#x27;status&#x27;: &#x27;new&#x27;}, next (&#x27;pay&#x27;,)
+  step -1: {}, next (&#x27;__start__&#x27;,)
+replay from &#x27;pack&#x27;: {&#x27;status&#x27;: &#x27;shipped&#x27;}</pre></div></div></div></div></div></div>
+<div class="foot"><span class="try"><b>Try it:</b> replay from the checkpoint before <code class="i">ship</code>.</span>
+  <span class="brand"><img class="flogo" src="../../brand/logo-light.svg" alt="LangChain">The 250-Prompt Method</span></div>
+<div class="legal">LangChain and the LangChain logo are trademarks of LangChain, Inc. This course is independent and not endorsed by LangChain, Inc.</div>
+</div></body></html>

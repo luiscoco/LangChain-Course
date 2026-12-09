@@ -1,0 +1,61 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><title>Prompt 172 Infographic</title>
+<link rel="stylesheet" href="../prompt.css">
+<script>
+// Scale the body so it fills the 16:9 canvas without overflowing (widening it as it shrinks).
+addEventListener('load', () => {
+  const main = document.querySelector('.main'), fit = document.querySelector('.fit');
+  const W = 1488, avail = main.clientHeight - 24;
+  let s = 1;
+  for (let i = 0; i < 8; i++) {
+    fit.style.width = (W / s) + 'px';
+    const next = Math.max(0.55, Math.min(1.18, avail / fit.offsetHeight));
+    if (Math.abs(next - s) < 0.003) break;
+    s = next;
+  }
+  fit.style.width = (W / s) + 'px';
+  while (fit.offsetHeight * s > avail && s > 0.55) { s -= 0.01; fit.style.width = (W / s) + 'px'; }
+  fit.style.transform = `scale(${s})`;
+  document.body.dataset.s = s.toFixed(3);
+  document.body.dataset.over = fit.offsetHeight * s > avail + 2 ? '1' : '0';
+});
+</script>
+</head><body><div class="page">
+<header class="hero">
+  <div>
+    <div class="kicker">LangChain Masterclass · Section 11 · <b>Prompt 172</b></div>
+    <h1>Query rewriting and multi-query</h1>
+    <div class="hook">Messy messages make poor searches. A small model <b>rewrites</b> them into short queries, you search each one and <b>merge</b> the results without duplicates.</div>
+    <div class="badges"><span class="badge kind">Concept</span><span class="badge">Section 11 · RAG: Chat with Your Documents</span><span class="badge">Lecture 85</span></div>
+  </div>
+  <div class="ask"><div class="k"><span class="who">💬</span>Prompt #172 · send this to Claude</div>
+    <p>Show me multi-query retrieval: a small model rewrites a messy customer message into short search queries, I search each one and merge the results without duplicates.</p></div>
+</header>
+<div class="main"><div class="fit"><div class="cols two"><div class="col"><div class="blk"><div class="label"><div class="num">1</div><h2>One message, three searches</h2></div><div class="flow"><div class="fbox c-slate"><div class="k">message</div><div class="v">&quot;parcel never came, book ripped&quot;</div><p>two problems in one</p></div><div class="sep">→</div><div class="fbox c-blue"><div class="k">rewrite</div><div class="v">3 queries</div><p>structured output</p></div><div class="sep">→</div><div class="fbox c-purple"><div class="k">search</div><div class="v">k=2 each</div><p>6 results</p></div><div class="sep">→</div><div class="fbox c-teal"><div class="k">merge</div><div class="v">5 chunks</div><p>a dict by <code class="i">doc.id</code></p></div></div></div><div class="takeaways"><h3>Key takeaways</h3><div class="tk">One topic per query.</div><div class="tk">A small model is enough.</div><div class="tk">Merge by <code class="i">doc.id</code>.</div><div class="tk">More recall, a little more cost.</div></div></div><div class="col"><div class="blk"><div class="label"><div class="num">2</div><h2>p172_multi_query.py (shortened)</h2></div><div class="col" style="gap:12px"><pre class="code"><span class="kw">class</span> <span class="ty">SearchQueries</span>(<span class="ty">BaseModel</span>):
+    queries: <span class="ty">list</span>[<span class="ty">str</span>] = <span class="ty">Field</span>(description=<span class="st">&quot;2 to 4 short &quot;</span>
+        <span class="st">&quot;search queries, one per topic in the question.&quot;</span>)
+
+model = init_chat_model(<span class="st">&quot;anthropic:claude-haiku-5-5&quot;</span>)
+question = <span class="st">&quot;my parcel never came and the book I got is ripped&quot;</span>
+
+rewrite = model.with_structured_output(<span class="ty">SearchQueries</span>).invoke(
+    <span class="st">&quot;Rewrite this customer message as search queries for a &quot;</span>
+    <span class="st">f&quot;bookshop&#x27;s help pages:\n{question}&quot;</span>)
+
+found = {}  <span class="cm"># one search per query; the dict removes duplicates</span>
+<span class="kw">for</span> query <span class="kw">in</span> rewrite.queries:
+    print(<span class="st">&quot;query:&quot;</span>, query)
+    <span class="kw">for</span> doc <span class="kw">in</span> store.similarity_search(query, k=2):
+        found[doc.id] = doc</pre><pre class="out"><span class="p">&gt;</span> python p172_multi_query.py
+query: parcel not delivered
+query: damaged book replacement
+query: tracking number
+5 different chunks:
+   [shipping.txt] Every parcel has a trackin...
+   [shipping.txt] Shipping and delivery We s...
+   [returns.txt] If a book arrives damaged o...
+<span class="dim"># ... and 2 more</span></pre></div></div></div></div></div></div>
+<div class="foot"><span class="try"><b>Try it:</b> print how many results were duplicates before the merge.</span>
+  <span class="brand"><img class="flogo" src="../../brand/logo-light.svg" alt="LangChain">The 250-Prompt Method</span></div>
+<div class="legal">LangChain and the LangChain logo are trademarks of LangChain, Inc. This course is independent and not endorsed by LangChain, Inc.</div>
+</div></body></html>

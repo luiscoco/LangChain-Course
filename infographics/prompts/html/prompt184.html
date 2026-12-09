@@ -1,0 +1,57 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><title>Prompt 184 Infographic</title>
+<link rel="stylesheet" href="../prompt.css">
+<script>
+// Scale the body so it fills the 16:9 canvas without overflowing (widening it as it shrinks).
+addEventListener('load', () => {
+  const main = document.querySelector('.main'), fit = document.querySelector('.fit');
+  const W = 1488, avail = main.clientHeight - 24;
+  let s = 1;
+  for (let i = 0; i < 8; i++) {
+    fit.style.width = (W / s) + 'px';
+    const next = Math.max(0.55, Math.min(1.18, avail / fit.offsetHeight));
+    if (Math.abs(next - s) < 0.003) break;
+    s = next;
+  }
+  fit.style.width = (W / s) + 'px';
+  while (fit.offsetHeight * s > avail && s > 0.55) { s -= 0.01; fit.style.width = (W / s) + 'px'; }
+  fit.style.transform = `scale(${s})`;
+  document.body.dataset.s = s.toFixed(3);
+  document.body.dataset.over = fit.offsetHeight * s > avail + 2 ? '1' : '0';
+});
+</script>
+</head><body><div class="page">
+<header class="hero">
+  <div>
+    <div class="kicker">LangChain Masterclass · Section 12 · <b>Prompt 184</b></div>
+    <h1>Reducers with Annotated</h1>
+    <div class="hook">A <b>reducer</b> decides how an update joins the state. With none, the value is <b>replaced</b>; <code class="i">operator.add</code> <b>joins</b> lists; your own function can do anything.</div>
+    <div class="badges"><span class="badge kind">Concept</span><span class="badge">Section 12 · LangGraph: Stateful Workflows</span><span class="badge">Lecture 91</span><span class="badge free">No API key needed</span></div>
+  </div>
+  <div class="ask"><div class="k"><span class="who">💬</span>Prompt #184 · send this to Claude</div>
+    <p>Show me reducers: a state where status is replaced, log is joined with operator.add, and recent keeps only the 3 newest items with my own reducer function.</p></div>
+</header>
+<div class="main"><div class="fit"><div class="cols two"><div class="col"><div class="blk"><div class="label"><div class="num">1</div><h2>Three keys, three rules</h2></div><table class="t"><tr><th>Key</th><th>Reducer</th><th>After pack and ship</th></tr><tr><td><code class="i">status</code></td><td>none: replace</td><td>shipped</td></tr><tr><td><code class="i">log</code></td><td><code class="i">operator.add</code></td><td>ordered, packed, shipped</td></tr><tr><td><code class="i">recent</code></td><td><code class="i">keep_last_3</code></td><td>ordered, packed, shipped (2 dropped)</td></tr></table></div><div class="takeaways"><h3>Key takeaways</h3><div class="tk">No reducer: replace.</div><div class="tk"><code class="i">operator.add</code>: join lists.</div><div class="tk">A reducer: (old, new) -&gt; value.</div><div class="tk">Declared with <code class="i">Annotated</code>.</div></div></div><div class="col"><div class="blk"><div class="label"><div class="num">2</div><h2>p184_reducers.py (shortened)</h2></div><div class="col" style="gap:12px"><pre class="code"><span class="kw">def</span> keep_last_3(old: <span class="ty">list</span>[<span class="ty">str</span>], new: <span class="ty">list</span>[<span class="ty">str</span>]) -&gt; <span class="ty">list</span>[<span class="ty">str</span>]:
+    <span class="kw">return</span> (old + new)[-3:]  <span class="cm"># your own reducer</span>
+
+<span class="kw">class</span> <span class="ty">State</span>(<span class="ty">TypedDict</span>):
+    status: <span class="ty">str</span>  <span class="cm"># no reducer: each update REPLACES it</span>
+    log: <span class="ty">Annotated</span>[<span class="ty">list</span>[<span class="ty">str</span>], operator.add]  <span class="cm"># lists are joined</span>
+    recent: <span class="ty">Annotated</span>[<span class="ty">list</span>[<span class="ty">str</span>], keep_last_3]  <span class="cm"># your own rule</span>
+
+<span class="kw">def</span> pack(state: <span class="ty">State</span>) -&gt; <span class="ty">dict</span>:
+    <span class="kw">return</span> {<span class="st">&quot;status&quot;</span>: <span class="st">&quot;packed&quot;</span>, <span class="st">&quot;log&quot;</span>: [<span class="st">&quot;packed&quot;</span>],
+            <span class="st">&quot;recent&quot;</span>: [<span class="st">&quot;packed&quot;</span>]}
+
+result = graph.invoke({
+    <span class="st">&quot;status&quot;</span>: <span class="st">&quot;ordered&quot;</span>, <span class="st">&quot;log&quot;</span>: [<span class="st">&quot;ordered&quot;</span>],
+    <span class="st">&quot;recent&quot;</span>: [<span class="st">&quot;viewed&quot;</span>, <span class="st">&quot;in cart&quot;</span>, <span class="st">&quot;ordered&quot;</span>]})
+<span class="kw">for</span> key, value <span class="kw">in</span> result.items():
+    print(<span class="st">f&quot;{key:7} {value}&quot;</span>)</pre><pre class="out"><span class="p">&gt;</span> python p184_reducers.py
+status  shipped
+log     [&#x27;ordered&#x27;, &#x27;packed&#x27;, &#x27;shipped&#x27;]
+recent  [&#x27;ordered&#x27;, &#x27;packed&#x27;, &#x27;shipped&#x27;]</pre></div></div><div class="callout idea"><div class="ct">Why reducers matter</div>When two nodes run in parallel and write the same key, the reducer decides how both updates are kept (prompt 197).</div></div></div></div></div>
+<div class="foot"><span class="try"><b>Try it:</b> change <code class="i">keep_last_3</code> to keep the 2 newest items.</span>
+  <span class="brand"><img class="flogo" src="../../brand/logo-light.svg" alt="LangChain">The 250-Prompt Method</span></div>
+<div class="legal">LangChain and the LangChain logo are trademarks of LangChain, Inc. This course is independent and not endorsed by LangChain, Inc.</div>
+</div></body></html>

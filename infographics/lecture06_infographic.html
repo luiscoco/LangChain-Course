@@ -1,0 +1,41 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><title>Lecture 6 Infographic</title>
+<link rel="stylesheet" href="infographic.css">
+<script>addEventListener('load',()=>{document.body.dataset.h=Math.ceil(document.querySelector('.page').getBoundingClientRect().height)})</script>
+</head><body><div class="page">
+<header class="hero">
+  <img class="logo" src="brand/logo-dark.svg" alt="LangChain">
+  <div class="kicker">LangChain Masterclass · Section 1 · Lecture 6</div>
+  <h1>Virtual environments and installing LangChain</h1>
+  <div class="hook">One <b>virtual environment</b> per project keeps its packages apart. Then two packages bring all of LangChain.</div>
+  <div class="badges"><span class="badge">Prompt #8 · Virtual environment</span><span class="badge">Prompt #9 · Installing packages</span><span class="badge">No API key needed</span></div>
+</header>
+<section><div class="label"><div class="num">1</div><h2>Create and activate a virtual environment</h2><span class="ptag">PROMPT #8</span></div><div class="grid2" style="grid-template-columns: 1.2fr 1fr;"><div><pre class="code"><span class="kw">import</span> sys
+
+<span class="cm"># Inside a virtual environment, sys.prefix</span>
+<span class="cm"># points to the .venv folder.</span>
+in_venv = sys.prefix != sys.base_prefix
+
+print(<span class="st">&quot;Python used:&quot;</span>, sys.executable)
+print(<span class="st">&quot;Virtual environment active:&quot;</span>, in_venv)</pre></div><pre class="out"><span class="p">&gt;</span> output
+Python used:
+  C:\langchain-course\.venv\...\python.exe
+<span class="ok">Virtual environment active: True</span></pre></div><div class="flow mt"><div class="fbox c-blue"><div class="k">1 · Create</div><div class="v">python -m venv .venv</div><p>a private Python in your project folder</p></div><div class="sep">→</div><div class="fbox c-purple"><div class="k">2 · Activate</div><div class="v">Activate.ps1</div><p>the prompt now shows <b>(.venv)</b></p></div><div class="sep">→</div><div class="fbox c-green"><div class="k">3 · Check</div><div class="v">p008_venv_check</div><p><code class="i">sys.prefix</code> points to .venv</p></div></div><div class="callout warn"><div class="ct">Activate.ps1 is blocked?</div>Run <code class="i">Set-ExecutionPolicy -Scope CurrentUser RemoteSigned</code> once, then activate again.</div></section>
+<section><div class="label"><div class="num">2</div><h2>Install LangChain and the Claude connection</h2><span class="ptag">PROMPT #9</span></div><p class="lead"><code class="i">pip install langchain langchain-anthropic python-dotenv</code></p><div class="grid2" style="grid-template-columns: 1.2fr 1fr;"><div><pre class="code">packages = [<span class="st">&quot;langchain&quot;</span>, <span class="st">&quot;langchain-anthropic&quot;</span>,
+            <span class="st">&quot;langchain-core&quot;</span>, <span class="st">&quot;langgraph&quot;</span>, <span class="st">&quot;anthropic&quot;</span>]
+
+<span class="kw">for</span> name <span class="kw">in</span> packages:
+    <span class="kw">try</span>:
+        print(<span class="st">f&quot;{name:&lt;20} {version(name)}&quot;</span>)
+    <span class="kw">except</span> <span class="ty">PackageNotFoundError</span>:
+        print(<span class="st">f&quot;{name:&lt;20} not installed&quot;</span>)</pre></div><pre class="out"><span class="p">&gt;</span> output
+langchain            1.5.2
+langchain-anthropic  1.8.0
+langchain-core       1.9.0
+langgraph            1.2.25
+anthropic            2.17.0</pre></div><table class="t mt"><tr><th>Package</th><th>Why you need it</th></tr><tr><td><code class="i">langchain</code></td><td>Chat models, tools and <code class="i">create_agent</code>. Brings <code class="i">langchain-core</code> and <code class="i">langgraph</code>.</td></tr><tr><td><code class="i">langchain-anthropic</code></td><td>The Claude connection. Brings the <code class="i">anthropic</code> SDK.</td></tr><tr><td><code class="i">python-dotenv</code></td><td>Loads your API key from a <code class="i">.env</code> file (Lecture 7).</td></tr></table></section>
+<section><div class="takeaways"><h3>Key takeaways</h3><div class="tk">One <code class="i">.venv</code> per project; activate it before you work.</div><div class="tk"><code class="i">(.venv)</code> in the prompt means it is active.</div><div class="tk">Two packages: <code class="i">langchain</code> + one provider package.</div><div class="tk">Any LangChain <b>1.x</b> version works with the course.</div></div></section>
+<div class="run"><h3>Run it<small>No API key needed</small></h3><ol><li><b>Prompt #8</b><code>python course_code\s01_welcome\<br>p008_venv_check.py</code></li><li><b>Prompt #9</b><code>python course_code\s01_welcome\<br>p009_installed_packages.py</code></li></ol></div>
+<div class="foot"><span>Try it: run Prompt #8 with <b>deactivate</b> first. What changes?</span><span>LangChain Masterclass · The 250-Prompt Method</span></div>
+<div class="legal">LangChain and the LangChain logo are trademarks of LangChain, Inc. This course is independent and not endorsed by LangChain, Inc.</div>
+</div></body></html>

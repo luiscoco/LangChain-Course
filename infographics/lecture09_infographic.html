@@ -1,0 +1,49 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><title>Lecture 9 Infographic</title>
+<link rel="stylesheet" href="infographic.css">
+<script>addEventListener('load',()=>{document.body.dataset.h=Math.ceil(document.querySelector('.page').getBoundingClientRect().height)})</script>
+</head><body><div class="page">
+<header class="hero">
+  <img class="logo" src="brand/logo-dark.svg" alt="LangChain">
+  <div class="kicker">LangChain Masterclass · Section 2 · Lecture 9</div>
+  <h1>Type hints: why types matter for LangChain</h1>
+  <div class="hook">A <b>type hint</b> says what a value should be. Python ignores it at run time, but <b>LangChain reads it</b> to tell the model what to send.</div>
+  <div class="badges"><span class="badge">Prompt #13 · Type hints</span><span class="badge">Prompt #14 · list, dict and X | None</span><span class="badge">No API key needed</span></div>
+</header>
+<section><div class="label"><div class="num">1</div><h2>Hints on variables and functions</h2><span class="ptag">PROMPT #13</span></div><div class="grid2" style="grid-template-columns: 1.35fr 1fr;"><div><pre class="code">city: <span class="ty">str</span> = <span class="st">&quot;Madrid&quot;</span>
+population: <span class="ty">int</span> = 3_400_000
+
+
+<span class="kw">def</span> add(a: <span class="ty">int</span>, b: <span class="ty">int</span>) -&gt; <span class="ty">int</span>:
+    <span class="st">&quot;&quot;&quot;Add two whole numbers.&quot;&quot;&quot;</span>
+    <span class="kw">return</span> a + b
+
+
+print(add(2, 3))
+print(add.__annotations__)   <span class="cm"># stored: tools can read them</span>
+print(add(<span class="st">&quot;2&quot;</span>, <span class="st">&quot;3&quot;</span>))         <span class="cm"># Python does NOT check</span></pre></div><pre class="out"><span class="p">&gt;</span> output
+5
+{&#x27;a&#x27;: &lt;class &#x27;int&#x27;&gt;, &#x27;b&#x27;: &lt;class &#x27;int&#x27;&gt;,
+ &#x27;return&#x27;: &lt;class &#x27;int&#x27;&gt;}
+<span class="err">23</span></pre></div><div class="callout idea"><div class="ct">Python did not stop the mistake</div><code class="i">add(&quot;2&quot;, &quot;3&quot;)</code> joined two texts into <code class="i">23</code>. Your editor warns you; <b>Pydantic</b> checks hints for real (Lecture 11).</div></section>
+<section><div class="label"><div class="num">2</div><h2>Collections and optional values</h2><span class="ptag">PROMPT #14</span></div><div class="grid2" style="grid-template-columns: 1.25fr 1fr;"><div><pre class="code"><span class="kw">def</span> average(scores: <span class="ty">list</span>[<span class="ty">float</span>]) -&gt; <span class="ty">float</span>: ...
+
+<span class="kw">def</span> find_email(emails: <span class="ty">dict</span>[<span class="ty">str</span>, <span class="ty">str</span>],
+               name: <span class="ty">str</span>) -&gt; <span class="ty">str</span> | <span class="kw">None</span>: ...
+
+<span class="cm"># LangChain messages often look like this:</span>
+messages: <span class="ty">list</span>[<span class="ty">dict</span>[<span class="ty">str</span>, <span class="ty">str</span>]] = [
+    {<span class="st">&quot;role&quot;</span>: <span class="st">&quot;system&quot;</span>, <span class="st">&quot;content&quot;</span>: <span class="st">&quot;You are...&quot;</span>},
+    {<span class="st">&quot;role&quot;</span>: <span class="st">&quot;user&quot;</span>, <span class="st">&quot;content&quot;</span>: <span class="st">&quot;Hello!&quot;</span>},
+]</pre></div><pre class="out"><span class="p">&gt;</span> output
+8.166666666666666
+ana@example.com
+None
+system  You are a helpful assistant.
+user    Hello!</pre></div><table class="t mt"><tr><th>Hint</th><th>Meaning</th></tr><tr><td><code class="i">list[float]</code></td><td>A list where every item is a decimal number.</td></tr><tr><td><code class="i">dict[str, str]</code></td><td>Text keys and text values.</td></tr><tr><td><code class="i">str | None</code></td><td>Text <b>or</b> nothing. Same as <code class="i">Optional[str]</code>.</td></tr><tr><td><code class="i">list[dict[str, str]]</code></td><td>A list of dicts: the shape of a chat conversation.</td></tr></table></section>
+<section><div class="label"><div class="num">3</div><h2>One type hint, three users</h2></div><div class="grid3 mt"><div class="card"><div class="icon">✍️</div><h3>Your editor</h3><p>Autocompletes and underlines mistakes <b>before</b> you run.</p></div><div class="card"><div class="icon">🛡️</div><h3>Pydantic</h3><p>Checks and converts data <b>when</b> the code runs (Lectures 11–14).</p></div><div class="card tint"><div class="icon">🤖</div><h3>LangChain and the model</h3><p>Turns hints into a <b>JSON schema</b> the model receives.</p></div></div></section>
+<section><div class="takeaways"><h3>Key takeaways</h3><div class="tk">Hints describe data: <code class="i">str</code>, <code class="i">int</code>, <code class="i">list[float]</code>, <code class="i">str | None</code>.</div><div class="tk">Python does <b>not</b> check hints at run time.</div><div class="tk">Pydantic checks them; your editor warns about them.</div><div class="tk">LangChain turns hints into instructions for the model.</div></div></section>
+<div class="run"><h3>Run it<small>No API key needed</small></h3><ol><li><b>Prompt #13</b><code>python course_code\s02_python\<br>p013_type_hints.py</code></li><li><b>Prompt #14</b><code>python course_code\s02_python\<br>p014_collection_hints.py</code></li></ol></div>
+<div class="foot"><span>Try it: hover over <b>add(&quot;2&quot;, &quot;3&quot;)</b> in VS Code. What warning do you see?</span><span>LangChain Masterclass · The 250-Prompt Method</span></div>
+<div class="legal">LangChain and the LangChain logo are trademarks of LangChain, Inc. This course is independent and not endorsed by LangChain, Inc.</div>
+</div></body></html>

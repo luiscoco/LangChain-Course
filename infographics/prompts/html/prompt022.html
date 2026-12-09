@@ -1,0 +1,55 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><title>Prompt 22 Infographic</title>
+<link rel="stylesheet" href="../prompt.css">
+<script>
+// Scale the body so it fills the 16:9 canvas without overflowing (widening it as it shrinks).
+addEventListener('load', () => {
+  const main = document.querySelector('.main'), fit = document.querySelector('.fit');
+  const W = 1488, avail = main.clientHeight - 24;
+  let s = 1;
+  for (let i = 0; i < 8; i++) {
+    fit.style.width = (W / s) + 'px';
+    const next = Math.max(0.55, Math.min(1.18, avail / fit.offsetHeight));
+    if (Math.abs(next - s) < 0.003) break;
+    s = next;
+  }
+  fit.style.width = (W / s) + 'px';
+  while (fit.offsetHeight * s > avail && s > 0.55) { s -= 0.01; fit.style.width = (W / s) + 'px'; }
+  fit.style.transform = `scale(${s})`;
+  document.body.dataset.s = s.toFixed(3);
+  document.body.dataset.over = fit.offsetHeight * s > avail + 2 ? '1' : '0';
+});
+</script>
+</head><body><div class="page">
+<header class="hero">
+  <div>
+    <div class="kicker">LangChain Masterclass · Section 2 · <b>Prompt 22</b></div>
+    <h1>Literal and Enum choices</h1>
+    <div class="hook"><code class="i">Literal</code> and <code class="i">Enum</code> limit a field to a <b>fixed list of values</b>. The model must pick one, which is ideal for classifying and routing.</div>
+    <div class="badges"><span class="badge kind">Concept</span><span class="badge">Section 2 · Python Foundations for LangChain</span><span class="badge">Lecture 13</span></div>
+  </div>
+  <div class="ask"><div class="k"><span class="who">💬</span>Prompt #22 · send this to Claude</div>
+    <p>What are Literal and Enum fields in Pydantic? Show me a classifier that returns a sentiment and a department, and explain when to use each.</p></div>
+</header>
+<div class="main"><div class="fit"><div class="cols two"><div class="col"><div class="blk"><div class="label"><div class="num">1</div><h2>Two ways to list choices</h2></div><div class="compare neutral"><div class="col left"><h3><code class="i">Literal[...]</code></h3><ul><li>A short list of allowed texts</li><li>Written inline, quick</li><li>The value is a plain <code class="i">str</code></li><li>Good for one-off choices</li></ul></div><div class="col right"><h3><code class="i">Enum</code></h3><ul><li>A named class of choices</li><li>Reused across your code</li><li>Compare with <code class="i">Department.SUPPORT</code></li><li>Good for values your logic uses</li></ul></div></div></div><div class="takeaways"><h3>Key takeaways</h3><div class="tk"><code class="i">Literal</code> = a short list of allowed texts.</div><div class="tk"><code class="i">Enum</code> = named choices you reuse in code.</div><div class="tk">The model must pick one of them.</div><div class="tk">Perfect for classification and routing.</div></div></div><div class="col"><div class="blk"><div class="label"><div class="num">2</div><h2>p022_literal_enum.py (shortened)</h2></div><div class="col" style="gap:12px"><pre class="code"><span class="kw">class</span> <span class="ty">Department</span>(<span class="ty">str</span>, <span class="ty">Enum</span>):
+    SALES = <span class="st">&quot;sales&quot;</span>
+    SUPPORT = <span class="st">&quot;support&quot;</span>
+    BILLING = <span class="st">&quot;billing&quot;</span>
+
+<span class="kw">class</span> <span class="ty">Ticket</span>(<span class="ty">BaseModel</span>):
+    sentiment: <span class="ty">Literal</span>[<span class="st">&quot;positive&quot;</span>, <span class="st">&quot;negative&quot;</span>, <span class="st">&quot;neutral&quot;</span>]
+    department: <span class="ty">Department</span>
+
+model = init_chat_model(<span class="st">&quot;anthropic:claude-haiku-5-5&quot;</span>)
+classify = model.with_structured_output(<span class="ty">Ticket</span>)
+ticket = classify.invoke(
+    <span class="st">&quot;The battery died after two days. Very disappointed.&quot;</span>)
+print(ticket.sentiment, ticket.department.value)
+<span class="kw">if</span> ticket.department <span class="kw">is</span> <span class="ty">Department</span>.SUPPORT:
+    print(<span class="st">&quot;Send to the support team.&quot;</span>)</pre><pre class="out"><span class="p">&gt;</span> python p022_literal_enum.py
+negative support
+Send to the support team.</pre></div></div><div class="callout tip"><div class="ct">No invented labels</div>The model can only choose from your list. Anything else fails validation.</div></div></div></div></div>
+<div class="foot"><span class="try"><b>Try it:</b> add <code class="i">urgency: Literal[&quot;low&quot;, &quot;high&quot;]</code> and classify a few messages.</span>
+  <span class="brand"><img class="flogo" src="../../brand/logo-light.svg" alt="LangChain">The 250-Prompt Method</span></div>
+<div class="legal">LangChain and the LangChain logo are trademarks of LangChain, Inc. This course is independent and not endorsed by LangChain, Inc.</div>
+</div></body></html>

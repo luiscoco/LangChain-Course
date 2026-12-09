@@ -1,0 +1,61 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><title>Prompt 150 Infographic</title>
+<link rel="stylesheet" href="../prompt.css">
+<script>
+// Scale the body so it fills the 16:9 canvas without overflowing (widening it as it shrinks).
+addEventListener('load', () => {
+  const main = document.querySelector('.main'), fit = document.querySelector('.fit');
+  const W = 1488, avail = main.clientHeight - 24;
+  let s = 1;
+  for (let i = 0; i < 8; i++) {
+    fit.style.width = (W / s) + 'px';
+    const next = Math.max(0.55, Math.min(1.18, avail / fit.offsetHeight));
+    if (Math.abs(next - s) < 0.003) break;
+    s = next;
+  }
+  fit.style.width = (W / s) + 'px';
+  while (fit.offsetHeight * s > avail && s > 0.55) { s -= 0.01; fit.style.width = (W / s) + 'px'; }
+  fit.style.transform = `scale(${s})`;
+  document.body.dataset.s = s.toFixed(3);
+  document.body.dataset.over = fit.offsetHeight * s > avail + 2 ? '1' : '0';
+});
+</script>
+</head><body><div class="page">
+<header class="hero">
+  <div>
+    <div class="kicker">LangChain Masterclass · Section 10 · <b>Prompt 150</b></div>
+    <h1>RAG without vectors: a keyword search</h1>
+    <div class="hook">Retrieval doesn&#x27;t need vectors. A <b>keyword search</b> finds the paragraph that shares the most words with the question, until the user says it differently.</div>
+    <div class="badges"><span class="badge kind">Concept</span><span class="badge">Section 10 · Documents, Embeddings and Vector Stores</span><span class="badge">Lecture 74</span></div>
+  </div>
+  <div class="ask"><div class="k"><span class="who">💬</span>Prompt #150 · send this to Claude</div>
+    <p>Show me RAG without vectors: find the paragraph that shares the most words with the question, and let the model answer from it. Try two questions that mean the same thing.</p></div>
+</header>
+<div class="main"><div class="fit"><div class="cols two"><div class="col"><div class="blk"><div class="label"><div class="num">1</div><h2>Same meaning, different words</h2></div><div class="compare"><div class="col left"><h3>Can I return a book?</h3><ul><li>shares &quot;return&quot;, &quot;book&quot;</li><li>finds the returns paragraph</li><li>correct answer</li></ul></div><div class="col right"><h3>Can I send a book back?</h3><ul><li>no &quot;return&quot; in the question</li><li>finds the damaged-books paragraph</li><li>a wrong, narrow answer</li></ul></div></div></div><div class="takeaways"><h3>Key takeaways</h3><div class="tk">Retrieval = find the right text.</div><div class="tk">Keywords miss synonyms.</div><div class="tk">A wrong find = a wrong answer.</div><div class="tk">The model can only use what it gets.</div></div></div><div class="col"><div class="blk"><div class="label"><div class="num">2</div><h2>p150_keyword_search.py (shortened)</h2></div><div class="col" style="gap:12px"><pre class="code"><span class="kw">def</span> words(text: <span class="ty">str</span>) -&gt; <span class="ty">set</span>[<span class="ty">str</span>]:
+    <span class="kw">return</span> {w <span class="kw">for</span> w <span class="kw">in</span> re.findall(<span class="st">r&quot;[a-z]+&quot;</span>, text.lower())
+            <span class="kw">if</span> w <span class="kw">not</span> <span class="kw">in</span> STOP}
+
+<span class="kw">def</span> keyword_search(question: <span class="ty">str</span>, k: <span class="ty">int</span> = 1) -&gt; <span class="ty">list</span>[<span class="ty">str</span>]:
+    <span class="st">&quot;&quot;&quot;The paragraphs sharing the most words with the question.&quot;&quot;&quot;</span>
+    asked = words(question)
+    ranked = sorted(paragraphs, reverse=<span class="kw">True</span>,
+                    key=<span class="kw">lambda</span> p: len(asked &amp; words(p)))
+    <span class="kw">return</span> ranked[:k]
+
+model = init_chat_model(<span class="st">&quot;anthropic:claude-haiku-5-5&quot;</span>)
+<span class="kw">for</span> question <span class="kw">in</span> [<span class="st">&quot;Can I return a book?&quot;</span>, <span class="st">&quot;Can I send a book back?&quot;</span>]:
+    found = keyword_search(question)
+    answer = model.invoke(<span class="st">&quot;Answer using only this text:\n&quot;</span>
+                          <span class="st">f&quot;{found[0]}\n\nQuestion: {question}&quot;</span>)</pre><pre class="out"><span class="p">&gt;</span> python p150_keyword_search.py
+<span class="p">&gt;</span> Can I return a book?
+  found: You can return any printed book...
+  Yes, you can return a printed book within
+  30 days of purchase. ...
+<span class="p">&gt;</span> Can I send a book back?
+  found: If a book arrives damaged or with...
+  The text doesn&#x27;t say whether you can send
+  a book back in general. ...</pre></div></div><div class="callout idea"><div class="ct">Why embeddings?</div>&quot;Send back&quot; and &quot;return&quot; share no words but mean the same. Embeddings (Lecture 77) catch that.</div></div></div></div></div>
+<div class="foot"><span class="try"><b>Try it:</b> add &quot;send&quot; and &quot;back&quot; handling: does a synonym list scale?</span>
+  <span class="brand"><img class="flogo" src="../../brand/logo-light.svg" alt="LangChain">The 250-Prompt Method</span></div>
+<div class="legal">LangChain and the LangChain logo are trademarks of LangChain, Inc. This course is independent and not endorsed by LangChain, Inc.</div>
+</div></body></html>

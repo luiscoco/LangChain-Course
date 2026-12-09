@@ -1,0 +1,64 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><title>Lecture 32 Infographic</title>
+<link rel="stylesheet" href="infographic.css">
+<script>addEventListener('load',()=>{document.body.dataset.h=Math.ceil(document.querySelector('.page').getBoundingClientRect().height)})</script>
+</head><body><div class="page">
+<header class="hero">
+  <img class="logo" src="brand/logo-dark.svg" alt="LangChain">
+  <div class="kicker">LangChain Masterclass · Section 4 · Lecture 32</div>
+  <h1>Chaining several LLM calls</h1>
+  <div class="hook">Hard tasks go better in <b>small steps</b>: an outline first, then the text. <code class="i">get_graph()</code> <b>draws</b> the chain so you see what runs where.</div>
+  <div class="badges"><span class="badge">Prompt #61 · Outline, then text</span><span class="badge">Prompt #62 · get_graph</span></div>
+</header>
+<section><div class="label"><div class="num">1</div><h2>Call 1 feeds call 2</h2><span class="ptag">PROMPT #61</span></div><div class="grid2" style="grid-template-columns: 1.3fr 1fr;"><div><pre class="code">outline = <span class="ty">ChatPromptTemplate</span>.from_template(
+    <span class="st">&quot;Write a 3-point outline for a short blog post &quot;</span>
+    <span class="st">&quot;about {topic}. Points only.&quot;</span>) | model | parser
+
+post = <span class="ty">ChatPromptTemplate</span>.from_template(
+    <span class="st">&quot;Write a blog post of about 80 words that follows &quot;</span>
+    <span class="st">&quot;this outline:\n{outline}&quot;</span>) | model | parser
+
+chain = (<span class="ty">RunnablePassthrough</span>.assign(outline=outline)
+         .assign(post=post))
+result = chain.invoke({<span class="st">&quot;topic&quot;</span>: <span class="st">&quot;learning to code at 40&quot;</span>})</pre></div><pre class="out"><span class="p">&gt;</span> output
+OUTLINE
+<span class="ok">1. Why 40 is not too late</span>
+<span class="ok">2. Small daily habits</span>
+<span class="ok">3. Build one real project</span>
+
+POST
+Starting to code at 40 can feel late,
+but it isn&#x27;t: years of work have
+taught you to solve problems...</pre></div><div class="flow mt"><div class="fbox c-slate"><div class="k">input</div><div class="v">{topic}</div><p>what you pass in</p></div><div class="sep">→</div><div class="fbox c-purple"><div class="k">call 1</div><div class="v">outline</div><p>3 points: easy to <b>check</b></p></div><div class="sep">→</div><div class="fbox c-teal"><div class="k">call 2</div><div class="v">post</div><p>sees the <b>outline</b>, not the topic</p></div><div class="sep">→</div><div class="fbox c-green"><div class="k">result</div><div class="v">{topic, outline, post}</div><p>every step kept</p></div></div></section>
+<section><div class="label"><div class="num">2</div><h2>Look inside a chain</h2><span class="ptag">PROMPT #62</span></div><p class="lead">Drawing needs one small package: <code class="i">pip install grandalf</code></p><div class="grid2" style="grid-template-columns: 1.2fr 1fr;"><div><pre class="code">chain = prompt | model | <span class="ty">StrOutputParser</span>()
+
+print(<span class="st">&quot;Input: &quot;</span>,
+      chain.input_schema.model_json_schema()[<span class="st">&quot;required&quot;</span>])
+print(<span class="st">&quot;Output:&quot;</span>,
+      chain.output_schema.model_json_schema()[<span class="st">&quot;type&quot;</span>])
+
+chain.get_graph().print_ascii()
+
+<span class="cm"># no grandalf? chain.get_graph().draw_mermaid()</span></pre></div><pre class="out"><span class="p">&gt;</span> output
+Input:  [&#x27;animal&#x27;]
+Output: string
+     +-------------+
+     | PromptInput |
+     +-------------+
+            *
+  +--------------------+
+  | ChatPromptTemplate |
+  +--------------------+
+            *
+    +---------------+
+    | ChatAnthropic |
+    +---------------+
+            *
+   +-----------------+
+   | StrOutputParser |
+   +-----------------+</pre></div></section>
+<section><div class="takeaways"><h3>Key takeaways</h3><div class="tk">Split hard tasks into smaller model calls.</div><div class="tk">Check or edit the result between calls.</div><div class="tk"><code class="i">.assign()</code> keeps every intermediate result.</div><div class="tk"><code class="i">get_graph()</code> and the schemas show what a chain does.</div></div></section>
+<div class="run"><h3>Run it<small>Prompt #62 needs no key</small></h3><ol><li><b>Prompt #61</b><code>python course_code\s04_prompts_lcel\<br>p061_outline_then_text.py</code></li><li><b>Prompt #62</b><code>python course_code\s04_prompts_lcel\<br>p062_get_graph.py</code></li></ol></div>
+<div class="foot"><span>Try it: paste <code class="i">draw_mermaid()</code> of Prompt #61&#x27;s chain into <b>mermaid.live</b>.</span><span>LangChain Masterclass · The 250-Prompt Method</span></div>
+<div class="legal">LangChain and the LangChain logo are trademarks of LangChain, Inc. This course is independent and not endorsed by LangChain, Inc.</div>
+</div></body></html>

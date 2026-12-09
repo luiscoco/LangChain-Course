@@ -1,0 +1,61 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><title>Prompt 52 Infographic</title>
+<link rel="stylesheet" href="../prompt.css">
+<script>
+// Scale the body so it fills the 16:9 canvas without overflowing (widening it as it shrinks).
+addEventListener('load', () => {
+  const main = document.querySelector('.main'), fit = document.querySelector('.fit');
+  const W = 1488, avail = main.clientHeight - 24;
+  let s = 1;
+  for (let i = 0; i < 8; i++) {
+    fit.style.width = (W / s) + 'px';
+    const next = Math.max(0.55, Math.min(1.18, avail / fit.offsetHeight));
+    if (Math.abs(next - s) < 0.003) break;
+    s = next;
+  }
+  fit.style.width = (W / s) + 'px';
+  while (fit.offsetHeight * s > avail && s > 0.55) { s -= 0.01; fit.style.width = (W / s) + 'px'; }
+  fit.style.transform = `scale(${s})`;
+  document.body.dataset.s = s.toFixed(3);
+  document.body.dataset.over = fit.offsetHeight * s > avail + 2 ? '1' : '0';
+});
+</script>
+</head><body><div class="page">
+<header class="hero">
+  <div>
+    <div class="kicker">LangChain Masterclass · Section 4 · <b>Prompt 52</b></div>
+    <h1>Few-shot examples in a prompt</h1>
+    <div class="hook">Show, don&#x27;t tell: a few <b>example pairs</b> teach the model the pattern better than a long description. Each example becomes a human/ai exchange.</div>
+    <div class="badges"><span class="badge kind">Concept</span><span class="badge">Section 4 · Prompt Templates and LCEL</span><span class="badge">Lecture 27</span></div>
+  </div>
+  <div class="ask"><div class="k"><span class="who">💬</span>Prompt #52 · send this to Claude</div>
+    <p>Teach me few-shot prompting with FewShotChatMessagePromptTemplate: give the model two examples and then a new input.</p></div>
+</header>
+<div class="main"><div class="fit"><div class="cols two"><div class="col"><div class="blk"><div class="label"><div class="num">1</div><h2>What the model sees</h2></div><div class="steps n4"><div class="step"><div class="sn">1</div><h3>The rule</h3><p>system: give the opposite. One word only.</p></div><div class="step"><div class="sn">2</div><h3>Example 1</h3><p>human <code class="i">happy</code> → ai <code class="i">sad</code></p></div><div class="step"><div class="sn">3</div><h3>Example 2</h3><p>human <code class="i">tall</code> → ai <code class="i">short</code></p></div><div class="step"><div class="sn">4</div><h3>The new input</h3><p>human <code class="i">fast</code> → the model says <code class="i">slow</code></p></div></div></div><div class="takeaways"><h3>Key takeaways</h3><div class="tk">Examples show the pattern.</div><div class="tk">Each example = a human + an ai message.</div><div class="tk">Two or three examples are often enough.</div><div class="tk">The examples also fix the format.</div></div></div><div class="col"><div class="blk"><div class="label"><div class="num">2</div><h2>p052_few_shot.py (shortened)</h2></div><div class="col" style="gap:12px"><pre class="code">examples = [{<span class="st">&quot;input&quot;</span>: <span class="st">&quot;happy&quot;</span>, <span class="st">&quot;output&quot;</span>: <span class="st">&quot;sad&quot;</span>},
+            {<span class="st">&quot;input&quot;</span>: <span class="st">&quot;tall&quot;</span>, <span class="st">&quot;output&quot;</span>: <span class="st">&quot;short&quot;</span>}]
+example_prompt = <span class="ty">ChatPromptTemplate</span>.from_messages(
+    [(<span class="st">&quot;human&quot;</span>, <span class="st">&quot;{input}&quot;</span>), (<span class="st">&quot;ai&quot;</span>, <span class="st">&quot;{output}&quot;</span>)])
+few_shot = <span class="ty">FewShotChatMessagePromptTemplate</span>(
+    examples=examples, example_prompt=example_prompt)
+prompt = <span class="ty">ChatPromptTemplate</span>.from_messages([
+    (<span class="st">&quot;system&quot;</span>, <span class="st">&quot;Give the opposite of the word. One word only.&quot;</span>),
+    few_shot,  <span class="cm"># becomes: human/ai, human/ai</span>
+    (<span class="st">&quot;human&quot;</span>, <span class="st">&quot;{word}&quot;</span>),
+])
+messages = prompt.invoke({<span class="st">&quot;word&quot;</span>: <span class="st">&quot;fast&quot;</span>})
+<span class="kw">for</span> message <span class="kw">in</span> messages.to_messages():
+    print(<span class="st">f&quot;{message.type:&lt;6} {message.text}&quot;</span>)
+model = init_chat_model(<span class="st">&quot;anthropic:claude-haiku-5-5&quot;</span>)
+print(<span class="st">&quot;answer&quot;</span>, model.invoke(messages).text)</pre><pre class="out"><span class="p">&gt;</span> python p052_few_shot.py
+system Give the opposite of the word. One
+       word only.
+human  happy
+ai     sad
+human  tall
+ai     short
+human  fast
+answer slow</pre></div></div></div></div></div></div>
+<div class="foot"><span class="try"><b>Try it:</b> change the examples to plural nouns (cat → cats) and send &quot;mouse&quot;.</span>
+  <span class="brand"><img class="flogo" src="../../brand/logo-light.svg" alt="LangChain">The 250-Prompt Method</span></div>
+<div class="legal">LangChain and the LangChain logo are trademarks of LangChain, Inc. This course is independent and not endorsed by LangChain, Inc.</div>
+</div></body></html>

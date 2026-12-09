@@ -1,0 +1,56 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><title>Lecture 14 Infographic</title>
+<link rel="stylesheet" href="infographic.css">
+<script>addEventListener('load',()=>{document.body.dataset.h=Math.ceil(document.querySelector('.page').getBoundingClientRect().height)})</script>
+</head><body><div class="page">
+<header class="hero">
+  <img class="logo" src="brand/logo-dark.svg" alt="LangChain">
+  <div class="kicker">LangChain Masterclass · Section 2 · Lecture 14</div>
+  <h1>JSON Schema: how a model learns your data shape</h1>
+  <div class="hook">Pydantic writes a <b>JSON Schema</b> from your model and LangChain sends it out. JSON comes back and is <b>validated</b> into your model.</div>
+  <div class="badges"><span class="badge">Prompt #23 · model_json_schema</span><span class="badge">Prompt #24 · dump and validate</span><span class="badge">No API key needed</span></div>
+</header>
+<section><div class="label"><div class="num">1</div><h2>Your model as JSON Schema</h2><span class="ptag">PROMPT #23</span></div><div class="grid2" style="grid-template-columns: 1.1fr 1fr;"><div><pre class="code"><span class="kw">class</span> <span class="ty">City</span>(<span class="ty">BaseModel</span>):
+    name: <span class="ty">str</span>
+    country: <span class="ty">str</span>
+    population: <span class="ty">int</span> = <span class="ty">Field</span>(
+        gt=0,
+        description=<span class="st">&quot;Number of people living there&quot;</span>)
+
+
+print(json.dumps(<span class="ty">City</span>.model_json_schema(), indent=2))</pre></div><pre class="out"><span class="p">&gt;</span> output
+{
+  &quot;properties&quot;: {
+    &quot;name&quot;: {&quot;type&quot;: &quot;string&quot;},
+    &quot;country&quot;: {&quot;type&quot;: &quot;string&quot;},
+    &quot;population&quot;: {
+<span class="ok">      &quot;description&quot;: &quot;Number of...&quot;,</span>
+<span class="ok">      &quot;exclusiveMinimum&quot;: 0,</span>
+      &quot;type&quot;: &quot;integer&quot; } },
+  &quot;required&quot;: [&quot;name&quot;, &quot;country&quot;,
+               &quot;population&quot;],
+  &quot;title&quot;: &quot;City&quot;, &quot;type&quot;: &quot;object&quot; }</pre></div><table class="t mt"><tr><th>In Python</th><th>In the schema</th></tr><tr><td><code class="i">name: str</code></td><td><code class="i">&quot;type&quot;: &quot;string&quot;</code>, and <code class="i">name</code> is in <code class="i">required</code>.</td></tr><tr><td><code class="i">Field(gt=0)</code></td><td><code class="i">&quot;exclusiveMinimum&quot;: 0</code></td></tr><tr><td><code class="i">Field(description=...)</code></td><td><code class="i">&quot;description&quot;: &quot;...&quot;</code></td></tr></table></section>
+<section><div class="label"><div class="num">2</div><h2>Out and back in: dump and validate</h2><span class="ptag">PROMPT #24</span></div><div class="grid2" style="grid-template-columns: 1.25fr 1fr;"><div><pre class="code">city = <span class="ty">City</span>(name=<span class="st">&quot;Madrid&quot;</span>, country=<span class="st">&quot;Spain&quot;</span>,
+            population=3_400_000)
+print(city.model_dump())        <span class="cm"># model -&gt; dict</span>
+print(city.model_dump_json())   <span class="cm"># model -&gt; JSON text</span>
+
+data = {<span class="st">&quot;name&quot;</span>: <span class="st">&quot;Lisbon&quot;</span>, <span class="st">&quot;country&quot;</span>: <span class="st">&quot;Portugal&quot;</span>,
+        <span class="st">&quot;population&quot;</span>: <span class="st">&quot;545000&quot;</span>}
+print(<span class="ty">City</span>.model_validate(data))       <span class="cm"># checked</span>
+text = <span class="st">&#x27;{&quot;name&quot;: &quot;Rome&quot;, ...}&#x27;</span>
+print(<span class="ty">City</span>.model_validate_json(text))  <span class="cm"># checked</span></pre></div><pre class="out"><span class="p">&gt;</span> output
+{&#x27;name&#x27;: &#x27;Madrid&#x27;, &#x27;country&#x27;: &#x27;Spain&#x27;,
+ &#x27;population&#x27;: 3400000}
+{&quot;name&quot;:&quot;Madrid&quot;,&quot;country&quot;:&quot;Spain&quot;,
+ &quot;population&quot;:3400000}
+<span class="ok">name=&#x27;Lisbon&#x27; country=&#x27;Portugal&#x27;</span>
+<span class="ok">population=545000</span>
+<span class="ok">name=&#x27;Rome&#x27; country=&#x27;Italy&#x27;</span>
+<span class="ok">population=2800000</span></pre></div></section>
+<section><div class="label"><div class="num">3</div><h2>The round trip of structured output</h2></div><div class="flow mt"><div class="fbox c-blue"><div class="k">1 · Schema out</div><div class="v">model_json_schema</div><p>your model becomes JSON Schema</p></div><div class="sep">→</div><div class="fbox c-purple"><div class="k">2 · LLM</div><div class="v">JSON answer</div><p>follows the schema</p></div><div class="sep">→</div><div class="fbox c-teal"><div class="k">3 · Back in</div><div class="v">model_validate</div><p>JSON becomes your model, <b>checked</b></p></div><div class="sep">→</div><div class="fbox c-green"><div class="k">4 · Your code</div><div class="v">typed object</div><p>save it with <code class="i">model_dump_json</code></p></div></div><div class="callout tip"><div class="ct">Coming in Section 5</div><code class="i">with_structured_output</code> does steps 1–3 for you. Now you know what happens inside.</div></section>
+<section><div class="takeaways"><h3>Key takeaways</h3><div class="tk">JSON Schema describes the shape of data.</div><div class="tk">Pydantic writes it from your model: <code class="i">model_json_schema()</code>.</div><div class="tk"><code class="i">model_dump</code> goes out; <code class="i">model_validate</code> comes back, checked.</div><div class="tk">Structured output = schema out, JSON back, validated model.</div></div></section>
+<div class="run"><h3>Run it<small>No API key needed</small></h3><ol><li><b>Prompt #23</b><code>python course_code\s02_python\<br>p023_model_json_schema.py</code></li><li><b>Prompt #24</b><code>python course_code\s02_python\<br>p024_dump_validate.py</code></li></ol></div>
+<div class="foot"><span>Try it: change <b>&quot;545000&quot;</b> to <b>&quot;many&quot;</b> in Prompt #24. Which error?</span><span>LangChain Masterclass · The 250-Prompt Method</span></div>
+<div class="legal">LangChain and the LangChain logo are trademarks of LangChain, Inc. This course is independent and not endorsed by LangChain, Inc.</div>
+</div></body></html>

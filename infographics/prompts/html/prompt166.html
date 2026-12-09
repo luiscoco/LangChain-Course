@@ -1,0 +1,59 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><title>Prompt 166 Infographic</title>
+<link rel="stylesheet" href="../prompt.css">
+<script>
+// Scale the body so it fills the 16:9 canvas without overflowing (widening it as it shrinks).
+addEventListener('load', () => {
+  const main = document.querySelector('.main'), fit = document.querySelector('.fit');
+  const W = 1488, avail = main.clientHeight - 24;
+  let s = 1;
+  for (let i = 0; i < 8; i++) {
+    fit.style.width = (W / s) + 'px';
+    const next = Math.max(0.55, Math.min(1.18, avail / fit.offsetHeight));
+    if (Math.abs(next - s) < 0.003) break;
+    s = next;
+  }
+  fit.style.width = (W / s) + 'px';
+  while (fit.offsetHeight * s > avail && s > 0.55) { s -= 0.01; fit.style.width = (W / s) + 'px'; }
+  fit.style.transform = `scale(${s})`;
+  document.body.dataset.s = s.toFixed(3);
+  document.body.dataset.over = fit.offsetHeight * s > avail + 2 ? '1' : '0';
+});
+</script>
+</head><body><div class="page">
+<header class="hero">
+  <div>
+    <div class="kicker">LangChain Masterclass · Section 11 · <b>Prompt 166</b></div>
+    <h1>Retrieve, format, prompt, answer</h1>
+    <div class="hook">Two-step RAG is a plain LCEL chain: <b>retrieve</b> the chunks, <b>join</b> them into one context, fill the <b>prompt</b>, and let Claude answer from it.</div>
+    <div class="badges"><span class="badge kind">Concept</span><span class="badge">Section 11 · RAG: Chat with Your Documents</span><span class="badge">Lecture 82</span></div>
+  </div>
+  <div class="ask"><div class="k"><span class="who">💬</span>Prompt #166 · send this to Claude</div>
+    <p>Build a two-step RAG chain with LCEL: retriever, join the chunks, prompt, Claude, string output. It must say it doesn&#x27;t know when the context has no answer.</p></div>
+</header>
+<div class="main"><div class="fit"><div class="cols two"><div class="col"><div class="blk"><div class="label"><div class="num">1</div><h2>One chain, four steps</h2></div><div class="flow"><div class="fbox c-slate"><div class="k">1 retrieve</div><div class="v">3 chunks</div><p><code class="i">retriever</code>, k=3</p></div><div class="sep">→</div><div class="fbox c-blue"><div class="k">2 format</div><div class="v">one string</div><p><code class="i">join_chunks</code></p></div><div class="sep">→</div><div class="fbox c-purple"><div class="k">3 prompt</div><div class="v">context + question</div><p>&quot;use ONLY the context&quot;</p></div><div class="sep">→</div><div class="fbox c-teal"><div class="k">4 answer</div><div class="v">Claude</div><p>+ <code class="i">StrOutputParser</code></p></div></div></div><div class="takeaways"><h3>Key takeaways</h3><div class="tk">A dict runs both branches in parallel.</div><div class="tk"><code class="i">RunnablePassthrough</code> keeps the question.</div><div class="tk">Context only, or &quot;I don&#x27;t know&quot;.</div><div class="tk">It always searches, even for &quot;hi&quot;.</div></div></div><div class="col"><div class="blk"><div class="label"><div class="num">2</div><h2>p166_rag_chain.py (shortened)</h2></div><div class="col" style="gap:12px"><pre class="code">retriever = build_store().as_retriever(search_kwargs={<span class="st">&quot;k&quot;</span>: 3})
+
+<span class="kw">def</span> join_chunks(docs) -&gt; <span class="ty">str</span>:
+    <span class="kw">return</span> <span class="st">&quot;\n\n&quot;</span>.join(doc.page_content <span class="kw">for</span> doc <span class="kw">in</span> docs)
+
+prompt = <span class="ty">ChatPromptTemplate</span>.from_messages([
+    (<span class="st">&quot;system&quot;</span>, <span class="st">&quot;Use ONLY the context. If the answer is not &quot;</span>
+               <span class="st">&quot;there, say you don&#x27;t know.&quot;</span>),
+    (<span class="st">&quot;human&quot;</span>, <span class="st">&quot;Context:\n{context}\n\nQuestion: {question}&quot;</span>)])
+
+rag_chain = (
+    {<span class="st">&quot;context&quot;</span>: retriever | join_chunks,  <span class="cm"># 1. retrieve 2. format</span>
+     <span class="st">&quot;question&quot;</span>: <span class="ty">RunnablePassthrough</span>()}   <span class="cm">#    unchanged</span>
+    | prompt                              <span class="cm"># 3. prompt</span>
+    | init_chat_model(<span class="st">&quot;anthropic:claude-haiku-5-5&quot;</span>)
+    | <span class="ty">StrOutputParser</span>())                  <span class="cm"># 4. answer</span></pre><pre class="out"><span class="p">&gt;</span> python p166_rag_chain.py
+<span class="p">&gt;</span> How much is shipping to Portugal?
+  Shipping to Portugal costs 5.90 EUR, and
+  delivery takes 3 working days.
+<span class="p">&gt;</span> Do you sell DVDs?
+  I don&#x27;t know: the shop&#x27;s pages don&#x27;t
+  mention DVDs.</pre></div></div><div class="callout tip"><div class="ct">Let it say &quot;I don&#x27;t know&quot;</div>Without that line in the system prompt, the model fills gaps from what it already knows. The DVD question proves the rule works.</div></div></div></div></div>
+<div class="foot"><span class="try"><b>Try it:</b> ask &quot;Who wrote Don Quixote?&quot; and check that it refuses.</span>
+  <span class="brand"><img class="flogo" src="../../brand/logo-light.svg" alt="LangChain">The 250-Prompt Method</span></div>
+<div class="legal">LangChain and the LangChain logo are trademarks of LangChain, Inc. This course is independent and not endorsed by LangChain, Inc.</div>
+</div></body></html>

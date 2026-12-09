@@ -1,0 +1,4 @@
+function_calling  -> title='The Two Fridas' year=1939
+                     tool calls: 1 | text: 
+json_schema       -> title='The Two Fridas' year=1939
+                     tool calls: 0 | text: {"title": "The Two Fridas", "year": 1939

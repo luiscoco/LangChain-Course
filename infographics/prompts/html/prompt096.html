@@ -1,0 +1,57 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><title>Prompt 96 Infographic</title>
+<link rel="stylesheet" href="../prompt.css">
+<script>
+// Scale the body so it fills the 16:9 canvas without overflowing (widening it as it shrinks).
+addEventListener('load', () => {
+  const main = document.querySelector('.main'), fit = document.querySelector('.fit');
+  const W = 1488, avail = main.clientHeight - 24;
+  let s = 1;
+  for (let i = 0; i < 8; i++) {
+    fit.style.width = (W / s) + 'px';
+    const next = Math.max(0.55, Math.min(1.18, avail / fit.offsetHeight));
+    if (Math.abs(next - s) < 0.003) break;
+    s = next;
+  }
+  fit.style.width = (W / s) + 'px';
+  while (fit.offsetHeight * s > avail && s > 0.55) { s -= 0.01; fit.style.width = (W / s) + 'px'; }
+  fit.style.transform = `scale(${s})`;
+  document.body.dataset.s = s.toFixed(3);
+  document.body.dataset.over = fit.offsetHeight * s > avail + 2 ? '1' : '0';
+});
+</script>
+</head><body><div class="page">
+<header class="hero">
+  <div>
+    <div class="kicker">LangChain Masterclass · Section 6 · <b>Prompt 96</b></div>
+    <h1>A web search tool</h1>
+    <div class="hook">Some tools run <b>on the provider&#x27;s side</b>. Claude&#x27;s built-in <b>web search</b> needs no extra package or key: bind it like a dict, and Anthropic does the searching.</div>
+    <div class="badges"><span class="badge kind">Concept</span><span class="badge">Section 6 · Tools</span><span class="badge">Lecture 49</span></div>
+  </div>
+  <div class="ask"><div class="k"><span class="who">💬</span>Prompt #96 · send this to Claude</div>
+    <p>Show me a ready-made web search tool. Use the web search that is built into Claude, and show what the response contains.</p></div>
+</header>
+<div class="main"><div class="fit"><div class="cols two"><div class="col"><div class="blk"><div class="label"><div class="num">1</div><h2>Inside one response</h2></div><div class="flow"><div class="fbox c-slate"><div class="k">reasoning</div><div class="v">plan</div><p>what to look for</p></div><div class="sep">→</div><div class="fbox c-blue"><div class="k">server_tool_call</div><div class="v">web_search</div><p>run by Anthropic</p></div><div class="sep">→</div><div class="fbox c-purple"><div class="k">server_tool_result</div><div class="v">pages</div><p>the search results</p></div><div class="sep">→</div><div class="fbox c-teal"><div class="k">text</div><div class="v">the answer</div><p>with what it found</p></div></div></div><div class="takeaways"><h3>Key takeaways</h3><div class="tk">Server tools run at the provider.</div><div class="tk">Bind them as a dict.</div><div class="tk">No loop needed: one call does it all.</div><div class="tk"><code class="i">content_blocks</code> shows the steps.</div></div></div><div class="col"><div class="blk"><div class="label"><div class="num">2</div><h2>p096_web_search.py (imports left out)</h2></div><div class="col" style="gap:12px"><pre class="code">model = init_chat_model(<span class="st">&quot;anthropic:claude-haiku-5-5&quot;</span>)
+
+<span class="cm"># A built-in (server) tool: Anthropic runs the search.</span>
+<span class="cm"># No extra package or key, but each search costs a little.</span>
+web_search = {<span class="st">&quot;type&quot;</span>: <span class="st">&quot;web_search_20250305&quot;</span>,
+              <span class="st">&quot;name&quot;</span>: <span class="st">&quot;web_search&quot;</span>, <span class="st">&quot;max_uses&quot;</span>: 2}
+model_with_search = model.bind_tools([web_search])
+
+response = model_with_search.invoke(
+    <span class="st">&quot;What is the latest version of the langchain package &quot;</span>
+    <span class="st">&quot;on PyPI? One sentence.&quot;</span>)
+print(response.text)
+print([block[<span class="st">&quot;type&quot;</span>] <span class="kw">for</span> block <span class="kw">in</span> response.content_blocks])</pre><pre class="out"><span class="p">&gt;</span> python p096_web_search.py
+The newest release on PyPI is 1.5.2, dated
+November 18, 2026, though some third-party
+trackers still list older versions like
+1.4.6.
+[&#x27;reasoning&#x27;, &#x27;server_tool_call&#x27;,
+ &#x27;server_tool_result&#x27;, &#x27;reasoning&#x27;, &#x27;text&#x27;,
+ &#x27;text&#x27;, &#x27;text&#x27;]</pre></div></div><div class="callout warn"><div class="ct">Set max_uses</div>Each search is billed. <code class="i">max_uses</code> caps the searches in one answer.</div></div></div></div></div>
+<div class="foot"><span class="try"><b>Try it:</b> ask for today&#x27;s weather in your city and compare with p098 later.</span>
+  <span class="brand"><img class="flogo" src="../../brand/logo-light.svg" alt="LangChain">The 250-Prompt Method</span></div>
+<div class="legal">LangChain and the LangChain logo are trademarks of LangChain, Inc. This course is independent and not endorsed by LangChain, Inc.</div>
+</div></body></html>

@@ -1,0 +1,8 @@
+[chat-1] > I'm allergic to nuts. Also, my cat is called Miso.
+  Noted, I've saved your nut allergy so I can keep it in mind when we talk about food. I didn't save your cat's name, since it isn't a health or diet detail. Is there anything I can help you with?
+[chat-1] > What is my cat called?
+  Your cat is called Miso. I didn't save that to long-term memory, but you mentioned it earlier in this conversation.
+[chat-2] > What is my cat called? And suggest a snack.
+  I don't have your cat's name saved. I only have one fact about you: you're allergic to nuts. If you tell me the name, I can remember it for future chats.
+
+For a snack, how about apple slices with a little peanut-free sunflower seed butter? Or plain air-popped popcorn, or cheese and whole-grain crackers. All of these are nut-free.

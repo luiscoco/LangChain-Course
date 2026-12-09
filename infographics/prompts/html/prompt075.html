@@ -1,0 +1,58 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><title>Prompt 75 Infographic</title>
+<link rel="stylesheet" href="../prompt.css">
+<script>
+// Scale the body so it fills the 16:9 canvas without overflowing (widening it as it shrinks).
+addEventListener('load', () => {
+  const main = document.querySelector('.main'), fit = document.querySelector('.fit');
+  const W = 1488, avail = main.clientHeight - 24;
+  let s = 1;
+  for (let i = 0; i < 8; i++) {
+    fit.style.width = (W / s) + 'px';
+    const next = Math.max(0.55, Math.min(1.18, avail / fit.offsetHeight));
+    if (Math.abs(next - s) < 0.003) break;
+    s = next;
+  }
+  fit.style.width = (W / s) + 'px';
+  while (fit.offsetHeight * s > avail && s > 0.55) { s -= 0.01; fit.style.width = (W / s) + 'px'; }
+  fit.style.transform = `scale(${s})`;
+  document.body.dataset.s = s.toFixed(3);
+  document.body.dataset.over = fit.offsetHeight * s > avail + 2 ? '1' : '0';
+});
+</script>
+</head><body><div class="page">
+<header class="hero">
+  <div>
+    <div class="kicker">LangChain Masterclass · Section 5 · <b>Prompt 75</b></div>
+    <h1>Extracting a list of items</h1>
+    <div class="hook">To get <b>many</b> items, put the list <b>inside one object</b>: <code class="i">People</code> has a field <code class="i">people: list[Person]</code>.</div>
+    <div class="badges"><span class="badge kind">Concept</span><span class="badge">Section 5 · Structured Output</span><span class="badge">Lecture 39</span></div>
+  </div>
+  <div class="ask"><div class="k"><span class="who">💬</span>Prompt #75 · send this to Claude</div>
+    <p>Teach me how to extract a list of many items from a text, such as every person mentioned in an article, with their role.</p></div>
+</header>
+<div class="main"><div class="fit"><div class="cols two"><div class="col"><div class="blk"><div class="label"><div class="num">1</div><h2>A list inside one object</h2></div><div class="flow"><div class="fbox c-slate"><div class="k">article</div><div class="v">plain text</div><p>a short news story</p></div><div class="sep">→</div><div class="fbox c-blue"><div class="k"><code class="i">People</code></div><div class="v">one object</div><p>the outer model</p></div><div class="sep">→</div><div class="fbox c-purple"><div class="k"><code class="i">people</code></div><div class="v">list[Person]</div><p>every person, in order</p></div><div class="sep">→</div><div class="fbox c-teal"><div class="k"><code class="i">Person</code></div><div class="v">name + role</div><p>4 found</p></div></div></div><div class="takeaways"><h3>Key takeaways</h3><div class="tk">Wrap the list in one object.</div><div class="tk">One model for the item, one for the list.</div><div class="tk">The docstring says what to include.</div><div class="tk">An empty list is a valid answer.</div></div></div><div class="col"><div class="blk"><div class="label"><div class="num">2</div><h2>p075_extract_list.py (ARTICLE left out)</h2></div><div class="col" style="gap:12px"><pre class="code"><span class="kw">class</span> <span class="ty">Person</span>(<span class="ty">BaseModel</span>):
+    name: <span class="ty">str</span>
+    role: <span class="ty">str</span> = <span class="ty">Field</span>(description=<span class="st">&quot;Their job or role, &quot;</span>
+                                  <span class="st">&quot;as the article says&quot;</span>)
+
+<span class="kw">class</span> <span class="ty">People</span>(<span class="ty">BaseModel</span>):
+    <span class="st">&quot;&quot;&quot;Every person mentioned in the text, in order.&quot;&quot;&quot;</span>
+    people: <span class="ty">list</span>[<span class="ty">Person</span>]  <span class="cm"># the list goes INSIDE one object</span>
+
+model = init_chat_model(<span class="st">&quot;anthropic:claude-haiku-5-5&quot;</span>)
+extract = model.with_structured_output(<span class="ty">People</span>)
+result = extract.invoke(
+    <span class="st">f&quot;List every person mentioned in this text:\n{ARTICLE}&quot;</span>)
+print(<span class="st">f&quot;{len(result.people)} people found&quot;</span>)
+<span class="kw">for</span> person <span class="kw">in</span> result.people:
+    print(<span class="st">f&quot;- {person.name:&lt;14} {person.role}&quot;</span>)</pre><pre class="out"><span class="p">&gt;</span> python p075_extract_list.py
+4 people found
+- Elena Vidal    Mayor
+- Tomás Reyes    architect
+- Grace Okafor   Head librarian
+- Sam Lee        Local author</pre></div></div></div></div></div></div>
+<div class="foot"><span class="try"><b>Try it:</b> add <code class="i">quote: str | None</code> to Person: what each person said, if anything.</span>
+  <span class="brand"><img class="flogo" src="../../brand/logo-light.svg" alt="LangChain">The 250-Prompt Method</span></div>
+<div class="legal">LangChain and the LangChain logo are trademarks of LangChain, Inc. This course is independent and not endorsed by LangChain, Inc.</div>
+</div></body></html>

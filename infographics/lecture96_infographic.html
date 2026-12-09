@@ -1,0 +1,48 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><title>Lecture 96 Infographic</title>
+<link rel="stylesheet" href="infographic.css">
+<script>addEventListener('load',()=>{document.body.dataset.h=Math.ceil(document.querySelector('.page').getBoundingClientRect().height)})</script>
+</head><body><div class="page">
+<header class="hero">
+  <img class="logo" src="brand/logo-dark.svg" alt="LangChain">
+  <div class="kicker">LangChain Masterclass · Section 12 · Lecture 96</div>
+  <h1>Streaming graphs</h1>
+  <div class="hook">Stream the whole state, only the <b>updates</b>, or the model&#x27;s <b>tokens</b>. With <code class="i">get_stream_writer()</code> nodes send <b>your own</b> events.</div>
+  <div class="badges"><span class="badge">Prompt #194 · Stream modes</span><span class="badge">Prompt #195 · Custom events</span><span class="badge">API key for #194</span></div>
+</header>
+<section><div class="label"><div class="num">1</div><h2>One graph, three stream modes</h2><span class="ptag">PROMPT #194</span></div><div class="grid2" style="grid-template-columns: 1.4fr 1fr;"><div><pre class="code"><span class="kw">for</span> mode <span class="kw">in</span> [<span class="st">&quot;values&quot;</span>, <span class="st">&quot;updates&quot;</span>]:
+    <span class="kw">for</span> chunk <span class="kw">in</span> graph.stream(inputs, stream_mode=mode):
+        print(chunk)
+
+<span class="kw">for</span> token, metadata <span class="kw">in</span> graph.stream(inputs, stream_mode=<span class="st">&quot;messages&quot;</span>):
+    print(<span class="st">f&quot;{token.text}|&quot;</span>, end=<span class="st">&quot;&quot;</span>)     <span class="cm"># tokens from any model call</span>
+print(metadata[<span class="st">&quot;langgraph_node&quot;</span>])       <span class="cm"># which node wrote them</span></pre></div><pre class="out"><span class="p">&gt;</span> output
+--- values
+{&#x27;topic&#x27;: ..., &#x27;text&#x27;: &#x27;Warm
+  books for cold nights.&#x27;}
+--- updates
+<span class="ok">{&#x27;write&#x27;: {&#x27;text&#x27;: &#x27;Warm...&#x27;}}</span>
+<span class="ok">{&#x27;sign&#x27;: {&#x27;text&#x27;: &#x27;... - Lumen</span>
+<span class="ok">  Books&#x27;}}</span>
+--- messages
+Warm| books| for| cold|...</pre></div><table class="t mt"><tr><th>stream_mode</th><th>Each chunk is</th><th>Use it for</th></tr><tr><td><code class="i">values</code></td><td>The whole state</td><td>Debugging</td></tr><tr><td><code class="i">updates</code></td><td>{node: update}</td><td>Step-by-step progress</td></tr><tr><td><code class="i">messages</code></td><td>(token, metadata)</td><td>Typing effect in a chat</td></tr><tr><td><code class="i">custom</code></td><td>What a node writes</td><td>Your own events</td></tr></table></section>
+<section><div class="label"><div class="num">2</div><h2>Progress from a slow node</h2><span class="ptag">PROMPT #195</span></div><div class="grid2" style="grid-template-columns: 1.4fr 1fr;"><div><pre class="code"><span class="kw">def</span> check_stock(state: <span class="ty">State</span>) -&gt; <span class="ty">dict</span>:
+    write = get_stream_writer()       <span class="cm"># sends to stream_mode=&quot;custom&quot;</span>
+    <span class="kw">for</span> number, title <span class="kw">in</span> enumerate(state[<span class="st">&quot;titles&quot;</span>], start=1):
+        write(<span class="st">f&quot;checking {number}/{len(state[&#x27;titles&#x27;])}: {title}&quot;</span>)
+        time.sleep(0.2)               <span class="cm"># a slow warehouse API</span>
+    ...
+
+<span class="kw">for</span> mode, chunk <span class="kw">in</span> graph.stream(inputs,
+                                stream_mode=[<span class="st">&quot;custom&quot;</span>, <span class="st">&quot;updates&quot;</span>]):</pre></div><pre class="out"><span class="p">&gt;</span> output
+custom   checking 1/3: Dune
+custom   checking 2/3: Emma
+custom   checking 3/3: Kindred
+<span class="ok">updates  {&#x27;check_stock&#x27;:</span>
+<span class="ok">  {&#x27;in_stock&#x27;: [&#x27;Dune&#x27;,</span>
+<span class="ok">  &#x27;Kindred&#x27;]}}</span></pre></div></section>
+<section><div class="takeaways"><h3>Key takeaways</h3><div class="tk">values: the whole state.</div><div class="tk">updates: what each node changed.</div><div class="tk">messages: tokens, even from invoke.</div><div class="tk">custom: your own events.</div></div></section>
+<div class="run"><h3>Run it<small>#195 needs no key</small></h3><ol><li><b>Prompt #194</b><code>python course_code\s12_langgraph\<br>p194_stream_modes.py</code></li><li><b>Prompt #195</b><code>python course_code\s12_langgraph\<br>p195_custom_events.py</code></li></ol></div>
+<div class="foot"><span>Try it: send a <b>dict</b> with done/total and draw a progress bar.</span><span>LangChain Masterclass · The 250-Prompt Method</span></div>
+<div class="legal">LangChain and the LangChain logo are trademarks of LangChain, Inc. This course is independent and not endorsed by LangChain, Inc.</div>
+</div></body></html>

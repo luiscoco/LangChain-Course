@@ -1,0 +1,2 @@
+Python 3.13.17
+OK: LangChain needs Python 3.11 or newer.

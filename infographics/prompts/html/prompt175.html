@@ -1,0 +1,57 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><title>Prompt 175 Infographic</title>
+<link rel="stylesheet" href="../prompt.css">
+<script>
+// Scale the body so it fills the 16:9 canvas without overflowing (widening it as it shrinks).
+addEventListener('load', () => {
+  const main = document.querySelector('.main'), fit = document.querySelector('.fit');
+  const W = 1488, avail = main.clientHeight - 24;
+  let s = 1;
+  for (let i = 0; i < 8; i++) {
+    fit.style.width = (W / s) + 'px';
+    const next = Math.max(0.55, Math.min(1.18, avail / fit.offsetHeight));
+    if (Math.abs(next - s) < 0.003) break;
+    s = next;
+  }
+  fit.style.width = (W / s) + 'px';
+  while (fit.offsetHeight * s > avail && s > 0.55) { s -= 0.01; fit.style.width = (W / s) + 'px'; }
+  fit.style.transform = `scale(${s})`;
+  document.body.dataset.s = s.toFixed(3);
+  document.body.dataset.over = fit.offsetHeight * s > avail + 2 ? '1' : '0';
+});
+</script>
+</head><body><div class="page">
+<header class="hero">
+  <div>
+    <div class="kicker">LangChain Masterclass · Section 11 · <b>Prompt 175</b></div>
+    <h1>The indexing API and a record manager</h1>
+    <div class="hook">Re-indexing everything on each run wastes embeddings. LangChain&#x27;s <code class="i">index()</code> with a <b>record manager</b> embeds only what changed and deletes what&#x27;s gone.</div>
+    <div class="badges"><span class="badge kind">Concept</span><span class="badge">Section 11 · RAG: Chat with Your Documents</span><span class="badge">Lecture 86</span><span class="badge free">No API key needed</span></div>
+  </div>
+  <div class="ask"><div class="k"><span class="who">💬</span>Prompt #175 · send this to Claude</div>
+    <p>Show me the LangChain indexing API with a record manager: index the shop documents, index them again, then change the Sunday hours and index once more.</p></div>
+</header>
+<div class="main"><div class="fit"><div class="cols two"><div class="col"><div class="blk"><div class="label"><div class="num">1</div><h2>Three runs of the same index</h2></div><table class="t"><tr><th>Run</th><th>Added</th><th>Skipped</th><th>Deleted</th></tr><tr><td>first run</td><td>20</td><td>0</td><td>0</td></tr><tr><td>nothing new</td><td>0</td><td>20</td><td>0</td></tr><tr><td>Sunday hours changed</td><td>1</td><td>19</td><td>1</td></tr></table></div><div class="takeaways"><h3>Key takeaways</h3><div class="tk">A fingerprint per chunk.</div><div class="tk">Unchanged chunks are skipped.</div><div class="tk"><code class="i">incremental</code> deletes the old version.</div><div class="tk">Fewer embeddings, lower cost.</div></div></div><div class="col"><div class="blk"><div class="label"><div class="num">2</div><h2>p175_indexing_api.py (shortened)</h2></div><div class="col" style="gap:12px"><pre class="code">records = <span class="ty">InMemoryRecordManager</span>(namespace=<span class="st">&quot;lumen&quot;</span>)  <span class="cm"># what, when</span>
+records.create_schema()
+
+<span class="kw">def</span> update(docs: <span class="ty">list</span>[<span class="ty">Document</span>], label: <span class="ty">str</span>) -&gt; <span class="kw">None</span>:
+    result = index(splitter.split_documents(docs), records, store,
+                   cleanup=<span class="st">&quot;incremental&quot;</span>,   <span class="cm"># drop old chunks</span>
+                   source_id_key=<span class="st">&quot;source&quot;</span>,  <span class="cm"># file of a chunk</span>
+                   key_encoder=<span class="st">&quot;sha256&quot;</span>)    <span class="cm"># chunk fingerprint</span>
+    print(<span class="st">f&quot;{label:14} added {result[&#x27;num_added&#x27;]:2}, skipped &quot;</span>
+          <span class="st">f&quot;{result[&#x27;num_skipped&#x27;]:2}, &quot;</span>
+          <span class="st">f&quot;deleted {result[&#x27;num_deleted&#x27;]}&quot;</span>)
+
+docs = load_documents()
+update(docs, <span class="st">&quot;first run:&quot;</span>)
+update(docs, <span class="st">&quot;nothing new:&quot;</span>)
+docs[0] = new_sunday_hours(docs[0])  <span class="cm"># 14:00 -&gt; 16:00</span>
+update(docs, <span class="st">&quot;hours changed:&quot;</span>)</pre><pre class="out"><span class="p">&gt;</span> python p175_indexing_api.py
+first run:     added 20, skipped  0, deleted 0
+nothing new:   added  0, skipped 20, deleted 0
+hours changed: added  1, skipped 19, deleted 1</pre></div></div><div class="callout tip"><div class="ct">Use a SQL record manager in production</div><code class="i">InMemoryRecordManager</code> forgets everything when the script ends. <code class="i">SQLRecordManager</code> keeps the fingerprints in a database.</div></div></div></div></div>
+<div class="foot"><span class="try"><b>Try it:</b> delete a document from the list and run <code class="i">update</code> again.</span>
+  <span class="brand"><img class="flogo" src="../../brand/logo-light.svg" alt="LangChain">The 250-Prompt Method</span></div>
+<div class="legal">LangChain and the LangChain logo are trademarks of LangChain, Inc. This course is independent and not endorsed by LangChain, Inc.</div>
+</div></body></html>

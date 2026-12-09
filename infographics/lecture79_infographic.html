@@ -1,0 +1,53 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><title>Lecture 79 Infographic</title>
+<link rel="stylesheet" href="infographic.css">
+<script>addEventListener('load',()=>{document.body.dataset.h=Math.ceil(document.querySelector('.page').getBoundingClientRect().height)})</script>
+</head><body><div class="page">
+<header class="hero">
+  <img class="logo" src="brand/logo-dark.svg" alt="LangChain">
+  <div class="kicker">LangChain Masterclass · Section 10 · Lecture 79</div>
+  <h1>Persistent vector stores</h1>
+  <div class="hook">Embed <b>once</b>, search many times. Chroma saves to a folder; PostgreSQL with pgvector for production. The methods stay the same.</div>
+  <div class="badges"><span class="badge">Prompt #160 · Chroma on disk</span><span class="badge">Prompt #161 · PGVector</span><span class="badge">Ollama (free, local)</span></div>
+</header>
+<section><div class="label"><div class="num">1</div><h2>Chroma: the second run embeds nothing</h2><span class="ptag">PROMPT #160</span></div><div class="grid2" style="grid-template-columns: 1.4fr 1fr;"><div><pre class="code">store = <span class="ty">Chroma</span>(
+    collection_name=<span class="st">&quot;lumen&quot;</span>,
+    embedding_function=init_embeddings(EMBEDDINGS),
+    persist_directory=<span class="ty">str</span>(<span class="ty">Path</span>(__file__).with_name(<span class="st">&quot;chroma_db&quot;</span>)),
+    collection_metadata={<span class="st">&quot;hnsw:space&quot;</span>: <span class="st">&quot;cosine&quot;</span>})
+
+<span class="kw">if</span> len(store.get()[<span class="st">&quot;ids&quot;</span>]) == 0:            <span class="cm"># first run</span>
+    chunks = load_chunks()
+    store.add_documents(chunks,
+                        ids=[<span class="st">f&quot;chunk-{i}&quot;</span> <span class="kw">for</span> i <span class="kw">in</span> range(len(chunks))])
+
+<span class="cm"># Chroma&#x27;s score is a DISTANCE: lower = closer.</span>
+store.similarity_search_with_score(<span class="st">&quot;Can I send a book back?&quot;</span>, k=2)</pre></div><pre class="out"><span class="p">&gt;</span> output
+first run: embedded and saved
+  20 chunks
+
+(second run)
+<span class="ok">loaded 20 chunks from disk:</span>
+<span class="ok">  nothing to embed</span>
+  0.22 [returns.txt] Returns...
+  0.26 [returns.txt] If a book...</pre></div><div class="callout warn"><div class="ct">Lower is better here</div>InMemory returns a <b>similarity</b> (higher = closer); Chroma a <b>distance</b> (lower = closer). Check your store before setting thresholds.</div></section>
+<section><div class="label"><div class="num">2</div><h2>The same code on PostgreSQL</h2><span class="ptag">PROMPT #161</span></div><div class="grid2" style="grid-template-columns: 1.4fr 1fr;"><div><pre class="code">PG_URL = os.getenv(<span class="st">&quot;PG_URL&quot;</span>)      <span class="cm"># never write passwords in code</span>
+
+engine = <span class="ty">PGEngine</span>.from_connection_string(url=PG_URL)
+engine.init_vectorstore_table(table_name=<span class="st">&quot;lumen_chunks&quot;</span>,
+                              vector_size=768)
+store = <span class="ty">PGVectorStore</span>.create_sync(
+    engine=engine, table_name=<span class="st">&quot;lumen_chunks&quot;</span>,
+    embedding_service=init_embeddings(EMBEDDINGS))
+
+store.add_documents(load_chunks())       <span class="cm"># the same methods</span>
+store.similarity_search(<span class="st">&quot;Can I send a book back?&quot;</span>, k=2)</pre></div><pre class="out"><span class="p">&gt;</span> output
+<span class="ok">- [returns.txt] Returns and</span>
+<span class="ok">  refunds at Lumen Books...</span>
+<span class="ok">- [returns.txt] If a book</span>
+<span class="ok">  arrives damaged...</span></pre></div><table class="t mt"><tr><th>Store</th><th>Good for</th></tr><tr><td><code class="i">InMemoryVectorStore</code></td><td>Learning, tests, small data</td></tr><tr><td>Chroma</td><td>One machine, a folder on disk</td></tr><tr><td>PGVector</td><td>You already use PostgreSQL</td></tr><tr><td>Pinecone, Qdrant...</td><td>Managed services for large data</td></tr></table></section>
+<section><div class="takeaways"><h3>Key takeaways</h3><div class="tk">Embed once, search many times.</div><div class="tk">Fixed ids update chunks, not copy them.</div><div class="tk">All stores share the same methods.</div><div class="tk">Scores mean different things per store.</div></div></section>
+<div class="run"><h3>Run it<small>pip install langchain-chroma langchain-postgres</small></h3><ol><li><b>Prompt #160</b><code>python course_code\s10_documents\<br>p160_chroma.py</code></li><li><b>Prompt #161</b><code>python course_code\s10_documents\<br>p161_pgvector.py</code></li></ol></div>
+<div class="foot"><span>Try it: delete <b>chroma_db</b> and run Prompt #160 again: how long does it take?</span><span>LangChain Masterclass · The 250-Prompt Method</span></div>
+<div class="legal">LangChain and the LangChain logo are trademarks of LangChain, Inc. This course is independent and not endorsed by LangChain, Inc.</div>
+</div></body></html>

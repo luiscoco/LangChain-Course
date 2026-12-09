@@ -1,0 +1,4 @@
+Capital of Spain?  The capital of Spain is **Madrid**.
+Capital of Italy?  The capital of Italy is **Rome** (Roma).
+Capital of Japan?  The capital of Japan is **Tokyo**.
+3 calls in 0.9 s

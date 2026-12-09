@@ -1,0 +1,5 @@
+Tokyo: 10.8 °C, partly cloudy
+Tokyo: 2026-12-08 05:45 (Asia/Tokyo)
+600.00 EUR = 104,586 JPY
+City 'Hogwarts' not found. Check the spelling.
+model picks: [('convert_currency', {'amount': 600, 'from_currency': 'EUR', 'to_currency': 'JPY'})]

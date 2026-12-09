@@ -1,0 +1,7 @@
+tool: Tool call limit exceeded. Do not call 'search_flights' again.
+tool: Tool call limit exceeded. Do not call 'search_flights' again.
+tool: Madrid -> Paris: from 89 EUR
+tool: Madrid -> Rome: from 64 EUR
+The cheapest flight I could find is to **Rome, from 64 EUR**. Paris is next at **from 89 EUR**.
+
+I couldn't get prices for Berlin or Oslo. The search tool returned a call-limit error for both, so I don't have fares for them. If you need those, you'd have to check them separately or try the search again later.

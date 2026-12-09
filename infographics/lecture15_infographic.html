@@ -1,0 +1,64 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><title>Lecture 15 Infographic</title>
+<link rel="stylesheet" href="infographic.css">
+<script>addEventListener('load',()=>{document.body.dataset.h=Math.ceil(document.querySelector('.page').getBoundingClientRect().height)})</script>
+</head><body><div class="page">
+<header class="hero">
+  <img class="logo" src="brand/logo-dark.svg" alt="LangChain">
+  <div class="kicker">LangChain Masterclass · Section 2 · Lecture 15</div>
+  <h1>Decorators and generators</h1>
+  <div class="hook"><b>Decorators</b> turn functions into tools. <b>Generators</b> give values one at a time, and that is how a model <b>streams</b>.</div>
+  <div class="badges"><span class="badge">Prompt #25 · Decorators</span><span class="badge">Prompt #26 · Generators</span><span class="badge">Prompt #27 · Streaming</span><span class="badge">No API key needed</span></div>
+</header>
+<section><div class="label"><div class="num">1</div><h2>A decorator wraps a function</h2><span class="ptag">PROMPT #25</span></div><div class="grid2" style="grid-template-columns: 1.5fr 1fr;"><div><pre class="code"><span class="kw">def</span> shout(func):
+    <span class="kw">def</span> wrapper(*args, **kwargs):
+        <span class="kw">return</span> func(*args, **kwargs).upper()
+    <span class="kw">return</span> wrapper
+
+<span class="fn">@shout</span>          <span class="cm"># the same as: greet = shout(greet)</span>
+<span class="kw">def</span> greet(name: <span class="ty">str</span>) -&gt; <span class="ty">str</span>:
+    <span class="kw">return</span> <span class="st">f&quot;hello, {name}&quot;</span>
+
+<span class="fn">@tool</span>           <span class="cm"># a decorator too: function -&gt; tool object</span>
+<span class="kw">def</span> multiply(a: <span class="ty">int</span>, b: <span class="ty">int</span>) -&gt; <span class="ty">int</span>:
+    <span class="st">&quot;&quot;&quot;Multiply two whole numbers.&quot;&quot;&quot;</span>
+    <span class="kw">return</span> a * b
+
+print(greet(<span class="st">&quot;ana&quot;</span>))
+print(type(multiply).__name__)
+print(multiply.invoke({<span class="st">&quot;a&quot;</span>: 6, <span class="st">&quot;b&quot;</span>: 7}))</pre></div><pre class="out"><span class="p">&gt;</span> output
+HELLO, ANA
+<span class="ok">StructuredTool</span>
+42</pre></div></section>
+<section><div class="label"><div class="num">2</div><h2>A generator gives values one at a time</h2><span class="ptag">PROMPT #26</span></div><div class="grid2" style="grid-template-columns: 1.3fr 1fr;"><div><pre class="code"><span class="kw">def</span> words(sentence: <span class="ty">str</span>):
+    <span class="kw">for</span> word <span class="kw">in</span> sentence.split():
+        time.sleep(0.3)   <span class="cm"># pretend each word takes time</span>
+        <span class="kw">yield</span> word
+
+
+<span class="kw">for</span> word <span class="kw">in</span> words(<span class="st">&quot;Streaming shows the answer ...&quot;</span>):
+    print(word, end=<span class="st">&quot; &quot;</span>, flush=<span class="kw">True</span>)
+
+gen = words(<span class="st">&quot;one two&quot;</span>)
+print(next(gen), next(gen))</pre></div><pre class="out"><span class="p">&gt;</span> output
+Streaming shows the answer as it arrives
+one two</pre></div></section>
+<section><div class="label"><div class="num">3</div><h2>Streaming from a chat model</h2><span class="ptag">PROMPT #27</span></div><p class="lead">A <b>fake model</b> plays back a fixed answer: no API key, no cost.</p><div class="grid2" style="grid-template-columns: 1.35fr 1fr;"><div><pre class="code">answer = <span class="ty">AIMessage</span>(content=<span class="st">&quot;The sky is blue because ...&quot;</span>)
+model = <span class="ty">GenericFakeChatModel</span>(messages=iter([answer]))
+
+full = <span class="kw">None</span>
+<span class="kw">for</span> chunk <span class="kw">in</span> model.stream(<span class="st">&quot;Why is the sky blue?&quot;</span>):
+    print(repr(chunk.text), end=<span class="st">&quot; &quot;</span>)
+    full = chunk <span class="kw">if</span> full <span class="kw">is</span> <span class="kw">None</span> <span class="kw">else</span> full + chunk
+
+print()
+print(<span class="st">&quot;Full answer:&quot;</span>, full.text)</pre></div><pre class="out"><span class="p">&gt;</span> output
+&#x27;The&#x27; &#x27; &#x27; &#x27;sky&#x27; &#x27; &#x27; &#x27;is&#x27; &#x27; &#x27; &#x27;blue&#x27;
+&#x27; &#x27; &#x27;because&#x27; &#x27; &#x27; &#x27;air&#x27; ...
+<span class="ok">Full answer: The sky is blue because</span>
+<span class="ok">air scatters blue light.</span></pre></div><div class="flow mt"><div class="fbox c-purple"><div class="k">stream()</div><div class="v">a generator</div><p>gives one <code class="i">AIMessageChunk</code> at a time</p></div><div class="sep">→</div><div class="fbox c-teal"><div class="k">chunk + chunk</div><div class="v">they add up</div><p><code class="i">full</code> grows with every chunk</p></div><div class="sep">→</div><div class="fbox c-green"><div class="k">the end</div><div class="v">full.text</div><p>the whole answer (Lecture 23)</p></div></div></section>
+<section><div class="takeaways"><h3>Key takeaways</h3><div class="tk">A decorator wraps a function and returns a new one.</div><div class="tk"><code class="i">@tool</code> turns a function into a <code class="i">StructuredTool</code>.</div><div class="tk">A generator gives values one at a time with <code class="i">yield</code>.</div><div class="tk"><code class="i">model.stream()</code> yields chunks that add up to the answer.</div></div></section>
+<div class="run"><h3>Run it<small>No API key needed</small></h3><ol><li><b>Prompt #25</b><code>python course_code\s02_python\<br>p025_decorators.py</code></li><li><b>Prompt #26</b><code>python course_code\s02_python\<br>p026_generators.py</code></li><li><b>Prompt #27</b><code>python course_code\s02_python\<br>p027_stream.py</code></li></ol></div>
+<div class="foot"><span>Try it: print <b>multiply.name</b>, <b>multiply.description</b> and <b>multiply.args</b>.</span><span>LangChain Masterclass · The 250-Prompt Method</span></div>
+<div class="legal">LangChain and the LangChain logo are trademarks of LangChain, Inc. This course is independent and not endorsed by LangChain, Inc.</div>
+</div></body></html>

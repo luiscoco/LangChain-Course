@@ -1,0 +1,59 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><title>Prompt 239 Infographic</title>
+<link rel="stylesheet" href="../prompt.css">
+<script>
+// Scale the body so it fills the 16:9 canvas without overflowing (widening it as it shrinks).
+addEventListener('load', () => {
+  const main = document.querySelector('.main'), fit = document.querySelector('.fit');
+  const W = 1488, avail = main.clientHeight - 24;
+  let s = 1;
+  for (let i = 0; i < 8; i++) {
+    fit.style.width = (W / s) + 'px';
+    const next = Math.max(0.55, Math.min(1.18, avail / fit.offsetHeight));
+    if (Math.abs(next - s) < 0.003) break;
+    s = next;
+  }
+  fit.style.width = (W / s) + 'px';
+  while (fit.offsetHeight * s > avail && s > 0.55) { s -= 0.01; fit.style.width = (W / s) + 'px'; }
+  fit.style.transform = `scale(${s})`;
+  document.body.dataset.s = s.toFixed(3);
+  document.body.dataset.over = fit.offsetHeight * s > avail + 2 ? '1' : '0';
+});
+</script>
+</head><body><div class="page">
+<header class="hero">
+  <div>
+    <div class="kicker">LangChain Masterclass · Section 15 · <b>Prompt 239</b></div>
+    <h1>A Dockerfile for the agent API</h1>
+    <div class="hook">Docker packs the API and its packages into one <b>image</b> that runs the same everywhere. The API key is passed in <b>at run time</b>, never baked in.</div>
+    <div class="badges"><span class="badge kind">Concept</span><span class="badge">Section 15 · Production and Capstone Project</span><span class="badge">Lecture 116</span></div>
+  </div>
+  <div class="ask"><div class="k"><span class="who">💬</span>Prompt #239 · send this to Claude</div>
+    <p>Write a Dockerfile for my FastAPI agent API: a slim Python image, pinned requirements installed first for fast rebuilds, only the files it needs, a non-root user, and the API key passed in at run time.</p></div>
+</header>
+<div class="main"><div class="fit"><div class="cols two"><div class="col"><div class="blk"><div class="label"><div class="num">1</div><h2>A good Dockerfile</h2></div><div class="steps n4"><div class="step"><div class="sn">1</div><h3>slim base image</h3><p>python:3.12-slim</p></div><div class="step"><div class="sn">2</div><h3>requirements first</h3><p>cached: fast rebuilds</p></div><div class="step"><div class="sn">3</div><h3>only the needed files</h3><p>lumen_app.py, p237_sse.py</p></div><div class="step"><div class="sn">4</div><h3>a non-root user</h3><p><code class="i">USER app</code>, then uvicorn</p></div></div></div><div class="takeaways"><h3>Key takeaways</h3><div class="tk">Slim image, pinned packages.</div><div class="tk">Copy requirements first.</div><div class="tk">Run as a non-root user.</div><div class="tk">Pass the key at run time.</div></div></div><div class="col"><div class="blk"><div class="label"><div class="num">2</div><h2>Dockerfile</h2></div><div class="col" style="gap:12px"><pre class="code">FROM python:3.12-slim
+
+WORKDIR /app
+COPY requirements.txt .
+RUN pip install --no-cache-dir -r requirements.txt
+
+COPY lumen_app.py p237_sse.py ./
+
+RUN useradd --create-home app
+USER app
+
+EXPOSE 8000
+CMD [<span class="st">&quot;uvicorn&quot;</span>, <span class="st">&quot;p237_sse:app&quot;</span>, \
+     <span class="st">&quot;--host&quot;</span>, <span class="st">&quot;0.0.0.0&quot;</span>, <span class="st">&quot;--port&quot;</span>, <span class="st">&quot;8000&quot;</span>]</pre><pre class="out"><span class="p">&gt;</span> docker build -t lumen-api
+  course_code\s15_production
+ =&gt; [4/5] RUN pip install --no-cache-dir -r
+    requirements.txt   41.2s
+ =&gt; exporting to image   2.1s
+<span class="p">&gt;</span> docker run -p 8000:8000 -e ANTHROPIC_API_KEY
+  lumen-api
+INFO:     Uvicorn running on
+http://0.0.0.0:8000 (Press CTRL+C to quit)</pre></div></div><div class="callout warn"><div class="ct">Keep secrets out of the image</div>Add <code class="i">.env</code> to <code class="i">.dockerignore</code>. <code class="i">-e ANTHROPIC_API_KEY</code> passes the key from your shell when the container starts.</div></div></div></div></div>
+<div class="foot"><span class="try"><b>Try it:</b> add a <code class="i">HEALTHCHECK</code> that calls /health.</span>
+  <span class="brand"><img class="flogo" src="../../brand/logo-light.svg" alt="LangChain">The 250-Prompt Method</span></div>
+<div class="legal">LangChain and the LangChain logo are trademarks of LangChain, Inc. This course is independent and not endorsed by LangChain, Inc.</div>
+</div></body></html>

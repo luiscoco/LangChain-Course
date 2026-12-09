@@ -1,0 +1,48 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><title>Lecture 105 Infographic</title>
+<link rel="stylesheet" href="infographic.css">
+<script>addEventListener('load',()=>{document.body.dataset.h=Math.ceil(document.querySelector('.page').getBoundingClientRect().height)})</script>
+</head><body><div class="page">
+<header class="hero">
+  <img class="logo" src="brand/logo-dark.svg" alt="LangChain">
+  <div class="kicker">LangChain Masterclass · Section 13 · Lecture 105</div>
+  <h1>Project: a research team of agents</h1>
+  <div class="hook">A <b>planner</b> splits the question, <b>searchers</b> work in parallel, a <b>writer</b> reports with sources. One job per agent; a <b>graph</b> runs the team.</div>
+  <div class="badges"><span class="badge">Prompts #213-215 · Planner, searcher, writer</span><span class="badge">Prompt #216 · The team</span><span class="badge">API key needed</span></div>
+</header>
+<section><div class="label"><div class="num">1</div><h2>Three agents, one job each</h2><span class="ptag">PROMPT #213</span></div><div class="grid2" style="grid-template-columns: 1.4fr 1fr;"><div><pre class="code">planner = create_agent(haiku, response_format=<span class="ty">Plan</span>,        <span class="cm"># #213</span>
+    system_prompt=<span class="st">&quot;Split the question into sub-questions. Don&#x27;t answer.&quot;</span>)
+
+web_search = {<span class="st">&quot;type&quot;</span>: <span class="st">&quot;web_search_20250305&quot;</span>, <span class="st">&quot;name&quot;</span>: <span class="st">&quot;web_search&quot;</span>,
+              <span class="st">&quot;max_uses&quot;</span>: 3}
+searcher = create_agent(sonnet, tools=[web_search],         <span class="cm"># #214</span>
+                        response_format=<span class="ty">Findings</span>)   <span class="cm"># notes + sources</span>
+
+writer = create_agent(sonnet,                               <span class="cm"># #215</span>
+    system_prompt=<span class="st">&quot;Use ONLY the findings you are given, cite like [1].&quot;</span>)</pre></div><pre class="out"><span class="p">&gt;</span> output
+- What share of book sales in
+  Spain are e-books?
+- What margins do bookshops
+  make on e-books?
+- Which platforms let small
+  shops sell e-books?</pre></div><div class="flow mt"><div class="fbox c-purple"><div class="k">planner</div><div class="v">Plan</div><p>2-4 sub-questions</p></div><div class="sep">→</div><div class="fbox c-teal"><div class="k">searchers</div><div class="v">Findings x N</div><p>in parallel, with URLs</p></div><div class="sep">→</div><div class="fbox c-orange"><div class="k">writer</div><div class="v">report</div><p>only the findings</p></div><div class="sep">→</div><div class="fbox c-green"><div class="k">result</div><div class="v">Markdown</div><p>numbered sources</p></div></div></section>
+<section><div class="label"><div class="num">2</div><h2>The graph that runs the team</h2><span class="ptag">PROMPT #216</span></div><div class="grid2" style="grid-template-columns: 1.4fr 1fr;"><div><pre class="code"><span class="kw">def</span> fan_out(state: <span class="ty">State</span>) -&gt; <span class="ty">list</span>[<span class="ty">Send</span>]:
+    <span class="kw">return</span> [<span class="ty">Send</span>(<span class="st">&quot;searcher&quot;</span>, {<span class="st">&quot;sub_question&quot;</span>: q})
+            <span class="kw">for</span> q <span class="kw">in</span> state[<span class="st">&quot;sub_questions&quot;</span>]]
+
+builder.add_edge(START, <span class="st">&quot;planner&quot;</span>)
+builder.add_conditional_edges(<span class="st">&quot;planner&quot;</span>, fan_out, [<span class="st">&quot;searcher&quot;</span>])
+builder.add_edge(<span class="st">&quot;searcher&quot;</span>, <span class="st">&quot;writer&quot;</span>)   <span class="cm"># waits for every searcher</span>
+builder.add_edge(<span class="st">&quot;writer&quot;</span>, END)</pre></div><pre class="out"><span class="p">&gt;</span> output
+planner: 3 sub-questions
+searcher: Which platforms...
+searcher: What margins...
+searcher: What share...
+writer: 3 sets of findings
+<span class="ok"># Should Lumen Books sell</span>
+<span class="ok">  e-books in 2027?</span></pre></div><div class="callout idea"><div class="ct">Graph or supervisor?</div>The team&#x27;s steps are fixed, so a <b>graph</b> runs them. A supervisor (Lecture 100) would let an agent decide the steps.</div></section>
+<section><div class="takeaways"><h3>Key takeaways</h3><div class="tk">One job per agent.</div><div class="tk">Send runs searchers in parallel.</div><div class="tk">The writer can&#x27;t search: checkable.</div><div class="tk">Fixed steps: use a graph.</div></div></section>
+<div class="run"><h3>Run it<small>Web search costs extra</small></h3><ol><li><b>Prompt #213</b><code>python course_code\s13_multi_agent\<br>p213_planner.py</code></li><li><b>Prompt #214</b><code>python course_code\s13_multi_agent\<br>p214_searcher.py</code></li><li><b>Prompt #216</b><code>python course_code\s13_multi_agent\<br>p216_research_team.py</code></li></ol></div>
+<div class="foot"><span>Try it: add a <b>reviewer</b> agent that checks every [n] against the sources.</span><span>LangChain Masterclass · The 250-Prompt Method</span></div>
+<div class="legal">LangChain and the LangChain logo are trademarks of LangChain, Inc. This course is independent and not endorsed by LangChain, Inc.</div>
+</div></body></html>

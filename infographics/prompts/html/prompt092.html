@@ -1,0 +1,56 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><title>Prompt 92 Infographic</title>
+<link rel="stylesheet" href="../prompt.css">
+<script>
+// Scale the body so it fills the 16:9 canvas without overflowing (widening it as it shrinks).
+addEventListener('load', () => {
+  const main = document.querySelector('.main'), fit = document.querySelector('.fit');
+  const W = 1488, avail = main.clientHeight - 24;
+  let s = 1;
+  for (let i = 0; i < 8; i++) {
+    fit.style.width = (W / s) + 'px';
+    const next = Math.max(0.55, Math.min(1.18, avail / fit.offsetHeight));
+    if (Math.abs(next - s) < 0.003) break;
+    s = next;
+  }
+  fit.style.width = (W / s) + 'px';
+  while (fit.offsetHeight * s > avail && s > 0.55) { s -= 0.01; fit.style.width = (W / s) + 'px'; }
+  fit.style.transform = `scale(${s})`;
+  document.body.dataset.s = s.toFixed(3);
+  document.body.dataset.over = fit.offsetHeight * s > avail + 2 ? '1' : '0';
+});
+</script>
+</head><body><div class="page">
+<header class="hero">
+  <div>
+    <div class="kicker">LangChain Masterclass · Section 6 · <b>Prompt 92</b></div>
+    <h1>Tool names and docstrings</h1>
+    <div class="hook">The model picks tools by their <b>name</b> and <b>docstring</b> alone. Vague tools make it guess; clear ones say <b>what</b> they do and <b>when</b> to use them.</div>
+    <div class="badges"><span class="badge kind">Concept</span><span class="badge">Section 6 · Tools</span><span class="badge">Lecture 47</span></div>
+  </div>
+  <div class="ask"><div class="k"><span class="who">💬</span>Prompt #92 · send this to Claude</div>
+    <p>Show me how tool names and docstrings guide the model: the same question with two vague tools and with two clearly described tools.</p></div>
+</header>
+<div class="main"><div class="fit"><div class="cols two"><div class="col"><div class="blk"><div class="label"><div class="num">1</div><h2>&quot;Where is my order 1042?&quot;</h2></div><div class="compare"><div class="col left"><h3>lookup_a / lookup_b: &quot;Looks things up.&quot;</h3><ul><li>the model can&#x27;t tell them apart</li><li>it calls <b>both</b></li><li><code class="i">query: &#x27;order 1042 status location&#x27;</code></li></ul></div><div class="col right"><h3>find_order / search_products</h3><ul><li>&quot;Use it when the user asks where an order is&quot;</li><li>it calls <b>one</b>: <code class="i">find_order</code></li><li><code class="i">order_id: &#x27;1042&#x27;</code></li></ul></div></div></div><div class="takeaways"><h3>Key takeaways</h3><div class="tk">Name tools by what they do.</div><div class="tk">Say WHEN to use each tool.</div><div class="tk">Say when NOT to use it.</div><div class="tk">Specific parameters beat <code class="i">query</code>.</div></div></div><div class="col"><div class="blk"><div class="label"><div class="num">2</div><h2>p092_tool_names_docstrings.py (the clear tools)</h2></div><div class="col" style="gap:12px"><pre class="code"><span class="fn">@tool</span>
+<span class="kw">def</span> find_order(order_id: <span class="ty">str</span>) -&gt; <span class="ty">str</span>:
+    <span class="st">&quot;&quot;&quot;Get the status and delivery date of a customer&#x27;s order.
+
+    Use it when the user asks where an order is or when it
+    will arrive.
+    &quot;&quot;&quot;</span>
+
+<span class="fn">@tool</span>
+<span class="kw">def</span> search_products(keywords: <span class="ty">str</span>) -&gt; <span class="ty">str</span>:
+    <span class="st">&quot;&quot;&quot;Search the product catalogue by keywords.
+
+    Use it for questions about products, prices or
+    availability, never for orders.&quot;&quot;&quot;</span></pre><pre class="out"><span class="p">&gt;</span> python p092_tool_names_docstrings.py
+lookup_a / lookup_b -&gt; [&quot;lookup_a({&#x27;query&#x27;:
+  &#x27;order 1042 status location&#x27;})&quot;, &quot;lookup_b(
+  {&#x27;query&#x27;: &#x27;order 1042 status location&#x27;})&quot;]
+find_order / search_products -&gt;
+  [&quot;find_order({&#x27;order_id&#x27;: &#x27;1042&#x27;})&quot;]</pre></div></div></div></div></div></div>
+<div class="foot"><span class="try"><b>Try it:</b> ask &quot;Do you sell blue mugs?&quot; with the clear tools.</span>
+  <span class="brand"><img class="flogo" src="../../brand/logo-light.svg" alt="LangChain">The 250-Prompt Method</span></div>
+<div class="legal">LangChain and the LangChain logo are trademarks of LangChain, Inc. This course is independent and not endorsed by LangChain, Inc.</div>
+</div></body></html>

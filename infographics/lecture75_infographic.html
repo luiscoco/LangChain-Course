@@ -1,0 +1,58 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><title>Lecture 75 Infographic</title>
+<link rel="stylesheet" href="infographic.css">
+<script>addEventListener('load',()=>{document.body.dataset.h=Math.ceil(document.querySelector('.page').getBoundingClientRect().height)})</script>
+</head><body><div class="page">
+<header class="hero">
+  <img class="logo" src="brand/logo-dark.svg" alt="LangChain">
+  <div class="kicker">LangChain Masterclass · Section 10 · Lecture 75</div>
+  <h1>Documents and loaders</h1>
+  <div class="hook">Everything in RAG is a <b>Document</b>: text plus metadata. A <b>loader</b> turns files, PDFs and web pages into Documents, and keeps the metadata you need later.</div>
+  <div class="badges"><span class="badge">Prompt #151 · Document</span><span class="badge">Prompt #152 · Text, PDF, web</span><span class="badge">Prompt #153 · Your own loader</span><span class="badge">No API key needed</span></div>
+</header>
+<section><div class="label"><div class="num">1</div><h2>Text, PDF and web pages</h2><span class="ptag">PROMPT #152</span></div><div class="grid2" style="grid-template-columns: 1.4fr 1fr;"><div><pre class="code">doc = <span class="ty">Document</span>(page_content=<span class="st">&quot;Returns are free within 30 days.&quot;</span>,
+               metadata={<span class="st">&quot;source&quot;</span>: <span class="st">&quot;returns.txt&quot;</span>}, id=<span class="st">&quot;returns-1&quot;</span>)
+
+<span class="kw">def</span> load_pdf(path: <span class="ty">Path</span>) -&gt; <span class="ty">list</span>[<span class="ty">Document</span>]:
+    <span class="st">&quot;&quot;&quot;One Document per page, so we can cite the page later.&quot;&quot;&quot;</span>
+    <span class="kw">return</span> [<span class="ty">Document</span>(page.extract_text(),
+                     metadata={<span class="st">&quot;source&quot;</span>: path.name, <span class="st">&quot;page&quot;</span>: number})
+            <span class="kw">for</span> number, page <span class="kw">in</span> enumerate(<span class="ty">PdfReader</span>(path).pages, 1)]
+
+<span class="kw">def</span> load_web(url: <span class="ty">str</span>) -&gt; <span class="ty">Document</span>:
+    soup = <span class="ty">BeautifulSoup</span>(httpx.get(url, ...).text, <span class="st">&quot;html.parser&quot;</span>)
+    main = soup.find(<span class="st">&quot;main&quot;</span>) <span class="kw">or</span> soup      <span class="cm"># skip menus</span>
+    <span class="kw">return</span> <span class="ty">Document</span>(main.get_text(<span class="st">&quot; &quot;</span>, strip=<span class="kw">True</span>),
+                    metadata={<span class="st">&quot;source&quot;</span>: url})</pre></div><pre class="out"><span class="p">&gt;</span> output
+returns.txt: 915 characters
+handbook.pdf: 3 pages, page 2
+  starts with &#x27;Returns: what
+  staff must do&#x27;
+web: &#x27;Retrieval-augmented
+  generation - Wikipedia&#x27;,
+  31512 characters</pre></div><div class="callout warn"><div class="ct">Check what a loader gives you</div>Scanned PDFs have <b>no text</b>, tables come out jumbled, some sites block scripts. Print the text before you embed it.</div></section>
+<section><div class="label"><div class="num">2</div><h2>Your own loader with BaseLoader</h2><span class="ptag">PROMPT #153</span></div><div class="grid2" style="grid-template-columns: 1.4fr 1fr;"><div><pre class="code"><span class="kw">class</span> <span class="ty">FaqLoader</span>(<span class="ty">BaseLoader</span>):
+    <span class="st">&quot;&quot;&quot;One Document per FAQ row; the category goes in the metadata.&quot;&quot;&quot;</span>
+
+    <span class="kw">def</span> __init__(self, path: <span class="ty">Path</span>):
+        self.path = path
+
+    <span class="kw">def</span> lazy_load(self) -&gt; <span class="ty">Iterator</span>[<span class="ty">Document</span>]:   <span class="cm"># one at a time</span>
+        <span class="kw">with</span> self.path.open(encoding=<span class="st">&quot;utf-8&quot;</span>, newline=<span class="st">&quot;&quot;</span>) <span class="kw">as</span> file:
+            <span class="kw">for</span> row <span class="kw">in</span> csv.<span class="ty">DictReader</span>(file):
+                <span class="kw">yield</span> <span class="ty">Document</span>(<span class="st">f&quot;Q: {row[&#x27;question&#x27;]}\nA: {row[&#x27;answer&#x27;]}&quot;</span>,
+                               metadata={<span class="st">&quot;category&quot;</span>: row[<span class="st">&quot;category&quot;</span>]})
+
+docs = <span class="ty">FaqLoader</span>(DATA / <span class="st">&quot;faq.csv&quot;</span>).load()        <span class="cm"># load() for free</span></pre></div><pre class="out"><span class="p">&gt;</span> output
+6 documents
+Q: Can I order a book you
+  don&#x27;t have?
+A: Yes. Special orders arrive
+  in 3 to 5 working days...
+{&#x27;source&#x27;: &#x27;faq.csv&#x27;,
+ &#x27;category&#x27;: &#x27;orders&#x27;}</pre></div><table class="t mt"><tr><th>Where loaders come from</th><th>Notes</th></tr><tr><td>Your own code</td><td>A few lines with pypdf, httpx, csv: you control the metadata.</td></tr><tr><td>Partner packages</td><td><code class="i">langchain-xxx</code>, one per service.</td></tr><tr><td><code class="i">langchain-community</code></td><td>Being retired: avoid it in new code.</td></tr></table></section>
+<section><div class="takeaways"><h3>Key takeaways</h3><div class="tk">A Document is text plus metadata.</div><div class="tk">One Document per PDF page keeps the page.</div><div class="tk"><code class="i">find(&quot;main&quot;)</code> skips menus and footers.</div><div class="tk">Write <code class="i">lazy_load</code>, get <code class="i">load()</code> for free.</div></div></section>
+<div class="run"><h3>Run it<small>pip install pypdf beautifulsoup4</small></h3><ol><li><b>Prompt #151</b><code>python course_code\s10_documents\<br>p151_document.py</code></li><li><b>Prompt #152</b><code>python course_code\s10_documents\<br>p152_loaders.py</code></li><li><b>Prompt #153</b><code>python course_code\s10_documents\<br>p153_custom_loader.py</code></li></ol></div>
+<div class="foot"><span>Try it: write a <b>FolderLoader</b> that loads every .txt file in a folder.</span><span>LangChain Masterclass · The 250-Prompt Method</span></div>
+<div class="legal">LangChain and the LangChain logo are trademarks of LangChain, Inc. This course is independent and not endorsed by LangChain, Inc.</div>
+</div></body></html>

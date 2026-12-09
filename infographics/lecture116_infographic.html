@@ -1,0 +1,46 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><title>Lecture 116 Infographic</title>
+<link rel="stylesheet" href="infographic.css">
+<script>addEventListener('load',()=>{document.body.dataset.h=Math.ceil(document.querySelector('.page').getBoundingClientRect().height)})</script>
+</head><body><div class="page">
+<header class="hero">
+  <img class="logo" src="brand/logo-dark.svg" alt="LangChain">
+  <div class="kicker">LangChain Masterclass · Section 15 · Lecture 116</div>
+  <h1>Deploying with LangSmith Deployment or Docker</h1>
+  <div class="hook"><b>LangSmith Deployment</b> runs your graph from <code class="i">langgraph.json</code>. A <b>Docker image</b> runs your FastAPI app the same on any cloud.</div>
+  <div class="badges"><span class="badge">Prompt #238 · langgraph.json</span><span class="badge">Prompt #239 · A Dockerfile</span><span class="badge">Docker for #239</span></div>
+</header>
+<section><div class="label"><div class="num">1</div><h2>A graph, a config file, a deployment</h2><span class="ptag">PROMPT #238</span></div><div class="grid2" style="grid-template-columns: 1fr 1.2fr;"><div><div class="filelabel">langgraph.json</div><pre class="code">{
+  <span class="st">&quot;dependencies&quot;</span>: [<span class="st">&quot;.&quot;</span>],
+  <span class="st">&quot;graphs&quot;</span>: {
+    <span class="st">&quot;lumen&quot;</span>: <span class="st">&quot;./p238_graph.py:graph&quot;</span>
+  },
+  <span class="st">&quot;env&quot;</span>: <span class="st">&quot;.env&quot;</span>,
+  <span class="st">&quot;python_version&quot;</span>: <span class="st">&quot;3.12&quot;</span>
+}</pre></div><div><pre class="code"><span class="cm"># p238_graph.py</span>
+<span class="cm"># No checkpointer: the platform saves every thread.</span>
+graph = build_agent(<span class="st">&quot;anthropic:claude-haiku-5-5&quot;</span>)
+
+<span class="cm"># Terminal: test it locally with Studio</span>
+<span class="cm">#   pip install &quot;langgraph-cli[inmem]&quot;</span>
+<span class="cm">#   langgraph dev</span></pre></div></div></section>
+<section><div class="label"><div class="num">2</div><h2>A Dockerfile for the API</h2><span class="ptag">PROMPT #239</span></div><div class="grid2" style="grid-template-columns: 1.45fr 1fr;"><div><div class="filelabel">Dockerfile</div><pre class="code">FROM python:3.12-slim
+WORKDIR /app
+COPY requirements.txt .
+RUN pip install --no-cache-dir -r requirements.txt   <span class="cm"># cached layer</span>
+COPY lumen_app.py p237_sse.py ./                     <span class="cm"># code last</span>
+RUN useradd --create-home app
+USER app                                             <span class="cm"># not root</span>
+EXPOSE 8000
+CMD [<span class="st">&quot;uvicorn&quot;</span>, <span class="st">&quot;p237_sse:app&quot;</span>, <span class="st">&quot;--host&quot;</span>, <span class="st">&quot;0.0.0.0&quot;</span>, <span class="st">&quot;--port&quot;</span>, <span class="st">&quot;8000&quot;</span>]</pre></div><pre class="out"><span class="p">&gt;</span> output
+&gt; docker build -t lumen-api
+  course_code\s15_production
+&gt; docker run -p 8000:8000
+  -e ANTHROPIC_API_KEY lumen-api
+<span class="ok">Uvicorn running on</span>
+<span class="ok">http://0.0.0.0:8000</span></pre></div><div class="compare mt neutral"><div class="col left"><h3>LangSmith Deployment</h3><ul><li>Deploys a LangGraph graph</li><li>Threads, persistence, queues built in</li><li>Streaming and Studio built in</li></ul></div><div class="col right"><h3>Docker + your cloud</h3><ul><li>Deploys any app (FastAPI...)</li><li>You add Postgres and the endpoints</li><li>Full control, you run it</li></ul></div></div></section>
+<section><div class="takeaways"><h3>Key takeaways</h3><div class="tk">langgraph.json: name -&gt; file:graph.</div><div class="tk">langgraph dev to test locally.</div><div class="tk">Requirements first, code last.</div><div class="tk">No keys inside the image.</div></div></section>
+<div class="run"><h3>Run it<small>Docker Desktop for #239</small></h3><ol><li><b>Prompt #238</b><code>python course_code\s15_production\<br>p238_graph.py</code></li><li><b>Prompt #239</b><code>docker build -t lumen-api<br>course_code\s15_production</code></li></ol></div>
+<div class="foot"><span>Try it: change a line of the code and rebuild: which steps come <b>from the cache</b>?</span><span>LangChain Masterclass · The 250-Prompt Method</span></div>
+<div class="legal">LangChain and the LangChain logo are trademarks of LangChain, Inc. This course is independent and not endorsed by LangChain, Inc.</div>
+</div></body></html>

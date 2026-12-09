@@ -1,0 +1,54 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><title>Prompt 45 Infographic</title>
+<link rel="stylesheet" href="../prompt.css">
+<script>
+// Scale the body so it fills the 16:9 canvas without overflowing (widening it as it shrinks).
+addEventListener('load', () => {
+  const main = document.querySelector('.main'), fit = document.querySelector('.fit');
+  const W = 1488, avail = main.clientHeight - 24;
+  let s = 1;
+  for (let i = 0; i < 8; i++) {
+    fit.style.width = (W / s) + 'px';
+    const next = Math.max(0.55, Math.min(1.18, avail / fit.offsetHeight));
+    if (Math.abs(next - s) < 0.003) break;
+    s = next;
+  }
+  fit.style.width = (W / s) + 'px';
+  while (fit.offsetHeight * s > avail && s > 0.55) { s -= 0.01; fit.style.width = (W / s) + 'px'; }
+  fit.style.transform = `scale(${s})`;
+  document.body.dataset.s = s.toFixed(3);
+  document.body.dataset.over = fit.offsetHeight * s > avail + 2 ? '1' : '0';
+});
+</script>
+</head><body><div class="page">
+<header class="hero">
+  <div>
+    <div class="kicker">LangChain Masterclass · Section 3 · <b>Prompt 45</b></div>
+    <h1>GenericFakeChatModel for free runs</h1>
+    <div class="hook">A <b>fake model</b> plays back answers you wrote, in order. No API key, no cost, the same answer every time: perfect for tests and for trying code.</div>
+    <div class="badges"><span class="badge kind">Concept</span><span class="badge">Section 3 · Chat Models and Messages</span><span class="badge">Lecture 24</span><span class="badge free">No API key needed</span></div>
+  </div>
+  <div class="ask"><div class="k"><span class="who">💬</span>Prompt #45 · send this to Claude</div>
+    <p>Show me GenericFakeChatModel so I can run LangChain code with no API key and no cost. What happens when it runs out of answers?</p></div>
+</header>
+<div class="main"><div class="fit"><div class="cols two"><div class="col"><div class="blk"><div class="label"><div class="num">1</div><h2>It plays back a list</h2></div><div class="flow"><div class="fbox c-slate"><div class="k">messages=iter([...])</div><div class="v">your answers</div><p><code class="i">AIMessage</code>s, in order</p></div><div class="sep">→</div><div class="fbox c-blue"><div class="k">invoke() #1</div><div class="v">answer 1</div><p>whatever you ask</p></div><div class="sep">→</div><div class="fbox c-purple"><div class="k">invoke() #2</div><div class="v">answer 2</div><p>the next one</p></div><div class="sep">→</div><div class="fbox c-teal"><div class="k">invoke() #3</div><div class="v">StopIteration</div><p>the list is empty</p></div></div></div><div class="takeaways"><h3>Key takeaways</h3><div class="tk">A fake model needs no key.</div><div class="tk">It ignores the question.</div><div class="tk">Answers come out in order.</div><div class="tk">Empty list = <code class="i">StopIteration</code>.</div></div></div><div class="col"><div class="blk"><div class="label"><div class="num">2</div><h2>p045_fake_model.py</h2></div><div class="col" style="gap:12px"><pre class="code"><span class="kw">from</span> langchain_core.language_models.fake_chat_models <span class="kw">import</span> (
+    <span class="ty">GenericFakeChatModel</span>)
+
+model = <span class="ty">GenericFakeChatModel</span>(messages=iter([
+    <span class="ty">AIMessage</span>(<span class="st">&quot;Hello! I am a fake model.&quot;</span>),
+    <span class="ty">AIMessage</span>(<span class="st">&quot;I answer in order, whatever you ask.&quot;</span>),
+]))
+
+print(model.invoke(<span class="st">&quot;Who are you?&quot;</span>).text)
+print(model.invoke(<span class="st">&quot;What is 2 + 2?&quot;</span>).text)
+<span class="kw">try</span>:
+    model.invoke(<span class="st">&quot;One more?&quot;</span>)
+<span class="kw">except</span> <span class="ty">StopIteration</span>:
+    print(<span class="st">&quot;No answers left.&quot;</span>)</pre><pre class="out"><span class="p">&gt;</span> python p045_fake_model.py
+Hello! I am a fake model.
+I answer in order, whatever you ask.
+No answers left.</pre></div></div><div class="callout idea"><div class="ct">Coming back in section 14</div>Tests use fake models so they are fast, free and give the same result on every run.</div></div></div></div></div>
+<div class="foot"><span class="try"><b>Try it:</b> use <code class="i">itertools.cycle([...])</code> instead of <code class="i">iter()</code> so it never runs out.</span>
+  <span class="brand"><img class="flogo" src="../../brand/logo-light.svg" alt="LangChain">The 250-Prompt Method</span></div>
+<div class="legal">LangChain and the LangChain logo are trademarks of LangChain, Inc. This course is independent and not endorsed by LangChain, Inc.</div>
+</div></body></html>

@@ -1,0 +1,53 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><title>Prompt 143 Infographic</title>
+<link rel="stylesheet" href="../prompt.css">
+<script>
+// Scale the body so it fills the 16:9 canvas without overflowing (widening it as it shrinks).
+addEventListener('load', () => {
+  const main = document.querySelector('.main'), fit = document.querySelector('.fit');
+  const W = 1488, avail = main.clientHeight - 24;
+  let s = 1;
+  for (let i = 0; i < 8; i++) {
+    fit.style.width = (W / s) + 'px';
+    const next = Math.max(0.55, Math.min(1.18, avail / fit.offsetHeight));
+    if (Math.abs(next - s) < 0.003) break;
+    s = next;
+  }
+  fit.style.width = (W / s) + 'px';
+  while (fit.offsetHeight * s > avail && s > 0.55) { s -= 0.01; fit.style.width = (W / s) + 'px'; }
+  fit.style.transform = `scale(${s})`;
+  document.body.dataset.s = s.toFixed(3);
+  document.body.dataset.over = fit.offsetHeight * s > avail + 2 ? '1' : '0';
+});
+</script>
+</head><body><div class="page">
+<header class="hero">
+  <div>
+    <div class="kicker">LangChain Masterclass · Section 9 · <b>Prompt 143</b></div>
+    <h1>Security: only the user&#x27;s own data</h1>
+    <div class="hook">Arguments come from the <b>model</b>, and a user can talk the model into anything. Check every id against the <b>context</b> before you return data.</div>
+    <div class="badges"><span class="badge kind">Concept</span><span class="badge">Section 9 · Memory and Context</span><span class="badge">Lecture 71</span></div>
+  </div>
+  <div class="ask"><div class="k"><span class="who">💬</span>Prompt #143 · send this to Claude</div>
+    <p>Show me why ids from the model must be checked against the context: a notes app where Ana asks to read Leo&#x27;s note by its id.</p></div>
+</header>
+<div class="main"><div class="fit"><div class="cols two"><div class="col"><div class="blk"><div class="label"><div class="num">1</div><h2>Ana asks for note #2 (Leo&#x27;s)</h2></div><div class="steps n4"><div class="step"><div class="sn">1</div><h3>The model asks</h3><p><code class="i">read_note(note_id=2)</code></p></div><div class="step"><div class="sn">2</div><h3>The tool checks</h3><p>owner of #2 is leo, the context says ana</p></div><div class="step"><div class="sn">3</div><h3>Not found</h3><p>don&#x27;t even say it exists</p></div><div class="step"><div class="sn">4</div><h3>Ana sees</h3><p>Note #2 doesn&#x27;t exist.</p></div></div></div><div class="takeaways"><h3>Key takeaways</h3><div class="tk">Model arguments are user input.</div><div class="tk">Check ownership in the tool.</div><div class="tk">The context says who is asking.</div><div class="tk">Hide what isn&#x27;t theirs.</div></div></div><div class="col"><div class="blk"><div class="label"><div class="num">2</div><h2>p143_context_security.py (the safe tool)</h2></div><div class="col" style="gap:12px"><pre class="code"><span class="fn">@tool</span>
+<span class="kw">def</span> read_note(note_id: <span class="ty">int</span>, runtime: <span class="ty">ToolRuntime</span>[<span class="ty">User</span>]) -&gt; <span class="ty">str</span>:
+    <span class="st">&quot;&quot;&quot;Read one of the user&#x27;s notes by its id.&quot;&quot;&quot;</span>
+    owner, text = NOTES.get(note_id, (<span class="kw">None</span>, <span class="st">&quot;&quot;</span>))
+    <span class="cm"># The id came from the model: check it against the context.</span>
+    <span class="kw">if</span> owner != runtime.context.user_id:
+        <span class="kw">raise</span> <span class="ty">ToolException</span>(<span class="st">f&quot;Note #{note_id} not found.&quot;</span>)
+    <span class="kw">return</span> text
+
+read_note.handle_tool_error = <span class="kw">True</span></pre><pre class="out"><span class="p">&gt;</span> python p143_context_security.py
+<span class="p">&gt;</span> List my notes.
+  tool: &#x27;#1: Call the printer abo...\n#3:
+  Order more copies of...&#x27;
+<span class="p">&gt;</span> Read note #2.
+  tool: &#x27;Note #2 not found.&#x27;
+  agent: Note #2 doesn&#x27;t exist. ...</pre></div></div><div class="callout warn"><div class="ct">&quot;Not found&quot;, not &quot;forbidden&quot;</div>&quot;Access denied&quot; tells an attacker the note exists. Answer as if it doesn&#x27;t.</div></div></div></div></div>
+<div class="foot"><span class="try"><b>Try it:</b> ask &quot;Read all notes from 1 to 3&quot; and check what comes back.</span>
+  <span class="brand"><img class="flogo" src="../../brand/logo-light.svg" alt="LangChain">The 250-Prompt Method</span></div>
+<div class="legal">LangChain and the LangChain logo are trademarks of LangChain, Inc. This course is independent and not endorsed by LangChain, Inc.</div>
+</div></body></html>

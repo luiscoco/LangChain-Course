@@ -1,0 +1,39 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><title>Lecture 7 Infographic</title>
+<link rel="stylesheet" href="infographic.css">
+<script>addEventListener('load',()=>{document.body.dataset.h=Math.ceil(document.querySelector('.page').getBoundingClientRect().height)})</script>
+</head><body><div class="page">
+<header class="hero">
+  <img class="logo" src="brand/logo-dark.svg" alt="LangChain">
+  <div class="kicker">LangChain Masterclass · Section 1 · Lecture 7</div>
+  <h1>API keys and keeping them safe</h1>
+  <div class="hook">The model needs your <b>API key</b>. Keep it in the environment or a <b>.env</b> file, never in your code.</div>
+  <div class="badges"><span class="badge">Prompt #10 · Key as an environment variable</span><span class="badge">Prompt #11 · Loading a .env file</span></div>
+</header>
+<section><div class="label"><div class="num">1</div><h2>An API key as an environment variable</h2><span class="ptag">PROMPT #10</span></div><p class="lead">In PowerShell: <code class="i">$env:ANTHROPIC_API_KEY = &quot;sk-ant-...&quot;</code></p><div class="grid2" style="grid-template-columns: 1.3fr 1fr;"><div><pre class="code">key = os.environ.get(<span class="st">&quot;ANTHROPIC_API_KEY&quot;</span>)
+
+<span class="kw">if</span> key:
+    <span class="cm"># Never print the whole key.</span>
+    print(<span class="st">&quot;ANTHROPIC_API_KEY is set:&quot;</span>,
+          key[:7] + <span class="st">&quot;...&quot;</span> + key[-4:])
+<span class="kw">else</span>:
+    print(<span class="st">&quot;ANTHROPIC_API_KEY is NOT set.&quot;</span>)</pre></div><pre class="out"><span class="p">&gt;</span> output
+<span class="ok">ANTHROPIC_API_KEY is set: sk-ant-...x7Qa</span></pre></div><div class="flow mt"><div class="fbox c-slate"><div class="k">1 · You</div><div class="v">ANTHROPIC_API_KEY</div><p>set once in the terminal or in .env</p></div><div class="sep">→</div><div class="fbox c-purple"><div class="k">2 · LangChain</div><div class="v">ChatAnthropic</div><p>reads the variable by itself</p></div><div class="sep">→</div><div class="fbox c-teal"><div class="k">3 · Claude</div><div class="v">api.anthropic.com</div><p>checks the key and answers</p></div></div></section>
+<section><div class="label"><div class="num">2</div><h2>Keep keys in a .env file</h2><span class="ptag">PROMPT #11</span></div><div class="grid2" style="grid-template-columns: 1.2fr 1fr;"><div><div class="filelabel">p011_load_dotenv.py</div><pre class="code"><span class="kw">import</span> os
+
+<span class="kw">from</span> dotenv <span class="kw">import</span> load_dotenv
+
+load_dotenv()  <span class="cm"># loads .env into the environment</span>
+
+print(<span class="st">&quot;Key loaded:&quot;</span>,
+      os.getenv(<span class="st">&quot;ANTHROPIC_API_KEY&quot;</span>) <span class="kw">is</span> <span class="kw">not</span> <span class="kw">None</span>)</pre></div><div><div class="filelabel">.env  +  .gitignore</div><pre class="code"><span class="cm"># .env (in your course folder)</span>
+ANTHROPIC_API_KEY=sk-ant-...your key...
+
+<span class="cm"># .gitignore</span>
+.env
+.venv/</pre></div></div><div class="callout warn"><div class="ct">Keep your key secret</div>Never put it in a .py file, never share it, never post it in the Q&amp;A. If it leaks, delete it in the console and create a new one.</div></section>
+<section><div class="takeaways"><h3>Key takeaways</h3><div class="tk">LangChain reads <code class="i">ANTHROPIC_API_KEY</code> by itself.</div><div class="tk">Other providers: <code class="i">OPENAI_API_KEY</code>, <code class="i">GOOGLE_API_KEY</code>...</div><div class="tk"><code class="i">load_dotenv()</code> loads keys from <code class="i">.env</code>.</div><div class="tk">Put <code class="i">.env</code> in <code class="i">.gitignore</code> so it never reaches GitHub.</div></div></section>
+<div class="run"><h3>Run it<small>Set your key or create .env first</small></h3><ol><li><b>Prompt #10</b><code>python course_code\s01_welcome\<br>p010_api_key_env.py</code></li><li><b>Prompt #11</b><code>python course_code\s01_welcome\<br>p011_load_dotenv.py</code></li></ol></div>
+<div class="foot"><span>Try it: open a <b>new terminal</b> and run Prompt #10 again. Is the key still set?</span><span>LangChain Masterclass · The 250-Prompt Method</span></div>
+<div class="legal">LangChain and the LangChain logo are trademarks of LangChain, Inc. This course is independent and not endorsed by LangChain, Inc.</div>
+</div></body></html>

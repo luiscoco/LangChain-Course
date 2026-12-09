@@ -1,0 +1,3 @@
+graph 'lumen' -> ./p238_graph.py:graph
+dependencies: ['.']
+nodes: ['__start__', 'model', 'tools', '__end__']

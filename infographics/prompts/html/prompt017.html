@@ -1,0 +1,57 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><title>Prompt 17 Infographic</title>
+<link rel="stylesheet" href="../prompt.css">
+<script>
+// Scale the body so it fills the 16:9 canvas without overflowing (widening it as it shrinks).
+addEventListener('load', () => {
+  const main = document.querySelector('.main'), fit = document.querySelector('.fit');
+  const W = 1488, avail = main.clientHeight - 24;
+  let s = 1;
+  for (let i = 0; i < 8; i++) {
+    fit.style.width = (W / s) + 'px';
+    const next = Math.max(0.55, Math.min(1.18, avail / fit.offsetHeight));
+    if (Math.abs(next - s) < 0.003) break;
+    s = next;
+  }
+  fit.style.width = (W / s) + 'px';
+  while (fit.offsetHeight * s > avail && s > 0.55) { s -= 0.01; fit.style.width = (W / s) + 'px'; }
+  fit.style.transform = `scale(${s})`;
+  document.body.dataset.s = s.toFixed(3);
+  document.body.dataset.over = fit.offsetHeight * s > avail + 2 ? '1' : '0';
+});
+</script>
+</head><body><div class="page">
+<header class="hero">
+  <div>
+    <div class="kicker">LangChain Masterclass · Section 2 · <b>Prompt 17</b></div>
+    <h1>Your first Pydantic BaseModel</h1>
+    <div class="hook">A <b>BaseModel</b> is a class with typed fields that Pydantic <b>checks</b> when you create it. The same class tells a model what to give back.</div>
+    <div class="badges"><span class="badge kind">Concept</span><span class="badge">Section 2 · Python Foundations for LangChain</span><span class="badge">Lecture 11</span></div>
+  </div>
+  <div class="ask"><div class="k"><span class="who">💬</span>Prompt #17 · send this to Claude</div>
+    <p>What is Pydantic and what is a BaseModel? Show me my first model with three fields and explain what happens when I create an instance. Then let a real model return a Book with with_structured_output.</p></div>
+</header>
+<div class="main"><div class="fit"><div class="cols two"><div class="col"><div class="blk"><div class="label"><div class="num">1</div><h2>What a BaseModel does</h2></div><div class="grid4"><div class="card"><div class="icon">🏗️</div><h3>Define</h3><p><code class="i">class Book(BaseModel)</code> with typed fields.</p></div><div class="card"><div class="icon">✅</div><h3>Create</h3><p><code class="i">Book(title=..., year=1605)</code> checks every value.</p></div><div class="card"><div class="icon">🔄</div><h3>Convert</h3><p>Safe changes happen: <code class="i">&quot;1605&quot;</code> becomes <code class="i">1605</code>.</p></div><div class="card"><div class="icon">🤖</div><h3>Fill</h3><p>A model returns a <code class="i">Book</code> via <code class="i">with_structured_output</code>.</p></div></div></div><div class="takeaways"><h3>Key takeaways</h3><div class="tk">A <code class="i">BaseModel</code> is a class with typed fields.</div><div class="tk">Creating one validates the data.</div><div class="tk">Safe conversions happen (<code class="i">&quot;1605&quot;</code> → <code class="i">1605</code>).</div><div class="tk">The same class guides a real model.</div></div></div><div class="col"><div class="blk"><div class="label"><div class="num">2</div><h2>p017_define_basemodel.py (shortened)</h2></div><div class="col" style="gap:12px"><pre class="code"><span class="kw">class</span> <span class="ty">Book</span>(<span class="ty">BaseModel</span>):
+    title: <span class="ty">str</span>
+    author: <span class="ty">str</span>
+    year: <span class="ty">int</span>
+
+book = <span class="ty">Book</span>(title=<span class="st">&quot;Don Quixote&quot;</span>,
+            author=<span class="st">&quot;Miguel de Cervantes&quot;</span>, year=1605)
+print(book.title, <span class="st">&quot;-&quot;</span>, book.year)
+same = <span class="ty">Book</span>(title=<span class="st">&quot;Don Quixote&quot;</span>, author=<span class="st">&quot;Cervantes&quot;</span>, year=<span class="st">&quot;1605&quot;</span>)
+print(type(same.year))
+
+model = init_chat_model(<span class="st">&quot;anthropic:claude-haiku-5-5&quot;</span>)
+reader = model.with_structured_output(<span class="ty">Book</span>)
+found = reader.invoke(
+    <span class="st">&quot;The novel about a knight and his squire Sancho Panza&quot;</span>)
+print(type(found).__name__, <span class="st">&quot;-&gt;&quot;</span>, found)</pre><pre class="out"><span class="p">&gt;</span> python p017_define_basemodel.py
+Don Quixote - 1605
+&lt;class &#x27;int&#x27;&gt;
+Book -&gt; title=&#x27;Don Quixote&#x27;
+  author=&#x27;Miguel de Cervantes&#x27; year=1605</pre></div></div><div class="callout idea"><div class="ct">Pydantic is everywhere</div>LangChain uses Pydantic for structured output, tool arguments and settings. Learn it once, use it all course.</div></div></div></div></div>
+<div class="foot"><span class="try"><b>Try it:</b> add <code class="i">pages: int</code> and see whether the model fills it.</span>
+  <span class="brand"><img class="flogo" src="../../brand/logo-light.svg" alt="LangChain">The 250-Prompt Method</span></div>
+<div class="legal">LangChain and the LangChain logo are trademarks of LangChain, Inc. This course is independent and not endorsed by LangChain, Inc.</div>
+</div></body></html>

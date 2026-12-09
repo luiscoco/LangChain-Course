@@ -1,0 +1,61 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><title>Prompt 215 Infographic</title>
+<link rel="stylesheet" href="../prompt.css">
+<script>
+// Scale the body so it fills the 16:9 canvas without overflowing (widening it as it shrinks).
+addEventListener('load', () => {
+  const main = document.querySelector('.main'), fit = document.querySelector('.fit');
+  const W = 1488, avail = main.clientHeight - 24;
+  let s = 1;
+  for (let i = 0; i < 8; i++) {
+    fit.style.width = (W / s) + 'px';
+    const next = Math.max(0.55, Math.min(1.18, avail / fit.offsetHeight));
+    if (Math.abs(next - s) < 0.003) break;
+    s = next;
+  }
+  fit.style.width = (W / s) + 'px';
+  while (fit.offsetHeight * s > avail && s > 0.55) { s -= 0.01; fit.style.width = (W / s) + 'px'; }
+  fit.style.transform = `scale(${s})`;
+  document.body.dataset.s = s.toFixed(3);
+  document.body.dataset.over = fit.offsetHeight * s > avail + 2 ? '1' : '0';
+});
+</script>
+</head><body><div class="page">
+<header class="hero">
+  <div>
+    <div class="kicker">LangChain Masterclass · Section 13 · <b>Prompt 215</b></div>
+    <h1>Project: the writer agent</h1>
+    <div class="hook"><b>Project, step 3.</b> The writer has <b>no tools</b>. It turns the question and the findings into a short Markdown report, using <b>only</b> what it was given.</div>
+    <div class="badges"><span class="badge kind">Project</span><span class="badge">Section 13 · Multi-Agent Systems and MCP</span><span class="badge">Lecture 105</span></div>
+  </div>
+  <div class="ask"><div class="k"><span class="who">💬</span>Prompt #215 · send this to Claude</div>
+    <p>Project, step 3: a writer agent with no tools that turns the question and the findings into a short Markdown report with numbered sources. It may use only the findings.</p></div>
+</header>
+<div class="main"><div class="fit"><div class="cols two"><div class="col"><div class="blk"><div class="label"><div class="num">1</div><h2>The report it must write</h2></div><div class="grid4"><div class="card"><div class="icon">#</div><div class="tag">title</div><h3>A title</h3><p>Markdown heading</p></div><div class="card"><div class="icon">2</div><div class="tag">answer</div><h3>A 2-sentence answer</h3><p>the verdict first</p></div><div class="card"><div class="icon">§</div><div class="tag">sections</div><h3>One per sub-question</h3><p>facts cited like [1]</p></div><div class="card"><div class="icon">1.</div><div class="tag">sources</div><h3>Numbered sources</h3><p>the URLs from the findings</p></div></div></div><div class="takeaways"><h3>Key takeaways</h3><div class="tk">No tools: it only writes.</div><div class="tk">Findings go in as plain text.</div><div class="tk">Cite sources like [1].</div><div class="tk">Test it with a sample finding.</div></div></div><div class="col"><div class="blk"><div class="label"><div class="num">2</div><h2>p215_writer.py (shortened)</h2></div><div class="col" style="gap:12px"><pre class="code">SYSTEM = (<span class="st">&quot;You write short research reports in Markdown: a title, &quot;</span>
+          <span class="st">&quot;a 2-sentence answer, one short section per sub-question &quot;</span>
+          <span class="st">&quot;and a numbered Sources list. Use ONLY the findings you &quot;</span>
+          <span class="st">&quot;are given, and cite them like [1].&quot;</span>)
+writer = create_agent(<span class="st">&quot;anthropic:claude-haiku-5-5&quot;</span>,
+                      system_prompt=SYSTEM)
+
+<span class="kw">def</span> write_report(question: <span class="ty">str</span>, findings: <span class="ty">list</span>[<span class="ty">Findings</span>]) -&gt; <span class="ty">str</span>:
+    blocks = [<span class="st">f&quot;Sub-question: {f.question}\n&quot;</span>
+              + <span class="st">&quot;\n&quot;</span>.join(<span class="st">f&quot;- {note}&quot;</span> <span class="kw">for</span> note <span class="kw">in</span> f.notes)
+              + <span class="st">&quot;\nSources: &quot;</span> + <span class="st">&quot;, &quot;</span>.join(f.sources)
+              <span class="kw">for</span> f <span class="kw">in</span> findings]
+    prompt = (<span class="st">f&quot;Question: {question}\n\nFindings:\n\n&quot;</span>
+              + <span class="st">&quot;\n\n&quot;</span>.join(blocks))
+    result = writer.invoke({<span class="st">&quot;messages&quot;</span>: [(<span class="st">&quot;user&quot;</span>, prompt)]})
+    <span class="kw">return</span> result[<span class="st">&quot;messages&quot;</span>][-1].text</pre><pre class="out"><span class="p">&gt;</span> python p215_writer.py
+<span class="dim"># Should We Sell E-Books?</span>
+
+The provided findings do not settle this
+question. The only evidence is a placeholder
+with no data on e-book sales growth in
+Spain, so no recommendation can be
+supported yet.
+<span class="dim">## How fast are e-book sales growing in Spain?</span></pre></div></div><div class="callout idea"><div class="ct">It refused to invent</div>Given only a placeholder finding, the writer says the data is missing. That&#x27;s the ONLY-the-findings rule doing its job.</div></div></div></div></div>
+<div class="foot"><span class="try"><b>Try it:</b> give it two sample findings and check the citations.</span>
+  <span class="brand"><img class="flogo" src="../../brand/logo-light.svg" alt="LangChain">The 250-Prompt Method</span></div>
+<div class="legal">LangChain and the LangChain logo are trademarks of LangChain, Inc. This course is independent and not endorsed by LangChain, Inc.</div>
+</div></body></html>

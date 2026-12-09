@@ -1,0 +1,10 @@
+get: {'text': 'Vegetarian', 'topic': 'food'}
+everything about ana:
+  diet: Vegetarian
+  pet: A cat, Miso
+food, for every user:
+  ana: Vegetarian
+  leo: Loves steak
+after a new put: {'text': 'Vegan', 'topic': 'food'}
+keys left for ana: ['diet']
+model: Chickpea and vegetable curry served with basmati rice and naan (made without dairy).

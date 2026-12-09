@@ -1,0 +1,58 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><title>Prompt 189 Infographic</title>
+<link rel="stylesheet" href="../prompt.css">
+<script>
+// Scale the body so it fills the 16:9 canvas without overflowing (widening it as it shrinks).
+addEventListener('load', () => {
+  const main = document.querySelector('.main'), fit = document.querySelector('.fit');
+  const W = 1488, avail = main.clientHeight - 24;
+  let s = 1;
+  for (let i = 0; i < 8; i++) {
+    fit.style.width = (W / s) + 'px';
+    const next = Math.max(0.55, Math.min(1.18, avail / fit.offsetHeight));
+    if (Math.abs(next - s) < 0.003) break;
+    s = next;
+  }
+  fit.style.width = (W / s) + 'px';
+  while (fit.offsetHeight * s > avail && s > 0.55) { s -= 0.01; fit.style.width = (W / s) + 'px'; }
+  fit.style.transform = `scale(${s})`;
+  document.body.dataset.s = s.toFixed(3);
+  document.body.dataset.over = fit.offsetHeight * s > avail + 2 ? '1' : '0';
+});
+</script>
+</head><body><div class="page">
+<header class="hero">
+  <div>
+    <div class="kicker">LangChain Masterclass · Section 12 · <b>Prompt 189</b></div>
+    <h1>Comparing with create_agent</h1>
+    <div class="hook"><code class="i">create_agent</code> builds the <b>same</b> loop for you: a model node and a tools node. Same tools, same question, same 5 messages.</div>
+    <div class="badges"><span class="badge kind">Concept</span><span class="badge">Section 12 · LangGraph: Stateful Workflows</span><span class="badge">Lecture 93</span></div>
+  </div>
+  <div class="ask"><div class="k"><span class="who">💬</span>Prompt #189 · send this to Claude</div>
+    <p>Compare my hand-built agent with create_agent: same tools, same question. Print the nodes of both graphs and the number of messages.</p></div>
+</header>
+<div class="main"><div class="fit"><div class="cols two"><div class="col"><div class="blk"><div class="label"><div class="num">1</div><h2>Hand-built vs create_agent</h2></div><table class="t"><tr><th></th><th>From scratch</th><th>create_agent</th></tr><tr><td>Nodes</td><td>agent, tools</td><td>model, tools</td></tr><tr><td>Messages</td><td>5</td><td>5</td></tr><tr><td>Your code</td><td>a graph of 7 lines</td><td>1 call</td></tr><tr><td>Middleware</td><td>build it yourself</td><td>built in</td></tr></table></div><div class="takeaways"><h3>Key takeaways</h3><div class="tk">Same loop under the hood.</div><div class="tk"><code class="i">create_agent</code>: less code.</div><div class="tk">A graph: full control.</div><div class="tk">Both are LangGraph graphs.</div></div></div><div class="col"><div class="blk"><div class="label"><div class="num">2</div><h2>p189_vs_create_agent.py (shortened)</h2></div><div class="col" style="gap:12px"><pre class="code"><span class="kw">from</span> langchain.agents <span class="kw">import</span> create_agent
+
+<span class="kw">from</span> p188_agent_from_scratch <span class="kw">import</span> QUESTION, graph, tools
+
+agent = create_agent(<span class="st">&quot;anthropic:claude-haiku-5-5&quot;</span>, tools=tools)
+
+apps = [(<span class="st">&quot;from scratch&quot;</span>, graph), (<span class="st">&quot;create_agent&quot;</span>, agent)]
+<span class="kw">for</span> name, app <span class="kw">in</span> apps:
+    nodes = [n <span class="kw">for</span> n <span class="kw">in</span> app.get_graph().nodes <span class="kw">if</span> n[0] != <span class="st">&quot;_&quot;</span>]
+    result = app.invoke({<span class="st">&quot;messages&quot;</span>: [(<span class="st">&quot;user&quot;</span>, QUESTION)]})
+    count = len(result[<span class="st">&quot;messages&quot;</span>])
+    print(<span class="st">f&quot;{name}: nodes {nodes}, {count} messages&quot;</span>)
+    print(<span class="st">f&quot;  {result[&#x27;messages&#x27;][-1].text}&quot;</span>)</pre><pre class="out"><span class="p">&gt;</span> python p189_vs_create_agent.py
+from scratch: nodes [&#x27;agent&#x27;, &#x27;tools&#x27;], 5 messages
+  Order 1042 shipped on 2 December and is due
+  to arrive on Friday.
+<span class="dim"># ... and the Sunday hours</span>
+create_agent: nodes [&#x27;model&#x27;, &#x27;tools&#x27;], 5 messages
+  Order 1042 shipped on 2 December and is due
+  to arrive on Friday.
+<span class="dim"># ... and the Sunday hours</span></pre></div></div><div class="callout tip"><div class="ct">Which one?</div>Start with <code class="i">create_agent</code>. Build the graph by hand when you need steps the agent loop doesn&#x27;t have.</div></div></div></div></div>
+<div class="foot"><span class="try"><b>Try it:</b> print <code class="i">agent.get_graph().print_ascii()</code>.</span>
+  <span class="brand"><img class="flogo" src="../../brand/logo-light.svg" alt="LangChain">The 250-Prompt Method</span></div>
+<div class="legal">LangChain and the LangChain logo are trademarks of LangChain, Inc. This course is independent and not endorsed by LangChain, Inc.</div>
+</div></body></html>

@@ -1,0 +1,61 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><title>Prompt 82 Infographic</title>
+<link rel="stylesheet" href="../prompt.css">
+<script>
+// Scale the body so it fills the 16:9 canvas without overflowing (widening it as it shrinks).
+addEventListener('load', () => {
+  const main = document.querySelector('.main'), fit = document.querySelector('.fit');
+  const W = 1488, avail = main.clientHeight - 24;
+  let s = 1;
+  for (let i = 0; i < 8; i++) {
+    fit.style.width = (W / s) + 'px';
+    const next = Math.max(0.55, Math.min(1.18, avail / fit.offsetHeight));
+    if (Math.abs(next - s) < 0.003) break;
+    s = next;
+  }
+  fit.style.width = (W / s) + 'px';
+  while (fit.offsetHeight * s > avail && s > 0.55) { s -= 0.01; fit.style.width = (W / s) + 'px'; }
+  fit.style.transform = `scale(${s})`;
+  document.body.dataset.s = s.toFixed(3);
+  document.body.dataset.over = fit.offsetHeight * s > avail + 2 ? '1' : '0';
+});
+</script>
+</head><body><div class="page">
+<header class="hero">
+  <div>
+    <div class="kicker">LangChain Masterclass · Section 5 · <b>Prompt 82</b></div>
+    <h1>Extracting invoice header data</h1>
+    <div class="hook"><b>Project, step 1.</b> Read an invoice and pull out its header into a Pydantic model. <code class="i">issue_date: date</code> makes the date a real <code class="i">date</code>, ready for maths.</div>
+    <div class="badges"><span class="badge kind">Project</span><span class="badge">Section 5 · Structured Output</span><span class="badge">Lecture 42</span></div>
+  </div>
+  <div class="ask"><div class="k"><span class="who">💬</span>Prompt #82 · send this to Claude</div>
+    <p>Project, step 1: extract the header of an invoice (number, date, seller, buyer, currency) into a Pydantic model with a real date field.</p></div>
+</header>
+<div class="main"><div class="fit"><div class="cols two"><div class="col"><div class="blk"><div class="label"><div class="num">1</div><h2>The project in three steps</h2></div><div class="steps n3"><div class="step"><div class="sn">1</div><h3>Header</h3><p>number, date, seller, buyer, currency</p></div><div class="step"><div class="sn">2</div><h3>Line items</h3><p>a nested list, numbers copied exactly</p></div><div class="step"><div class="sn">3</div><h3>Check totals</h3><p>Python does the maths, flags bad invoices</p></div></div></div><div class="takeaways"><h3>Key takeaways</h3><div class="tk">Use real types: <code class="i">date</code>, not <code class="i">str</code>.</div><div class="tk">Descriptions remove addresses.</div><div class="tk"><code class="i">model_dump_json()</code> prints it nicely.</div><div class="tk">Typed data → real calculations.</div></div></div><div class="col"><div class="blk"><div class="label"><div class="num">2</div><h2>p082_invoice_header.py (shortened)</h2></div><div class="col" style="gap:12px"><pre class="code"><span class="kw">class</span> <span class="ty">InvoiceHeader</span>(<span class="ty">BaseModel</span>):
+    number: <span class="ty">str</span>
+    issue_date: date  <span class="cm"># &quot;2026-11-28&quot; becomes a real date</span>
+    seller: <span class="ty">str</span> = <span class="ty">Field</span>(description=<span class="st">&quot;Company name only&quot;</span>)
+    buyer: <span class="ty">str</span> = <span class="ty">Field</span>(description=<span class="st">&quot;Company name only&quot;</span>)
+    currency: <span class="ty">str</span> = <span class="ty">Field</span>(description=<span class="st">&quot;ISO 4217 code&quot;</span>)
+
+model = init_chat_model(<span class="st">&quot;anthropic:claude-haiku-5-5&quot;</span>)
+extract = model.with_structured_output(<span class="ty">InvoiceHeader</span>)
+header = extract.invoke(
+    <span class="st">f&quot;Extract the header of this invoice:\n{INVOICE}&quot;</span>)
+print(header.model_dump_json(indent=2))
+
+<span class="cm"># Typed values are ready for real work, such as date maths:</span>
+due = header.issue_date + timedelta(days=30)
+print(<span class="st">&quot;Payment due:&quot;</span>, due.strftime(<span class="st">&quot;%d %B %Y&quot;</span>))</pre><pre class="out"><span class="p">&gt;</span> python p082_invoice_header.py
+{
+  &quot;number&quot;: &quot;INV-2026-0142&quot;,
+  &quot;issue_date&quot;: &quot;2026-11-28&quot;,
+  &quot;seller&quot;: &quot;Lumen Books S.L.&quot;,
+  &quot;buyer&quot;: &quot;Norte Foods S.A.&quot;,
+  &quot;currency&quot;: &quot;EUR&quot;
+}
+Payment due: 28 December 2026</pre></div></div></div></div></div></div>
+<div class="foot"><span class="try"><b>Try it:</b> add <code class="i">due_date: date | None</code> and look for it in the invoice text.</span>
+  <span class="brand"><img class="flogo" src="../../brand/logo-light.svg" alt="LangChain">The 250-Prompt Method</span></div>
+<div class="legal">LangChain and the LangChain logo are trademarks of LangChain, Inc. This course is independent and not endorsed by LangChain, Inc.</div>
+</div></body></html>

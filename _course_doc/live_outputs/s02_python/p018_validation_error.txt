@@ -1,0 +1,4 @@
+2 problems found:
+ - author -> Field required
+ - year -> Input should be a valid integer, unable to parse string as an integer
+Validated: title='One Hundred Years of Solitude' author='Gabriel García Márquez' year=1967

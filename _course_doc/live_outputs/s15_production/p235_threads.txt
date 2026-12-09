@@ -1,0 +1,8 @@
+POST /chat -> 200
+{"answer": "Hi Ana, yes! Kindred is in stock: 5 copies at 14.00 EUR.", "messages_in_thread": 4}
+POST /chat -> 200
+{"answer": "Your name is Ana, as you told me when you said hello.", "messages_in_thread": 6}
+POST /chat -> 200
+{"answer": "I don't have access to your name. I can only check book stock and order status for Lumen Books. If you give me an order number, I can look that up for you.", "messages_in_thread": 2}
+DELETE /chat/ana -> 200
+{"deleted": "ana"}

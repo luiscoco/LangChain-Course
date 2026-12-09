@@ -1,0 +1,58 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><title>Prompt 208 Infographic</title>
+<link rel="stylesheet" href="../prompt.css">
+<script>
+// Scale the body so it fills the 16:9 canvas without overflowing (widening it as it shrinks).
+addEventListener('load', () => {
+  const main = document.querySelector('.main'), fit = document.querySelector('.fit');
+  const W = 1488, avail = main.clientHeight - 24;
+  let s = 1;
+  for (let i = 0; i < 8; i++) {
+    fit.style.width = (W / s) + 'px';
+    const next = Math.max(0.55, Math.min(1.18, avail / fit.offsetHeight));
+    if (Math.abs(next - s) < 0.003) break;
+    s = next;
+  }
+  fit.style.width = (W / s) + 'px';
+  while (fit.offsetHeight * s > avail && s > 0.55) { s -= 0.01; fit.style.width = (W / s) + 'px'; }
+  fit.style.transform = `scale(${s})`;
+  document.body.dataset.s = s.toFixed(3);
+  document.body.dataset.over = fit.offsetHeight * s > avail + 2 ? '1' : '0';
+});
+</script>
+</head><body><div class="page">
+<header class="hero">
+  <div>
+    <div class="kicker">LangChain Masterclass · Section 13 · <b>Prompt 208</b></div>
+    <h1>MCP servers, clients and tools</h1>
+    <div class="hook"><b>MCP</b> (Model Context Protocol) is a standard way to offer tools. A <b>server</b> exposes them; <code class="i">MultiServerMCPClient</code> turns them into normal LangChain tools.</div>
+    <div class="badges"><span class="badge kind">Concept</span><span class="badge">Section 13 · Multi-Agent Systems and MCP</span><span class="badge">Lecture 102</span></div>
+  </div>
+  <div class="ask"><div class="k"><span class="who">💬</span>Prompt #208 · send this to Claude</div>
+    <p>Explain MCP with code: start a small math server over stdio with MultiServerMCPClient, list its tools as LangChain tools, and call one without a model. Then let a real model pick the MCP tool.</p></div>
+</header>
+<div class="main"><div class="fit"><div class="cols two"><div class="col"><div class="blk"><div class="label"><div class="num">1</div><h2>Who does what</h2></div><div class="grid3"><div class="card"><div class="icon">1</div><div class="tag">server</div><h3>math_server.py</h3><p>exposes add and multiply</p></div><div class="card"><div class="icon">2</div><div class="tag">client</div><h3>MultiServerMCPClient</h3><p>starts it over stdio and connects</p></div><div class="card"><div class="icon">3</div><div class="tag">tools</div><h3>LangChain tools</h3><p>call them, or bind them to a model</p></div></div></div><div class="takeaways"><h3>Key takeaways</h3><div class="tk">Servers expose tools.</div><div class="tk">The client converts them.</div><div class="tk">Results come as content blocks.</div><div class="tk">MCP calls are async.</div></div></div><div class="col"><div class="blk"><div class="label"><div class="num">2</div><h2>p208_mcp_tools.py (shortened)</h2></div><div class="col" style="gap:12px"><pre class="code">client = <span class="ty">MultiServerMCPClient</span>({
+    <span class="st">&quot;math&quot;</span>: {<span class="st">&quot;transport&quot;</span>: <span class="st">&quot;stdio&quot;</span>,  <span class="cm"># the client starts the server</span>
+             <span class="st">&quot;command&quot;</span>: sys.executable,  <span class="cm"># this Python</span>
+             <span class="st">&quot;args&quot;</span>: [<span class="ty">str</span>(SERVERS / <span class="st">&quot;math_server.py&quot;</span>)]},
+})
+
+<span class="kw">async</span> <span class="kw">def</span> main() -&gt; <span class="kw">None</span>:
+    tools = <span class="kw">await</span> client.get_tools()  <span class="cm"># -&gt; LangChain tools</span>
+    <span class="kw">for</span> tool <span class="kw">in</span> tools:
+        print(<span class="st">f&quot;{tool.name}{list(tool.args)}: {tool.description}&quot;</span>)
+    multiply = next(t <span class="kw">for</span> t <span class="kw">in</span> tools <span class="kw">if</span> t.name == <span class="st">&quot;multiply&quot;</span>)
+    blocks = <span class="kw">await</span> multiply.ainvoke({<span class="st">&quot;a&quot;</span>: 18.9, <span class="st">&quot;b&quot;</span>: 2})  <span class="cm"># blocks</span>
+    print(<span class="st">&quot;multiply(18.9, 2) -&gt;&quot;</span>, blocks[0][<span class="st">&quot;text&quot;</span>])
+    <span class="cm"># ... then a model with .bind_tools(tools) asks for one</span>
+
+asyncio.run(main())  <span class="cm"># MCP is async</span></pre><pre class="out"><span class="p">&gt;</span> python p208_mcp_tools.py
+add[&#x27;a&#x27;, &#x27;b&#x27;]: Add two numbers.
+multiply[&#x27;a&#x27;, &#x27;b&#x27;]: Multiply two numbers.
+multiply(18.9, 2) -&gt; 37.8
+model asks: multiply {&#x27;a&#x27;: 3, &#x27;b&#x27;: 14.5} -&gt;
+43.5</pre></div></div><div class="callout tip"><div class="ct">Install it</div><code class="i">pip install langchain-mcp-adapters</code>. One server can serve many clients, written in any language.</div></div></div></div></div>
+<div class="foot"><span class="try"><b>Try it:</b> call <code class="i">add</code> with two prices and print the result.</span>
+  <span class="brand"><img class="flogo" src="../../brand/logo-light.svg" alt="LangChain">The 250-Prompt Method</span></div>
+<div class="legal">LangChain and the LangChain logo are trademarks of LangChain, Inc. This course is independent and not endorsed by LangChain, Inc.</div>
+</div></body></html>

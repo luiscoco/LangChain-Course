@@ -1,0 +1,6 @@
+marta.ruiz@nortefoods.example
+No contact named 'Zoe'. Known contacts: marta, tom
+someone@evil.example is not a known contact. Use find_contact.
+Email sent to marta.ruiz@nortefoods.example.
+outbox: ['marta.ruiz@nortefoods.example']
+model asks: [('find_contact', {'name': 'Tom'})]

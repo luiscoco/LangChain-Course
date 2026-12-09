@@ -1,0 +1,50 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><title>Lecture 11 Infographic</title>
+<link rel="stylesheet" href="infographic.css">
+<script>addEventListener('load',()=>{document.body.dataset.h=Math.ceil(document.querySelector('.page').getBoundingClientRect().height)})</script>
+</head><body><div class="page">
+<header class="hero">
+  <img class="logo" src="brand/logo-dark.svg" alt="LangChain">
+  <div class="kicker">LangChain Masterclass · Section 2 · Lecture 11</div>
+  <h1>Your first Pydantic model</h1>
+  <div class="hook">A <b>BaseModel</b> checks its data. It converts what it safely can and refuses what is wrong, with a clear <b>ValidationError</b>.</div>
+  <div class="badges"><span class="badge">Prompt #17 · Defining a BaseModel</span><span class="badge">Prompt #18 · ValidationError</span><span class="badge">No API key needed</span></div>
+</header>
+<section><div class="label"><div class="num">1</div><h2>A model that checks its fields</h2><span class="ptag">PROMPT #17</span></div><div class="grid2" style="grid-template-columns: 1.35fr 1fr;"><div><pre class="code"><span class="kw">class</span> <span class="ty">Book</span>(<span class="ty">BaseModel</span>):
+    title: <span class="ty">str</span>
+    author: <span class="ty">str</span>
+    year: <span class="ty">int</span>
+
+
+book = <span class="ty">Book</span>(title=<span class="st">&quot;Don Quixote&quot;</span>,
+            author=<span class="st">&quot;Miguel de Cervantes&quot;</span>, year=1605)
+print(book)
+print(book.title, <span class="st">&quot;-&quot;</span>, book.year)
+
+<span class="cm"># The text &quot;1605&quot; safely becomes the int 1605:</span>
+same = <span class="ty">Book</span>(title=<span class="st">&quot;Don Quixote&quot;</span>, author=<span class="st">&quot;Cervantes&quot;</span>,
+            year=<span class="st">&quot;1605&quot;</span>)
+print(type(same.year))</pre></div><pre class="out"><span class="p">&gt;</span> output
+title=&#x27;Don Quixote&#x27;
+author=&#x27;Miguel de Cervantes&#x27;
+year=1605
+Don Quixote - 1605
+<span class="ok">&lt;class &#x27;int&#x27;&gt;</span></pre></div></section>
+<section><div class="label"><div class="num">2</div><h2>Bad data: read the ValidationError</h2><span class="ptag">PROMPT #18</span></div><div class="grid2" style="grid-template-columns: 1.2fr 1fr;"><div><pre class="code"><span class="kw">try</span>:
+    <span class="ty">Book</span>(title=<span class="st">&quot;Don Quixote&quot;</span>,
+         year=<span class="st">&quot;sixteen-oh-five&quot;</span>)  <span class="cm"># no author, bad year</span>
+<span class="kw">except</span> <span class="ty">ValidationError</span> <span class="kw">as</span> error:
+    print(error.error_count(), <span class="st">&quot;problems found:&quot;</span>)
+    <span class="kw">for</span> problem <span class="kw">in</span> error.errors():
+        print(<span class="st">&quot; -&quot;</span>, problem[<span class="st">&quot;loc&quot;</span>][0], <span class="st">&quot;-&gt;&quot;</span>,
+              problem[<span class="st">&quot;msg&quot;</span>])</pre></div><pre class="out"><span class="p">&gt;</span> output
+<span class="err">2 problems found:</span>
+ - author -&gt; Field required
+ - year -&gt; Input should be a valid
+   integer, unable to parse string
+   as an integer</pre></div><div class="compare mt neutral"><div class="col left"><h3>TypedDict</h3><ul><li>A plain dict, <b>not checked</b></li><li><code class="i">movie[&quot;title&quot;]</code></li><li>Data you build yourself, LangGraph state</li></ul></div><div class="col right"><h3>BaseModel</h3><ul><li>An object, <b>checked and converted</b></li><li><code class="i">book.title</code></li><li>Data from outside: a model&#x27;s answer, an API, a user</li></ul></div></div></section>
+<section><div class="takeaways"><h3>Key takeaways</h3><div class="tk">A BaseModel checks and converts data when you create it.</div><div class="tk">A ValidationError lists <b>every</b> problem: field + reason.</div><div class="tk">Use BaseModel for data you did not write.</div><div class="tk">Model answers are exactly that kind of data.</div></div></section>
+<div class="run"><h3>Run it<small>No API key needed</small></h3><ol><li><b>Prompt #17</b><code>python course_code\s02_python\<br>p017_define_basemodel.py</code></li><li><b>Prompt #18</b><code>python course_code\s02_python\<br>p018_validation_error.py</code></li></ol></div>
+<div class="foot"><span>Try it: try <b>year=&quot;about 1605&quot;</b> in Prompt #17. What happens?</span><span>LangChain Masterclass · The 250-Prompt Method</span></div>
+<div class="legal">LangChain and the LangChain logo are trademarks of LangChain, Inc. This course is independent and not endorsed by LangChain, Inc.</div>
+</div></body></html>

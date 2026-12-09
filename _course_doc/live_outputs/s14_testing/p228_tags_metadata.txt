@@ -1,0 +1,4 @@
+shop-chat | tags ['web-chat', 'prompt-v2'] | user ana
+  ChatAnthropic also has 'prompt-v2': True
+shop-chat | tags ['web-chat', 'prompt-v2'] | user leo
+  ChatAnthropic also has 'prompt-v2': True

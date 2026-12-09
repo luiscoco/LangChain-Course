@@ -1,0 +1,6 @@
+['length', 'topic']
+Write a two-line poem about coffee.
+Write a short poem about rain.
+KeyError: Input to PromptTemplate is missing variables {'length'}
+Steam curls up from the morning cup,
+A dark wake that wakes the sleepy world up.

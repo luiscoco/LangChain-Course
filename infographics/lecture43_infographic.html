@@ -1,0 +1,40 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><title>Lecture 43 Infographic</title>
+<link rel="stylesheet" href="infographic.css">
+<script>addEventListener('load',()=>{document.body.dataset.h=Math.ceil(document.querySelector('.page').getBoundingClientRect().height)})</script>
+</head><body><div class="page">
+<header class="hero">
+  <img class="logo" src="brand/logo-dark.svg" alt="LangChain">
+  <div class="kicker">LangChain Masterclass · Section 6 · Lecture 43</div>
+  <h1>What tools are and how the model uses them</h1>
+  <div class="hook">A model can only write text. A <b>tool</b> is a function you describe to it; the model <b>asks</b> for it with a <b>tool call</b>, and <b>your code</b> runs it.</div>
+  <div class="badges"><span class="badge">Prompt #85 · A tool call in an AIMessage</span><span class="badge">API key needed</span></div>
+</header>
+<section><div class="label"><div class="num">1</div><h2>The model asks; it does not run</h2><span class="ptag">PROMPT #85</span></div><div class="grid2" style="grid-template-columns: 1.3fr 1fr;"><div><pre class="code"><span class="kw">class</span> <span class="ty">GetWeather</span>(<span class="ty">BaseModel</span>):
+    <span class="st">&quot;&quot;&quot;Get the current weather in a city.&quot;&quot;&quot;</span>
+
+    city: <span class="ty">str</span> = <span class="ty">Field</span>(description=<span class="st">&quot;The city name&quot;</span>)
+
+model_with_tools = model.bind_tools([<span class="ty">GetWeather</span>])
+
+<span class="kw">for</span> question <span class="kw">in</span> [<span class="st">&quot;What&#x27;s the weather in Oslo?&quot;</span>,
+                 <span class="st">&quot;Write a haiku about rain.&quot;</span>]:
+    response = model_with_tools.invoke(question)
+    print(<span class="st">&quot;text:&quot;</span>, repr(response.text[:50]))
+    <span class="kw">for</span> call <span class="kw">in</span> response.tool_calls:
+        print(<span class="st">&quot;tool call:&quot;</span>, call[<span class="st">&quot;name&quot;</span>], call[<span class="st">&quot;args&quot;</span>],
+              call[<span class="st">&quot;id&quot;</span>])</pre></div><pre class="out"><span class="p">&gt;</span> output
+Q: What&#x27;s the weather in Oslo?
+text: &quot;I&#x27;ll check the current
+  weather in Oslo for you.&quot;
+<span class="ok">tool call: GetWeather</span>
+<span class="ok">  {&#x27;city&#x27;: &#x27;Oslo&#x27;} toolu_01Hq3V...</span>
+Q: Write a haiku about rain.
+text: &#x27;Soft rain on the roof,\n
+  the gutters hum a slow tune&#x27;</pre></div><div class="flow mt"><div class="fbox c-blue"><div class="k">you</div><div class="v">describe</div><p>name, description, <b>parameters</b></p></div><div class="sep">→</div><div class="fbox c-purple"><div class="k">model</div><div class="v">tool call</div><p>which tool, which <b>args</b></p></div><div class="sep">→</div><div class="fbox c-teal"><div class="k">your code</div><div class="v">runs it</div><p>the model <b>never</b> runs code</p></div><div class="sep">→</div><div class="fbox c-green"><div class="k">model</div><div class="v">answers</div><p>using the <b>result</b></p></div></div></section>
+<section><div class="label"><div class="num">2</div><h2>Inside a tool call</h2></div><div class="grid3 mt"><div class="card"><div class="tag">name</div><p>Which tool: <code class="i">GetWeather</code>.</p></div><div class="card"><div class="tag">args</div><p>The arguments, as a dict: <code class="i">{&#x27;city&#x27;: &#x27;Oslo&#x27;}</code>.</p></div><div class="card"><div class="tag">id</div><p>Links the call to its <b>result</b> (Lecture 45).</p></div></div><div class="callout tip"><div class="ct">A tool can be just a schema</div>A Pydantic class with a docstring is enough for the model to <b>ask</b>. From Lecture 44 on, tools are real functions.</div></section>
+<section><div class="takeaways"><h3>Key takeaways</h3><div class="tk">Models write text; tools let them act.</div><div class="tk">The model asks for a tool; it never runs it.</div><div class="tk">A tool call has a name, args and an id.</div><div class="tk">No tool needed? The model answers as usual.</div></div></section>
+<div class="run"><h3>Run it<small>Set ANTHROPIC_API_KEY first</small></h3><ol><li><b>Prompt #85</b><code>python course_code\s06_tools\<br>p085_tool_call_in_message.py</code></li></ol></div>
+<div class="foot"><span>Try it: ask about <b>Oslo and Rome</b> at once. How many tool calls do you get?</span><span>LangChain Masterclass · The 250-Prompt Method</span></div>
+<div class="legal">LangChain and the LangChain logo are trademarks of LangChain, Inc. This course is independent and not endorsed by LangChain, Inc.</div>
+</div></body></html>

@@ -1,0 +1,61 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><title>Prompt 186 Infographic</title>
+<link rel="stylesheet" href="../prompt.css">
+<script>
+// Scale the body so it fills the 16:9 canvas without overflowing (widening it as it shrinks).
+addEventListener('load', () => {
+  const main = document.querySelector('.main'), fit = document.querySelector('.fit');
+  const W = 1488, avail = main.clientHeight - 24;
+  let s = 1;
+  for (let i = 0; i < 8; i++) {
+    fit.style.width = (W / s) + 'px';
+    const next = Math.max(0.55, Math.min(1.18, avail / fit.offsetHeight));
+    if (Math.abs(next - s) < 0.003) break;
+    s = next;
+  }
+  fit.style.width = (W / s) + 'px';
+  while (fit.offsetHeight * s > avail && s > 0.55) { s -= 0.01; fit.style.width = (W / s) + 'px'; }
+  fit.style.transform = `scale(${s})`;
+  document.body.dataset.s = s.toFixed(3);
+  document.body.dataset.over = fit.offsetHeight * s > avail + 2 ? '1' : '0';
+});
+</script>
+</head><body><div class="page">
+<header class="hero">
+  <div>
+    <div class="kicker">LangChain Masterclass · Section 12 · <b>Prompt 186</b></div>
+    <h1>add_conditional_edges</h1>
+    <div class="hook">A <b>router</b> function looks at the state and returns the <b>name</b> of the next node. Here Haiku picks the team; the edge sends the message there.</div>
+    <div class="badges"><span class="badge kind">Concept</span><span class="badge">Section 12 · LangGraph: Stateful Workflows</span><span class="badge">Lecture 92</span></div>
+  </div>
+  <div class="ask"><div class="k"><span class="who">💬</span>Prompt #186 · send this to Claude</div>
+    <p>Route customer messages to the orders, returns or other team: Haiku classifies with a structured output, and add_conditional_edges sends the message to the matching node.</p></div>
+</header>
+<div class="main"><div class="fit"><div class="cols two"><div class="col"><div class="blk"><div class="label"><div class="num">1</div><h2>One message, one team</h2></div><div class="flow"><div class="fbox c-slate"><div class="k">message</div><div class="v">&quot;torn cover&quot;</div><p>the state</p></div><div class="sep">→</div><div class="fbox c-blue"><div class="k">classify</div><div class="v">Haiku</div><p>structured: <code class="i">Category</code></p></div><div class="sep">→</div><div class="fbox c-purple"><div class="k">route</div><div class="v">&quot;returns&quot;</div><p>a node name</p></div><div class="sep">→</div><div class="fbox c-teal"><div class="k">node</div><div class="v">returns</div><p>free return label</p></div></div></div><div class="takeaways"><h3>Key takeaways</h3><div class="tk">The router returns a node name.</div><div class="tk">The model classifies, code routes.</div><div class="tk">Structured output keeps names valid.</div><div class="tk"><code class="i">Literal</code> lists the targets.</div></div></div><div class="col"><div class="blk"><div class="label"><div class="num">2</div><h2>p186_conditional_edges.py (shortened)</h2></div><div class="col" style="gap:12px"><pre class="code"><span class="ty">Team</span> = <span class="ty">Literal</span>[<span class="st">&quot;orders&quot;</span>, <span class="st">&quot;returns&quot;</span>, <span class="st">&quot;other&quot;</span>]
+<span class="kw">class</span> <span class="ty">Category</span>(<span class="ty">BaseModel</span>):
+    team: <span class="ty">Team</span>
+classifier = init_chat_model(<span class="st">&quot;anthropic:claude-haiku-5-5&quot;</span>)
+classifier = classifier.with_structured_output(<span class="ty">Category</span>)
+
+<span class="kw">def</span> classify(state: <span class="ty">State</span>) -&gt; <span class="ty">dict</span>:
+    category = classifier.invoke(
+        <span class="st">&quot;Which team should handle this message?\n&quot;</span>
+        + state[<span class="st">&quot;message&quot;</span>])
+    <span class="kw">return</span> {<span class="st">&quot;team&quot;</span>: category.team}
+
+<span class="kw">def</span> route(state: <span class="ty">State</span>) -&gt; <span class="ty">Team</span>:  <span class="cm"># the NAME of the next node</span>
+    <span class="kw">return</span> state[<span class="st">&quot;team&quot;</span>]
+
+builder.add_conditional_edges(<span class="st">&quot;classify&quot;</span>, route)  <span class="cm"># see Team</span></pre><pre class="out"><span class="p">&gt;</span> python p186_conditional_edges.py
+<span class="p">&gt;</span> My parcel hasn&#x27;t arrived yet.
+  [orders] Orders team: we&#x27;re checking where
+  your parcel is.
+<span class="p">&gt;</span> The book I got has a torn cover.
+  [returns] Returns team: here is your free
+  return label.
+<span class="p">&gt;</span> Can I host my book club in your shop?
+  [other] Thanks! A person will answer...</pre></div></div><div class="callout tip"><div class="ct">Type the router</div>Returning a <code class="i">Literal</code> lets LangGraph read the possible targets, so it can draw the graph and check the names when it compiles.</div></div></div></div></div>
+<div class="foot"><span class="try"><b>Try it:</b> add a &quot;events&quot; team for the book club message.</span>
+  <span class="brand"><img class="flogo" src="../../brand/logo-light.svg" alt="LangChain">The 250-Prompt Method</span></div>
+<div class="legal">LangChain and the LangChain logo are trademarks of LangChain, Inc. This course is independent and not endorsed by LangChain, Inc.</div>
+</div></body></html>

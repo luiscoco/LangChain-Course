@@ -1,0 +1,8 @@
+from scratch: nodes ['agent', 'tools'], 5 messages
+  Order 1042 shipped on 2 December and is due to arrive on Friday.
+
+On Sunday, Lumen Books is open from 10:00 to 14:00.
+create_agent: nodes ['model', 'tools'], 5 messages
+  Order 1042 shipped on 2 December and is due to arrive on Friday.
+
+On Sunday, Lumen Books opens at 10:00 and closes at 14:00.

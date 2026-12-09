@@ -1,0 +1,60 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><title>Prompt 226 Infographic</title>
+<link rel="stylesheet" href="../prompt.css">
+<script>
+// Scale the body so it fills the 16:9 canvas without overflowing (widening it as it shrinks).
+addEventListener('load', () => {
+  const main = document.querySelector('.main'), fit = document.querySelector('.fit');
+  const W = 1488, avail = main.clientHeight - 24;
+  let s = 1;
+  for (let i = 0; i < 8; i++) {
+    fit.style.width = (W / s) + 'px';
+    const next = Math.max(0.55, Math.min(1.18, avail / fit.offsetHeight));
+    if (Math.abs(next - s) < 0.003) break;
+    s = next;
+  }
+  fit.style.width = (W / s) + 'px';
+  while (fit.offsetHeight * s > avail && s > 0.55) { s -= 0.01; fit.style.width = (W / s) + 'px'; }
+  fit.style.transform = `scale(${s})`;
+  document.body.dataset.s = s.toFixed(3);
+  document.body.dataset.over = fit.offsetHeight * s > avail + 2 ? '1' : '0';
+});
+</script>
+</head><body><div class="page">
+<header class="hero">
+  <div>
+    <div class="kicker">LangChain Masterclass · Section 14 · <b>Prompt 226</b></div>
+    <h1>Reading a trace</h1>
+    <div class="hook">A trace is a <b>tree of runs</b>: the agent, its model and tool steps, each with its time and tokens. A tiny tracer prints it like LangSmith shows it.</div>
+    <div class="badges"><span class="badge kind">Concept</span><span class="badge">Section 14 · Testing, Evals and LangSmith</span><span class="badge">Lecture 110</span></div>
+  </div>
+  <div class="ask"><div class="k"><span class="who">💬</span>Prompt #226 · send this to Claude</div>
+    <p>Show me what a trace contains: collect the run tree of one agent call with a small tracer and print every step with its type, time and tokens, like LangSmith shows it.</p></div>
+</header>
+<div class="main"><div class="fit"><div class="cols two"><div class="col"><div class="blk"><div class="label"><div class="num">1</div><h2>What each run has</h2></div><div class="grid4"><div class="card"><div class="icon">1</div><div class="tag">name + type</div><h3>What ran</h3><p>chain, llm, tool</p></div><div class="card"><div class="icon">2</div><div class="tag">time</div><h3>How long</h3><p>start and end time</p></div><div class="card"><div class="icon">3</div><div class="tag">tokens</div><h3>What it cost</h3><p>input and output tokens</p></div><div class="card"><div class="icon">4</div><div class="tag">children</div><h3>What it called</h3><p>the steps inside it</p></div></div></div><div class="takeaways"><h3>Key takeaways</h3><div class="tk">A trace is a tree.</div><div class="tk">Model steps show tokens.</div><div class="tk">Tool steps show time.</div><div class="tk">Read it top-down.</div></div></div><div class="col"><div class="blk"><div class="label"><div class="num">2</div><h2>p226_read_trace.py (shortened)</h2></div><div class="col" style="gap:12px"><pre class="code"><span class="kw">class</span> <span class="ty">TraceTree</span>(<span class="ty">BaseTracer</span>):
+    <span class="kw">def</span> _persist_run(self, run):
+        self.root = run  <span class="cm"># the top run, with all its children</span>
+
+<span class="kw">def</span> show(run, depth: <span class="ty">int</span> = 0):
+    seconds = (run.end_time - run.start_time).total_seconds()
+    line = <span class="st">f&quot;{&#x27;  &#x27; * depth}{run.name} [{run.run_type}]&quot;</span>
+    line += <span class="st">f&quot; {seconds:.2f} s&quot;</span>
+    <span class="kw">if</span> run.run_type == <span class="st">&quot;llm&quot;</span>:
+        message = run.outputs[<span class="st">&quot;generations&quot;</span>][0][0][<span class="st">&quot;message&quot;</span>]
+        usage = message[<span class="st">&quot;kwargs&quot;</span>][<span class="st">&quot;usage_metadata&quot;</span>]
+        line += (<span class="st">f&quot; | tokens {usage[&#x27;input_tokens&#x27;]} in,&quot;</span>
+                 <span class="st">f&quot; {usage[&#x27;output_tokens&#x27;]} out&quot;</span>)
+    print(line)
+    <span class="kw">for</span> child <span class="kw">in</span> run.child_runs:
+        show(child, depth + 1)</pre><pre class="out"><span class="p">&gt;</span> python p226_read_trace.py
+shop-chat [chain] 2.03 s
+  model [chain] 0.98 s
+    ChatAnthropic [llm] 0.97 s | tokens 556 in,
+    97 out
+  tools [chain] 0.07 s
+    check_stock [tool] 0.00 s
+<span class="dim"># ... order_status, then the model again</span></pre></div></div></div></div></div></div>
+<div class="foot"><span class="try"><b>Try it:</b> print only the runs slower than 0.5 s.</span>
+  <span class="brand"><img class="flogo" src="../../brand/logo-light.svg" alt="LangChain">The 250-Prompt Method</span></div>
+<div class="legal">LangChain and the LangChain logo are trademarks of LangChain, Inc. This course is independent and not endorsed by LangChain, Inc.</div>
+</div></body></html>

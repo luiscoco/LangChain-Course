@@ -1,0 +1,57 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><title>Prompt 62 Infographic</title>
+<link rel="stylesheet" href="../prompt.css">
+<script>
+// Scale the body so it fills the 16:9 canvas without overflowing (widening it as it shrinks).
+addEventListener('load', () => {
+  const main = document.querySelector('.main'), fit = document.querySelector('.fit');
+  const W = 1488, avail = main.clientHeight - 24;
+  let s = 1;
+  for (let i = 0; i < 8; i++) {
+    fit.style.width = (W / s) + 'px';
+    const next = Math.max(0.55, Math.min(1.18, avail / fit.offsetHeight));
+    if (Math.abs(next - s) < 0.003) break;
+    s = next;
+  }
+  fit.style.width = (W / s) + 'px';
+  while (fit.offsetHeight * s > avail && s > 0.55) { s -= 0.01; fit.style.width = (W / s) + 'px'; }
+  fit.style.transform = `scale(${s})`;
+  document.body.dataset.s = s.toFixed(3);
+  document.body.dataset.over = fit.offsetHeight * s > avail + 2 ? '1' : '0';
+});
+</script>
+</head><body><div class="page">
+<header class="hero">
+  <div>
+    <div class="kicker">LangChain Masterclass · Section 4 · <b>Prompt 62</b></div>
+    <h1>Inspecting a chain with get_graph</h1>
+    <div class="hook">A chain can describe itself: its <b>input and output schemas</b>, and a <b>drawing</b> of its steps with <code class="i">get_graph()</code>.</div>
+    <div class="badges"><span class="badge kind">Concept</span><span class="badge">Section 4 · Prompt Templates and LCEL</span><span class="badge">Lecture 32</span></div>
+  </div>
+  <div class="ask"><div class="k"><span class="who">💬</span>Prompt #62 · send this to Claude</div>
+    <p>Show me how to inspect a chain: its input and output schemas, and a drawing of its steps with get_graph().</p></div>
+</header>
+<div class="main"><div class="fit"><div class="cols two"><div class="col"><div class="blk"><div class="label"><div class="num">1</div><h2>What get_graph() draws</h2></div><div class="flow"><div class="fbox c-slate"><div class="k">in</div><div class="v">PromptInput</div><p>needs <code class="i">animal</code></p></div><div class="sep">→</div><div class="fbox c-blue"><div class="k">step 1</div><div class="v">ChatPromptTemplate</div><p></p></div><div class="sep">→</div><div class="fbox c-purple"><div class="k">step 2</div><div class="v">ChatAnthropic</div><p></p></div><div class="sep">→</div><div class="fbox c-teal"><div class="k">step 3</div><div class="v">StrOutputParser</div><p></p></div><div class="sep">→</div><div class="fbox c-green"><div class="k">out</div><div class="v">StrOutputParserOutput</div><p>a string</p></div></div></div><div class="takeaways"><h3>Key takeaways</h3><div class="tk"><code class="i">input_schema</code> = what goes in.</div><div class="tk"><code class="i">output_schema</code> = what comes out.</div><div class="tk"><code class="i">get_graph()</code> shows the steps.</div><div class="tk">Handy for long or borrowed chains.</div></div></div><div class="col"><div class="blk"><div class="label"><div class="num">2</div><h2>p062_get_graph.py (shortened)</h2></div><div class="col" style="gap:12px"><pre class="code">prompt = <span class="ty">ChatPromptTemplate</span>.from_template(
+    <span class="st">&quot;Tell me one fun fact about {animal}.&quot;</span>)
+model = init_chat_model(<span class="st">&quot;anthropic:claude-haiku-5-5&quot;</span>)
+chain = prompt | model | <span class="ty">StrOutputParser</span>()
+
+<span class="cm"># What goes in and what comes out, as JSON Schema:</span>
+schema_in = chain.input_schema.model_json_schema()
+schema_out = chain.output_schema.model_json_schema()
+print(<span class="st">&quot;Input: &quot;</span>, schema_in[<span class="st">&quot;required&quot;</span>])
+print(<span class="st">&quot;Output:&quot;</span>, schema_out[<span class="st">&quot;type&quot;</span>])
+
+<span class="cm"># The steps, drawn in the terminal:</span>
+chain.get_graph().print_ascii()</pre><pre class="out"><span class="p">&gt;</span> python p062_get_graph.py
+Input:  [&#x27;animal&#x27;]
+Output: string
+     +-------------+
+     | PromptInput |
+     +-------------+
+            *
+<span class="dim"># ... 4 more boxes, joined by * lines</span></pre></div></div><div class="callout tip"><div class="ct">Needs grandalf</div><code class="i">print_ascii()</code> uses the grandalf package (<code class="i">pip install grandalf</code>). <code class="i">draw_mermaid()</code> needs nothing.</div></div></div></div></div>
+<div class="foot"><span class="try"><b>Try it:</b> print <code class="i">chain.get_graph().draw_mermaid()</code> and paste it into a Mermaid viewer.</span>
+  <span class="brand"><img class="flogo" src="../../brand/logo-light.svg" alt="LangChain">The 250-Prompt Method</span></div>
+<div class="legal">LangChain and the LangChain logo are trademarks of LangChain, Inc. This course is independent and not endorsed by LangChain, Inc.</div>
+</div></body></html>

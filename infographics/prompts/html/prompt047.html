@@ -1,0 +1,58 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><title>Prompt 47 Infographic</title>
+<link rel="stylesheet" href="../prompt.css">
+<script>
+// Scale the body so it fills the 16:9 canvas without overflowing (widening it as it shrinks).
+addEventListener('load', () => {
+  const main = document.querySelector('.main'), fit = document.querySelector('.fit');
+  const W = 1488, avail = main.clientHeight - 24;
+  let s = 1;
+  for (let i = 0; i < 8; i++) {
+    fit.style.width = (W / s) + 'px';
+    const next = Math.max(0.55, Math.min(1.18, avail / fit.offsetHeight));
+    if (Math.abs(next - s) < 0.003) break;
+    s = next;
+  }
+  fit.style.width = (W / s) + 'px';
+  while (fit.offsetHeight * s > avail && s > 0.55) { s -= 0.01; fit.style.width = (W / s) + 'px'; }
+  fit.style.transform = `scale(${s})`;
+  document.body.dataset.s = s.toFixed(3);
+  document.body.dataset.over = fit.offsetHeight * s > avail + 2 ? '1' : '0';
+});
+</script>
+</head><body><div class="page">
+<header class="hero">
+  <div>
+    <div class="kicker">LangChain Masterclass · Section 3 · <b>Prompt 47</b></div>
+    <h1>InMemoryRateLimiter and caching</h1>
+    <div class="hook">A <b>rate limiter</b> spaces your calls so you stay under the provider&#x27;s limits. A <b>cache</b> answers a repeated question from memory: instant and free.</div>
+    <div class="badges"><span class="badge kind">Concept</span><span class="badge">Section 3 · Chat Models and Messages</span><span class="badge">Lecture 25</span></div>
+  </div>
+  <div class="ask"><div class="k"><span class="who">💬</span>Prompt #47 · send this to Claude</div>
+    <p>Teach me InMemoryRateLimiter so my code stays under a provider&#x27;s rate limits, and set_llm_cache with InMemoryCache so repeated questions are free. Show the timing of both.</p></div>
+</header>
+<div class="main"><div class="fit"><div class="cols two"><div class="col"><div class="blk"><div class="label"><div class="num">1</div><h2>Two helpers</h2></div><div class="grid2"><div class="card"><div class="icon">⏱</div><div class="tag">rate_limiter</div><h3>InMemoryRateLimiter</h3><p><code class="i">requests_per_second=0.5</code>: one call every 2 s</p></div><div class="card"><div class="icon">⚡</div><div class="tag">set_llm_cache</div><h3>InMemoryCache</h3><p>same input again = answer from memory, 0 tokens</p></div></div></div><div class="takeaways"><h3>Key takeaways</h3><div class="tk">A rate limiter spaces calls out.</div><div class="tk">Pass it as <code class="i">rate_limiter=</code>.</div><div class="tk"><code class="i">set_llm_cache()</code> turns caching on.</div><div class="tk">Cached answers cost nothing.</div></div></div><div class="col"><div class="blk"><div class="label"><div class="num">2</div><h2>p047_rate_limit_cache.py (shortened)</h2></div><div class="col" style="gap:12px"><pre class="code">limiter = <span class="ty">InMemoryRateLimiter</span>(requests_per_second=0.5)
+model = init_chat_model(<span class="st">&quot;anthropic:claude-haiku-5-5&quot;</span>,
+                        rate_limiter=limiter)
+start = time.perf_counter()
+<span class="kw">for</span> n <span class="kw">in</span> range(1, 4):
+    model.invoke(<span class="st">f&quot;Fun fact number {n} about octopuses.&quot;</span>)
+    t = time.perf_counter() - start
+    print(<span class="st">f&quot;call {n} done at {t:.1f} s&quot;</span>)
+
+set_llm_cache(<span class="ty">InMemoryCache</span>())
+fast = init_chat_model(<span class="st">&quot;anthropic:claude-haiku-5-5&quot;</span>)
+<span class="kw">for</span> attempt <span class="kw">in</span> (<span class="st">&quot;first&quot;</span>, <span class="st">&quot;second&quot;</span>):
+    start = time.perf_counter()
+    fast.invoke(<span class="st">&quot;What is the capital of Australia?&quot;</span>)
+    t = time.perf_counter() - start
+    print(<span class="st">f&quot;{attempt} call: {t:.2f} s&quot;</span>)</pre><pre class="out"><span class="p">&gt;</span> python p047_rate_limit_cache.py
+call 1 done at 2.8 s
+call 2 done at 4.9 s
+call 3 done at 7.0 s
+first call: 1.05 s
+second call: 0.00 s</pre></div></div><div class="callout warn"><div class="ct">Only exact repeats</div>The cache matches the exact same messages and settings. &quot;Capital of Australia?&quot; is a different question.</div></div></div></div></div>
+<div class="foot"><span class="try"><b>Try it:</b> change one letter in the second question and time it again.</span>
+  <span class="brand"><img class="flogo" src="../../brand/logo-light.svg" alt="LangChain">The 250-Prompt Method</span></div>
+<div class="legal">LangChain and the LangChain logo are trademarks of LangChain, Inc. This course is independent and not endorsed by LangChain, Inc.</div>
+</div></body></html>

@@ -1,0 +1,60 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><title>Prompt 69 Infographic</title>
+<link rel="stylesheet" href="../prompt.css">
+<script>
+// Scale the body so it fills the 16:9 canvas without overflowing (widening it as it shrinks).
+addEventListener('load', () => {
+  const main = document.querySelector('.main'), fit = document.querySelector('.fit');
+  const W = 1488, avail = main.clientHeight - 24;
+  let s = 1;
+  for (let i = 0; i < 8; i++) {
+    fit.style.width = (W / s) + 'px';
+    const next = Math.max(0.55, Math.min(1.18, avail / fit.offsetHeight));
+    if (Math.abs(next - s) < 0.003) break;
+    s = next;
+  }
+  fit.style.width = (W / s) + 'px';
+  while (fit.offsetHeight * s > avail && s > 0.55) { s -= 0.01; fit.style.width = (W / s) + 'px'; }
+  fit.style.transform = `scale(${s})`;
+  document.body.dataset.s = s.toFixed(3);
+  document.body.dataset.over = fit.offsetHeight * s > avail + 2 ? '1' : '0';
+});
+</script>
+</head><body><div class="page">
+<header class="hero">
+  <div>
+    <div class="kicker">LangChain Masterclass · Section 5 · <b>Prompt 69</b></div>
+    <h1>A Pydantic model as the output</h1>
+    <div class="hook">Describe the answer as a <b>Pydantic model</b>. The result is a real, validated object of that class, with the right types: <code class="i">int</code> is an int, <code class="i">list[str]</code> is a list.</div>
+    <div class="badges"><span class="badge kind">Concept</span><span class="badge">Section 5 · Structured Output</span><span class="badge">Lecture 36</span></div>
+  </div>
+  <div class="ask"><div class="k"><span class="who">💬</span>Prompt #69 · send this to Claude</div>
+    <p>Show me model.with_structured_output() with a Pydantic model for a recipe: name, servings, minutes, ingredients and steps. Print the type of the result.</p></div>
+</header>
+<div class="main"><div class="fit"><div class="cols two"><div class="col"><div class="blk"><div class="label"><div class="num">1</div><h2>The Recipe model</h2></div><table class="t"><tr><th>Field</th><th>Type</th><th>Real value</th></tr><tr><td><code class="i">name</code></td><td><code class="i">str</code></td><td>Simple Pancakes</td></tr><tr><td><code class="i">servings</code></td><td><code class="i">int</code></td><td>4</td></tr><tr><td><code class="i">minutes</code></td><td><code class="i">int</code> + description</td><td>20</td></tr><tr><td><code class="i">ingredients</code></td><td><code class="i">list[str]</code></td><td>9 items</td></tr><tr><td><code class="i">steps</code></td><td><code class="i">list[str]</code></td><td>7 steps</td></tr></table></div><div class="takeaways"><h3>Key takeaways</h3><div class="tk">A Pydantic class = the answer&#x27;s shape.</div><div class="tk">The result is an instance of it.</div><div class="tk">Types are already converted.</div><div class="tk">Descriptions guide the model.</div></div></div><div class="col"><div class="blk"><div class="label"><div class="num">2</div><h2>p069_pydantic_output.py (shortened)</h2></div><div class="col" style="gap:12px"><pre class="code"><span class="kw">class</span> <span class="ty">Recipe</span>(<span class="ty">BaseModel</span>):
+    <span class="st">&quot;&quot;&quot;A short cooking recipe.&quot;&quot;&quot;</span>
+    name: <span class="ty">str</span>
+    servings: <span class="ty">int</span>
+    minutes: <span class="ty">int</span> = <span class="ty">Field</span>(description=<span class="st">&quot;Total time, in minutes&quot;</span>)
+    ingredients: <span class="ty">list</span>[<span class="ty">str</span>]
+    steps: <span class="ty">list</span>[<span class="ty">str</span>]
+
+model = init_chat_model(<span class="st">&quot;anthropic:claude-haiku-5-5&quot;</span>)
+recipe_model = model.with_structured_output(<span class="ty">Recipe</span>)
+recipe = recipe_model.invoke(
+    <span class="st">&quot;Give me a simple recipe for pancakes.&quot;</span>)
+
+print(type(recipe))  <span class="cm"># a real Recipe object, already validated</span>
+print(<span class="st">f&quot;{recipe.name}: {recipe.servings} servings, &quot;</span>
+      <span class="st">f&quot;{recipe.minutes} min&quot;</span>)</pre><pre class="out"><span class="p">&gt;</span> python p069_pydantic_output.py
+&lt;class &#x27;__main__.Recipe&#x27;&gt;
+Simple Pancakes: 4 servings, 20 min
+You need: 1 cup all-purpose flour, 2 ...
+1. In a large bowl, whisk together the
+flour, sugar, baking powder, and salt.
+2. In a separate bowl, whisk the milk, ...
+<span class="dim"># ... 5 more steps</span></pre></div></div><div class="callout tip"><div class="ct">The docstring counts</div>The class docstring and field descriptions are sent to the model as instructions.</div></div></div></div></div>
+<div class="foot"><span class="try"><b>Try it:</b> add <code class="i">vegetarian: bool</code> and ask for a lasagne recipe.</span>
+  <span class="brand"><img class="flogo" src="../../brand/logo-light.svg" alt="LangChain">The 250-Prompt Method</span></div>
+<div class="legal">LangChain and the LangChain logo are trademarks of LangChain, Inc. This course is independent and not endorsed by LangChain, Inc.</div>
+</div></body></html>

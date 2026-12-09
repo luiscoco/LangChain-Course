@@ -1,0 +1,68 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><title>Lecture 73 Infographic</title>
+<link rel="stylesheet" href="infographic.css">
+<script>addEventListener('load',()=>{document.body.dataset.h=Math.ceil(document.querySelector('.page').getBoundingClientRect().height)})</script>
+</head><body><div class="page">
+<header class="hero">
+  <img class="logo" src="brand/logo-dark.svg" alt="LangChain">
+  <div class="kicker">LangChain Masterclass · Section 9 · Lecture 73</div>
+  <h1>Long-term memory with a store</h1>
+  <div class="hook">A thread remembers <b>one</b> chat. A <b>store</b> remembers across <b>all</b> of them: facts a new chat can still use, written and read by tools.</div>
+  <div class="badges"><span class="badge">Prompt #146 · put and search</span><span class="badge">Prompt #147 · Remember and recall</span><span class="badge">Prompt #148 · Memory compared</span><span class="badge">API key needed</span></div>
+</header>
+<section><div class="label"><div class="num">1</div><h2>A small key-value database</h2><span class="ptag">PROMPT #146</span></div><div class="grid2" style="grid-template-columns: 1.4fr 1fr;"><div><pre class="code">store = <span class="ty">InMemoryStore</span>()
+<span class="cm"># namespace = a folder path, key = a file name, value = a dict</span>
+store.put((<span class="st">&quot;memories&quot;</span>, <span class="st">&quot;ana&quot;</span>), <span class="st">&quot;diet&quot;</span>, {<span class="st">&quot;text&quot;</span>: <span class="st">&quot;Vegetarian&quot;</span>, <span class="st">&quot;topic&quot;</span>: <span class="st">&quot;food&quot;</span>})
+store.put((<span class="st">&quot;memories&quot;</span>, <span class="st">&quot;ana&quot;</span>), <span class="st">&quot;pet&quot;</span>, {<span class="st">&quot;text&quot;</span>: <span class="st">&quot;A cat, Miso&quot;</span>, <span class="st">&quot;topic&quot;</span>: <span class="st">&quot;life&quot;</span>})
+store.put((<span class="st">&quot;memories&quot;</span>, <span class="st">&quot;leo&quot;</span>), <span class="st">&quot;diet&quot;</span>, {<span class="st">&quot;text&quot;</span>: <span class="st">&quot;Loves steak&quot;</span>, <span class="st">&quot;topic&quot;</span>: <span class="st">&quot;food&quot;</span>})
+
+store.get((<span class="st">&quot;memories&quot;</span>, <span class="st">&quot;ana&quot;</span>), <span class="st">&quot;diet&quot;</span>).value
+store.search((<span class="st">&quot;memories&quot;</span>, <span class="st">&quot;ana&quot;</span>))                    <span class="cm"># one user</span>
+store.search((<span class="st">&quot;memories&quot;</span>,), filter={<span class="st">&quot;topic&quot;</span>: <span class="st">&quot;food&quot;</span>})   <span class="cm"># everyone</span>
+store.delete((<span class="st">&quot;memories&quot;</span>, <span class="st">&quot;ana&quot;</span>), <span class="st">&quot;pet&quot;</span>)</pre></div><pre class="out"><span class="p">&gt;</span> output
+get: {&#x27;text&#x27;: &#x27;Vegetarian&#x27;, ...}
+everything about ana:
+  diet: Vegetarian
+  pet: A cat, Miso
+food, for every user:
+  ana: Vegetarian
+  leo: Loves steak</pre></div></section>
+<section><div class="label"><div class="num">2</div><h2>Remember and recall tools</h2><span class="ptag">PROMPT #147</span></div><div class="grid2" style="grid-template-columns: 1.4fr 1fr;"><div><pre class="code"><span class="fn">@tool</span>
+<span class="kw">def</span> remember(topic: <span class="ty">str</span>, fact: <span class="ty">str</span>, runtime: <span class="ty">ToolRuntime</span>[<span class="ty">User</span>]) -&gt; <span class="ty">str</span>:
+    <span class="st">&quot;&quot;&quot;Save a lasting fact about the user under a short topic.&quot;&quot;&quot;</span>
+    runtime.store.put((<span class="st">&quot;memories&quot;</span>, runtime.context.user_id),
+                      topic, {<span class="st">&quot;text&quot;</span>: fact})
+    <span class="kw">return</span> <span class="st">f&quot;Saved: {fact}&quot;</span>
+
+<span class="fn">@tool</span>
+<span class="kw">def</span> recall(runtime: <span class="ty">ToolRuntime</span>[<span class="ty">User</span>]) -&gt; <span class="ty">str</span>:
+    <span class="st">&quot;&quot;&quot;Get every saved fact about the user. Call it before advice.&quot;&quot;&quot;</span>
+    items = runtime.store.search((<span class="st">&quot;memories&quot;</span>, runtime.context.user_id))
+    <span class="kw">return</span> <span class="st">&quot;\n&quot;</span>.join(<span class="st">f&quot;{i.key}: {i.value[&#x27;text&#x27;]}&quot;</span> <span class="kw">for</span> i <span class="kw">in</span> items)
+
+agent = create_agent(..., context_schema=<span class="ty">User</span>, store=<span class="ty">InMemoryStore</span>())</pre></div><pre class="out"><span class="p">&gt;</span> output
+in the store: [&#x27;Vegetarian&#x27;,
+  &#x27;Hates coriander&#x27;]
+(new chat, no history)
+<span class="ok">How about a mushroom risotto?</span>
+<span class="ok">No meat, no coriander.</span></pre></div></section>
+<section><div class="label"><div class="num">3</div><h2>Three kinds of memory in one agent</h2><span class="ptag">PROMPT #148</span></div><div class="grid2" style="grid-template-columns: 1.4fr 1fr;"><div><pre class="code">agent = create_agent(
+    <span class="st">&quot;anthropic:claude-sonnet-5-5&quot;</span>, tools=[remember, recall],
+    system_prompt=SYSTEM,          <span class="cm"># remember ONLY health and diet</span>
+    context_schema=<span class="ty">User</span>,           <span class="cm"># who is asking, each run</span>
+    checkpointer=<span class="ty">InMemorySaver</span>(),  <span class="cm"># short-term: one thread</span>
+    store=<span class="ty">InMemoryStore</span>())         <span class="cm"># long-term: every thread</span>
+
+ask(<span class="st">&quot;chat-1&quot;</span>, <span class="st">&quot;I&#x27;m allergic to nuts. Also, my cat is called Miso.&quot;</span>)
+ask(<span class="st">&quot;chat-1&quot;</span>, <span class="st">&quot;What is my cat called?&quot;</span>)
+ask(<span class="st">&quot;chat-2&quot;</span>, <span class="st">&quot;What is my cat called? And suggest a snack.&quot;</span>)</pre></div><pre class="out"><span class="p">&gt;</span> output
+[chat-1] Noted: no nuts for you.
+<span class="ok">[chat-1] Your cat is called Miso.</span>
+[chat-2] I don&#x27;t know your cat&#x27;s
+  name. For a snack: apple
+<span class="ok">  slices with cheese, no nuts.</span></pre></div><table class="t mt"><tr><th></th><th>Short-term</th><th>Long-term</th><th>Context</th></tr><tr><td>Tool</td><td>Checkpointer</td><td>Store</td><td><code class="i">context_schema</code></td></tr><tr><td>Lives</td><td>One thread</td><td>All threads</td><td>One run</td></tr><tr><td>Holds</td><td>Messages, state</td><td>Facts you choose</td><td>Who is asking</td></tr><tr><td>Written by</td><td>Every step</td><td>Tools (<code class="i">put</code>)</td><td>Your app</td></tr></table></section>
+<section><div class="takeaways"><h3>Key takeaways</h3><div class="tk">A store remembers across chats.</div><div class="tk">One namespace per user, from the context.</div><div class="tk">Tools write and read the memories.</div><div class="tk">The prompt decides what is worth keeping.</div></div></section>
+<div class="run"><h3>Run it<small>Set ANTHROPIC_API_KEY first</small></h3><ol><li><b>Prompt #146</b><code>python course_code\s09_memory\<br>p146_store_put_search.py</code></li><li><b>Prompt #147</b><code>python course_code\s09_memory\<br>p147_memory_tools.py</code></li><li><b>Prompt #148</b><code>python course_code\s09_memory\<br>p148_memory_compared.py</code></li></ol></div>
+<div class="foot"><span>Try it: add a <b>forget(topic)</b> tool that calls <code class="i">store.delete</code>.</span><span>LangChain Masterclass · The 250-Prompt Method</span></div>
+<div class="legal">LangChain and the LangChain logo are trademarks of LangChain, Inc. This course is independent and not endorsed by LangChain, Inc.</div>
+</div></body></html>

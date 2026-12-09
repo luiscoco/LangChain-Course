@@ -1,0 +1,61 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><title>Prompt 117 Infographic</title>
+<link rel="stylesheet" href="../prompt.css">
+<script>
+// Scale the body so it fills the 16:9 canvas without overflowing (widening it as it shrinks).
+addEventListener('load', () => {
+  const main = document.querySelector('.main'), fit = document.querySelector('.fit');
+  const W = 1488, avail = main.clientHeight - 24;
+  let s = 1;
+  for (let i = 0; i < 8; i++) {
+    fit.style.width = (W / s) + 'px';
+    const next = Math.max(0.55, Math.min(1.18, avail / fit.offsetHeight));
+    if (Math.abs(next - s) < 0.003) break;
+    s = next;
+  }
+  fit.style.width = (W / s) + 'px';
+  while (fit.offsetHeight * s > avail && s > 0.55) { s -= 0.01; fit.style.width = (W / s) + 'px'; }
+  fit.style.transform = `scale(${s})`;
+  document.body.dataset.s = s.toFixed(3);
+  document.body.dataset.over = fit.offsetHeight * s > avail + 2 ? '1' : '0';
+});
+</script>
+</head><body><div class="page">
+<header class="hero">
+  <div>
+    <div class="kicker">LangChain Masterclass · Section 7 · <b>Prompt 117</b></div>
+    <h1>Running the planner</h1>
+    <div class="hook"><b>Project, step 3.</b> Stream the planner with <code class="i">stream_mode=&quot;updates&quot;</code>: show each tool result as it arrives, pick up the <code class="i">structured_response</code>, and print the plan.</div>
+    <div class="badges"><span class="badge kind">Project</span><span class="badge">Section 7 · Agents with create_agent</span><span class="badge">Lecture 58</span></div>
+  </div>
+  <div class="ask"><div class="k"><span class="who">💬</span>Prompt #117 · send this to Claude</div>
+    <p>Project, step 3: run the planner with stream_mode=&quot;updates&quot;, show each tool result as it arrives, and print the final plan nicely.</p></div>
+</header>
+<div class="main"><div class="fit"><div class="cols two"><div class="col"><div class="blk"><div class="label"><div class="num">1</div><h2>Live, then the plan</h2></div><div class="flow"><div class="fbox c-slate"><div class="k">stream</div><div class="v">updates</div><p>one chunk per step</p></div><div class="sep">→</div><div class="fbox c-blue"><div class="k">tools</div><div class="v">3 live results</div><p>printed as they arrive</p></div><div class="sep">→</div><div class="fbox c-purple"><div class="k">last chunk</div><div class="v">structured_response</div><p>the TripPlan</p></div><div class="sep">→</div><div class="fbox c-teal"><div class="k">print</div><div class="v">the plan</div><p>days + packing</p></div></div></div><div class="takeaways"><h3>Key takeaways</h3><div class="tk">Stream to show progress.</div><div class="tk">Tool messages have a <code class="i">name</code>.</div><div class="tk"><code class="i">structured_response</code> comes last.</div><div class="tk">Three files, one working app.</div></div></div><div class="col"><div class="blk"><div class="label"><div class="num">2</div><h2>p117_run_planner.py (simplified)</h2></div><div class="col" style="gap:12px"><pre class="code">TOOL_NAMES = {t.name <span class="kw">for</span> t <span class="kw">in</span> TOOLS}
+request = {<span class="st">&quot;messages&quot;</span>: [
+    (<span class="st">&quot;user&quot;</span>, <span class="st">&quot;Plan 2 days in Lisbon. My budget is 300 euros.&quot;</span>)]}
+
+plan = <span class="kw">None</span>
+<span class="kw">for</span> chunk <span class="kw">in</span> planner.stream(request, stream_mode=<span class="st">&quot;updates&quot;</span>):
+    <span class="kw">for</span> step, update <span class="kw">in</span> chunk.items():
+        update = update <span class="kw">or</span> {}
+        <span class="kw">for</span> message <span class="kw">in</span> update.get(<span class="st">&quot;messages&quot;</span>, []):
+            <span class="kw">if</span> message.name <span class="kw">in</span> TOOL_NAMES:  <span class="cm"># live tool data</span>
+                print(<span class="st">f&quot;  [{message.name}] {message.content}&quot;</span>)
+        plan = update.get(<span class="st">&quot;structured_response&quot;</span>, plan)
+
+print(<span class="st">f&quot;\n{plan.city.upper()}  |  {plan.weather}&quot;</span>)
+<span class="kw">for</span> day <span class="kw">in</span> plan.days:
+    print(<span class="st">f&quot;Day {day.day}: {day.plan}&quot;</span>)</pre><pre class="out"><span class="p">&gt;</span> python p117_run_planner.py
+  [convert_currency] 300.00 EUR: same
+    currency, nothing to convert
+  [get_weather] Lisbon: 13.4 °C, clear sky
+  [local_time] Lisbon: 2026-12-07 20:45 ...
+
+LISBON  |  13.4 °C, clear sky
+Day 1: Morning: Walk through Alfama ...
+Day 2: Morning: Visit Belém ...</pre></div></div><div class="callout tip"><div class="ct">Same currency?</div>A euro budget in Lisbon: the tool says &quot;nothing to convert&quot; instead of failing.</div></div></div></div></div>
+<div class="foot"><span class="try"><b>Try it:</b> plan 2 days in New York with 400 euros.</span>
+  <span class="brand"><img class="flogo" src="../../brand/logo-light.svg" alt="LangChain">The 250-Prompt Method</span></div>
+<div class="legal">LangChain and the LangChain logo are trademarks of LangChain, Inc. This course is independent and not endorsed by LangChain, Inc.</div>
+</div></body></html>

@@ -1,0 +1,7 @@
+download: done (slow, 10 minutes)
+fetch_prices: attempt 1
+fetch_prices: attempt 2
+fetch_prices: attempt 3
+CRASH: the computer lost power. Next step: ('report',)
+report: done
+Loaded catalogue.csv: 1,240 prices.

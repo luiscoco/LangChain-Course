@@ -1,0 +1,665 @@
+[
+ {
+  "n": 166,
+  "title": "Retrieve, format, prompt, answer",
+  "hook": "Two-step RAG is a plain LCEL chain: **retrieve** the chunks, **join** them into one context, fill the **prompt**, and let Claude answer from it.",
+  "kind": "concept",
+  "visual": {
+   "title": "One chain, four steps",
+   "type": "flow",
+   "steps": [
+    {
+     "k": "1 retrieve",
+     "v": "3 chunks",
+     "p": "`retriever`, k=3"
+    },
+    {
+     "k": "2 format",
+     "v": "one string",
+     "p": "`join_chunks`"
+    },
+    {
+     "k": "3 prompt",
+     "v": "context + question",
+     "p": "\"use ONLY the context\""
+    },
+    {
+     "k": "4 answer",
+     "v": "Claude",
+     "p": "+ `StrOutputParser`"
+    }
+   ]
+  },
+  "code": "retriever = build_store().as_retriever(search_kwargs={\"k\": 3})\n\ndef join_chunks(docs) -> str:\n    return \"\\n\\n\".join(doc.page_content for doc in docs)\n\nprompt = ChatPromptTemplate.from_messages([\n    (\"system\", \"Use ONLY the context. If the answer is not \"\n               \"there, say you don't know.\"),\n    (\"human\", \"Context:\\n{context}\\n\\nQuestion: {question}\")])\n\nrag_chain = (\n    {\"context\": retriever | join_chunks,  # 1. retrieve 2. format\n     \"question\": RunnablePassthrough()}   #    unchanged\n    | prompt                              # 3. prompt\n    | init_chat_model(\"anthropic:claude-haiku-5-5\")\n    | StrOutputParser())                  # 4. answer",
+  "codeLabel": "p166_rag_chain.py (shortened)",
+  "output": "> python p166_rag_chain.py\n> How much is shipping to Portugal?\n  Shipping to Portugal costs 5.90 EUR, and\n  delivery takes 3 working days.\n> Do you sell DVDs?\n  I don't know: the shop's pages don't\n  mention DVDs.",
+  "callout": {
+   "type": "tip",
+   "title": "Let it say \"I don't know\"",
+   "text": "Without that line in the system prompt, the model fills gaps from what it already knows. The DVD question proves the rule works."
+  },
+  "takeaways": [
+   "A dict runs both branches in parallel.",
+   "`RunnablePassthrough` keeps the question.",
+   "Context only, or \"I don't know\".",
+   "It always searches, even for \"hi\"."
+  ],
+  "tryit": "ask \"Who wrote Don Quixote?\" and check that it refuses."
+ },
+ {
+  "n": 167,
+  "title": "Formatting the context",
+  "hook": "How you **format** the chunks matters. Numbered `<doc>` tags with the **source and page** let the model cite ids like **[1]**, and let you check them.",
+  "kind": "concept",
+  "visual": {
+   "title": "Plain join or tagged documents?",
+   "type": "compare",
+   "mode": "good-bad",
+   "right": {
+    "h": "Chunks joined with blank lines",
+    "items": [
+     "no idea where a fact came from",
+     "nothing to cite",
+     "you can't check the answer"
+    ]
+   },
+   "left": {
+    "h": "`<doc id=\"1\" source=\"...\">`",
+    "items": [
+     "each chunk has an id and a source",
+     "the model cites [1], [2]",
+     "the reader can open the page"
+    ]
+   }
+  },
+  "code": "retriever = build_store().as_retriever(search_kwargs={\"k\": 3})\nquestion = \"Who must approve a refund of 80 euros?\"\n\ndocs = retriever.invoke(question)\ncontext = format_docs(docs)  # <doc id=\"1\" source=\"...\"> ...\nprint(context.split(\"\\n\")[0], \"...\")  # the first tag\n\nprompt = ChatPromptTemplate.from_messages([\n    (\"system\", \"Answer from the documents only. After each \"\n               \"fact, cite the doc id in brackets, like [2].\"),\n    (\"human\", \"<documents>\\n{context}\\n</documents>\\n\\n\"\n              \"Question: {question}\")])\nmodel = init_chat_model(\"anthropic:claude-haiku-5-5\")\nanswer = (prompt | model).invoke({\"context\": context,\n                                  \"question\": question})\nprint(answer.text)",
+  "codeLabel": "p167_format_context.py (shortened)",
+  "output": "> python p167_format_context.py\n<doc id=\"1\" source=\"handbook.pdf, page 2\"> ...\nA refund above 50 EUR needs approval from the\nshop manager [1]. If Carmen is not in the\nshop, call her before you refund [1].",
+  "takeaways": [
+   "XML tags separate the documents.",
+   "Put the source and page in the tag.",
+   "Ask for [id] citations.",
+   "`format_docs` lives in `shop.py`."
+  ],
+  "tryit": "ask about Sunday hours and check which doc id it cites."
+ },
+ {
+  "n": 168,
+  "title": "A retriever as an agent tool",
+  "hook": "Wrap the retriever in a `@tool` and the **agent** decides when to search, and how many times: **one search per topic** in the question.",
+  "kind": "concept",
+  "visual": {
+   "title": "Two topics, two searches",
+   "type": "steps",
+   "items": [
+    {
+     "h": "The question",
+     "p": "shipping to Portugal + returns by post"
+    },
+    {
+     "h": "search 1",
+     "p": "\"shipping to Portugal\""
+    },
+    {
+     "h": "search 2",
+     "p": "\"return a book by post\""
+    },
+    {
+     "h": "The answer",
+     "p": "both facts, from the shop's pages"
+    }
+   ]
+  },
+  "code": "@tool\ndef search_shop_docs(query: str) -> str:\n    \"\"\"Search the Lumen Books pages and staff handbook. Use\n    short queries about ONE topic; call it again for others.\"\"\"\n    return format_docs(retriever.invoke(query))\n\nagent = create_agent(\n    \"anthropic:claude-haiku-5-5\", tools=[search_shop_docs],\n    system_prompt=\"You help Lumen Books customers. Search the \"\n                  \"shop documents before answering.\")\n\nresult = agent.invoke({\"messages\": [(\"user\", question)]})\nfor message in result[\"messages\"]:\n    for call in getattr(message, \"tool_calls\", []):\n        print(\"search:\", call[\"args\"][\"query\"])\nprint(result[\"messages\"][-1].text)",
+  "codeLabel": "p168_retriever_tool.py (shortened)",
+  "output": "> python p168_retriever_tool.py\nsearch: shipping to Portugal\nsearch: return a book by post\nShipping to Portugal costs 5.90 EUR (3 working\ndays). Yes, you can return books by post: free\nfor damaged books, otherwise 3.90 EUR.",
+  "callout": {
+   "type": "idea",
+   "title": "The docstring steers the search",
+   "text": "\"Short queries about ONE topic\" is why the agent splits the question into two focused searches instead of one long one."
+  },
+  "takeaways": [
+   "The retriever becomes a tool.",
+   "The agent writes the queries.",
+   "One search per topic.",
+   "The docstring guides the queries."
+  ],
+  "tryit": "ask a three-topic question and count the searches."
+ },
+ {
+  "n": 169,
+  "title": "Two-step vs agentic RAG",
+  "hook": "Two-step RAG **always** searches once. Agentic RAG **decides**: no search for a greeting, one (or more) for a real question.",
+  "kind": "concept",
+  "visual": {
+   "title": "Searches per question",
+   "type": "table",
+   "head": [
+    "Question",
+    "Two-step",
+    "Agentic"
+   ],
+   "rows": [
+    [
+     "Hi! Thanks for your help.",
+     "1 search",
+     "0 searches"
+    ],
+    [
+     "What time do you open on Sunday?",
+     "1 search",
+     "1 search"
+    ],
+    [
+     "Model calls here",
+     "1 each",
+     "1 (greeting) or 2"
+    ],
+    [
+     "Best for",
+     "simple, predictable Q&A",
+     "mixed chat, several topics"
+    ]
+   ]
+  },
+  "code": "def two_step(question: str) -> str:  # 1 search + 1 call\n    searches.append(question)\n    context = format_docs(retriever.invoke(question))\n    return model.invoke(f\"Context:\\n{context}\\n\\n\"\n                        f\"Question: {question}\").text\n\ndef agentic(question: str) -> str:\n    new = {\"messages\": [(\"user\", question)]}\n    return agent.invoke(new)[\"messages\"][-1].text\nruns = [(\"two-step\", two_step), (\"agentic\", agentic)]\nfor question in [\"Hi! Thanks for your help.\",\n                 \"What time do you open on Sunday?\"]:\n    for name, run in runs:\n        searches.clear()\n        answer = run(question)\n        print(f\"[{name}] {question} -> {len(searches)} search(es)\")\n        print(\"  \" + answer)",
+  "codeLabel": "p169_two_step_vs_agentic.py (shortened)",
+  "output": "> python p169_two_step_vs_agentic.py\n[two-step] Hi! Thanks for your help. -> 1 search(es)\n  You're welcome! Happy reading.\n[agentic] Hi! Thanks for your help. -> 0 search(es)\n  You're welcome! Happy reading.\n# Sunday: 1 search each, same answer\n#   On Sunday we open from 10:00 to 14:00.",
+  "takeaways": [
+   "Two-step: cheap and predictable.",
+   "Agentic: skips useless searches.",
+   "Agentic: can search several times.",
+   "Pick by the questions you get."
+  ],
+  "tryit": "ask a two-topic question and compare the counts."
+ },
+ {
+  "n": 170,
+  "title": "An answer model with sources",
+  "hook": "Structured output gives you the answer **and** the ids of the documents behind it, so your code (not the model) prints the sources.",
+  "kind": "concept",
+  "visual": {
+   "title": "CitedAnswer",
+   "type": "table",
+   "head": [
+    "Field",
+    "Type",
+    "Example"
+   ],
+   "rows": [
+    [
+     "`answer`",
+     "str",
+     "No. E-books can't be returned once downloaded..."
+    ],
+    [
+     "`source_ids`",
+     "list[int]",
+     "[1]"
+    ],
+    [
+     "doc 1 →",
+     "metadata",
+     "returns.txt"
+    ]
+   ]
+  },
+  "code": "class CitedAnswer(BaseModel):\n    \"\"\"An answer based only on the given documents.\"\"\"\n    answer: str = Field(description=\"One or two sentences.\")\n    source_ids: list[int] = Field(\n        description=\"The ids of the documents that support it.\")\n\ndocs = retriever.invoke(question)\nresult = model.with_structured_output(CitedAnswer).invoke(\n    f\"<documents>\\n{format_docs(docs)}\\n</documents>\\n\\n\"\n    f\"Question: {question}\")\n\nprint(result.answer)\nfor source_id in result.source_ids:\n    doc = docs[source_id - 1]  # ids start at 1\n    print(f\"  [{source_id}] {doc.metadata['source']}: \"\n          f\"{' '.join(doc.page_content.split())[:50]}...\")",
+  "codeLabel": "p170_cited_answer.py (shortened)",
+  "output": "> python p170_cited_answer.py\nNo. E-books can't be returned once downloaded,\nbut if the file doesn't open, the shop sends a\nnew link.\n  [1] returns.txt: E-books and audiobooks...",
+  "takeaways": [
+   "The ids come as a typed list.",
+   "Your code looks up the sources.",
+   "ids start at 1, lists at 0.",
+   "Show the reader where it came from."
+  ],
+  "tryit": "ask about shipping and print the page for PDF sources."
+ },
+ {
+  "n": 171,
+  "title": "Checking that the sources exist",
+  "hook": "Ask for **exact quotes**, then check in code that each quote really is in the document it cites. A citation that isn't there is a **made-up** one.",
+  "kind": "concept",
+  "visual": {
+   "title": "Trust, but check in code",
+   "type": "compare",
+   "mode": "good-bad",
+   "left": {
+    "h": "OK [2]",
+    "items": [
+     "\"Replace damaged books for free, even after 30 days.\"",
+     "found in document 2"
+    ]
+   },
+   "right": {
+    "h": "NOT FOUND [1]",
+    "items": [
+     "\"Staff must keep the damaged copy for the supplier.\"",
+     "not in document 1: invented"
+    ]
+   }
+  },
+  "code": "class Quote(BaseModel):\n    source_id: int = Field(description=\"The id of the document.\")\n    quote: str = Field(description=\"The exact words from it.\")\nclass QuotedAnswer(BaseModel):\n    answer: str\n    quotes: list[Quote]\n\ndef normalize(text: str) -> str:\n    return \" \".join(text.lower().split())  # case, line breaks\n\nfor quote in result.quotes:  # trust, but check in code\n    found = (1 <= quote.source_id <= len(docs) and\n             normalize(quote.quote) in\n             normalize(docs[quote.source_id - 1].page_content))\n    print(f\"  {'OK ' if found else 'NOT FOUND'} \"\n          f\"[{quote.source_id}] {quote.quote!r}\")",
+  "codeLabel": "p171_check_sources.py (shortened)",
+  "output": "> python p171_check_sources.py\nReplace it for free, even after 30 days, send a\nphoto to the supplier, and don't ask the\ncustomer to bring it back.\n  OK  [2] 'Replace damaged books for free,\neven after 30 days.'\n  NOT FOUND [1] 'Staff must keep the damaged\ncopy for the supplier.'",
+  "callout": {
+   "type": "warn",
+   "title": "Models invent quotes",
+   "text": "A neat citation is not proof. A plain substring check catches quotes that aren't in the document, before your user sees them."
+  },
+  "takeaways": [
+   "Ask for exact quotes.",
+   "Check them with a substring test.",
+   "Normalize case and spaces.",
+   "Flag or drop what isn't found."
+  ],
+  "tryit": "drop the NOT FOUND quotes and print only the checked ones."
+ },
+ {
+  "n": 172,
+  "title": "Query rewriting and multi-query",
+  "hook": "Messy messages make poor searches. A small model **rewrites** them into short queries, you search each one and **merge** the results without duplicates.",
+  "kind": "concept",
+  "visual": {
+   "title": "One message, three searches",
+   "type": "flow",
+   "steps": [
+    {
+     "k": "message",
+     "v": "\"parcel never came, book ripped\"",
+     "p": "two problems in one"
+    },
+    {
+     "k": "rewrite",
+     "v": "3 queries",
+     "p": "structured output"
+    },
+    {
+     "k": "search",
+     "v": "k=2 each",
+     "p": "6 results"
+    },
+    {
+     "k": "merge",
+     "v": "5 chunks",
+     "p": "a dict by `doc.id`"
+    }
+   ]
+  },
+  "code": "class SearchQueries(BaseModel):\n    queries: list[str] = Field(description=\"2 to 4 short \"\n        \"search queries, one per topic in the question.\")\n\nmodel = init_chat_model(\"anthropic:claude-haiku-5-5\")\nquestion = \"my parcel never came and the book I got is ripped\"\n\nrewrite = model.with_structured_output(SearchQueries).invoke(\n    \"Rewrite this customer message as search queries for a \"\n    f\"bookshop's help pages:\\n{question}\")\n\nfound = {}  # one search per query; the dict removes duplicates\nfor query in rewrite.queries:\n    print(\"query:\", query)\n    for doc in store.similarity_search(query, k=2):\n        found[doc.id] = doc",
+  "codeLabel": "p172_multi_query.py (shortened)",
+  "output": "> python p172_multi_query.py\nquery: parcel not delivered\nquery: damaged book replacement\nquery: tracking number\n5 different chunks:\n   [shipping.txt] Every parcel has a trackin...\n   [shipping.txt] Shipping and delivery We s...\n   [returns.txt] If a book arrives damaged o...\n# ... and 2 more",
+  "takeaways": [
+   "One topic per query.",
+   "A small model is enough.",
+   "Merge by `doc.id`.",
+   "More recall, a little more cost."
+  ],
+  "tryit": "print how many results were duplicates before the merge."
+ },
+ {
+  "n": 173,
+  "title": "Hybrid search with BM25",
+  "hook": "**Keyword search** (BM25) finds exact words like \"24 December\". **Vector search** finds meaning. **Reciprocal rank fusion** gives you both.",
+  "kind": "concept",
+  "visual": {
+   "title": "Are you open on 24 December?",
+   "type": "table",
+   "head": [
+    "Search",
+    "Top result",
+    "Why"
+   ],
+   "rows": [
+    [
+     "keyword (BM25)",
+     "We are closed on 25 December...",
+     "shares \"December\""
+    ],
+    [
+     "vector",
+     "Opening hours and visiting us...",
+     "similar meaning"
+    ],
+    [
+     "hybrid (RRF)",
+     "We are closed on 25 December...",
+     "high in both lists"
+    ]
+   ]
+  },
+  "code": "tokens = lambda text: re.findall(r\"\\w+\", text.lower())\nbm25 = BM25Okapi([tokens(c.page_content) for c in chunks])\nscores = bm25.get_scores(tokens(question))\nkeyword_hits = [chunks[i] for i in sorted(range(len(chunks)),\n                key=lambda i: -scores[i])[:4]]\nvector_hits = store.similarity_search(question, k=4)\n\ndef fuse(*rankings, k: int = 60) -> list:\n    points, docs = {}, {}\n    for ranking in rankings:\n        for rank, doc in enumerate(ranking):\n            key = doc.page_content\n            points[key] = points.get(key, 0) + 1 / (k + rank + 1)\n            docs[key] = doc\n    return [docs[key] for key in sorted(points, key=points.get,\n                                        reverse=True)]",
+  "codeLabel": "p173_hybrid_bm25.py (shortened)",
+  "output": "> python p173_hybrid_bm25.py\nkeyword  [hours.txt] We are closed on 25\n         December, 1 January and 6 Janu...\nvector   [hours.txt] Opening hours and\n         visiting us Lumen Books is at C...\nhybrid   [hours.txt] We are closed on 25\n         December, 1 January and 6 Janu...",
+  "callout": {
+   "type": "tip",
+   "title": "Install it",
+   "text": "`pip install rank-bm25`. BM25 needs no model and no API key: it only counts words."
+  },
+  "takeaways": [
+   "BM25: exact words, codes, dates.",
+   "Vectors: meaning and synonyms.",
+   "RRF: 1 / (60 + rank), summed.",
+   "Hybrid is a safe default."
+  ],
+  "tryit": "search for an order code like `LB-2041` with each method."
+ },
+ {
+  "n": 174,
+  "title": "Reranking",
+  "hook": "Fetch **many** candidates quickly with vectors, then let Haiku take a **closer look** and order them by usefulness. Keep the top 3.",
+  "kind": "concept",
+  "visual": {
+   "title": "Fast, then careful",
+   "type": "steps",
+   "items": [
+    {
+     "h": "1 vector search",
+     "p": "8 candidates, in milliseconds"
+    },
+    {
+     "h": "2 rerank",
+     "p": "Haiku reads all 8 and orders the ids"
+    },
+    {
+     "h": "3 keep 3",
+     "p": "only the most useful chunks"
+    },
+    {
+     "h": "4 answer",
+     "p": "with less noise in the context"
+    }
+   ]
+  },
+  "code": "class Ranking(BaseModel):\n    ids: list[int] = Field(description=\"Document ids, most \"\n        \"useful first. Leave out documents that don't help.\")\n\nreranker = init_chat_model(\"anthropic:claude-haiku-5-5\")\ncandidates = store.similarity_search(question, k=8)  # 1. many\nranking = reranker.with_structured_output(Ranking).invoke(  # 2.\n    f\"<documents>\\n{format_docs(candidates)}\\n</documents>\\n\\n\"\n    f\"Which documents best answer: {question}\")\nbest = [candidates[i - 1] for i in ranking.ids[:3]]  # 3. top 3\n\nprint(\"vector order: \", [c.metadata[\"source\"]\n                         for c in candidates[:3]])\nprint(\"after rerank:\")\nfor doc in best:\n    print(\"  \", preview(doc, 50))",
+  "codeLabel": "p174_rerank.py (shortened)",
+  "output": "> python p174_rerank.py\nvector order:  ['returns.txt', 'handbook.pdf',\n                'returns.txt']\nafter rerank:\n   [returns.txt] If a book arrives damaged o...\n   [returns.txt] Refunds go back to the orig...\n   [returns.txt] Returns and refunds at Lume...",
+  "takeaways": [
+   "Vectors: fast but rough.",
+   "A reranker reads question + chunk.",
+   "Fetch 8, keep 3.",
+   "Haiku is cheap enough to rerank."
+  ],
+  "tryit": "print the ids Haiku left out and read why they don't help."
+ },
+ {
+  "n": 175,
+  "title": "The indexing API and a record manager",
+  "hook": "Re-indexing everything on each run wastes embeddings. LangChain's `index()` with a **record manager** embeds only what changed and deletes what's gone.",
+  "kind": "concept",
+  "nokey": true,
+  "visual": {
+   "title": "Three runs of the same index",
+   "type": "table",
+   "head": [
+    "Run",
+    "Added",
+    "Skipped",
+    "Deleted"
+   ],
+   "rows": [
+    [
+     "first run",
+     "20",
+     "0",
+     "0"
+    ],
+    [
+     "nothing new",
+     "0",
+     "20",
+     "0"
+    ],
+    [
+     "Sunday hours changed",
+     "1",
+     "19",
+     "1"
+    ]
+   ]
+  },
+  "code": "records = InMemoryRecordManager(namespace=\"lumen\")  # what, when\nrecords.create_schema()\n\ndef update(docs: list[Document], label: str) -> None:\n    result = index(splitter.split_documents(docs), records, store,\n                   cleanup=\"incremental\",   # drop old chunks\n                   source_id_key=\"source\",  # file of a chunk\n                   key_encoder=\"sha256\")    # chunk fingerprint\n    print(f\"{label:14} added {result['num_added']:2}, skipped \"\n          f\"{result['num_skipped']:2}, \"\n          f\"deleted {result['num_deleted']}\")\n\ndocs = load_documents()\nupdate(docs, \"first run:\")\nupdate(docs, \"nothing new:\")\ndocs[0] = new_sunday_hours(docs[0])  # 14:00 -> 16:00\nupdate(docs, \"hours changed:\")",
+  "codeLabel": "p175_indexing_api.py (shortened)",
+  "output": "> python p175_indexing_api.py\nfirst run:     added 20, skipped  0, deleted 0\nnothing new:   added  0, skipped 20, deleted 0\nhours changed: added  1, skipped 19, deleted 1",
+  "callout": {
+   "type": "tip",
+   "title": "Use a SQL record manager in production",
+   "text": "`InMemoryRecordManager` forgets everything when the script ends. `SQLRecordManager` keeps the fingerprints in a database."
+  },
+  "takeaways": [
+   "A fingerprint per chunk.",
+   "Unchanged chunks are skipped.",
+   "`incremental` deletes the old version.",
+   "Fewer embeddings, lower cost."
+  ],
+  "tryit": "delete a document from the list and run `update` again."
+ },
+ {
+  "n": 176,
+  "title": "Follow-up questions with history",
+  "hook": "A checkpointer gives the RAG agent **memory**. Because it sees the whole conversation, it turns \"And to the Canaries?\" into a **complete** search query.",
+  "kind": "concept",
+  "visual": {
+   "title": "What the agent searches",
+   "type": "compare",
+   "mode": "neutral",
+   "left": {
+    "h": "Turn 1",
+    "items": [
+     "\"How much is shipping to Portugal?\"",
+     "search: 'shipping cost Portugal'"
+    ]
+   },
+   "right": {
+    "h": "Turn 2",
+    "items": [
+     "\"And to the Canary Islands?\"",
+     "search: 'shipping cost Canary Islands'",
+     "\"shipping cost\" comes from the history"
+    ]
+   }
+  },
+  "code": "@tool\ndef search_shop_docs(query: str) -> str:\n    \"\"\"Search the shop pages. Write a complete query.\"\"\"\n    print(f\"  search: {query!r}\")\n    return format_docs(retriever.invoke(query))\n\nagent = create_agent(\n    \"anthropic:claude-haiku-5-5\", tools=[search_shop_docs],\n    system_prompt=\"You help Lumen Books customers.\",\n    checkpointer=InMemorySaver())  # the history (Section 9)\nconfig = {\"configurable\": {\"thread_id\": \"customer-7\"}}\n\nfor question in [\"How much is shipping to Portugal?\",\n                 \"And to the Canary Islands?\"]:\n    new = {\"messages\": [(\"user\", question)]}\n    result = agent.invoke(new, config)",
+  "codeLabel": "p176_followups_agent.py (shortened)",
+  "output": "> python p176_followups_agent.py\n> How much is shipping to Portugal?\n  search: 'shipping cost Portugal'\n  Shipping to Portugal costs 5.90 EUR and takes\n  3 working days.\n> And to the Canary Islands?\n  search: 'shipping cost Canary Islands'\n  To the Canary Islands it's 6.90 EUR, with\n  delivery in 4 to 6 working days.",
+  "takeaways": [
+   "The checkpointer keeps the history.",
+   "The agent fills in the missing words.",
+   "Say so in the tool's docstring.",
+   "Same thread_id, same conversation."
+  ],
+  "tryit": "use a new thread_id for turn 2 and read the search."
+ },
+ {
+  "n": 177,
+  "title": "Standalone follow-up questions",
+  "hook": "A two-step chain has no agent to fill the gaps. So **rewrite** each follow-up into a **standalone** question first, then search with it.",
+  "kind": "concept",
+  "visual": {
+   "title": "Rewrite, search, answer",
+   "type": "flow",
+   "steps": [
+    {
+     "k": "follow-up",
+     "v": "\"And to the Canary Islands?\"",
+     "p": "makes no sense alone"
+    },
+    {
+     "k": "rewrite",
+     "v": "Haiku + last 4 messages",
+     "p": "\"...shipping to the Canary Islands?\""
+    },
+    {
+     "k": "search",
+     "v": "the full question",
+     "p": "finds the right chunk"
+    },
+    {
+     "k": "answer",
+     "v": "with the history",
+     "p": "6.90 EUR"
+    }
+   ]
+  },
+  "code": "def standalone(question: str) -> str:\n    if not history:  # turn 1 needs no rewrite\n        return question\n    chat = \"\\n\".join(f\"{m.type}: {m.text}\" for m in history[-4:])\n    return rewriter.invoke(\n        f\"Conversation:\\n{chat}\\n\\nRewrite the last question so \"\n        \"it makes sense on its own. Reply with the question only.\"\n        f\"\\n\\n{question}\").text\n\nfor question in [\"How much is shipping to Portugal?\",\n                 \"And to the Canary Islands?\"]:\n    search = standalone(question)\n    context = format_docs(retriever.invoke(search))\n    prompt = f\"<documents>\\n{context}\\n</documents>\\n\\n{question}\"\n    answer = model.invoke([*history, HumanMessage(prompt)]).text\n    history += [HumanMessage(question), AIMessage(answer)]",
+  "codeLabel": "p177_standalone_question.py (shortened)",
+  "output": "> python p177_standalone_question.py\n> How much is shipping to Portugal?\n  search: 'How much is shipping to Portugal?'\n  Shipping to Portugal costs 5.90 EUR and\n  takes 3 working days.\n> And to the Canary Islands?\n  search: 'How much is shipping to the Canary Islands?'\n  Shipping to the Canary Islands costs 6.90\n  EUR, with delivery in 4 to 6 working days.",
+  "takeaways": [
+   "Search with the rewritten question.",
+   "Answer with the real history.",
+   "Skip the rewrite on turn 1.",
+   "One extra small model call."
+  ],
+  "tryit": "ask \"What about returns?\" as a third turn."
+ },
+ {
+  "n": 178,
+  "title": "Project: indexing a folder of documents",
+  "hook": "**Project, step 1.** Load every .txt, .pdf and .csv file into **Chroma on disk**. A hash of each chunk is its id, so later runs embed only what's new.",
+  "kind": "project",
+  "nokey": true,
+  "visual": {
+   "title": "Three runs",
+   "type": "table",
+   "head": [
+    "Run",
+    "Chunks",
+    "Embedded",
+    "Deleted"
+   ],
+   "rows": [
+    [
+     "first run",
+     "26",
+     "26",
+     "0"
+    ],
+    [
+     "second run",
+     "26",
+     "0",
+     "0"
+    ],
+    [
+     "after editing hours.txt",
+     "26",
+     "1",
+     "1"
+    ]
+   ]
+  },
+  "code": "def update_index(store: Chroma, folder: Path = DATA):\n    \"\"\"Embed only new chunks; delete chunks that are gone.\"\"\"\n    splitter = RecursiveCharacterTextSplitter(chunk_size=300,\n                                              chunk_overlap=50)\n    chunks = splitter.split_documents(load_folder(folder))\n    wanted = {hashlib.sha256(f\"{c.metadata}{c.page_content}\"\n              .encode()).hexdigest(): c for c in chunks}\n    stored = set(store.get(include=[])[\"ids\"])\n\n    new = [cid for cid in wanted if cid not in stored]\n    gone = [cid for cid in stored if cid not in wanted]\n    if new:\n        store.add_documents([wanted[cid] for cid in new], ids=new)\n    if gone:\n        store.delete(ids=gone)\n    return len(new), len(gone), len(wanted)",
+  "codeLabel": "p178_index_folder.py (shortened)",
+  "output": "> python p178_index_folder.py\nindex: 26 chunks (26 embedded, 0 deleted)\n# second run\nindex: 26 chunks (0 embedded, 0 deleted)\n# after editing the Sunday hours in hours.txt\nindex: 26 chunks (1 embedded, 1 deleted)",
+  "callout": {
+   "type": "idea",
+   "title": "Ids from content",
+   "text": "Same text, same hash, same id. Comparing the wanted ids with the stored ids tells you exactly what to embed and what to delete."
+  },
+  "takeaways": [
+   "One Document per file, page or row.",
+   "Chroma persists to `project_db/`.",
+   "A SHA-256 id per chunk.",
+   "Embed new, delete gone."
+  ],
+  "tryit": "add a new .txt file to the folder and run it again."
+ },
+ {
+  "n": 179,
+  "title": "Project: chatting with citations",
+  "hook": "**Project, step 2.** A terminal chat: the agent **searches** the index, **remembers** the conversation and **cites** the file after each fact.",
+  "kind": "project",
+  "visual": {
+   "title": "The pieces",
+   "type": "cards",
+   "items": [
+    {
+     "icon": "1",
+     "tag": "index",
+     "h": "update_index()",
+     "p": "cheap when nothing changed"
+    },
+    {
+     "icon": "2",
+     "tag": "tool",
+     "h": "search_docs",
+     "p": "a complete query, once per topic"
+    },
+    {
+     "icon": "3",
+     "tag": "prompt",
+     "h": "Cite in brackets",
+     "p": "[shipping.txt], [handbook.pdf, page 2]"
+    },
+    {
+     "icon": "4",
+     "tag": "memory",
+     "h": "InMemorySaver",
+     "p": "follow-ups like \"Who pays?\""
+    }
+   ]
+  },
+  "code": "store = open_index()\nupdate_index(store)  # cheap when nothing changed\n\nSYSTEM = \"\"\"You answer questions about Lumen Books from its\ndocuments. Always search first. After each fact, cite its source\nin brackets, like [shipping.txt] or [handbook.pdf, page 2]. If\nthe documents don't say, answer \"I couldn't find that in our\ndocuments.\" Be brief.\"\"\"\n\nagent = create_agent(\"anthropic:claude-haiku-5-5\",\n                     tools=[search_docs], system_prompt=SYSTEM,\n                     checkpointer=InMemorySaver())\nconfig = {\"configurable\": {\"thread_id\": \"terminal\"}}\nwhile (question := input(\"you: \").strip()) != \"quit\":\n    new = {\"messages\": [(\"user\", question)]}\n    result = agent.invoke(new, config)\n    print(\"bot:\", result[\"messages\"][-1].text)",
+  "codeLabel": "p179_chat_citations.py (shortened)",
+  "output": "> python p179_chat_citations.py\nyou: Can I return a book by post?\nbot: Yes: online orders can be returned in the\nshop or by post [returns.txt].\nyou: Who pays the postage?\nbot: You do: 3.90 EUR, unless the book is\ndamaged, then it's free [returns.txt].\nyou: quit",
+  "takeaways": [
+   "Reuse step 1's index.",
+   "Search, remember, cite.",
+   "A fixed \"couldn't find\" answer.",
+   "Type quit to stop."
+  ],
+  "tryit": "ask something the documents don't cover."
+ },
+ {
+  "n": 180,
+  "title": "Project: answers with page numbers",
+  "hook": "**Project, step 3.** Add a `response_format` and every answer comes back with a **typed list of sources**: the file and, for PDFs, the page.",
+  "kind": "project",
+  "visual": {
+   "title": "Answer",
+   "type": "table",
+   "head": [
+    "Field",
+    "Type",
+    "Example"
+   ],
+   "rows": [
+    [
+     "`text`",
+     "str",
+     "Any refund above 50 EUR needs..."
+    ],
+    [
+     "`sources`",
+     "list[Source]",
+     "1 source, or empty"
+    ],
+    [
+     "`Source.file`",
+     "str",
+     "handbook.pdf"
+    ],
+    [
+     "`Source.page`",
+     "int | None",
+     "2 (only for PDFs)"
+    ]
+   ]
+  },
+  "code": "class Source(BaseModel):\n    file: str = Field(description=\"The file name\")\n    page: int | None = Field(default=None, description=\"PDFs\")\n\nclass Answer(BaseModel):\n    text: str = Field(description=\"The answer, without sources.\")\n    sources: list[Source] = Field(description=\"Only sources you \"\n        \"searched. Empty if nothing was found.\")\n\nagent = create_agent(\"anthropic:claude-haiku-5-5\",\n                     tools=[search_docs], system_prompt=SYSTEM,\n                     response_format=Answer)\nfor question in [\"Who must approve a refund of 80 euros?\",\n                 \"Do you sell DVDs?\"]:\n    new = {\"messages\": [(\"user\", question)]}\n    answer = agent.invoke(new)[\"structured_response\"]",
+  "codeLabel": "p180_page_numbers.py (shortened)",
+  "output": "> python p180_page_numbers.py\n> Who must approve a refund of 80 euros?\n  Any refund above 50 EUR needs approval from\n  the shop manager.\n  source: handbook.pdf, page 2\n> Do you sell DVDs?\n  I couldn't find that in our documents.",
+  "callout": {
+   "type": "tip",
+   "title": "Empty is an answer",
+   "text": "An empty `sources` list is how the app knows nothing was found: show no citation instead of a made-up one."
+  },
+  "takeaways": [
+   "`response_format` types the answer.",
+   "The page is optional: `int | None`.",
+   "Sources are data, not text.",
+   "Your UI renders the citations."
+  ],
+  "tryit": "print a warning when `sources` is empty but `text` isn't the fallback."
+ }
+]

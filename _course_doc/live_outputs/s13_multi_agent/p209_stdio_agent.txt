@@ -1,0 +1,6 @@
+tools: ['add', 'multiply', 'current_time']
+  current_time({'city': 'Tokyo'})
+  multiply({'a': 3, 'b': 18.9})
+It's currently 01:25 on Tuesday in Tokyo.
+
+Three books at 18.90 EUR come to 56.70 EUR.

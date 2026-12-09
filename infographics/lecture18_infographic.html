@@ -1,0 +1,47 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><title>Lecture 18 Infographic</title>
+<link rel="stylesheet" href="infographic.css">
+<script>addEventListener('load',()=>{document.body.dataset.h=Math.ceil(document.querySelector('.page').getBoundingClientRect().height)})</script>
+</head><body><div class="page">
+<header class="hero">
+  <img class="logo" src="brand/logo-dark.svg" alt="LangChain">
+  <div class="kicker">LangChain Masterclass · Section 3 · Lecture 18</div>
+  <h1>Provider classes and switching models</h1>
+  <div class="hook">Behind every provider string there is a <b>class</b>. Both give you the same model object, so switching is <b>one string</b>, not a rewrite.</div>
+  <div class="badges"><span class="badge">Prompt #32 · ChatAnthropic</span><span class="badge">Prompt #33 · Switching models</span><span class="badge">API key needed</span></div>
+</header>
+<section><div class="label"><div class="num">1</div><h2>The provider class</h2><span class="ptag">PROMPT #32</span></div><div class="grid2" style="grid-template-columns: 1.25fr 1fr;"><div><pre class="code"><span class="kw">from</span> langchain_anthropic <span class="kw">import</span> <span class="ty">ChatAnthropic</span>
+
+model = <span class="ty">ChatAnthropic</span>(
+    model=<span class="st">&quot;claude-sonnet-5-5&quot;</span>,
+    temperature=0,
+    max_tokens=200,
+)
+response = model.invoke(
+    <span class="st">&quot;Give me one tip for naming Python variables.&quot;</span>)
+print(response.text)</pre></div><pre class="out"><span class="p">&gt;</span> output
+Use descriptive names: total_price
+tells the reader much more than tp.
+<span class="ok">ChatAnthropic -&gt; claude-sonnet-5-5</span></pre></div></section>
+<section><div class="label"><div class="num">2</div><h2>One question, two models</h2><span class="ptag">PROMPT #33</span></div><div class="grid2" style="grid-template-columns: 1.2fr 1fr;"><div><pre class="code">question = <span class="st">&quot;Explain recursion in one sentence.&quot;</span>
+
+<span class="kw">for</span> name <span class="kw">in</span> [<span class="st">&quot;anthropic:claude-sonnet-5-5&quot;</span>,
+             <span class="st">&quot;anthropic:claude-haiku-5-5&quot;</span>]:
+    model = init_chat_model(name)  <span class="cm"># the only change</span>
+    response = model.invoke(question)
+    tokens = response.usage_metadata[<span class="st">&quot;total_tokens&quot;</span>]
+    print(<span class="st">f&quot;{name}  ({tokens} tokens)&quot;</span>)
+    print(<span class="st">f&quot;  {response.text}&quot;</span>)</pre></div><pre class="out"><span class="p">&gt;</span> output
+<span class="ok">anthropic:claude-sonnet-5-5 (38 tokens)</span>
+  Recursion is when a function calls
+  itself on a smaller part of the
+  problem.
+<span class="ok">anthropic:claude-haiku-5-5 (31 tokens)</span>
+  Recursion is a function calling
+  itself until it reaches a simple
+  base case.</pre></div><div class="compare mt neutral"><div class="col left"><h3>init_chat_model(&quot;anthropic:...&quot;)</h3><ul><li>Switch provider: change <b>one string</b></li><li>Generic settings only</li><li>Most code in this course</li></ul></div><div class="col right"><h3>ChatAnthropic(model=...)</h3><ul><li>Switch provider: change the import and class</li><li>Editor help for <b>every</b> setting</li><li>Provider features, such as thinking</li></ul></div></div></section>
+<section><div class="takeaways"><h3>Key takeaways</h3><div class="tk">Every provider has a class: <code class="i">ChatAnthropic</code>, <code class="i">ChatOpenAI</code>...</div><div class="tk">String and class give the same kind of model object.</div><div class="tk">Smaller models are faster and cheaper for easy tasks.</div><div class="tk">Compare models on <b>your</b> task before you choose.</div></div></section>
+<div class="run"><h3>Run it<small>Set ANTHROPIC_API_KEY first</small></h3><ol><li><b>Prompt #32</b><code>python course_code\s03_chat_models\<br>p032_provider_class.py</code></li><li><b>Prompt #33</b><code>python course_code\s03_chat_models\<br>p033_switch_provider.py</code></li></ol></div>
+<div class="foot"><span>Try it: add a third question to Prompt #33 and print which model used <b>fewer tokens</b>.</span><span>LangChain Masterclass · The 250-Prompt Method</span></div>
+<div class="legal">LangChain and the LangChain logo are trademarks of LangChain, Inc. This course is independent and not endorsed by LangChain, Inc.</div>
+</div></body></html>

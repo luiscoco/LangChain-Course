@@ -1,0 +1,56 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><title>Prompt 225 Infographic</title>
+<link rel="stylesheet" href="../prompt.css">
+<script>
+// Scale the body so it fills the 16:9 canvas without overflowing (widening it as it shrinks).
+addEventListener('load', () => {
+  const main = document.querySelector('.main'), fit = document.querySelector('.fit');
+  const W = 1488, avail = main.clientHeight - 24;
+  let s = 1;
+  for (let i = 0; i < 8; i++) {
+    fit.style.width = (W / s) + 'px';
+    const next = Math.max(0.55, Math.min(1.18, avail / fit.offsetHeight));
+    if (Math.abs(next - s) < 0.003) break;
+    s = next;
+  }
+  fit.style.width = (W / s) + 'px';
+  while (fit.offsetHeight * s > avail && s > 0.55) { s -= 0.01; fit.style.width = (W / s) + 'px'; }
+  fit.style.transform = `scale(${s})`;
+  document.body.dataset.s = s.toFixed(3);
+  document.body.dataset.over = fit.offsetHeight * s > avail + 2 ? '1' : '0';
+});
+</script>
+</head><body><div class="page">
+<header class="hero">
+  <div>
+    <div class="kicker">LangChain Masterclass · Section 14 · <b>Prompt 225</b></div>
+    <h1>Turning on tracing</h1>
+    <div class="hook"><b>LangSmith</b> records every step of every run. Turning it on takes <b>environment variables only</b>: no change to the agent&#x27;s code.</div>
+    <div class="badges"><span class="badge kind">Concept</span><span class="badge">Section 14 · Testing, Evals and LangSmith</span><span class="badge">Lecture 110</span></div>
+  </div>
+  <div class="ask"><div class="k"><span class="who">💬</span>Prompt #225 · send this to Claude</div>
+    <p>Turn on LangSmith tracing for my shop agent with environment variables only, run one question, and make sure the last trace is sent before the script ends.</p></div>
+</header>
+<div class="main"><div class="fit"><div class="cols two"><div class="col"><div class="blk"><div class="label"><div class="num">1</div><h2>Three variables</h2></div><table class="t"><tr><th>Variable</th><th>Value</th></tr><tr><td><code class="i">LANGSMITH_TRACING</code></td><td>true</td></tr><tr><td><code class="i">LANGSMITH_API_KEY</code></td><td>your LangSmith key (in .env)</td></tr><tr><td><code class="i">LANGSMITH_PROJECT</code></td><td>lumen-books</td></tr></table></div><div class="takeaways"><h3>Key takeaways</h3><div class="tk">Tracing is set by env vars.</div><div class="tk">No code changes.</div><div class="tk">One project per app.</div><div class="tk">Flush before exit.</div></div></div><div class="col"><div class="blk"><div class="label"><div class="num">2</div><h2>p225_turn_on_tracing.py</h2></div><div class="col" style="gap:12px"><pre class="code"><span class="kw">import</span> os
+
+<span class="kw">from</span> langchain_core.tracers.langchain <span class="kw">import</span> wait_for_all_tracers
+
+<span class="kw">from</span> lumen_app <span class="kw">import</span> build_agent
+
+print(<span class="st">&quot;tracing:&quot;</span>, os.getenv(<span class="st">&quot;LANGSMITH_TRACING&quot;</span>, <span class="st">&quot;off&quot;</span>),
+      <span class="st">&quot;| project:&quot;</span>, os.getenv(<span class="st">&quot;LANGSMITH_PROJECT&quot;</span>, <span class="st">&quot;default&quot;</span>))
+
+agent = build_agent(<span class="st">&quot;anthropic:claude-haiku-5-5&quot;</span>)
+question = <span class="st">&quot;Do you have Dune? And where is order 1042?&quot;</span>
+result = agent.invoke({<span class="st">&quot;messages&quot;</span>: [(<span class="st">&quot;user&quot;</span>, question)]})
+print(result[<span class="st">&quot;messages&quot;</span>][-1].text)
+
+wait_for_all_tracers()  <span class="cm"># send the last traces before the end</span></pre><pre class="out"><span class="p">&gt;</span> python p225_turn_on_tracing.py
+tracing: true | project: lumen-books
+Yes, Dune is in stock: 3 copies at 18.90 EUR.
+Order 1042 shipped on 2 December and arrives
+on Friday.</pre></div></div><div class="callout warn"><div class="ct">Short scripts end too soon</div>Traces are sent in the background. Call <code class="i">wait_for_all_tracers()</code> at the end, or the last run may never arrive.</div></div></div></div></div>
+<div class="foot"><span class="try"><b>Try it:</b> set a different <code class="i">LANGSMITH_PROJECT</code> and run again.</span>
+  <span class="brand"><img class="flogo" src="../../brand/logo-light.svg" alt="LangChain">The 250-Prompt Method</span></div>
+<div class="legal">LangChain and the LangChain logo are trademarks of LangChain, Inc. This course is independent and not endorsed by LangChain, Inc.</div>
+</div></body></html>

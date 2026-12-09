@@ -1,0 +1,55 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><title>Prompt 36 Infographic</title>
+<link rel="stylesheet" href="../prompt.css">
+<script>
+// Scale the body so it fills the 16:9 canvas without overflowing (widening it as it shrinks).
+addEventListener('load', () => {
+  const main = document.querySelector('.main'), fit = document.querySelector('.fit');
+  const W = 1488, avail = main.clientHeight - 24;
+  let s = 1;
+  for (let i = 0; i < 8; i++) {
+    fit.style.width = (W / s) + 'px';
+    const next = Math.max(0.55, Math.min(1.18, avail / fit.offsetHeight));
+    if (Math.abs(next - s) < 0.003) break;
+    s = next;
+  }
+  fit.style.width = (W / s) + 'px';
+  while (fit.offsetHeight * s > avail && s > 0.55) { s -= 0.01; fit.style.width = (W / s) + 'px'; }
+  fit.style.transform = `scale(${s})`;
+  document.body.dataset.s = s.toFixed(3);
+  document.body.dataset.over = fit.offsetHeight * s > avail + 2 ? '1' : '0';
+});
+</script>
+</head><body><div class="page">
+<header class="hero">
+  <div>
+    <div class="kicker">LangChain Masterclass · Section 3 · <b>Prompt 36</b></div>
+    <h1>Inside an AIMessage</h1>
+    <div class="hook">The answer is more than words. An <code class="i">AIMessage</code> carries <b>typed content blocks</b>, an <b>id</b>, the <b>provider&#x27;s metadata</b> and the <b>token usage</b>.</div>
+    <div class="badges"><span class="badge kind">Concept</span><span class="badge">Section 3 · Chat Models and Messages</span><span class="badge">Lecture 20</span></div>
+  </div>
+  <div class="ask"><div class="k"><span class="who">💬</span>Prompt #36 · send this to Claude</div>
+    <p>What is inside an AIMessage? Show me text, content_blocks, id, response_metadata and usage_metadata, and explain each one.</p></div>
+</header>
+<div class="main"><div class="fit"><div class="cols two"><div class="col"><div class="blk"><div class="label"><div class="num">1</div><h2>What an AIMessage holds</h2></div><table class="t"><tr><th>Field</th><th>What it is</th></tr><tr><td><code class="i">.text</code></td><td>just the words</td></tr><tr><td><code class="i">.content_blocks</code></td><td>typed pieces: text, reasoning, tool calls...</td></tr><tr><td><code class="i">.id</code></td><td>a unique id for this reply</td></tr><tr><td><code class="i">.response_metadata</code></td><td>model name, stop reason</td></tr><tr><td><code class="i">.usage_metadata</code></td><td>input, output and total tokens</td></tr></table></div><div class="takeaways"><h3>Key takeaways</h3><div class="tk"><code class="i">.text</code> is all most code needs.</div><div class="tk"><code class="i">.content_blocks</code> work the same for every provider.</div><div class="tk"><code class="i">response_metadata</code> comes from the provider.</div><div class="tk"><code class="i">usage_metadata</code> counts the tokens.</div></div></div><div class="col"><div class="blk"><div class="label"><div class="num">2</div><h2>p036_inside_aimessage.py (shortened)</h2></div><div class="col" style="gap:12px"><pre class="code">model = init_chat_model(<span class="st">&quot;anthropic:claude-haiku-5-5&quot;</span>)
+response = model.invoke(<span class="st">&quot;Say hello in French.&quot;</span>)
+
+meta = response.response_metadata
+print(<span class="st">&quot;text:          &quot;</span>, response.text)
+print(<span class="st">&quot;content_blocks:&quot;</span>, response.content_blocks)
+print(<span class="st">&quot;id:            &quot;</span>, response.id)
+print(<span class="st">&quot;model_name:    &quot;</span>, meta[<span class="st">&quot;model_name&quot;</span>])
+print(<span class="st">&quot;stop_reason:   &quot;</span>, meta[<span class="st">&quot;stop_reason&quot;</span>])
+print(<span class="st">&quot;usage_metadata:&quot;</span>, response.usage_metadata)</pre><pre class="out"><span class="p">&gt;</span> python p036_inside_aimessage.py
+text:           Bonjour!
+content_blocks: [{&#x27;type&#x27;: &#x27;text&#x27;,
+                  &#x27;text&#x27;: &#x27;Bonjour!&#x27;}]
+id:             lc_run--01a2514a-dc01-...
+model_name:     claude-haiku-5-5
+stop_reason:    end_turn
+usage_metadata: {&#x27;input_tokens&#x27;: 15,
+  &#x27;output_tokens&#x27;: 8, &#x27;total_tokens&#x27;: 23, ...}</pre></div></div><div class="callout tip"><div class="ct">Check stop_reason</div><code class="i">end_turn</code> means the model finished. <code class="i">max_tokens</code> means it was cut off (lecture 22).</div></div></div></div></div>
+<div class="foot"><span class="try"><b>Try it:</b> print <code class="i">response.response_metadata</code> whole and find the model id.</span>
+  <span class="brand"><img class="flogo" src="../../brand/logo-light.svg" alt="LangChain">The 250-Prompt Method</span></div>
+<div class="legal">LangChain and the LangChain logo are trademarks of LangChain, Inc. This course is independent and not endorsed by LangChain, Inc.</div>
+</div></body></html>

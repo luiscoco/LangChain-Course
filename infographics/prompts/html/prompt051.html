@@ -1,0 +1,60 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><title>Prompt 51 Infographic</title>
+<link rel="stylesheet" href="../prompt.css">
+<script>
+// Scale the body so it fills the 16:9 canvas without overflowing (widening it as it shrinks).
+addEventListener('load', () => {
+  const main = document.querySelector('.main'), fit = document.querySelector('.fit');
+  const W = 1488, avail = main.clientHeight - 24;
+  let s = 1;
+  for (let i = 0; i < 8; i++) {
+    fit.style.width = (W / s) + 'px';
+    const next = Math.max(0.55, Math.min(1.18, avail / fit.offsetHeight));
+    if (Math.abs(next - s) < 0.003) break;
+    s = next;
+  }
+  fit.style.width = (W / s) + 'px';
+  while (fit.offsetHeight * s > avail && s > 0.55) { s -= 0.01; fit.style.width = (W / s) + 'px'; }
+  fit.style.transform = `scale(${s})`;
+  document.body.dataset.s = s.toFixed(3);
+  document.body.dataset.over = fit.offsetHeight * s > avail + 2 ? '1' : '0';
+});
+</script>
+</head><body><div class="page">
+<header class="hero">
+  <div>
+    <div class="kicker">LangChain Masterclass · Section 4 · <b>Prompt 51</b></div>
+    <h1>MessagesPlaceholder</h1>
+    <div class="hook">Chat history is a <b>list</b> of messages, not one string. <code class="i">MessagesPlaceholder</code> is a slot in the template where a whole list of messages goes.</div>
+    <div class="badges"><span class="badge kind">Concept</span><span class="badge">Section 4 · Prompt Templates and LCEL</span><span class="badge">Lecture 27</span></div>
+  </div>
+  <div class="ask"><div class="k"><span class="who">💬</span>Prompt #51 · send this to Claude</div>
+    <p>Teach me MessagesPlaceholder to insert a list of messages, such as the chat history, into a ChatPromptTemplate.</p></div>
+</header>
+<div class="main"><div class="fit"><div class="cols two"><div class="col"><div class="blk"><div class="label"><div class="num">1</div><h2>The slots of the template</h2></div><div class="flow"><div class="fbox c-slate"><div class="k">system</div><div class="v">fixed text</div><p>Be brief.</p></div><div class="sep">→</div><div class="fbox c-blue"><div class="k"><code class="i">MessagesPlaceholder</code></div><div class="v">history</div><p>any number of messages</p></div><div class="sep">→</div><div class="fbox c-purple"><div class="k">human</div><div class="v">{question}</div><p>the new question</p></div><div class="sep">→</div><div class="fbox c-teal"><div class="k">result</div><div class="v">4 messages</div><p>1 + 2 + 1</p></div></div></div><div class="takeaways"><h3>Key takeaways</h3><div class="tk">History is a list of messages.</div><div class="tk">The placeholder takes the whole list.</div><div class="tk">The model now remembers the chat.</div><div class="tk">Section 9 stores history for you.</div></div></div><div class="col"><div class="blk"><div class="label"><div class="num">2</div><h2>p051_messages_placeholder.py (imports left out)</h2></div><div class="col" style="gap:12px"><pre class="code">prompt = <span class="ty">ChatPromptTemplate</span>.from_messages([
+    (<span class="st">&quot;system&quot;</span>, <span class="st">&quot;You are a friendly assistant. Be brief.&quot;</span>),
+    <span class="ty">MessagesPlaceholder</span>(<span class="st">&quot;history&quot;</span>),  <span class="cm"># a list goes here</span>
+    (<span class="st">&quot;human&quot;</span>, <span class="st">&quot;{question}&quot;</span>),
+])
+
+history = [
+    <span class="ty">HumanMessage</span>(<span class="st">&quot;I&#x27;m learning LangChain.&quot;</span>),
+    <span class="ty">AIMessage</span>(<span class="st">&quot;Great choice! How can I help?&quot;</span>),
+]
+
+messages = prompt.invoke({<span class="st">&quot;history&quot;</span>: history,
+                          <span class="st">&quot;question&quot;</span>: <span class="st">&quot;What am I learning?&quot;</span>})
+print(len(messages.to_messages()), <span class="st">&quot;messages are sent&quot;</span>)
+model = init_chat_model(<span class="st">&quot;anthropic:claude-haiku-5-5&quot;</span>)
+print(model.invoke(messages).text)</pre><pre class="out"><span class="p">&gt;</span> python p051_messages_placeholder.py
+4 messages are sent
+You&#x27;re learning LangChain, a framework for
+building applications powered by large
+language models (LLMs). It provides tools
+for things like connecting models to data
+sources, chaining multiple steps together,
+managing prompts, and building agents ...</pre></div></div><div class="callout tip"><div class="ct">No history yet?</div><code class="i">MessagesPlaceholder(&quot;history&quot;, optional=True)</code> lets you leave the list out.</div></div></div></div></div>
+<div class="foot"><span class="try"><b>Try it:</b> add two more turns to <code class="i">history</code> and ask what you said first.</span>
+  <span class="brand"><img class="flogo" src="../../brand/logo-light.svg" alt="LangChain">The 250-Prompt Method</span></div>
+<div class="legal">LangChain and the LangChain logo are trademarks of LangChain, Inc. This course is independent and not endorsed by LangChain, Inc.</div>
+</div></body></html>

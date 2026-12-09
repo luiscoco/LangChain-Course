@@ -1,0 +1,57 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><title>Prompt 122 Infographic</title>
+<link rel="stylesheet" href="../prompt.css">
+<script>
+// Scale the body so it fills the 16:9 canvas without overflowing (widening it as it shrinks).
+addEventListener('load', () => {
+  const main = document.querySelector('.main'), fit = document.querySelector('.fit');
+  const W = 1488, avail = main.clientHeight - 24;
+  let s = 1;
+  for (let i = 0; i < 8; i++) {
+    fit.style.width = (W / s) + 'px';
+    const next = Math.max(0.55, Math.min(1.18, avail / fit.offsetHeight));
+    if (Math.abs(next - s) < 0.003) break;
+    s = next;
+  }
+  fit.style.width = (W / s) + 'px';
+  while (fit.offsetHeight * s > avail && s > 0.55) { s -= 0.01; fit.style.width = (W / s) + 'px'; }
+  fit.style.transform = `scale(${s})`;
+  document.body.dataset.s = s.toFixed(3);
+  document.body.dataset.over = fit.offsetHeight * s > avail + 2 ? '1' : '0';
+});
+</script>
+</head><body><div class="page">
+<header class="hero">
+  <div>
+    <div class="kicker">LangChain Masterclass · Section 8 · <b>Prompt 122</b></div>
+    <h1>@wrap_tool_call</h1>
+    <div class="hook"><code class="i">@wrap_tool_call</code> runs <b>around every tool call</b>: time it, log it, and turn a crash into an <b>error ToolMessage</b> the agent can explain to the user.</div>
+    <div class="badges"><span class="badge kind">Concept</span><span class="badge">Section 8 · Middleware and Human in the Loop</span><span class="badge">Lecture 61</span></div>
+  </div>
+  <div class="ask"><div class="k"><span class="who">💬</span>Prompt #122 · send this to Claude</div>
+    <p>Show me @wrap_tool_call: time every tool call and, if a tool crashes, return an error ToolMessage so the agent can tell the user.</p></div>
+</header>
+<div class="main"><div class="fit"><div class="cols two"><div class="col"><div class="blk"><div class="label"><div class="num">1</div><h2>Two calls, one crash</h2></div><table class="t"><tr><th>Call</th><th>Result</th><th>Time</th></tr><tr><td><code class="i">check_stock(&#x27;Cosmos&#x27;)</code></td><td>4</td><td>5.8 ms</td></tr><tr><td><code class="i">check_stock(&#x27;Dune&#x27;)</code></td><td>Tool failed: KeyError(&#x27;Dune&#x27;)</td><td>46.1 ms</td></tr></table></div><div class="takeaways"><h3>Key takeaways</h3><div class="tk">Wrap every tool call in one place.</div><div class="tk"><code class="i">handler(request)</code> runs the tool.</div><div class="tk">Catch crashes, return a ToolMessage.</div><div class="tk">Great for timing and logs.</div></div></div><div class="col"><div class="blk"><div class="label"><div class="num">2</div><h2>p122_wrap_tool_call.py (the middleware)</h2></div><div class="col" style="gap:12px"><pre class="code"><span class="fn">@wrap_tool_call</span>
+<span class="kw">def</span> safe_and_timed(request, handler):
+    <span class="st">&quot;&quot;&quot;Runs around EVERY tool call.&quot;&quot;&quot;</span>
+    call = request.tool_call
+    start = time.perf_counter()
+    <span class="kw">try</span>:
+        result = handler(request)  <span class="cm"># this runs the tool</span>
+    <span class="kw">except</span> <span class="ty">Exception</span> <span class="kw">as</span> error:
+        result = <span class="ty">ToolMessage</span>(<span class="st">f&quot;Tool failed: {error!r}&quot;</span>,
+                             tool_call_id=call[<span class="st">&quot;id&quot;</span>],
+                             status=<span class="st">&quot;error&quot;</span>)
+    ms = (time.perf_counter() - start) * 1000
+    print(<span class="st">f&quot;  {call[&#x27;name&#x27;]} -&gt; {result.content} [{ms:.1f} ms]&quot;</span>)
+    <span class="kw">return</span> result</pre><pre class="out"><span class="p">&gt;</span> python p122_wrap_tool_call.py
+  check_stock -&gt; 4 [5.8 ms]
+<span class="err">  check_stock -&gt; Tool failed: KeyError(&#x27;Dune&#x27;)</span>
+  [46.1 ms]
+We have 4 copies of *Cosmos*. I couldn&#x27;t get
+a count for *Dune*: the stock lookup
+<span class="err">returned an error (a KeyError), which ...</span></pre></div></div></div></div></div></div>
+<div class="foot"><span class="try"><b>Try it:</b> skip the tool and return a cached result for a repeated call.</span>
+  <span class="brand"><img class="flogo" src="../../brand/logo-light.svg" alt="LangChain">The 250-Prompt Method</span></div>
+<div class="legal">LangChain and the LangChain logo are trademarks of LangChain, Inc. This course is independent and not endorsed by LangChain, Inc.</div>
+</div></body></html>

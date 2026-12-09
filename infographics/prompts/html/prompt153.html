@@ -1,0 +1,61 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><title>Prompt 153 Infographic</title>
+<link rel="stylesheet" href="../prompt.css">
+<script>
+// Scale the body so it fills the 16:9 canvas without overflowing (widening it as it shrinks).
+addEventListener('load', () => {
+  const main = document.querySelector('.main'), fit = document.querySelector('.fit');
+  const W = 1488, avail = main.clientHeight - 24;
+  let s = 1;
+  for (let i = 0; i < 8; i++) {
+    fit.style.width = (W / s) + 'px';
+    const next = Math.max(0.55, Math.min(1.18, avail / fit.offsetHeight));
+    if (Math.abs(next - s) < 0.003) break;
+    s = next;
+  }
+  fit.style.width = (W / s) + 'px';
+  while (fit.offsetHeight * s > avail && s > 0.55) { s -= 0.01; fit.style.width = (W / s) + 'px'; }
+  fit.style.transform = `scale(${s})`;
+  document.body.dataset.s = s.toFixed(3);
+  document.body.dataset.over = fit.offsetHeight * s > avail + 2 ? '1' : '0';
+});
+</script>
+</head><body><div class="page">
+<header class="hero">
+  <div>
+    <div class="kicker">LangChain Masterclass · Section 10 · <b>Prompt 153</b></div>
+    <h1>Your own loader with BaseLoader</h1>
+    <div class="hook">Write a loader for <b>your</b> format: subclass <code class="i">BaseLoader</code>, implement <code class="i">lazy_load()</code> to yield Documents, and you get <code class="i">load()</code> for free.</div>
+    <div class="badges"><span class="badge kind">Concept</span><span class="badge">Section 10 · Documents, Embeddings and Vector Stores</span><span class="badge">Lecture 75</span></div>
+  </div>
+  <div class="ask"><div class="k"><span class="who">💬</span>Prompt #153 · send this to Claude</div>
+    <p>Write my own document loader for a CSV file of questions and answers, as a BaseLoader subclass with lazy_load, so it works like LangChain&#x27;s loaders. Then let a real model answer from the orders FAQ only.</p></div>
+</header>
+<div class="main"><div class="fit"><div class="cols two"><div class="col"><div class="blk"><div class="label"><div class="num">1</div><h2>faq.csv → Documents</h2></div><div class="flow"><div class="fbox c-slate"><div class="k">a CSV row</div><div class="v">question, answer, category</div><p></p></div><div class="sep">→</div><div class="fbox c-blue"><div class="k"><code class="i">lazy_load()</code></div><div class="v">yields a Document</div><p>one at a time</p></div><div class="sep">→</div><div class="fbox c-purple"><div class="k">page_content</div><div class="v">Q: ... A: ...</div><p></p></div><div class="sep">→</div><div class="fbox c-teal"><div class="k">metadata</div><div class="v">source, category</div><p>filter on it later</p></div></div></div><div class="takeaways"><h3>Key takeaways</h3><div class="tk">Subclass <code class="i">BaseLoader</code>.</div><div class="tk">Implement <code class="i">lazy_load()</code> with <code class="i">yield</code>.</div><div class="tk"><code class="i">load()</code> comes for free.</div><div class="tk">Put filterable data in metadata.</div></div></div><div class="col"><div class="blk"><div class="label"><div class="num">2</div><h2>p153_custom_loader.py (the loader)</h2></div><div class="col" style="gap:12px"><pre class="code"><span class="kw">class</span> <span class="ty">FaqLoader</span>(<span class="ty">BaseLoader</span>):
+    <span class="st">&quot;&quot;&quot;One Document per FAQ row; the category in the metadata.&quot;&quot;&quot;</span>
+
+    <span class="kw">def</span> __init__(self, path: <span class="ty">Path</span>):
+        self.path = path
+
+    <span class="kw">def</span> lazy_load(self) -&gt; <span class="ty">Iterator</span>[<span class="ty">Document</span>]:  <span class="cm"># one at a time</span>
+        <span class="kw">with</span> self.path.open(encoding=<span class="st">&quot;utf-8&quot;</span>, newline=<span class="st">&quot;&quot;</span>) <span class="kw">as</span> file:
+            <span class="kw">for</span> row <span class="kw">in</span> csv.<span class="ty">DictReader</span>(file):
+                <span class="kw">yield</span> <span class="ty">Document</span>(
+                    <span class="st">f&quot;Q: {row[&#x27;question&#x27;]}\nA: {row[&#x27;answer&#x27;]}&quot;</span>,
+                    metadata={<span class="st">&quot;source&quot;</span>: self.path.name,
+                              <span class="st">&quot;category&quot;</span>: row[<span class="st">&quot;category&quot;</span>]})
+
+docs = <span class="ty">FaqLoader</span>(DATA / <span class="st">&quot;faq.csv&quot;</span>).load()  <span class="cm"># load() comes free</span>
+print(<span class="st">f&quot;{len(docs)} documents&quot;</span>)</pre><pre class="out"><span class="p">&gt;</span> python p153_custom_loader.py
+6 documents
+Q: Can I order a book you don&#x27;t have?
+A: Yes. Special orders arrive in 3 to 5
+working days and you pay when you pick ...
+{&#x27;source&#x27;: &#x27;faq.csv&#x27;, &#x27;category&#x27;: &#x27;orders&#x27;}
+about orders: 3
+model: The FAQ doesn&#x27;t say how to track an
+order, so please contact the store ...</pre></div></div><div class="callout idea"><div class="ct">An honest &quot;I don&#x27;t know&quot;</div>The FAQ has no tracking answer, and the model says so instead of inventing one.</div></div></div></div></div>
+<div class="foot"><span class="try"><b>Try it:</b> add a tracking question to faq.csv and ask again.</span>
+  <span class="brand"><img class="flogo" src="../../brand/logo-light.svg" alt="LangChain">The 250-Prompt Method</span></div>
+<div class="legal">LangChain and the LangChain logo are trademarks of LangChain, Inc. This course is independent and not endorsed by LangChain, Inc.</div>
+</div></body></html>

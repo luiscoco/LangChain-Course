@@ -1,0 +1,88 @@
+This program lets an AI model use a dice-rolling tool. Let's go one block at a time.
+
+## Block 1: Imports
+
+```python
+import random
+
+from langchain.agents import create_agent
+from langchain.tools import tool
+```
+
+- `random` is a normal Python library for random numbers.
+- `create_agent` builds the AI agent.
+- `tool` is a label that turns a normal Python function into something the AI can use.
+
+## Block 2: The tool
+
+```python
+@tool
+def roll_dice() -> int:
+    """Roll a six-sided die."""
+    return random.randint(1, 6)
+```
+
+- This is a normal function. It returns a random number from 1 to 6.
+- The `@tool` line tells LangChain that the AI may call this function.
+- The text in the quotes is the docstring. The AI reads it to understand what the tool does.
+
+## Block 3: Creating the agent
+
+```python
+agent = create_agent("anthropic:claude-haiku-5-5", tools=[roll_dice])
+```
+
+- The first part names the AI model to use.
+- `tools=[roll_dice]` gives the model a list of tools it can use.
+- An agent is a model that can decide to use tools.
+
+## Block 4: Asking a question
+
+```python
+question = {"role": "user", "content": "Roll the dice and tell me the result."}
+result = agent.invoke({"messages": [question]})
+```
+
+- `question` is a message from the user. It's stored as a dictionary.
+- `agent.invoke(...)` sends the message to the agent and waits for it to finish.
+- The agent may work through several steps before it stops.
+- The answer comes back as `result`, which holds a list of all the messages.
+
+## Block 5: Printing the final answer
+
+```python
+print("Answer:", result["messages"][-1].text)
+```
+
+- `[-1]` means the last item in a list. That's the agent's final reply.
+- `.text` gets the words from that reply.
+
+## Block 6: Looking inside
+
+```python
+for message in result["messages"]:
+    calls = getattr(message, "tool_calls", None)
+    detail = f"calls {[c['name'] for c in calls]}" if calls else message.text
+    print(f"{message.type:<5} -> {detail}")
+```
+
+- The loop goes through every message in order.
+- `getattr(message, "tool_calls", None)` checks whether the message asks for a tool. If not, it gives `None`.
+- If there's a tool call, `detail` shows the tool's name. Otherwise it shows the message text.
+- `message.type` says who sent it, such as `human`, `ai`, or `tool`.
+- `<5` just pads the text so the columns line up.
+
+## What happens when you run it
+
+The agent works in a loop:
+
+1. **human**: your question.
+2. **ai**: the model asks to call `roll_dice`.
+3. **tool**: the code runs the dice roll and returns a number.
+4. **ai**: the model reads the number and writes its final answer.
+
+The "Answer:" line prints first. The loop then shows each step.
+
+---
+
+**Question:** In the loop output, which message type shows the model asking to use the `roll_dice` tool, and which one shows the result of the dice roll?

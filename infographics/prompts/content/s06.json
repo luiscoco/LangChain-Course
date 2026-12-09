@@ -1,0 +1,695 @@
+[
+ {
+  "n": 85,
+  "title": "A tool call inside an AIMessage",
+  "hook": "A model can't run code. With tools bound, it answers with a **tool call**: \"please run `GetWeather` with `city='Oslo'`\". Your code does the running.",
+  "kind": "concept",
+  "visual": {
+   "title": "Two questions, two kinds of answer",
+   "type": "compare",
+   "mode": "neutral",
+   "left": {
+    "h": "What's the weather in Oslo?",
+    "items": [
+     "`text`: empty",
+     "`tool_calls`: one call",
+     "name `GetWeather`, args `{'city': 'Oslo'}`",
+     "an `id` to match the result"
+    ]
+   },
+   "right": {
+    "h": "Write a haiku about rain.",
+    "items": [
+     "`text`: the haiku",
+     "`tool_calls`: empty",
+     "the tool is not needed",
+     "a normal answer"
+    ]
+   }
+  },
+  "code": "class GetWeather(BaseModel):\n    \"\"\"Get the current weather in a city.\"\"\"\n\n    city: str = Field(description=\"The city name, e.g. Paris\")\n\nmodel = init_chat_model(\"anthropic:claude-haiku-5-5\")\nmodel_with_tools = model.bind_tools([GetWeather])\n\nfor question in [\"What's the weather in Oslo?\",\n                 \"Write a haiku about rain.\"]:\n    response = model_with_tools.invoke(question)\n    print(f\"Q: {question}\")\n    print(\"   text:      \", repr(response.text[:50]))\n    for call in response.tool_calls:  # name, args, id\n        print(\"   tool call: \", call[\"name\"], call[\"args\"])",
+  "codeLabel": "p085_tool_call_in_message.py (shortened)",
+  "output": "> python p085_tool_call_in_message.py\nQ: What's the weather in Oslo?\n   text:       ''\n   tool call:  GetWeather {'city': 'Oslo'}\nQ: Write a haiku about rain.\n   text:       'Soft rain on the roof,\\nwhispers\n               through the sleepi'",
+  "callout": {
+   "type": "idea",
+   "title": "The model only asks",
+   "text": "A tool call is a request in a message. Nothing runs until your code runs it."
+  },
+  "takeaways": [
+   "`bind_tools()` tells the model about tools.",
+   "A tool call = name + args + id.",
+   "The model decides when a tool is needed.",
+   "Your code runs the tool."
+  ],
+  "tryit": "ask \"Is it colder in Oslo or Rome?\" and count the tool calls."
+ },
+ {
+  "n": 86,
+  "title": "The @tool decorator",
+  "hook": "`@tool` turns a plain function into a **tool**: the function name becomes its name, the docstring its description. Call it yourself with `invoke()`.",
+  "kind": "concept",
+  "visual": {
+   "title": "What @tool reads",
+   "type": "table",
+   "head": [
+    "From the function",
+    "Becomes",
+    "Here"
+   ],
+   "rows": [
+    [
+     "function name",
+     "`name`",
+     "word_count"
+    ],
+    [
+     "docstring",
+     "`description`",
+     "Count the words in a text."
+    ],
+    [
+     "type hints",
+     "the argument schema",
+     "`text: str`"
+    ],
+    [
+     "the body",
+     "what runs on `invoke()`",
+     "`len(text.split())`"
+    ]
+   ]
+  },
+  "code": "@tool\ndef word_count(text: str) -> int:\n    \"\"\"Count the words in a text.\"\"\"\n    return len(text.split())\n\nprint(\"name:       \", word_count.name)\nprint(\"description:\", word_count.description)\nprint(\"result:     \",\n      word_count.invoke({\"text\": \"Tools are just functions\"}))\n\nmodel = init_chat_model(\"anthropic:claude-haiku-5-5\")\nreply = model.bind_tools([word_count]).invoke(\n    \"How many words are in: the quick brown fox jumps?\")\nargs = reply.tool_calls[0][\"args\"]\nprint(\"model asks: \", args)\nprint(\"tool says:  \", word_count.invoke(args))",
+  "codeLabel": "p086_tool_decorator.py (imports left out)",
+  "output": "> python p086_tool_decorator.py\nname:        word_count\ndescription: Count the words in a text.\nresult:      4\nmodel asks:  {'text': 'the quick brown fox\n              jumps?'}\ntool says:   5",
+  "takeaways": [
+   "`@tool` makes a tool from a function.",
+   "The docstring is the description.",
+   "A tool is a Runnable: `invoke()`.",
+   "Arguments go in as a dict."
+  ],
+  "tryit": "write a `char_count` tool and bind both tools."
+ },
+ {
+  "n": 87,
+  "title": "The tool schema from your code",
+  "hook": "LangChain builds a **JSON Schema** from your type hints. With `parse_docstring=True`, the docstring's `Args:` section adds a description to each parameter.",
+  "kind": "concept",
+  "visual": {
+   "title": "What the model receives",
+   "type": "table",
+   "head": [
+    "Parameter",
+    "Type",
+    "Description",
+    "Required"
+   ],
+   "rows": [
+    [
+     "`weight_kg`",
+     "number",
+     "The weight of the parcel in kilograms.",
+     "yes"
+    ],
+    [
+     "`express`",
+     "boolean",
+     "True for next-day delivery.",
+     "no (false)"
+    ]
+   ]
+  },
+  "code": "@tool(parse_docstring=True)  # read the \"Args:\" section\ndef shipping_cost(weight_kg: float,\n                  express: bool = False) -> float:\n    \"\"\"Calculate the shipping cost of a parcel in euros.\n\n    Args:\n        weight_kg: The weight of the parcel in kilograms.\n        express: True for next-day delivery.\n    \"\"\"\n    price = 4.0 + 1.5 * weight_kg\n    return round(price * 2 if express else price, 2)\nmodel = init_chat_model(\"anthropic:claude-haiku-5-5\")\nreply = model.bind_tools([shipping_cost]).invoke(\n    \"How much is it to send a 2.5 kg parcel by express?\")\nargs = reply.tool_calls[0][\"args\"]\nprint(\"model asks:\", args, \"->\", shipping_cost.invoke(args))",
+  "codeLabel": "p087_tool_schema.py (shortened)",
+  "output": "> python p087_tool_schema.py\nmodel asks: {'weight_kg': 2.5, 'express':\n  True} -> 15.5",
+  "callout": {
+   "type": "tip",
+   "title": "Types matter",
+   "text": "`float` and `bool` hints make the model send `2.5` and `True`, not strings."
+  },
+  "takeaways": [
+   "Type hints → the JSON Schema.",
+   "A default = an optional parameter.",
+   "`parse_docstring=True` reads `Args:`.",
+   "The model fills the schema."
+  ],
+  "tryit": "add `country: str = \"ES\"` with a line in `Args:` and print the schema."
+ },
+ {
+  "n": 88,
+  "title": "bind_tools and tool_calls",
+  "hook": "Bind **several tools** and the model picks the right one for each question, or none at all. It only **asks**: it does not run anything.",
+  "kind": "concept",
+  "visual": {
+   "title": "The model chooses",
+   "type": "table",
+   "head": [
+    "Question",
+    "Model answers with"
+   ],
+   "rows": [
+    [
+     "What is 37 times 41?",
+     "`multiply({'a': 37, 'b': 41})`"
+    ],
+    [
+     "How long is the word 'serendipity'?",
+     "`word_length({'word': 'serendipity'})`"
+    ],
+    [
+     "Say hi!",
+     "text: Hi there! How can I help you today?"
+    ]
+   ]
+  },
+  "code": "@tool\ndef multiply(a: float, b: float) -> float:\n    \"\"\"Multiply two numbers.\"\"\"\n    return a * b\n\n@tool\ndef word_length(word: str) -> int:\n    \"\"\"Count the letters in one word.\"\"\"\n    return len(word)\n\nmodel = init_chat_model(\"anthropic:claude-haiku-5-5\")\nmodel_with_tools = model.bind_tools([multiply, word_length])\nfor question in questions:\n    response = model_with_tools.invoke(question)\n    for call in response.tool_calls:  # it does NOT run it\n        print(f\"{call['name']}({call['args']})\")",
+  "codeLabel": "p088_bind_tools.py (simplified)",
+  "output": "> python p088_bind_tools.py\nmultiply({'a': 37, 'b': 41})\nword_length({'word': 'serendipity'})",
+  "takeaways": [
+   "Bind a list of tools.",
+   "The model picks one, several or none.",
+   "No tool needed → a normal text answer.",
+   "Check `tool_calls` before `text`."
+  ],
+  "tryit": "ask \"What is 6 times the length of 'banana'?\" and look at the calls."
+ },
+ {
+  "n": 89,
+  "title": "Running a tool: the ToolMessage",
+  "hook": "The **tool-calling loop**: ask the model, run the tools it wants, send the results back as **ToolMessages**, and repeat until it answers in text.",
+  "kind": "concept",
+  "visual": {
+   "title": "The loop",
+   "type": "steps",
+   "items": [
+    {
+     "h": "Ask",
+     "p": "`model_with_tools.invoke(messages)`"
+    },
+    {
+     "h": "Tool calls?",
+     "p": "none → this is the final answer"
+    },
+    {
+     "h": "Run them",
+     "p": "`tool.invoke(call)` returns a ToolMessage"
+    },
+    {
+     "h": "Send back",
+     "p": "append and ask again"
+    }
+   ]
+  },
+  "code": "tools = {\"multiply\": multiply}\nmodel = init_chat_model(\"anthropic:claude-haiku-5-5\")\nmodel_with_tools = model.bind_tools(list(tools.values()))\nmessages = [HumanMessage(\"What is 37 times 41, plus 15% tip?\")]\n\nwhile True:\n    ai_message = model_with_tools.invoke(messages)\n    messages.append(ai_message)\n    if not ai_message.tool_calls:\n        break  # no more tools wanted: the final answer\n    for call in ai_message.tool_calls:\n        tool_message = tools[call[\"name\"]].invoke(call)\n        print(\"tool:\", call[\"args\"], \"->\", tool_message.content)\n        messages.append(tool_message)\n\nprint(\"answer:\", ai_message.text)",
+  "codeLabel": "p089_tool_message.py (multiply tool left out)",
+  "output": "> python p089_tool_message.py\ntool: {'a': 37, 'b': 41} -> 1517.0\ntool: {'a': 1517, 'b': 0.15} ->\n  227.54999999999998\nanswer: 37 times 41 is 1,517. A 15% tip on\nthat is $227.55, so the total is\n**$1,744.55**.\nHuman > AI > Tool > AI > Tool > AI",
+  "callout": {
+   "type": "tip",
+   "title": "Invoke with the whole call",
+   "text": "`tool.invoke(call)` (not just the args) returns a ToolMessage with the right `tool_call_id`."
+  },
+  "takeaways": [
+   "Loop until there are no tool calls.",
+   "Each result goes back as a ToolMessage.",
+   "The `id` links call and result.",
+   "Agents (Section 7) run this loop for you."
+  ],
+  "tryit": "add an `add` tool and ask for 37 × 41 + 100."
+ },
+ {
+  "n": 90,
+  "title": "Typed parameters",
+  "hook": "Tools can take **several parameters**: required ones, ones with **defaults**, and `Literal` **choices**. The model fills in what the question gives.",
+  "kind": "concept",
+  "visual": {
+   "title": "book_table's parameters",
+   "type": "table",
+   "head": [
+    "Parameter",
+    "Type",
+    "Default",
+    "Model sent"
+   ],
+   "rows": [
+    [
+     "restaurant",
+     "string",
+     "required",
+     "'Casa Lola'"
+    ],
+    [
+     "people",
+     "integer",
+     "required",
+     "4"
+    ],
+    [
+     "date",
+     "string",
+     "required",
+     "'2026-12-12'"
+    ],
+    [
+     "time",
+     "string",
+     "20:00",
+     "(not given)"
+    ],
+    [
+     "area",
+     "inside | outside",
+     "inside",
+     "'outside'"
+    ]
+   ]
+  },
+  "code": "@tool\ndef book_table(restaurant: str, people: int, date: str,\n               time: str = \"20:00\",\n               area: Literal[\"inside\", \"outside\"] = \"inside\",\n               ) -> str:\n    \"\"\"Book a restaurant table. date is YYYY-MM-DD,\n    time is HH:MM.\"\"\"\n    return (f\"Booked {restaurant}: {people} people, \"\n            f\"{date} {time}, {area}.\")\n\nmodel = init_chat_model(\"anthropic:claude-haiku-5-5\")\nresponse = model.bind_tools([book_table]).invoke(\n    \"Book a table at Casa Lola for 4 people on 2026-12-12, \"\n    \"outside.\")\ncall = response.tool_calls[0]\nprint(book_table.invoke(call[\"args\"]))",
+  "codeLabel": "p090_typed_parameters.py (shortened)",
+  "output": "> python p090_typed_parameters.py\nBooked Casa Lola: 4 people, 2026-12-12\n20:00, outside.",
+  "takeaways": [
+   "Required = no default.",
+   "Defaults fill what the user didn't say.",
+   "`Literal` limits the choices.",
+   "Types are converted: `people` is an int."
+  ],
+  "tryit": "ask for \"a table for two at 21:30, inside\" and check the args."
+ },
+ {
+  "n": 91,
+  "title": "A Pydantic args_schema",
+  "hook": "An `args_schema` gives a tool **strict rules** for its arguments: lengths, ranges, descriptions. Bad arguments are rejected **before** your function runs.",
+  "kind": "concept",
+  "visual": {
+   "title": "Checked before the function runs",
+   "type": "compare",
+   "mode": "good-bad",
+   "left": {
+    "h": "origin = \"Madrid\"",
+    "items": [
+     "`max_length=3` is broken",
+     "`ValidationError`",
+     "the function never runs"
+    ]
+   },
+   "right": {
+    "h": "origin = \"MAD\"",
+    "items": [
+     "a 3-letter IATA code",
+     "the model read the description",
+     "3 flights MAD->FCO for 2 adults"
+    ]
+   }
+  },
+  "code": "class FlightSearch(BaseModel):\n    origin: str = Field(description=\"3-letter IATA code (MAD)\",\n                        min_length=3, max_length=3)\n    destination: str = Field(description=\"3-letter IATA code\",\n                             min_length=3, max_length=3)\n    date: str = Field(description=\"Departure date, YYYY-MM-DD\")\n    adults: int = Field(default=1, ge=1, le=9)\n\n@tool(args_schema=FlightSearch)\ndef search_flights(origin, destination, date, adults=1):\n    \"\"\"Search flights between two airports on one day.\"\"\"\n    return f\"3 flights {origin}->{destination} on {date} ...\"\ntry:\n    search_flights.invoke({\"origin\": \"Madrid\", ...})\nexcept ValidationError as error:\n    print(\"rejected:\", error.errors()[0][\"msg\"])",
+  "codeLabel": "p091_args_schema.py (simplified)",
+  "output": "> python p091_args_schema.py\nrejected: ('origin',) String should have\n  at most 3 characters\nargs: {'origin': 'MAD', 'destination':\n  'FCO', 'date': '2026-12-20', 'adults': 2}\n3 flights MAD->FCO on 2026-12-20 for 2\nadult(s).",
+  "takeaways": [
+   "`args_schema=` takes a Pydantic model.",
+   "Field rules check the arguments.",
+   "Descriptions guide the model.",
+   "Invalid input never reaches your code."
+  ],
+  "tryit": "ask for 12 adults and see what `le=9` does."
+ },
+ {
+  "n": 92,
+  "title": "Tool names and docstrings",
+  "hook": "The model picks tools by their **name** and **docstring** alone. Vague tools make it guess; clear ones say **what** they do and **when** to use them.",
+  "kind": "concept",
+  "visual": {
+   "title": "\"Where is my order 1042?\"",
+   "type": "compare",
+   "mode": "good-bad",
+   "left": {
+    "h": "lookup_a / lookup_b: \"Looks things up.\"",
+    "items": [
+     "the model can't tell them apart",
+     "it calls **both**",
+     "`query: 'order 1042 status location'`"
+    ]
+   },
+   "right": {
+    "h": "find_order / search_products",
+    "items": [
+     "\"Use it when the user asks where an order is\"",
+     "it calls **one**: `find_order`",
+     "`order_id: '1042'`"
+    ]
+   }
+  },
+  "code": "@tool\ndef find_order(order_id: str) -> str:\n    \"\"\"Get the status and delivery date of a customer's order.\n\n    Use it when the user asks where an order is or when it\n    will arrive.\n    \"\"\"\n\n@tool\ndef search_products(keywords: str) -> str:\n    \"\"\"Search the product catalogue by keywords.\n\n    Use it for questions about products, prices or\n    availability, never for orders.\"\"\"",
+  "codeLabel": "p092_tool_names_docstrings.py (the clear tools)",
+  "output": "> python p092_tool_names_docstrings.py\nlookup_a / lookup_b -> [\"lookup_a({'query':\n  'order 1042 status location'})\", \"lookup_b(\n  {'query': 'order 1042 status location'})\"]\nfind_order / search_products ->\n  [\"find_order({'order_id': '1042'})\"]",
+  "takeaways": [
+   "Name tools by what they do.",
+   "Say WHEN to use each tool.",
+   "Say when NOT to use it.",
+   "Specific parameters beat `query`."
+  ],
+  "tryit": "ask \"Do you sell blue mugs?\" with the clear tools."
+ },
+ {
+  "n": 93,
+  "title": "Parameter descriptions",
+  "hook": "`Annotated[type, \"description\"]` puts a description on **one parameter**. One clear sentence stops the model from mixing up the source and the target unit.",
+  "kind": "concept",
+  "visual": {
+   "title": "\"It's 72 degrees in Miami. What is that in Celsius?\"",
+   "type": "flow",
+   "steps": [
+    {
+     "k": "value",
+     "v": "72",
+     "p": "The temperature to convert"
+    },
+    {
+     "k": "from_unit",
+     "v": "'F'",
+     "p": "The unit of value, **NOT** the target"
+    },
+    {
+     "k": "result",
+     "v": "22.2",
+     "p": "°C, correct"
+    }
+   ]
+  },
+  "code": "@tool\ndef convert_temperature(\n    value: Annotated[float, \"The temperature to convert\"],\n    from_unit: Annotated[Literal[\"C\", \"F\"],\n                         \"The unit of value, NOT the target\"],\n) -> float:\n    \"\"\"Convert a temperature between Celsius and Fahrenheit.\"\"\"\n    if from_unit == \"F\":\n        return round((value - 32) * 5 / 9, 1)\n    return round(value * 9 / 5 + 32, 1)\nmodel = init_chat_model(\"anthropic:claude-haiku-5-5\")\nresponse = model.bind_tools([convert_temperature]).invoke(\n    \"It's 72 degrees in Miami. What is that in Celsius?\")\ncall = response.tool_calls[0]\nprint(\"args:  \", call[\"args\"])\nprint(\"result:\", convert_temperature.invoke(call[\"args\"]))",
+  "codeLabel": "p093_parameter_descriptions.py (shortened)",
+  "output": "> python p093_parameter_descriptions.py\nargs:   {'value': 72, 'from_unit': 'F'}\nresult: 22.2",
+  "callout": {
+   "type": "idea",
+   "title": "Write for the confusing case",
+   "text": "\"Celsius\" is in the question, but it is the target. The description settles it."
+  },
+  "takeaways": [
+   "`Annotated` adds a description.",
+   "Describe units and formats.",
+   "Warn about likely mix-ups.",
+   "`Literal` limits the choices."
+  ],
+  "tryit": "ask \"Convert 30 °C to Fahrenheit\" and check `from_unit`."
+ },
+ {
+  "n": 94,
+  "title": "Returning errors to the model",
+  "hook": "A tool that crashes stops everything. Raise a `ToolException`, set `handle_tool_error=True`, and the **error goes back to the model**, which can fix its call.",
+  "kind": "concept",
+  "visual": {
+   "title": "The model corrects itself",
+   "type": "steps",
+   "items": [
+    {
+     "h": "First call",
+     "p": "`get_stock('blue mug')`"
+    },
+    {
+     "h": "Error, as a message",
+     "p": "Unknown product id. Valid ids: mug-blue, ..."
+    },
+    {
+     "h": "Second call",
+     "p": "`get_stock('mug-blue')` → 14"
+    },
+    {
+     "h": "Answer",
+     "p": "We have 14 blue mugs in stock."
+    }
+   ]
+  },
+  "code": "STOCK = {\"mug-blue\": 14, \"mug-white\": 0, \"tshirt-m\": 31}\n\n@tool\ndef get_stock(product_id: str) -> int:\n    \"\"\"Get the number of units in stock for one product id.\"\"\"\n    if product_id not in STOCK:\n        # For the model: say what is wrong and how to fix it.\n        raise ToolException(f\"Unknown product id {product_id!r}. \"\n                            f\"Valid ids: {', '.join(STOCK)}\")\n    return STOCK[product_id]\n\nget_stock.handle_tool_error = True  # send it back, don't crash",
+  "codeLabel": "p094_tool_errors.py (the tool; the loop is as in #89)",
+  "output": "> python p094_tool_errors.py\n{'product_id': 'blue mug'} -> error\n    Unknown product id 'blue mug'. Valid\n    ids: mug-blue, mug-white, tshirt-m\n{'product_id': 'mug-blue'} -> success\n    14\nanswer: We have 14 blue mugs in stock.",
+  "callout": {
+   "type": "tip",
+   "title": "Helpful errors",
+   "text": "List the valid values in the message. The model reads it and tries again."
+  },
+  "takeaways": [
+   "Raise `ToolException` for bad input.",
+   "`handle_tool_error=True` returns it.",
+   "The ToolMessage has `status=\"error\"`.",
+   "Write errors the model can act on."
+  ],
+  "tryit": "ask for \"white mugs\" and see the answer for 0 in stock."
+ },
+ {
+  "n": 95,
+  "title": "Async tools",
+  "hook": "Tools can be `async`. When one message holds **several tool calls**, run them **at the same time** with `ainvoke()` and `asyncio.gather()`.",
+  "kind": "concept",
+  "visual": {
+   "title": "Three calls, one second",
+   "type": "compare",
+   "mode": "good-bad",
+   "left": {
+    "h": "One after another",
+    "items": [
+     "Lisbon: 1 s",
+     "Oslo: 1 s",
+     "Athens: 1 s",
+     "about 3 s"
+    ]
+   },
+   "right": {
+    "h": "`asyncio.gather()`",
+    "items": [
+     "all three start together",
+     "each waits 1 s",
+     "they finish together",
+     "1.1 s"
+    ]
+   }
+  },
+  "code": "@tool\nasync def delivery_days(city: str) -> str:\n    \"\"\"Get the delivery time in days to one city.\"\"\"\n    await asyncio.sleep(1)  # pretend this is a slow API call\n    return f\"{city}: {len(city) % 4 + 2} days\"\nasync def main():\n    model = init_chat_model(\"anthropic:claude-haiku-5-5\")\n    model = model.bind_tools([delivery_days])\n    ai_message = await model.ainvoke(\n        \"Check the delivery time to Lisbon, Oslo and Athens.\")\n    start = time.perf_counter()\n    results = await asyncio.gather(\n        *(delivery_days.ainvoke(c) for c in ai_message.tool_calls))\n    print([r.content for r in results])\n    print(f\"took {time.perf_counter() - start:.1f} s\")\nasyncio.run(main())",
+  "codeLabel": "p095_async_tools.py (shortened)",
+  "output": "> python p095_async_tools.py\n['Lisbon: 4 days', 'Oslo: 2 days',\n 'Athens: 4 days']\ntook 1.1 s",
+  "takeaways": [
+   "`async def` tools work with `@tool`.",
+   "Use `ainvoke()` inside async code.",
+   "`gather()` runs calls together.",
+   "Great for slow APIs."
+  ],
+  "tryit": "add a fourth city and check the time is still about 1 s."
+ },
+ {
+  "n": 96,
+  "title": "A web search tool",
+  "hook": "Some tools run **on the provider's side**. Claude's built-in **web search** needs no extra package or key: bind it like a dict, and Anthropic does the searching.",
+  "kind": "concept",
+  "visual": {
+   "title": "Inside one response",
+   "type": "flow",
+   "steps": [
+    {
+     "k": "reasoning",
+     "v": "plan",
+     "p": "what to look for"
+    },
+    {
+     "k": "server_tool_call",
+     "v": "web_search",
+     "p": "run by Anthropic"
+    },
+    {
+     "k": "server_tool_result",
+     "v": "pages",
+     "p": "the search results"
+    },
+    {
+     "k": "text",
+     "v": "the answer",
+     "p": "with what it found"
+    }
+   ]
+  },
+  "code": "model = init_chat_model(\"anthropic:claude-haiku-5-5\")\n\n# A built-in (server) tool: Anthropic runs the search.\n# No extra package or key, but each search costs a little.\nweb_search = {\"type\": \"web_search_20250305\",\n              \"name\": \"web_search\", \"max_uses\": 2}\nmodel_with_search = model.bind_tools([web_search])\n\nresponse = model_with_search.invoke(\n    \"What is the latest version of the langchain package \"\n    \"on PyPI? One sentence.\")\nprint(response.text)\nprint([block[\"type\"] for block in response.content_blocks])",
+  "codeLabel": "p096_web_search.py (imports left out)",
+  "output": "> python p096_web_search.py\nThe newest release on PyPI is 1.5.2, dated\nNovember 18, 2026, though some third-party\ntrackers still list older versions like\n1.4.6.\n['reasoning', 'server_tool_call',\n 'server_tool_result', 'reasoning', 'text',\n 'text', 'text']",
+  "callout": {
+   "type": "warn",
+   "title": "Set max_uses",
+   "text": "Each search is billed. `max_uses` caps the searches in one answer."
+  },
+  "takeaways": [
+   "Server tools run at the provider.",
+   "Bind them as a dict.",
+   "No loop needed: one call does it all.",
+   "`content_blocks` shows the steps."
+  ],
+  "tryit": "ask for today's weather in your city and compare with p098 later."
+ },
+ {
+  "n": 97,
+  "title": "A toolkit: tools that share a connection",
+  "hook": "A **toolkit** is a group of tools that share something, such as one database connection. Ours lists tables, describes a table and runs read-only SELECTs.",
+  "kind": "concept",
+  "visual": {
+   "title": "ShopDatabaseToolkit",
+   "type": "cards",
+   "items": [
+    {
+     "icon": "☰",
+     "tag": "tool 1",
+     "h": "list_tables",
+     "p": "the tables in the database"
+    },
+    {
+     "icon": "▦",
+     "tag": "tool 2",
+     "h": "describe_table",
+     "p": "columns: call before writing SQL"
+    },
+    {
+     "icon": "▶",
+     "tag": "tool 3",
+     "h": "run_select",
+     "p": "SELECT only, or an error"
+    }
+   ]
+  },
+  "code": "class ShopDatabaseToolkit:\n    \"\"\"Several tools that use the same database connection.\"\"\"\n    def __init__(self, connection: sqlite3.Connection):\n        self.db = connection\n\n    def get_tools(self):\n        db = self.db\n\n        @tool\n        def run_select(sql: str) -> str:\n            \"\"\"Run one read-only SELECT query, return the rows.\"\"\"\n            if not sql.strip().upper().startswith(\"SELECT\"):\n                return \"Error: only SELECT queries are allowed.\"\n            return str(db.execute(sql).fetchall())\n\n        return [list_tables, describe_table, run_select]",
+  "codeLabel": "p097_toolkit.py (one of the three tools shown)",
+  "output": "> python p097_toolkit.py\n  list_tables({})\n  describe_table({'table': 'products'})\n  run_select({'sql': 'SELECT ... stock = 0'})\n  run_select({'sql': 'SELECT ... LIMIT 1;'})\nTwo products are out of stock (stock = 0):\n- **Sticker**, $2.00\n- **White mug**, $9.50\n# ... cheapest: the Sticker, out of stock",
+  "callout": {
+   "type": "idea",
+   "title": "Why no langchain-community?",
+   "text": "Its SQL toolkit works too, but 15 lines of your own make every step visible."
+  },
+  "takeaways": [
+   "A toolkit = tools that share state.",
+   "`get_tools()` returns the list.",
+   "The model explores before it queries.",
+   "Guard writes in code: SELECT only."
+  ],
+  "tryit": "ask \"What is our total stock value?\" and read the SQL."
+ },
+ {
+  "n": 98,
+  "title": "A weather API tool",
+  "hook": "**Project, step 1.** A tool that calls a **real API**: Open-Meteo, free and with no key. Find the city, get the current weather, and test the tool **before** a model uses it.",
+  "kind": "project",
+  "visual": {
+   "title": "The travel assistant, in three steps",
+   "type": "steps",
+   "items": [
+    {
+     "h": "Weather tool",
+     "p": "Open-Meteo: geocoding, then current weather"
+    },
+    {
+     "h": "Currency tool",
+     "p": "Frankfurter: today's exchange rate"
+    },
+    {
+     "h": "One assistant",
+     "p": "both tools, a loop with a safety limit"
+    }
+   ]
+  },
+  "code": "@tool\ndef get_weather(city: str) -> str:\n    \"\"\"Get the current weather in a city.\"\"\"\n    places = httpx.get(GEOCODING_URL, timeout=10,\n                       params={\"name\": city, \"count\": 1}).json()\n    if not places.get(\"results\"):\n        raise ToolException(f\"City {city!r} not found.\")\n    place = places[\"results\"][0]\n    now = httpx.get(FORECAST_URL, timeout=10, params={\n        \"latitude\": place[\"latitude\"],\n        \"longitude\": place[\"longitude\"],\n        \"current\": \"temperature_2m,wind_speed_10m,weather_code\",\n    }).json()[\"current\"]\n    sky = WEATHER.get(now[\"weather_code\"], \"unknown\")\n    return (f\"{place['name']}: {now['temperature_2m']} °C, \"\n            f\"wind {now['wind_speed_10m']} km/h, {sky}\")",
+  "codeLabel": "p098_weather_tool.py (the tool, simplified)",
+  "output": "> python p098_weather_tool.py\nLisbon, Portugal: 16.3 °C, wind 12.6 km/h,\nclear sky\nYes, a light jacket is a good idea. It's\n16°C (about 61°F) with a light breeze and\nclear skies. ...",
+  "callout": {
+   "type": "tip",
+   "title": "Test without the model",
+   "text": "`get_weather.invoke({\"city\": \"Lisbon\"})` first: no model, no cost, fast."
+  },
+  "takeaways": [
+   "Tools can call real web APIs.",
+   "Always set a `timeout`.",
+   "Turn API failures into ToolExceptions.",
+   "Test the tool alone first."
+  ],
+  "tryit": "try a misspelt city, like \"Lisbn\", and read the error."
+ },
+ {
+  "n": 99,
+  "title": "A currency API tool",
+  "hook": "**Project, step 2.** A currency tool on the free **Frankfurter** API, with a **clear error** when a currency code is unknown.",
+  "kind": "project",
+  "visual": {
+   "title": "convert_currency",
+   "type": "flow",
+   "steps": [
+    {
+     "k": "args",
+     "v": "500, EUR, JPY",
+     "p": "ISO codes, from the docstring"
+    },
+    {
+     "k": "API",
+     "v": "Frankfurter",
+     "p": "today's rate, no key"
+    },
+    {
+     "k": "error?",
+     "v": "ToolException",
+     "p": "unknown code → told to the model"
+    },
+    {
+     "k": "result",
+     "v": "87,155.00 JPY",
+     "p": "rate 174.31"
+    }
+   ]
+  },
+  "code": "@tool\ndef convert_currency(amount: float, from_currency: str,\n                     to_currency: str) -> str:\n    \"\"\"Convert money with today's exchange rate.\n\n    Currencies are 3-letter ISO codes, such as EUR, USD or JPY.\n    \"\"\"\n    response = httpx.get(FRANKFURTER_URL, timeout=10,\n                         params={\"base\": from_currency.upper(),\n                                 \"symbols\": to_currency.upper()})\n    if response.status_code != 200:\n        raise ToolException(f\"Unknown currency: {from_currency}\"\n                            f\" or {to_currency}\")\n    data = response.json()\n    rate = data[\"rates\"][to_currency.upper()]\n    return f\"{amount * rate:,.2f} (rate {rate}, {data['date']})\"",
+  "codeLabel": "p099_currency_tool.py (the tool, simplified)",
+  "output": "> python p099_currency_tool.py\n100.00 EUR = 108.65 USD (rate 1.0865,\n2026-12-07)\nYou'd get about 87,155 Japanese yen for 500\neuros, at an exchange rate of 174.31 yen\nper euro (as of December 7, 2026). ...",
+  "takeaways": [
+   "The docstring explains the codes.",
+   "Check the status code.",
+   "Errors name the bad input.",
+   "Same pattern as the weather tool."
+  ],
+  "tryit": "ask for \"500 euros in bitcoin\" and see how the error is handled."
+ },
+ {
+  "n": 100,
+  "title": "One model with both tools",
+  "hook": "**Project, step 3.** One assistant, **both tools**, a system prompt that says \"never guess numbers\", and a tool-calling loop with a **safety limit**.",
+  "kind": "project",
+  "visual": {
+   "title": "One question, two tools",
+   "type": "flow",
+   "steps": [
+    {
+     "k": "question",
+     "v": "Tokyo + 500 EUR",
+     "p": "weather, and how many yen?"
+    },
+    {
+     "k": "round 1",
+     "v": "2 tool calls",
+     "p": "get_weather + convert_currency"
+    },
+    {
+     "k": "round 2",
+     "v": "the answer",
+     "p": "11 °C, light rain; 87,155 yen"
+    },
+    {
+     "k": "limit",
+     "v": "5 rounds",
+     "p": "then: Sorry, I could not finish."
+    }
+   ]
+  },
+  "code": "SYSTEM = (\"You are a travel assistant. Use the tools for weather \"\n          \"and money; never guess numbers. Answer in at most \"\n          \"3 short sentences.\")\ntools = {t.name: t for t in [get_weather, convert_currency]}\nmodel = init_chat_model(\"anthropic:claude-haiku-5-5\")\nmodel = model.bind_tools(list(tools.values()))\ndef ask(question: str) -> str:\n    messages = [(\"system\", SYSTEM), (\"human\", question)]\n    for _ in range(5):  # a safety limit on the rounds\n        ai_message = model.invoke(messages)\n        messages.append(ai_message)\n        if not ai_message.tool_calls:\n            return ai_message.text\n        for call in ai_message.tool_calls:\n            messages.append(tools[call[\"name\"]].invoke(call))\n            print(f\"  [{call['name']}] {messages[-1].content}\")\n    return \"Sorry, I could not finish.\"",
+  "codeLabel": "p100_travel_assistant.py (shortened)",
+  "output": "> python p100_travel_assistant.py\n  [get_weather] Tokyo, Japan: 11.0 °C, ...\n  [convert_currency] 500.00 EUR = 87,155 ...\nTokyo is currently 11 °C with light rain\nand wind at 4.3 km/h. That's current\nconditions, not tomorrow's forecast, so\ncheck again closer to your trip. 500 euros\nis about 87,155 yen at today's rate of\n174.31.",
+  "callout": {
+   "type": "warn",
+   "title": "Always cap the loop",
+   "text": "A confused model can call tools forever. `range(5)` stops it, and your bill."
+  },
+  "takeaways": [
+   "Import tools from other files.",
+   "The system prompt sets the rules.",
+   "Several tool calls can come at once.",
+   "Cap the rounds."
+  ],
+  "tryit": "ask about two cities and two currencies in one question."
+ }
+]

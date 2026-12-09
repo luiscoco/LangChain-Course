@@ -1,0 +1,6 @@
+1. Human  What is (3 + 4) x 5?
+2. AI     asks for add(3, 4)
+3. Tool   7.0
+4. AI     asks for multiply(7, 5)
+5. Tool   35.0
+6. AI     (3 + 4) × 5 = 35

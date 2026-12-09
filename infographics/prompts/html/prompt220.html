@@ -1,0 +1,59 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><title>Prompt 220 Infographic</title>
+<link rel="stylesheet" href="../prompt.css">
+<script>
+// Scale the body so it fills the 16:9 canvas without overflowing (widening it as it shrinks).
+addEventListener('load', () => {
+  const main = document.querySelector('.main'), fit = document.querySelector('.fit');
+  const W = 1488, avail = main.clientHeight - 24;
+  let s = 1;
+  for (let i = 0; i < 8; i++) {
+    fit.style.width = (W / s) + 'px';
+    const next = Math.max(0.55, Math.min(1.18, avail / fit.offsetHeight));
+    if (Math.abs(next - s) < 0.003) break;
+    s = next;
+  }
+  fit.style.width = (W / s) + 'px';
+  while (fit.offsetHeight * s > avail && s > 0.55) { s -= 0.01; fit.style.width = (W / s) + 'px'; }
+  fit.style.transform = `scale(${s})`;
+  document.body.dataset.s = s.toFixed(3);
+  document.body.dataset.over = fit.offsetHeight * s > avail + 2 ? '1' : '0';
+});
+</script>
+</head><body><div class="page">
+<header class="hero">
+  <div>
+    <div class="kicker">LangChain Masterclass · Section 14 · <b>Prompt 220</b></div>
+    <h1>Testing tools as plain functions</h1>
+    <div class="hook">A tool is a function with a schema. Test it <b>directly</b> with <code class="i">invoke</code>: normal cases, odd input, bad arguments, and what the <b>model sees</b>.</div>
+    <div class="badges"><span class="badge kind">Concept</span><span class="badge">Section 14 · Testing, Evals and LangSmith</span><span class="badge">Lecture 108</span><span class="badge free">No API key needed</span></div>
+  </div>
+  <div class="ask"><div class="k"><span class="who">💬</span>Prompt #220 · send this to Claude</div>
+    <p>Write pytest tests for my two tools as plain functions: a normal case, case and spaces with parametrize, an unknown title, a missing argument, and the name and description the model sees.</p></div>
+</header>
+<div class="main"><div class="fit"><div class="cols two"><div class="col"><div class="blk"><div class="label"><div class="num">1</div><h2>What to test in a tool</h2></div><div class="grid4"><div class="card"><div class="icon">1</div><div class="tag">normal</div><h3>The happy path</h3><p>Dune → 3 in stock, 18.90 EUR</p></div><div class="card"><div class="icon">2</div><div class="tag">odd input</div><h3>Case and spaces</h3><p><code class="i">parametrize</code>: dune, &quot;  DUNE &quot;</p></div><div class="card"><div class="icon">3</div><div class="tag">errors</div><h3>Unknown or missing</h3><p>a message, or ValidationError</p></div><div class="card"><div class="icon">4</div><div class="tag">schema</div><h3>What the model sees</h3><p>name, args, description</p></div></div></div><div class="takeaways"><h3>Key takeaways</h3><div class="tk">Tools are plain functions.</div><div class="tk"><code class="i">parametrize</code> covers variants.</div><div class="tk">Bad input: a clear error.</div><div class="tk">Test the description too.</div></div></div><div class="col"><div class="blk"><div class="label"><div class="num">2</div><h2>p220_tools_test.py (shortened)</h2></div><div class="col" style="gap:12px"><pre class="code"><span class="fn">@pytest.mark.parametrize</span>(<span class="st">&quot;title&quot;</span>, [<span class="st">&quot;dune&quot;</span>, <span class="st">&quot;  DUNE &quot;</span>, <span class="st">&quot;Dune&quot;</span>])
+<span class="kw">def</span> test_title_ignores_case_and_spaces(title):
+    result = check_stock.invoke({<span class="st">&quot;title&quot;</span>: title})
+    <span class="kw">assert</span> result.startswith(<span class="st">&quot;Dune:&quot;</span>)
+
+<span class="kw">def</span> test_missing_argument_is_rejected():
+    <span class="kw">with</span> pytest.raises(<span class="ty">ValidationError</span>):
+        check_stock.invoke({})
+
+<span class="kw">def</span> test_what_the_model_sees():  <span class="cm"># name, arguments, description</span>
+    <span class="kw">assert</span> check_stock.name == <span class="st">&quot;check_stock&quot;</span>
+    <span class="kw">assert</span> <span class="ty">list</span>(check_stock.args) == [<span class="st">&quot;title&quot;</span>]
+    <span class="kw">assert</span> <span class="st">&quot;in stock&quot;</span> <span class="kw">in</span> check_stock.description
+
+<span class="cm"># + test_book_in_stock, test_unknown_title,</span>
+<span class="cm">#   test_order_number_with_hash</span></pre><pre class="out"><span class="p">&gt;</span> pytest p220_tools_test.py -v
+...::test_book_in_stock PASSED
+...::test_title_ignores_case_and_spaces[dune]
+...::test_title_ignores_case_and_spaces[  DUNE ]
+...::test_title_ignores_case_and_spaces[Dune]
+<span class="dim"># ... 4 more tests, all PASSED</span>
+8 passed in 0.09s</pre></div></div></div></div></div></div>
+<div class="foot"><span class="try"><b>Try it:</b> add a test for an empty title.</span>
+  <span class="brand"><img class="flogo" src="../../brand/logo-light.svg" alt="LangChain">The 250-Prompt Method</span></div>
+<div class="legal">LangChain and the LangChain logo are trademarks of LangChain, Inc. This course is independent and not endorsed by LangChain, Inc.</div>
+</div></body></html>

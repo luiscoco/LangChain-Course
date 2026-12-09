@@ -1,0 +1,61 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><title>Prompt 230 Infographic</title>
+<link rel="stylesheet" href="../prompt.css">
+<script>
+// Scale the body so it fills the 16:9 canvas without overflowing (widening it as it shrinks).
+addEventListener('load', () => {
+  const main = document.querySelector('.main'), fit = document.querySelector('.fit');
+  const W = 1488, avail = main.clientHeight - 24;
+  let s = 1;
+  for (let i = 0; i < 8; i++) {
+    fit.style.width = (W / s) + 'px';
+    const next = Math.max(0.55, Math.min(1.18, avail / fit.offsetHeight));
+    if (Math.abs(next - s) < 0.003) break;
+    s = next;
+  }
+  fit.style.width = (W / s) + 'px';
+  while (fit.offsetHeight * s > avail && s > 0.55) { s -= 0.01; fit.style.width = (W / s) + 'px'; }
+  fit.style.transform = `scale(${s})`;
+  document.body.dataset.s = s.toFixed(3);
+  document.body.dataset.over = fit.offsetHeight * s > avail + 2 ? '1' : '0';
+});
+</script>
+</head><body><div class="page">
+<header class="hero">
+  <div>
+    <div class="kicker">LangChain Masterclass · Section 14 · <b>Prompt 230</b></div>
+    <h1>evaluate() with a code evaluator</h1>
+    <div class="hook"><code class="i">evaluate()</code> runs your app on every example and scores each answer. A <b>code evaluator</b> is a plain function: is the key fact in the answer?</div>
+    <div class="badges"><span class="badge kind">Concept</span><span class="badge">Section 14 · Testing, Evals and LangSmith</span><span class="badge">Lecture 112</span></div>
+  </div>
+  <div class="ask"><div class="k"><span class="who">💬</span>Prompt #230 · send this to Claude</div>
+    <p>Evaluate my shop agent on the lumen-faq dataset with evaluate() and a code evaluator that checks the key fact is in the answer. Print each result and the score.</p></div>
+</header>
+<div class="main"><div class="fit"><div class="cols two"><div class="col"><div class="blk"><div class="label"><div class="num">1</div><h2>One experiment</h2></div><div class="flow"><div class="fbox c-slate"><div class="k">dataset</div><div class="v">lumen-faq</div><p>5 examples</p></div><div class="sep">→</div><div class="fbox c-blue"><div class="k">target</div><div class="v">the agent</div><p>inputs → outputs</p></div><div class="sep">→</div><div class="fbox c-purple"><div class="k">evaluator</div><div class="v">has_key_fact</div><p>True / False</p></div><div class="sep">→</div><div class="fbox c-teal"><div class="k">score</div><div class="v">4/5</div><p>Emma failed</p></div></div></div><div class="takeaways"><h3>Key takeaways</h3><div class="tk"><code class="i">target</code>: inputs → outputs.</div><div class="tk">Evaluators return a score.</div><div class="tk">Code checks are fast and free.</div><div class="tk">Every run is an experiment.</div></div></div><div class="col"><div class="blk"><div class="label"><div class="num">2</div><h2>p230_evaluate.py (shortened)</h2></div><div class="col" style="gap:12px"><pre class="code"><span class="kw">def</span> target(inputs: <span class="ty">dict</span>) -&gt; <span class="ty">dict</span>:  <span class="cm"># one example: in -&gt; out</span>
+    new = {<span class="st">&quot;messages&quot;</span>: [(<span class="st">&quot;user&quot;</span>, inputs[<span class="st">&quot;question&quot;</span>])]}
+    result = agent.invoke(new)
+    <span class="kw">return</span> {<span class="st">&quot;answer&quot;</span>: result[<span class="st">&quot;messages&quot;</span>][-1].text}
+
+<span class="kw">def</span> has_key_fact(outputs: <span class="ty">dict</span>, reference_outputs: <span class="ty">dict</span>):
+    fact = reference_outputs[<span class="st">&quot;must_include&quot;</span>].lower()
+    <span class="kw">return</span> fact <span class="kw">in</span> outputs[<span class="st">&quot;answer&quot;</span>].lower()  <span class="cm"># code evaluator</span>
+
+results = evaluate(target, data=<span class="st">&quot;lumen-faq&quot;</span>,
+                   evaluators=[has_key_fact],
+                   experiment_prefix=<span class="st">&quot;haiku-agent&quot;</span>)
+<span class="kw">for</span> row <span class="kw">in</span> results:
+    score = row[<span class="st">&quot;evaluation_results&quot;</span>][<span class="st">&quot;results&quot;</span>][0].score
+    print(<span class="st">&quot;PASS&quot;</span> <span class="kw">if</span> score <span class="kw">else</span> <span class="st">&quot;FAIL&quot;</span>,
+          row[<span class="st">&quot;example&quot;</span>].inputs[<span class="st">&quot;question&quot;</span>])</pre><pre class="out"><span class="p">&gt;</span> python p230_evaluate.py
+<span class="dim"># View the evaluation results ... at: (a URL)</span>
+PASS Do you have Dune?
+FAIL Is Emma in stock?
+PASS Where is my order 1042?
+PASS Do you have Kindred? And has order 1043
+shipped?
+PASS When do you open on Sunday?
+has_key_fact: 4/5</pre></div></div><div class="callout idea"><div class="ct">Why did Emma fail?</div>The reference says &quot;sold out&quot;; the agent said &quot;out of stock&quot;. Same meaning, different words: a job for an LLM judge (next prompt).</div></div></div></div></div>
+<div class="foot"><span class="try"><b>Try it:</b> make <code class="i">has_key_fact</code> also accept &quot;out of stock&quot;.</span>
+  <span class="brand"><img class="flogo" src="../../brand/logo-light.svg" alt="LangChain">The 250-Prompt Method</span></div>
+<div class="legal">LangChain and the LangChain logo are trademarks of LangChain, Inc. This course is independent and not endorsed by LangChain, Inc.</div>
+</div></body></html>

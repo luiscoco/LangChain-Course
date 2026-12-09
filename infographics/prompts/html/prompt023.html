@@ -1,0 +1,55 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><title>Prompt 23 Infographic</title>
+<link rel="stylesheet" href="../prompt.css">
+<script>
+// Scale the body so it fills the 16:9 canvas without overflowing (widening it as it shrinks).
+addEventListener('load', () => {
+  const main = document.querySelector('.main'), fit = document.querySelector('.fit');
+  const W = 1488, avail = main.clientHeight - 24;
+  let s = 1;
+  for (let i = 0; i < 8; i++) {
+    fit.style.width = (W / s) + 'px';
+    const next = Math.max(0.55, Math.min(1.18, avail / fit.offsetHeight));
+    if (Math.abs(next - s) < 0.003) break;
+    s = next;
+  }
+  fit.style.width = (W / s) + 'px';
+  while (fit.offsetHeight * s > avail && s > 0.55) { s -= 0.01; fit.style.width = (W / s) + 'px'; }
+  fit.style.transform = `scale(${s})`;
+  document.body.dataset.s = s.toFixed(3);
+  document.body.dataset.over = fit.offsetHeight * s > avail + 2 ? '1' : '0';
+});
+</script>
+</head><body><div class="page">
+<header class="hero">
+  <div>
+    <div class="kicker">LangChain Masterclass · Section 2 · <b>Prompt 23</b></div>
+    <h1>model_json_schema: the shape as JSON</h1>
+    <div class="hook"><b>JSON Schema</b> is the standard way to describe the shape of JSON. Pydantic writes it for you, and LangChain sends it to the model.</div>
+    <div class="badges"><span class="badge kind">Concept</span><span class="badge">Section 2 · Python Foundations for LangChain</span><span class="badge">Lecture 14</span></div>
+  </div>
+  <div class="ask"><div class="k"><span class="who">💬</span>Prompt #23 · send this to Claude</div>
+    <p>What is JSON Schema, and how does Pydantic create it from a model with model_json_schema()? Why do LLM frameworks need it? Then let a real model answer in that shape.</p></div>
+</header>
+<div class="main"><div class="fit"><div class="cols two"><div class="col"><div class="blk"><div class="label"><div class="num">1</div><h2>From a class to the model</h2></div><div class="flow"><div class="fbox c-slate"><div class="k">Python</div><div class="v">class City</div><p>types and <code class="i">Field</code> rules</p></div><div class="sep">→</div><div class="fbox c-blue"><div class="k">Pydantic</div><div class="v">model_json_schema()</div><p>standard JSON Schema</p></div><div class="sep">→</div><div class="fbox c-purple"><div class="k">LangChain</div><div class="v">sends it as a tool</div><p>the model sees the shape</p></div><div class="sep">→</div><div class="fbox c-teal"><div class="k">Answer</div><div class="v">City(...)</div><p>follows that shape</p></div></div></div><div class="takeaways"><h3>Key takeaways</h3><div class="tk">JSON Schema describes the shape of JSON.</div><div class="tk"><code class="i">model_json_schema()</code> writes it for you.</div><div class="tk"><code class="i">Field</code> rules appear in it (<code class="i">exclusiveMinimum</code>).</div><div class="tk">LangChain sends it to the model.</div></div></div><div class="col"><div class="blk"><div class="label"><div class="num">2</div><h2>p023_model_json_schema.py (shortened)</h2></div><div class="col" style="gap:12px"><pre class="code"><span class="kw">class</span> <span class="ty">City</span>(<span class="ty">BaseModel</span>):
+    name: <span class="ty">str</span>
+    country: <span class="ty">str</span>
+    population: <span class="ty">int</span> = <span class="ty">Field</span>(
+        gt=0, description=<span class="st">&quot;Number of people living there&quot;</span>)
+
+schema = <span class="ty">City</span>.model_json_schema()
+print(schema[<span class="st">&quot;required&quot;</span>])
+print(schema[<span class="st">&quot;properties&quot;</span>][<span class="st">&quot;population&quot;</span>])
+
+model = init_chat_model(<span class="st">&quot;anthropic:claude-haiku-5-5&quot;</span>)
+print(model.with_structured_output(<span class="ty">City</span>).invoke(
+    <span class="st">&quot;Tell me about Porto.&quot;</span>))</pre><pre class="out">[&#x27;name&#x27;, &#x27;country&#x27;, &#x27;population&#x27;]
+{&#x27;description&#x27;: &#x27;Number of people living
+ there&#x27;, &#x27;exclusiveMinimum&#x27;: 0, &#x27;title&#x27;:
+ &#x27;Population&#x27;, &#x27;type&#x27;: &#x27;integer&#x27;}
+name=&#x27;Porto&#x27; country=&#x27;Portugal&#x27;
+  population=231000</pre></div></div><div class="callout idea"><div class="ct">One schema, many readers</div>JSON Schema is a standard: LLM APIs, OpenAPI docs and form builders all read it.</div></div></div></div></div>
+<div class="foot"><span class="try"><b>Try it:</b> print the schema of the <code class="i">Order</code> from prompt 21 and find <code class="i">$defs</code>.</span>
+  <span class="brand"><img class="flogo" src="../../brand/logo-light.svg" alt="LangChain">The 250-Prompt Method</span></div>
+<div class="legal">LangChain and the LangChain logo are trademarks of LangChain, Inc. This course is independent and not endorsed by LangChain, Inc.</div>
+</div></body></html>

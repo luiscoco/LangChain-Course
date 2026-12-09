@@ -1,0 +1,48 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><title>Lecture 63 Infographic</title>
+<link rel="stylesheet" href="infographic.css">
+<script>addEventListener('load',()=>{document.body.dataset.h=Math.ceil(document.querySelector('.page').getBoundingClientRect().height)})</script>
+</head><body><div class="page">
+<header class="hero">
+  <img class="logo" src="brand/logo-dark.svg" alt="LangChain">
+  <div class="kicker">LangChain Masterclass · Section 8 · Lecture 63</div>
+  <h1>Summarization and PII redaction</h1>
+  <div class="hook">Two middleware change <b>what the model sees</b>: a <b>summary</b> instead of old messages, and <b>hidden</b> personal data.</div>
+  <div class="badges"><span class="badge">Prompt #126 · SummarizationMiddleware</span><span class="badge">Prompt #127 · PIIMiddleware</span><span class="badge">API key needed</span></div>
+</header>
+<section><div class="label"><div class="num">1</div><h2>Old messages become one summary</h2><span class="ptag">PROMPT #126</span></div><div class="grid2" style="grid-template-columns: 1.4fr 1fr;"><div><pre class="code">agent = create_agent(
+    <span class="st">&quot;anthropic:claude-sonnet-5-5&quot;</span>, tools=[],
+    middleware=[<span class="ty">SummarizationMiddleware</span>(
+        model=<span class="st">&quot;anthropic:claude-haiku-5-5&quot;</span>,  <span class="cm"># a cheap summarizer</span>
+        trigger=(<span class="st">&quot;messages&quot;</span>, 8),             <span class="cm"># at 8+ messages</span>
+        keep=(<span class="st">&quot;messages&quot;</span>, 2),                <span class="cm"># keep the last 2</span>
+    )])
+
+result = agent.invoke({<span class="st">&quot;messages&quot;</span>: conversation})   <span class="cm"># 11 messages</span>
+print(len(result[<span class="st">&quot;messages&quot;</span>]))</pre></div><pre class="out"><span class="p">&gt;</span> output
+messages: 11 in, 4 after
+first message now: Here is a
+  summary of the conversation...
+<span class="ok">answer: 10 days in Japan in</span>
+<span class="ok">April: Tokyo, Kyoto, Kanazawa,</span>
+<span class="ok">about 4,000 euros.</span></pre></div><div class="flow mt"><div class="fbox c-slate"><div class="k">before</div><div class="v">11 messages</div><p>a long trip chat</p></div><div class="sep">→</div><div class="fbox c-purple"><div class="k">summarize</div><div class="v">9 → 1</div><p>Haiku writes the summary</p></div><div class="sep">→</div><div class="fbox c-teal"><div class="k">after</div><div class="v">summary + 2</div><p>+ the new answer = 4</p></div></div></section>
+<section><div class="label"><div class="num">2</div><h2>Hide personal data before the model</h2><span class="ptag">PROMPT #127</span></div><div class="grid2" style="grid-template-columns: 1.4fr 1fr;"><div><pre class="code">agent = create_agent(<span class="st">&quot;anthropic:claude-sonnet-5-5&quot;</span>, tools=[],
+    middleware=[
+        <span class="ty">PIIMiddleware</span>(<span class="st">&quot;email&quot;</span>, strategy=<span class="st">&quot;redact&quot;</span>),
+        <span class="ty">PIIMiddleware</span>(<span class="st">&quot;credit_card&quot;</span>, strategy=<span class="st">&quot;mask&quot;</span>),
+        <span class="ty">PIIMiddleware</span>(<span class="st">&quot;phone&quot;</span>, detector=<span class="st">r&quot;\+\d{2}( ?\d){9}&quot;</span>,
+                      strategy=<span class="st">&quot;redact&quot;</span>),       <span class="cm"># your own regex</span>
+    ])
+
+strict = create_agent(..., middleware=[
+    <span class="ty">PIIMiddleware</span>(<span class="st">&quot;credit_card&quot;</span>, strategy=<span class="st">&quot;block&quot;</span>)])</pre></div><pre class="out"><span class="p">&gt;</span> output
+model saw: I&#x27;m [REDACTED_EMAIL],
+  card **** **** **** 1111.
+  Phone [REDACTED_PHONE].
+<span class="err">blocked: Detected 1 instance(s)</span>
+<span class="err">  of credit_card in text content</span></pre></div><div class="grid4 mt"><div class="card"><div class="tag">redact</div><p>[REDACTED_EMAIL]: the value is gone.</p></div><div class="card"><div class="tag">mask</div><p>**** 1111: only the end stays.</p></div><div class="card"><div class="tag">hash</div><p>Same value, same short hash.</p></div><div class="card"><div class="tag">block</div><p>PIIDetectionError: the run stops.</p></div></div></section>
+<section><div class="takeaways"><h3>Key takeaways</h3><div class="tk">A summary replaces old messages for good.</div><div class="tk">Trigger on messages, tokens or a fraction.</div><div class="tk">PII is hidden before the model sees it.</div><div class="tk">Add <code class="i">apply_to_output</code> and <code class="i">apply_to_tool_results</code>.</div></div></section>
+<div class="run"><h3>Run it<small>Set ANTHROPIC_API_KEY first</small></h3><ol><li><b>Prompt #126</b><code>python course_code\s08_middleware\<br>p126_summarization.py</code></li><li><b>Prompt #127</b><code>python course_code\s08_middleware\<br>p127_pii.py</code></li></ol></div>
+<div class="foot"><span>Try it: add a detector for <b>Spanish ID numbers</b>: 8 digits and a letter.</span><span>LangChain Masterclass · The 250-Prompt Method</span></div>
+<div class="legal">LangChain and the LangChain logo are trademarks of LangChain, Inc. This course is independent and not endorsed by LangChain, Inc.</div>
+</div></body></html>

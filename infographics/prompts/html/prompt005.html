@@ -1,0 +1,55 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><title>Prompt 5 Infographic</title>
+<link rel="stylesheet" href="../prompt.css">
+<script>
+// Scale the body so it fills the 16:9 canvas without overflowing (widening it as it shrinks).
+addEventListener('load', () => {
+  const main = document.querySelector('.main'), fit = document.querySelector('.fit');
+  const W = 1488, avail = main.clientHeight - 24;
+  let s = 1;
+  for (let i = 0; i < 8; i++) {
+    fit.style.width = (W / s) + 'px';
+    const next = Math.max(0.55, Math.min(1.18, avail / fit.offsetHeight));
+    if (Math.abs(next - s) < 0.003) break;
+    s = next;
+  }
+  fit.style.width = (W / s) + 'px';
+  while (fit.offsetHeight * s > avail && s > 0.55) { s -= 0.01; fit.style.width = (W / s) + 'px'; }
+  fit.style.transform = `scale(${s})`;
+  document.body.dataset.s = s.toFixed(3);
+  document.body.dataset.over = fit.offsetHeight * s > avail + 2 ? '1' : '0';
+});
+</script>
+</head><body><div class="page">
+<header class="hero">
+  <div>
+    <div class="kicker">LangChain Masterclass · Section 1 · <b>Prompt 5</b></div>
+    <h1>The agent loop: model, tools, repeat</h1>
+    <div class="hook">An agent is a model <b>in a loop</b>: it can ask for a tool, read the result and decide again, until it can answer.</div>
+    <div class="badges"><span class="badge kind">Concept</span><span class="badge">Section 1 · Welcome and Setup</span><span class="badge">Lecture 3</span></div>
+  </div>
+  <div class="ask"><div class="k"><span class="who">💬</span>Prompt #5 · send this to Claude</div>
+    <p>What is an AI agent, and what is the &quot;agent loop&quot;? Show me the smallest LangChain agent with one tool, and the messages it produces.</p></div>
+</header>
+<div class="main"><div class="fit"><div class="cols two"><div class="col"><div class="blk"><div class="label"><div class="num">1</div><h2>One turn of the loop</h2></div><div class="steps n4"><div class="step"><div class="sn">1</div><h3>You ask</h3><p>a human message goes in</p></div><div class="step"><div class="sn">2</div><h3>Model decides</h3><p>answer now, or call a tool</p></div><div class="step"><div class="sn">3</div><h3>Tool runs</h3><p>your Python function returns a result</p></div><div class="step"><div class="sn">4</div><h3>Model answers</h3><p>the loop stops when no tool is called</p></div></div></div><div class="takeaways"><h3>Key takeaways</h3><div class="tk">Agent = model + tools + a loop.</div><div class="tk"><code class="i">@tool</code> turns a function into a tool.</div><div class="tk">The messages show every step: human, ai, tool, ai.</div><div class="tk">The loop ends when the model stops calling tools.</div></div></div><div class="col"><div class="blk"><div class="label"><div class="num">2</div><h2>p005_agent_loop.py (imports left out)</h2></div><div class="col" style="gap:12px"><pre class="code"><span class="fn">@tool</span>
+<span class="kw">def</span> roll_dice() -&gt; <span class="ty">int</span>:
+    <span class="st">&quot;&quot;&quot;Roll a six-sided die.&quot;&quot;&quot;</span>
+    <span class="kw">return</span> random.randint(1, 6)
+
+agent = create_agent(<span class="st">&quot;anthropic:claude-haiku-5-5&quot;</span>,
+                     tools=[roll_dice])
+question = <span class="st">&quot;Roll the dice and tell me the result.&quot;</span>
+result = agent.invoke(
+    {<span class="st">&quot;messages&quot;</span>: [{<span class="st">&quot;role&quot;</span>: <span class="st">&quot;user&quot;</span>, <span class="st">&quot;content&quot;</span>: question}]})
+
+<span class="kw">for</span> m <span class="kw">in</span> result[<span class="st">&quot;messages&quot;</span>]:
+    calls = [c[<span class="st">&quot;name&quot;</span>] <span class="kw">for</span> c <span class="kw">in</span> getattr(m, <span class="st">&quot;tool_calls&quot;</span>, [])]
+    print(<span class="st">f&quot;{m.type:&lt;5} -&gt;&quot;</span>, calls <span class="kw">or</span> m.text)</pre><pre class="out"><span class="p">&gt;</span> python p005_agent_loop.py
+human -&gt; Roll the dice and tell me the result.
+ai    -&gt; [&#x27;roll_dice&#x27;]
+tool  -&gt; 5
+ai    -&gt; I rolled a **5**.</pre></div></div><div class="callout tip"><div class="ct">Coming in Section 7</div><code class="i">create_agent</code> is the one agent builder in LangChain 1.x. Under the hood it is a LangGraph graph.</div></div></div></div></div>
+<div class="foot"><span class="try"><b>Try it:</b> add a second tool <code class="i">flip_coin</code> and ask for both.</span>
+  <span class="brand"><img class="flogo" src="../../brand/logo-light.svg" alt="LangChain">The 250-Prompt Method</span></div>
+<div class="legal">LangChain and the LangChain logo are trademarks of LangChain, Inc. This course is independent and not endorsed by LangChain, Inc.</div>
+</div></body></html>

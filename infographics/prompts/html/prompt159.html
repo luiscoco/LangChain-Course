@@ -1,0 +1,53 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><title>Prompt 159 Infographic</title>
+<link rel="stylesheet" href="../prompt.css">
+<script>
+// Scale the body so it fills the 16:9 canvas without overflowing (widening it as it shrinks).
+addEventListener('load', () => {
+  const main = document.querySelector('.main'), fit = document.querySelector('.fit');
+  const W = 1488, avail = main.clientHeight - 24;
+  let s = 1;
+  for (let i = 0; i < 8; i++) {
+    fit.style.width = (W / s) + 'px';
+    const next = Math.max(0.55, Math.min(1.18, avail / fit.offsetHeight));
+    if (Math.abs(next - s) < 0.003) break;
+    s = next;
+  }
+  fit.style.width = (W / s) + 'px';
+  while (fit.offsetHeight * s > avail && s > 0.55) { s -= 0.01; fit.style.width = (W / s) + 'px'; }
+  fit.style.transform = `scale(${s})`;
+  document.body.dataset.s = s.toFixed(3);
+  document.body.dataset.over = fit.offsetHeight * s > avail + 2 ? '1' : '0';
+});
+</script>
+</head><body><div class="page">
+<header class="hero">
+  <div>
+    <div class="kicker">LangChain Masterclass · Section 10 · <b>Prompt 159</b></div>
+    <h1>similarity_search with scores</h1>
+    <div class="hook"><code class="i">similarity_search_with_score</code> adds a <b>score</b> to each result. Low scores reveal a question your documents <b>can&#x27;t answer</b>.</div>
+    <div class="badges"><span class="badge kind">Concept</span><span class="badge">Section 10 · Documents, Embeddings and Vector Stores</span><span class="badge">Lecture 78</span><span class="badge free">No API key needed</span></div>
+  </div>
+  <div class="ask"><div class="k"><span class="who">💬</span>Prompt #159 · send this to Claude</div>
+    <p>Show me similarity_search_with_score for a question the documents answer and for one they do not.</p></div>
+</header>
+<div class="main"><div class="fit"><div class="cols two"><div class="col"><div class="blk"><div class="label"><div class="num">1</div><h2>A good question and an unrelated one</h2></div><table class="t"><tr><th>Question</th><th>Best score</th><th>Found</th></tr><tr><td>Can I send a book back?</td><td><b>0.78</b></td><td>returns.txt</td></tr><tr><td>Who won the 2022 World Cup?</td><td>0.41</td><td>loyalty.txt (unrelated)</td></tr></table></div><div class="takeaways"><h3>Key takeaways</h3><div class="tk">Scores show how close a match is.</div><div class="tk">Unrelated questions score low.</div><div class="tk">Search never returns &quot;nothing&quot;.</div><div class="tk">Thresholds come in Lecture 80.</div></div></div><div class="col"><div class="blk"><div class="label"><div class="num">2</div><h2>p159_search_with_scores.py (imports left out)</h2></div><div class="col" style="gap:12px"><pre class="code">store = <span class="ty">InMemoryVectorStore</span>.from_documents(
+    load_chunks(), init_embeddings(EMBEDDINGS))
+
+<span class="kw">for</span> question <span class="kw">in</span> [<span class="st">&quot;Can I send a book back?&quot;</span>,
+                 <span class="st">&quot;Who won the 2022 World Cup?&quot;</span>]:
+    print(<span class="st">f&quot;&gt; {question}&quot;</span>)
+    <span class="cm"># A score per result: cosine similarity, higher = closer.</span>
+    <span class="kw">for</span> doc, score <span class="kw">in</span> store.similarity_search_with_score(question,
+                                                         k=2):
+        print(<span class="st">f&quot;  {score:.2f} {preview(doc, 44)}&quot;</span>)</pre><pre class="out"><span class="p">&gt;</span> python p159_search_with_scores.py
+<span class="p">&gt;</span> Can I send a book back?
+  0.78 [returns.txt] Returns and refunds ...
+  0.74 [returns.txt] If a book arrives ...
+<span class="p">&gt;</span> Who won the 2022 World Cup?
+  0.41 [loyalty.txt] Members also get ...
+  0.39 [hours.txt] Opening hours and ...</pre></div></div><div class="callout idea"><div class="ct">Search always returns something</div>k=2 means 2 results, even if both are useless. Scores let you notice.</div></div></div></div></div>
+<div class="foot"><span class="try"><b>Try it:</b> ask &quot;Do you sell coffee?&quot; and read the scores.</span>
+  <span class="brand"><img class="flogo" src="../../brand/logo-light.svg" alt="LangChain">The 250-Prompt Method</span></div>
+<div class="legal">LangChain and the LangChain logo are trademarks of LangChain, Inc. This course is independent and not endorsed by LangChain, Inc.</div>
+</div></body></html>

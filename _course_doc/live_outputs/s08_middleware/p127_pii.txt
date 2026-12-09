@@ -1,0 +1,12 @@
+model saw: I'm [REDACTED_EMAIL], card **** **** **** 1111. Phone [REDACTED_PHONE]. Is my order on its way?
+answer:    I can't look up orders or access your account, so I can't see whether your order has shipped. You can check in a few places:
+
+- **Order confirmation email:** It usually has a tracking link once the item ships.
+- **Retailer's website:** Log in and open your order history. Tracking info often appears there.
+- **Carrier tracking:** If you have a tracking number, enter it on the carrier's site (UPS, FedEx, USPS, etc.).
+- **Customer support:** Contact the retailer directly, and have your order number ready.
+
+If you tell me which retailer you ordered from and roughly when, I can suggest what to check or what typical shipping times look like. If you share a tracking number, I can explain what the status messages mean.
+
+Also, please don't share your card number, phone number, or email in chat, even partially. Support teams will verify your identity through your account, so you don't need to include those details here.
+blocked:   Detected 1 instance(s) of credit_card in text content

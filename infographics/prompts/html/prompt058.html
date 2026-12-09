@@ -1,0 +1,58 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><title>Prompt 58 Infographic</title>
+<link rel="stylesheet" href="../prompt.css">
+<script>
+// Scale the body so it fills the 16:9 canvas without overflowing (widening it as it shrinks).
+addEventListener('load', () => {
+  const main = document.querySelector('.main'), fit = document.querySelector('.fit');
+  const W = 1488, avail = main.clientHeight - 24;
+  let s = 1;
+  for (let i = 0; i < 8; i++) {
+    fit.style.width = (W / s) + 'px';
+    const next = Math.max(0.55, Math.min(1.18, avail / fit.offsetHeight));
+    if (Math.abs(next - s) < 0.003) break;
+    s = next;
+  }
+  fit.style.width = (W / s) + 'px';
+  while (fit.offsetHeight * s > avail && s > 0.55) { s -= 0.01; fit.style.width = (W / s) + 'px'; }
+  fit.style.transform = `scale(${s})`;
+  document.body.dataset.s = s.toFixed(3);
+  document.body.dataset.over = fit.offsetHeight * s > avail + 2 ? '1' : '0';
+});
+</script>
+</head><body><div class="page">
+<header class="hero">
+  <div>
+    <div class="kicker">LangChain Masterclass · Section 4 · <b>Prompt 58</b></div>
+    <h1>RunnableParallel</h1>
+    <div class="hook"><code class="i">RunnableParallel</code> gives the <b>same input</b> to several chains <b>at the same time</b> and returns all their results in one dict.</div>
+    <div class="badges"><span class="badge kind">Concept</span><span class="badge">Section 4 · Prompt Templates and LCEL</span><span class="badge">Lecture 30</span></div>
+  </div>
+  <div class="ask"><div class="k"><span class="who">💬</span>Prompt #58 · send this to Claude</div>
+    <p>Teach me RunnableParallel to run two chains side by side on the same input. Build a chain that writes a joke and a poem about the same topic and returns both.</p></div>
+</header>
+<div class="main"><div class="fit"><div class="cols two"><div class="col"><div class="blk"><div class="label"><div class="num">1</div><h2>One input, two branches</h2></div><div class="flow"><div class="fbox c-slate"><div class="k">input</div><div class="v">{topic: cats}</div><p>goes to both branches</p></div><div class="sep">→</div><div class="fbox c-blue"><div class="k">joke branch</div><div class="v">joke | model | parser</div><p>runs...</p></div><div class="sep">→</div><div class="fbox c-purple"><div class="k">poem branch</div><div class="v">poem | model | parser</div><p>...at the same time</p></div><div class="sep">→</div><div class="fbox c-teal"><div class="k">output</div><div class="v">{joke, poem}</div><p>one dict, both results</p></div></div></div><div class="takeaways"><h3>Key takeaways</h3><div class="tk">Same input to every branch.</div><div class="tk">Branches run at the same time.</div><div class="tk">The result is a dict, one key per branch.</div><div class="tk">Two calls take about as long as one.</div></div></div><div class="col"><div class="blk"><div class="label"><div class="num">2</div><h2>p058_runnable_parallel.py (imports left out)</h2></div><div class="col" style="gap:12px"><pre class="code">model = init_chat_model(<span class="st">&quot;anthropic:claude-haiku-5-5&quot;</span>)
+parser = <span class="ty">StrOutputParser</span>()
+joke = <span class="ty">ChatPromptTemplate</span>.from_template(
+    <span class="st">&quot;Tell a one-line joke about {topic}.&quot;</span>)
+poem = <span class="ty">ChatPromptTemplate</span>.from_template(
+    <span class="st">&quot;Write a two-line poem about {topic}.&quot;</span>)
+
+<span class="cm"># Both branches get the same input, at the same time.</span>
+both = <span class="ty">RunnableParallel</span>(joke=joke | model | parser,
+                        poem=poem | model | parser)
+
+start = time.perf_counter()
+result = both.invoke({<span class="st">&quot;topic&quot;</span>: <span class="st">&quot;cats&quot;</span>})
+print(<span class="st">&quot;JOKE:&quot;</span>, result[<span class="st">&quot;joke&quot;</span>])
+print(<span class="st">&quot;POEM:&quot;</span>, result[<span class="st">&quot;poem&quot;</span>])
+print(<span class="st">f&quot;Both in {time.perf_counter() - start:.1f} s&quot;</span>)</pre><pre class="out"><span class="p">&gt;</span> python p058_runnable_parallel.py
+JOKE: Why did the cat sit on the computer?
+It wanted to keep an eye on the mouse.
+POEM: Soft paws tread where moonlight falls,
+A purr that hums through silent halls.
+Both in 1.7 s</pre></div></div><div class="callout tip"><div class="ct">A dict works too</div>Inside a chain, <code class="i">{&quot;joke&quot;: ..., &quot;poem&quot;: ...}</code> becomes a RunnableParallel for you.</div></div></div></div></div>
+<div class="foot"><span class="try"><b>Try it:</b> add a third branch, <code class="i">fact</code>, with a fun fact about the topic.</span>
+  <span class="brand"><img class="flogo" src="../../brand/logo-light.svg" alt="LangChain">The 250-Prompt Method</span></div>
+<div class="legal">LangChain and the LangChain logo are trademarks of LangChain, Inc. This course is independent and not endorsed by LangChain, Inc.</div>
+</div></body></html>

@@ -1,0 +1,48 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><title>Lecture 108 Infographic</title>
+<link rel="stylesheet" href="infographic.css">
+<script>addEventListener('load',()=>{document.body.dataset.h=Math.ceil(document.querySelector('.page').getBoundingClientRect().height)})</script>
+</head><body><div class="page">
+<header class="hero">
+  <img class="logo" src="brand/logo-dark.svg" alt="LangChain">
+  <div class="kicker">LangChain Masterclass · Section 14 · Lecture 108</div>
+  <h1>Testing tools, agents and graphs</h1>
+  <div class="hook">Test from the <b>inside out</b>: tools and nodes are plain functions; the agent&#x27;s <b>messages</b> tell you what it did.</div>
+  <div class="badges"><span class="badge">Prompt #220 · Tools</span><span class="badge">Prompt #221 · Agent messages</span><span class="badge">Prompt #222 · Graph nodes</span><span class="badge">No API key needed</span></div>
+</header>
+<section><div class="label"><div class="num">1</div><h2>Tools are functions</h2><span class="ptag">PROMPT #220</span></div><div class="grid2" style="grid-template-columns: 1.45fr 1fr;"><div><pre class="code"><span class="fn">@pytest.mark.parametrize</span>(<span class="st">&quot;title&quot;</span>, [<span class="st">&quot;dune&quot;</span>, <span class="st">&quot;  DUNE &quot;</span>, <span class="st">&quot;Dune&quot;</span>])
+<span class="kw">def</span> test_title_ignores_case_and_spaces(title):
+    <span class="kw">assert</span> check_stock.invoke({<span class="st">&quot;title&quot;</span>: title}).startswith(<span class="st">&quot;Dune:&quot;</span>)
+
+<span class="kw">def</span> test_missing_argument_is_rejected():
+    <span class="kw">with</span> pytest.raises(<span class="ty">ValidationError</span>):
+        check_stock.invoke({})
+
+<span class="kw">def</span> test_what_the_model_sees():
+    <span class="kw">assert</span> <span class="ty">list</span>(check_stock.args) == [<span class="st">&quot;title&quot;</span>]</pre></div><pre class="out"><span class="p">&gt;</span> output
+<span class="ok">test_book_in_stock PASSED</span>
+<span class="ok">test_title_ignores...[dune]</span>
+<span class="ok">test_title_ignores...[ DUNE ]</span>
+<span class="ok">test_title_ignores...[Dune]</span>
+<span class="ok">test_unknown_title PASSED</span>
+<span class="ok">...</span>
+<span class="ok">8 passed in 0.09s</span></pre></div></section>
+<section><div class="label"><div class="num">2</div><h2>The agent&#x27;s messages are the evidence</h2><span class="ptag">PROMPT #221</span></div><div class="grid2" style="grid-template-columns: 1.45fr 1fr;"><div><pre class="code">messages = run_agent(<span class="st">&quot;Is Emma in stock? And where is order 1042?&quot;</span>,
+    tool_call(<span class="st">&quot;check_stock&quot;</span>, title=<span class="st">&quot;Emma&quot;</span>),
+    tool_call(<span class="st">&quot;order_status&quot;</span>, order_id=<span class="st">&quot;1042&quot;</span>),
+    <span class="ty">AIMessage</span>(<span class="st">&quot;Emma is sold out. Order 1042 arrives on Friday.&quot;</span>))
+
+<span class="kw">assert</span> tools_called(messages) == [<span class="st">&quot;check_stock&quot;</span>, <span class="st">&quot;order_status&quot;</span>]
+<span class="kw">assert</span> <span class="st">&quot;Friday&quot;</span> <span class="kw">in</span> messages[-1].text
+<span class="kw">assert</span> len(messages) == 6  <span class="cm"># question, call, result, call, result, answer</span></pre></div><pre class="out"><span class="p">&gt;</span> output
+<span class="ok">test_two_tools_then_an</span>
+<span class="ok">  _answer PASSED</span>
+<span class="ok">test_wrong_tool_name_becomes</span>
+<span class="ok">  _an_error_message PASSED</span>
+<span class="ok">2 passed in 0.08s</span></pre></div></section>
+<section><div class="label"><div class="num">3</div><h2>One node, one node in the graph, the whole graph</h2><span class="ptag">PROMPT #222</span></div><div class="flow mt"><div class="fbox c-teal"><div class="k">priority(state)</div><div class="v">a function</div><p>state in, update out</p></div><div class="sep">→</div><div class="fbox c-purple"><div class="k">graph.nodes[&quot;classify&quot;]</div><div class="v">.invoke(...)</div><p>one node, nothing around it</p></div><div class="sep">→</div><div class="fbox c-green"><div class="k">graph.invoke</div><div class="v">end to end</div><p>with a fake classifier</p></div></div></section>
+<section><div class="takeaways"><h3>Key takeaways</h3><div class="tk">Tools and nodes: test alone.</div><div class="tk">parametrize: many inputs.</div><div class="tk">Messages = what the agent did.</div><div class="tk">Wrong tool name = error message.</div></div></section>
+<div class="run"><h3>Run it<small>No API key needed</small></h3><ol><li><b>Prompts #220-221</b><code>pytest p220_tools_test.py<br>p221_agent_messages_test.py -v</code></li><li><b>Prompt #222</b><code>pytest p222_graph_node_test.py -v</code></li></ol></div>
+<div class="foot"><span>Try it: test <b>&quot;1042 &quot;</b> with a space. Does order_status pass?</span><span>LangChain Masterclass · The 250-Prompt Method</span></div>
+<div class="legal">LangChain and the LangChain logo are trademarks of LangChain, Inc. This course is independent and not endorsed by LangChain, Inc.</div>
+</div></body></html>

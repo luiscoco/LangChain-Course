@@ -1,0 +1,57 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><title>Prompt 221 Infographic</title>
+<link rel="stylesheet" href="../prompt.css">
+<script>
+// Scale the body so it fills the 16:9 canvas without overflowing (widening it as it shrinks).
+addEventListener('load', () => {
+  const main = document.querySelector('.main'), fit = document.querySelector('.fit');
+  const W = 1488, avail = main.clientHeight - 24;
+  let s = 1;
+  for (let i = 0; i < 8; i++) {
+    fit.style.width = (W / s) + 'px';
+    const next = Math.max(0.55, Math.min(1.18, avail / fit.offsetHeight));
+    if (Math.abs(next - s) < 0.003) break;
+    s = next;
+  }
+  fit.style.width = (W / s) + 'px';
+  while (fit.offsetHeight * s > avail && s > 0.55) { s -= 0.01; fit.style.width = (W / s) + 'px'; }
+  fit.style.transform = `scale(${s})`;
+  document.body.dataset.s = s.toFixed(3);
+  document.body.dataset.over = fit.offsetHeight * s > avail + 2 ? '1' : '0';
+});
+</script>
+</head><body><div class="page">
+<header class="hero">
+  <div>
+    <div class="kicker">LangChain Masterclass · Section 14 · <b>Prompt 221</b></div>
+    <h1>Asserting on agent messages</h1>
+    <div class="hook">An agent run is a <b>list of messages</b>. Assert on the tools it called, the tool results, the answer and the count, and on how it handles a <b>wrong</b> tool name.</div>
+    <div class="badges"><span class="badge kind">Concept</span><span class="badge">Section 14 · Testing, Evals and LangSmith</span><span class="badge">Lecture 108</span><span class="badge free">No API key needed</span></div>
+  </div>
+  <div class="ask"><div class="k"><span class="who">💬</span>Prompt #221 · send this to Claude</div>
+    <p>Test my agent with a scripted fake: assert on the tools it called, the tool results, the final answer and the number of messages. Also test that a wrong tool name becomes an error message.</p></div>
+</header>
+<div class="main"><div class="fit"><div class="cols two"><div class="col"><div class="blk"><div class="label"><div class="num">1</div><h2>6 messages, in order</h2></div><table class="t"><tr><th>#</th><th>Message</th><th>What you can assert</th></tr><tr><td>1</td><td>human: the question</td><td></td></tr><tr><td>2, 4</td><td>ai: tool calls</td><td>check_stock, order_status</td></tr><tr><td>3, 5</td><td>tool: results</td><td>&quot;Emma: 0 in stock...&quot;</td></tr><tr><td>6</td><td>ai: the answer</td><td>&quot;Friday&quot; in the text</td></tr></table></div><div class="takeaways"><h3>Key takeaways</h3><div class="tk">Assert the tools called.</div><div class="tk">Assert the tool results.</div><div class="tk">Count the messages.</div><div class="tk">Test the error path too.</div></div></div><div class="col"><div class="blk"><div class="label"><div class="num">2</div><h2>p221_agent_messages_test.py (shortened)</h2></div><div class="col" style="gap:12px"><pre class="code"><span class="kw">def</span> tools_called(messages: <span class="ty">list</span>) -&gt; <span class="ty">list</span>[<span class="ty">str</span>]:
+    <span class="kw">return</span> [call[<span class="st">&quot;name&quot;</span>] <span class="kw">for</span> m <span class="kw">in</span> messages
+            <span class="kw">if</span> isinstance(m, <span class="ty">AIMessage</span>) <span class="kw">for</span> call <span class="kw">in</span> m.tool_calls]
+
+<span class="kw">def</span> test_two_tools_then_an_answer():
+    messages = run_agent(
+        <span class="st">&quot;Is Emma in stock? And where is order 1042?&quot;</span>,
+        tool_call(<span class="st">&quot;check_stock&quot;</span>, title=<span class="st">&quot;Emma&quot;</span>),
+        tool_call(<span class="st">&quot;order_status&quot;</span>, order_id=<span class="st">&quot;1042&quot;</span>),
+        <span class="ty">AIMessage</span>(<span class="st">&quot;Emma is sold out. Order 1042 arrives &quot;</span>
+                  <span class="st">&quot;on Friday.&quot;</span>))
+    called = tools_called(messages)
+    <span class="kw">assert</span> called == [<span class="st">&quot;check_stock&quot;</span>, <span class="st">&quot;order_status&quot;</span>]
+    <span class="kw">assert</span> <span class="st">&quot;Friday&quot;</span> <span class="kw">in</span> messages[-1].text
+    <span class="kw">assert</span> len(messages) == 6  <span class="cm"># 1 + 2 x (call, result) + 1</span>
+<span class="cm"># test_wrong_tool_name...: unknown tool -&gt; status &quot;error&quot;</span></pre><pre class="out"><span class="p">&gt;</span> pytest p221_agent_messages_test.py -v
+...::test_two_tools_then_an_answer PASSED
+...::test_wrong_tool_name_becomes_an_error_
+message PASSED
+2 passed in 0.08s</pre></div></div><div class="callout tip"><div class="ct">Wrong tools don&#x27;t crash</div>An unknown tool name becomes a ToolMessage with <code class="i">status=&quot;error&quot;</code>, so the model can recover. Test that it does.</div></div></div></div></div>
+<div class="foot"><span class="try"><b>Try it:</b> assert the order of the two tool results.</span>
+  <span class="brand"><img class="flogo" src="../../brand/logo-light.svg" alt="LangChain">The 250-Prompt Method</span></div>
+<div class="legal">LangChain and the LangChain logo are trademarks of LangChain, Inc. This course is independent and not endorsed by LangChain, Inc.</div>
+</div></body></html>

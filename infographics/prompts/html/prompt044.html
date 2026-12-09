@@ -1,0 +1,52 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><title>Prompt 44 Infographic</title>
+<link rel="stylesheet" href="../prompt.css">
+<script>
+// Scale the body so it fills the 16:9 canvas without overflowing (widening it as it shrinks).
+addEventListener('load', () => {
+  const main = document.querySelector('.main'), fit = document.querySelector('.fit');
+  const W = 1488, avail = main.clientHeight - 24;
+  let s = 1;
+  for (let i = 0; i < 8; i++) {
+    fit.style.width = (W / s) + 'px';
+    const next = Math.max(0.55, Math.min(1.18, avail / fit.offsetHeight));
+    if (Math.abs(next - s) < 0.003) break;
+    s = next;
+  }
+  fit.style.width = (W / s) + 'px';
+  while (fit.offsetHeight * s > avail && s > 0.55) { s -= 0.01; fit.style.width = (W / s) + 'px'; }
+  fit.style.transform = `scale(${s})`;
+  document.body.dataset.s = s.toFixed(3);
+  document.body.dataset.over = fit.offsetHeight * s > avail + 2 ? '1' : '0';
+});
+</script>
+</head><body><div class="page">
+<header class="hero">
+  <div>
+    <div class="kicker">LangChain Masterclass · Section 3 · <b>Prompt 44</b></div>
+    <h1>ChatOllama for local models</h1>
+    <div class="hook"><code class="i">ChatOllama</code> runs a model <b>on your own computer</b> through Ollama. It has the same methods as a cloud model, so the rest of your code stays the same.</div>
+    <div class="badges"><span class="badge kind">Concept</span><span class="badge">Section 3 · Chat Models and Messages</span><span class="badge">Lecture 24</span></div>
+  </div>
+  <div class="ask"><div class="k"><span class="who">💬</span>Prompt #44 · send this to Claude</div>
+    <p>Show me how to use a local model with ChatOllama in the same code as a cloud model. What do I need to install, and what are the pros and cons of local models?</p></div>
+</header>
+<div class="main"><div class="fit"><div class="cols two"><div class="col"><div class="blk"><div class="label"><div class="num">1</div><h2>Local vs. cloud</h2></div><div class="compare neutral"><div class="col left"><h3>Local (Ollama)</h3><ul><li>free and private</li><li>works offline</li><li>smaller, weaker models</li><li>needs RAM and a good CPU/GPU</li></ul></div><div class="col right"><h3>Cloud (Claude)</h3><ul><li>strongest models</li><li>nothing to install but a package</li><li>pay per token</li><li>data goes to the provider</li></ul></div></div></div><div class="takeaways"><h3>Key takeaways</h3><div class="tk"><code class="i">ChatOllama</code> talks to a local Ollama.</div><div class="tk">Same methods as every chat model.</div><div class="tk">Free and private, but less capable.</div><div class="tk">Pull a model before you use it.</div></div></div><div class="col"><div class="blk"><div class="label"><div class="num">2</div><h2>p044_chat_ollama.py</h2></div><div class="col" style="gap:12px"><pre class="code"><span class="kw">from</span> langchain_ollama <span class="kw">import</span> <span class="ty">ChatOllama</span>
+
+local = <span class="ty">ChatOllama</span>(model=<span class="st">&quot;llama3.2&quot;</span>)  <span class="cm"># free, private, offline</span>
+cloud = init_chat_model(<span class="st">&quot;anthropic:claude-haiku-5-5&quot;</span>)
+<span class="cm"># by string too:  init_chat_model(&quot;ollama:llama3.2&quot;)</span>
+
+question = <span class="st">&quot;What is a virtual environment? One sentence.&quot;</span>
+<span class="kw">for</span> name, model <span class="kw">in</span> [(<span class="st">&quot;local&quot;</span>, local), (<span class="st">&quot;cloud&quot;</span>, cloud)]:
+    print(<span class="st">f&quot;{name}: {model.invoke(question).text}&quot;</span>)</pre><pre class="out"><span class="p">&gt;</span> python p044_chat_ollama.py
+local: A virtual environment is an isolated
+       Python setup for one project.
+cloud: A virtual environment is a
+       self-contained folder with its own
+       Python and packages, so each project&#x27;s
+       dependencies stay separate.</pre></div></div><div class="callout tip"><div class="ct">What to install</div>Ollama from ollama.com, then <code class="i">ollama pull llama3.2</code> and <code class="i">pip install langchain-ollama</code>.</div></div></div></div></div>
+<div class="foot"><span class="try"><b>Try it:</b> run <code class="i">ollama list</code> to see which models you already have.</span>
+  <span class="brand"><img class="flogo" src="../../brand/logo-light.svg" alt="LangChain">The 250-Prompt Method</span></div>
+<div class="legal">LangChain and the LangChain logo are trademarks of LangChain, Inc. This course is independent and not endorsed by LangChain, Inc.</div>
+</div></body></html>

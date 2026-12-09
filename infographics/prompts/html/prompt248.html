@@ -1,0 +1,60 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><title>Prompt 248 Infographic</title>
+<link rel="stylesheet" href="../prompt.css">
+<script>
+// Scale the body so it fills the 16:9 canvas without overflowing (widening it as it shrinks).
+addEventListener('load', () => {
+  const main = document.querySelector('.main'), fit = document.querySelector('.fit');
+  const W = 1488, avail = main.clientHeight - 24;
+  let s = 1;
+  for (let i = 0; i < 8; i++) {
+    fit.style.width = (W / s) + 'px';
+    const next = Math.max(0.55, Math.min(1.18, avail / fit.offsetHeight));
+    if (Math.abs(next - s) < 0.003) break;
+    s = next;
+  }
+  fit.style.width = (W / s) + 'px';
+  while (fit.offsetHeight * s > avail && s > 0.55) { s -= 0.01; fit.style.width = (W / s) + 'px'; }
+  fit.style.transform = `scale(${s})`;
+  document.body.dataset.s = s.toFixed(3);
+  document.body.dataset.over = fit.offsetHeight * s > avail + 2 ? '1' : '0';
+});
+</script>
+</head><body><div class="page">
+<header class="hero">
+  <div>
+    <div class="kicker">LangChain Masterclass · Section 15 · <b>Prompt 248</b></div>
+    <h1>Capstone: tests with fake models</h1>
+    <div class="hook"><b>Capstone, step 5.</b> Test the whole API with <code class="i">TestClient</code>, a fake tool-calling model and fake embeddings: no API key, no Ollama, under a second.</div>
+    <div class="badges"><span class="badge kind">Project</span><span class="badge">Section 15 · Production and Capstone Project</span><span class="badge">Lecture 120</span><span class="badge free">No API key needed</span></div>
+  </div>
+  <div class="ask"><div class="k"><span class="who">💬</span>Prompt #248 · send this to Claude</div>
+    <p>Capstone, step 5: test the help desk API with pytest and TestClient, a fake tool-calling model and DeterministicFakeEmbedding: an answer with sources, a refund that waits and runs when approved, the refund limit, a bad request, and a 404.</p></div>
+</header>
+<div class="main"><div class="fit"><div class="cols two"><div class="col"><div class="blk"><div class="label"><div class="num">1</div><h2>Five tests</h2></div><table class="t"><tr><th>Test</th><th>Checks</th></tr><tr><td>answer with sources</td><td>a search, then an answer with pages</td></tr><tr><td>refund waits, then runs</td><td>waiting_for, then the answer</td></tr><tr><td>refund above the limit</td><td>refused by code</td></tr><tr><td>bad request</td><td>422</td></tr><tr><td>nothing waiting</td><td>404</td></tr></table></div><div class="takeaways"><h3>Key takeaways</h3><div class="tk">The real app, fake models.</div><div class="tk">Script the tool calls.</div><div class="tk">Test the approval flow.</div><div class="tk">Test errors: 422, 404.</div></div></div><div class="col"><div class="blk"><div class="label"><div class="num">2</div><h2>p248_capstone_test.py (shortened)</h2></div><div class="col" style="gap:12px"><pre class="code"><span class="cm"># client_with(*replies): the real app, a fake tool-calling model</span>
+<span class="cm">#   and DeterministicFakeEmbedding (no API, no Ollama)</span>
+
+<span class="kw">def</span> test_refund_waits_then_runs_when_approved():
+    refund = call(<span class="st">&quot;refund_order&quot;</span>, order_id=<span class="st">&quot;1042&quot;</span>,
+                  reason=<span class="st">&quot;damaged&quot;</span>)
+    done = <span class="ty">AIMessage</span>(<span class="st">&quot;Done: 18.90 EUR is on its way.&quot;</span>)
+    <span class="kw">with</span> client_with(refund, done) <span class="kw">as</span> client:
+        first = client.post(<span class="st">&quot;/chat&quot;</span>, json={
+            <span class="st">&quot;user_id&quot;</span>: <span class="st">&quot;ana&quot;</span>, <span class="st">&quot;message&quot;</span>: <span class="st">&quot;Refund 1042&quot;</span>}).json()
+        <span class="kw">assert</span> first[<span class="st">&quot;waiting_for&quot;</span>][<span class="st">&quot;tool&quot;</span>] == <span class="st">&quot;refund_order&quot;</span>
+        <span class="kw">assert</span> first[<span class="st">&quot;answer&quot;</span>] <span class="kw">is</span> <span class="kw">None</span>
+        second = client.post(<span class="st">&quot;/approvals/ana&quot;</span>,
+                             json={<span class="st">&quot;approve&quot;</span>: <span class="kw">True</span>}).json()
+    <span class="kw">assert</span> second[<span class="st">&quot;answer&quot;</span>] == <span class="st">&quot;Done: 18.90 EUR is on its way.&quot;</span></pre><pre class="out"><span class="p">&gt;</span> pytest p248_capstone_test.py -v
+...::test_answer_with_sources PASSED
+...::test_refund_waits_then_runs_when_approved
+PASSED
+...::test_refund_above_limit_is_refused_by_code
+PASSED
+...::test_bad_request_is_rejected PASSED
+...::test_no_approval_waiting_gives_404 PASSED
+5 passed in 0.30s</pre></div></div></div></div></div></div>
+<div class="foot"><span class="try"><b>Try it:</b> add a test that a rejected refund returns an answer.</span>
+  <span class="brand"><img class="flogo" src="../../brand/logo-light.svg" alt="LangChain">The 250-Prompt Method</span></div>
+<div class="legal">LangChain and the LangChain logo are trademarks of LangChain, Inc. This course is independent and not endorsed by LangChain, Inc.</div>
+</div></body></html>

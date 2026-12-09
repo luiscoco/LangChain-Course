@@ -1,0 +1,55 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><title>Lecture 65 Infographic</title>
+<link rel="stylesheet" href="infographic.css">
+<script>addEventListener('load',()=>{document.body.dataset.h=Math.ceil(document.querySelector('.page').getBoundingClientRect().height)})</script>
+</head><body><div class="page">
+<header class="hero">
+  <img class="logo" src="brand/logo-dark.svg" alt="LangChain">
+  <div class="kicker">LangChain Masterclass · Section 8 · Lecture 65</div>
+  <h1>Human in the loop</h1>
+  <div class="hook">The agent <b>pauses</b> before a risky tool. A person <b>approves, edits or rejects</b> the call, and the run <b>resumes</b>.</div>
+  <div class="badges"><span class="badge">Prompt #130 · HumanInTheLoopMiddleware</span><span class="badge">Prompt #131 · Approve, edit, reject</span><span class="badge">API key needed</span></div>
+</header>
+<section><div class="label"><div class="num">1</div><h2>Pause before cancel_order</h2><span class="ptag">PROMPT #130</span></div><div class="grid2" style="grid-template-columns: 1.4fr 1fr;"><div><pre class="code">agent = create_agent(
+    <span class="st">&quot;anthropic:claude-sonnet-5-5&quot;</span>, tools=[get_order, cancel_order],
+    middleware=[<span class="ty">HumanInTheLoopMiddleware</span>(
+        interrupt_on={<span class="st">&quot;cancel_order&quot;</span>: <span class="kw">True</span>})],
+    checkpointer=<span class="ty">InMemorySaver</span>())        <span class="cm"># saves the paused run</span>
+config = {<span class="st">&quot;configurable&quot;</span>: {<span class="st">&quot;thread_id&quot;</span>: <span class="st">&quot;support-42&quot;</span>}}
+
+result = agent.invoke(question, config)
+request = result[<span class="st">&quot;__interrupt__&quot;</span>][0].value[<span class="st">&quot;action_requests&quot;</span>][0]
+print(<span class="st">&quot;waiting for approval:&quot;</span>, request[<span class="st">&quot;name&quot;</span>], request[<span class="st">&quot;args&quot;</span>])
+
+approve = {<span class="st">&quot;decisions&quot;</span>: [{<span class="st">&quot;type&quot;</span>: <span class="st">&quot;approve&quot;</span>}]}
+result = agent.invoke(<span class="ty">Command</span>(resume=approve), config)</pre></div><pre class="out"><span class="p">&gt;</span> output
+waiting for approval:
+  cancel_order {&#x27;order_id&#x27;:
+  &#x27;1077&#x27;}
+<span class="ok">Order 1077 (Sapiens) has been</span>
+<span class="ok">cancelled and refunded.</span></pre></div><div class="flow mt"><div class="fbox c-blue"><div class="k">1 · run</div><div class="v">get_order</div><p>safe: runs without asking</p></div><div class="sep">→</div><div class="fbox c-orange"><div class="k">2 · pause</div><div class="v">__interrupt__</div><p>cancel_order waits</p></div><div class="sep">→</div><div class="fbox c-purple"><div class="k">3 · person</div><div class="v">decision</div><p>approve, edit or reject</p></div><div class="sep">→</div><div class="fbox c-green"><div class="k">4 · resume</div><div class="v">Command(resume=...)</div><p>same thread_id</p></div></div></section>
+<section><div class="label"><div class="num">2</div><h2>Approve, edit or reject</h2><span class="ptag">PROMPT #131</span></div><div class="grid2" style="grid-template-columns: 1.4fr 1fr;"><div><pre class="code">middleware=[<span class="ty">HumanInTheLoopMiddleware</span>(interrupt_on={
+    <span class="st">&quot;post_update&quot;</span>: {<span class="st">&quot;allowed_decisions&quot;</span>: [<span class="st">&quot;approve&quot;</span>, <span class="st">&quot;edit&quot;</span>,
+                                          <span class="st">&quot;reject&quot;</span>]}})]
+
+decisions = {
+    <span class="st">&quot;approve&quot;</span>: {<span class="st">&quot;type&quot;</span>: <span class="st">&quot;approve&quot;</span>},
+    <span class="st">&quot;edit&quot;</span>: {<span class="st">&quot;type&quot;</span>: <span class="st">&quot;edit&quot;</span>, <span class="st">&quot;edited_action&quot;</span>: {
+        <span class="st">&quot;name&quot;</span>: <span class="st">&quot;post_update&quot;</span>,
+        <span class="st">&quot;args&quot;</span>: {<span class="st">&quot;text&quot;</span>: <span class="st">&quot;We&#x27;re open this Sunday, 10:00-14:00! 📚&quot;</span>}}},
+    <span class="st">&quot;reject&quot;</span>: {<span class="st">&quot;type&quot;</span>: <span class="st">&quot;reject&quot;</span>, <span class="st">&quot;message&quot;</span>: <span class="st">&quot;No weekends.&quot;</span>},
+}</pre></div><pre class="out"><span class="p">&gt;</span> output
+[approve]
+<span class="ok">  Posted: We&#x27;re now open on</span>
+<span class="ok">  Sundays! Come and visit us.</span>
+[edit]
+<span class="ok">  Posted: We&#x27;re open this</span>
+<span class="ok">  Sunday, 10:00-14:00!</span>
+[reject]
+<span class="err">  User rejected the tool call</span>
+<span class="err">  ... reason: No weekends.</span></pre></div><div class="callout idea"><div class="ct">The model is told about edits</div>An edited result starts with &quot;Note: a human reviewer replaced this tool call...&quot;, so the model does <b>not</b> call the tool again with its own text.</div></section>
+<section><div class="takeaways"><h3>Key takeaways</h3><div class="tk">Risky tools wait for a person.</div><div class="tk">Pausing needs a checkpointer and a thread id.</div><div class="tk"><code class="i">Command(resume=...)</code> sends the decisions.</div><div class="tk">Approve, edit or reject each pending call.</div></div></section>
+<div class="run"><h3>Run it<small>Set ANTHROPIC_API_KEY first</small></h3><ol><li><b>Prompt #130</b><code>python course_code\s08_middleware\<br>p130_hitl.py</code></li><li><b>Prompt #131</b><code>python course_code\s08_middleware\<br>p131_approve_edit_reject.py</code></li></ol></div>
+<div class="foot"><span>Try it: reject the cancellation with <b>&quot;Ask the manager first.&quot;</b></span><span>LangChain Masterclass · The 250-Prompt Method</span></div>
+<div class="legal">LangChain and the LangChain logo are trademarks of LangChain, Inc. This course is independent and not endorsed by LangChain, Inc.</div>
+</div></body></html>

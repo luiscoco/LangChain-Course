@@ -1,0 +1,54 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><title>Prompt 1 Infographic</title>
+<link rel="stylesheet" href="../prompt.css">
+<script>
+// Scale the body so it fills the 16:9 canvas without overflowing (widening it as it shrinks).
+addEventListener('load', () => {
+  const main = document.querySelector('.main'), fit = document.querySelector('.fit');
+  const W = 1488, avail = main.clientHeight - 24;
+  let s = 1;
+  for (let i = 0; i < 8; i++) {
+    fit.style.width = (W / s) + 'px';
+    const next = Math.max(0.55, Math.min(1.18, avail / fit.offsetHeight));
+    if (Math.abs(next - s) < 0.003) break;
+    s = next;
+  }
+  fit.style.width = (W / s) + 'px';
+  while (fit.offsetHeight * s > avail && s > 0.55) { s -= 0.01; fit.style.width = (W / s) + 'px'; }
+  fit.style.transform = `scale(${s})`;
+  document.body.dataset.s = s.toFixed(3);
+  document.body.dataset.over = fit.offsetHeight * s > avail + 2 ? '1' : '0';
+});
+</script>
+</head><body><div class="page">
+<header class="hero">
+  <div>
+    <div class="kicker">LangChain Masterclass · Section 1 · <b>Prompt 1</b></div>
+    <h1>Demo: a model that answers with data</h1>
+    <div class="hook">With <code class="i">with_structured_output</code>, a chat model returns a <b>Pydantic object</b> you can use right away, not a paragraph you must parse.</div>
+    <div class="badges"><span class="badge kind">Concept</span><span class="badge">Section 1 · Welcome and Setup</span><span class="badge">Lecture 1</span></div>
+  </div>
+  <div class="ask"><div class="k"><span class="who">💬</span>Prompt #1 · send this to Claude</div>
+    <p>What is structured output in LangChain? Show me a tiny example where a chat model returns a Pydantic model instead of plain text.</p></div>
+</header>
+<div class="main"><div class="fit"><div class="cols two"><div class="col"><div class="blk"><div class="label"><div class="num">1</div><h2>From a question to a typed object</h2></div><div class="flow"><div class="fbox c-slate"><div class="k">1 · Shape</div><div class="v">class City</div><p>a <code class="i">BaseModel</code> lists the fields you want</p></div><div class="sep">→</div><div class="fbox c-blue"><div class="k">2 · Model</div><div class="v">init_chat_model</div><p>Claude Haiku 5.5 via <code class="i">&quot;anthropic:...&quot;</code></p></div><div class="sep">→</div><div class="fbox c-purple"><div class="k">3 · Wrap</div><div class="v">structured_model</div><p><code class="i">with_structured_output(City)</code> makes it answer with a <code class="i">City</code></p></div><div class="sep">→</div><div class="fbox c-teal"><div class="k">4 · Use</div><div class="v">city.population</div><p>an <code class="i">int</code> you can sort, store or compare</p></div></div></div><div class="takeaways"><h3>Key takeaways</h3><div class="tk">Describe the answer with a <code class="i">BaseModel</code>.</div><div class="tk"><code class="i">with_structured_output(City)</code> wraps the model.</div><div class="tk"><code class="i">invoke</code> returns a <code class="i">City</code>, not text.</div><div class="tk">Section 5 covers this in depth.</div></div></div><div class="col"><div class="blk"><div class="label"><div class="num">2</div><h2>p001_structured_demo.py</h2></div><div class="col" style="gap:12px"><pre class="code"><span class="kw">from</span> langchain.chat_models <span class="kw">import</span> init_chat_model
+<span class="kw">from</span> pydantic <span class="kw">import</span> <span class="ty">BaseModel</span>
+
+<span class="kw">class</span> <span class="ty">City</span>(<span class="ty">BaseModel</span>):
+    name: <span class="ty">str</span>
+    country: <span class="ty">str</span>
+    population: <span class="ty">int</span>
+    famous_for: <span class="ty">list</span>[<span class="ty">str</span>]
+
+model = init_chat_model(<span class="st">&quot;anthropic:claude-haiku-5-5&quot;</span>)
+structured_model = model.with_structured_output(<span class="ty">City</span>)
+
+city = structured_model.invoke(<span class="st">&quot;Tell me about Madrid.&quot;</span>)
+print(<span class="st">f&quot;{city.name} has {city.population:,} people.&quot;</span>)
+print(<span class="st">&quot;Top sight:&quot;</span>, city.famous_for[0])</pre><pre class="out"><span class="p">&gt;</span> python p001_structured_demo.py
+Madrid has 3,300,000 people.
+Top sight: Royal Palace of Madrid</pre></div></div><div class="callout idea"><div class="ct">Why it matters</div>Structured output is the bridge from <b>text</b> to <b>code</b>: the rest of your program gets real fields, not prose.</div></div></div></div></div>
+<div class="foot"><span class="try"><b>Try it:</b> add a <code class="i">founded: int</code> field and ask about another city.</span>
+  <span class="brand"><img class="flogo" src="../../brand/logo-light.svg" alt="LangChain">The 250-Prompt Method</span></div>
+<div class="legal">LangChain and the LangChain logo are trademarks of LangChain, Inc. This course is independent and not endorsed by LangChain, Inc.</div>
+</div></body></html>

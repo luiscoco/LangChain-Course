@@ -1,0 +1,60 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><title>Prompt 169 Infographic</title>
+<link rel="stylesheet" href="../prompt.css">
+<script>
+// Scale the body so it fills the 16:9 canvas without overflowing (widening it as it shrinks).
+addEventListener('load', () => {
+  const main = document.querySelector('.main'), fit = document.querySelector('.fit');
+  const W = 1488, avail = main.clientHeight - 24;
+  let s = 1;
+  for (let i = 0; i < 8; i++) {
+    fit.style.width = (W / s) + 'px';
+    const next = Math.max(0.55, Math.min(1.18, avail / fit.offsetHeight));
+    if (Math.abs(next - s) < 0.003) break;
+    s = next;
+  }
+  fit.style.width = (W / s) + 'px';
+  while (fit.offsetHeight * s > avail && s > 0.55) { s -= 0.01; fit.style.width = (W / s) + 'px'; }
+  fit.style.transform = `scale(${s})`;
+  document.body.dataset.s = s.toFixed(3);
+  document.body.dataset.over = fit.offsetHeight * s > avail + 2 ? '1' : '0';
+});
+</script>
+</head><body><div class="page">
+<header class="hero">
+  <div>
+    <div class="kicker">LangChain Masterclass · Section 11 · <b>Prompt 169</b></div>
+    <h1>Two-step vs agentic RAG</h1>
+    <div class="hook">Two-step RAG <b>always</b> searches once. Agentic RAG <b>decides</b>: no search for a greeting, one (or more) for a real question.</div>
+    <div class="badges"><span class="badge kind">Concept</span><span class="badge">Section 11 · RAG: Chat with Your Documents</span><span class="badge">Lecture 83</span></div>
+  </div>
+  <div class="ask"><div class="k"><span class="who">💬</span>Prompt #169 · send this to Claude</div>
+    <p>Compare two-step RAG and agentic RAG on a greeting and on a real question: count the searches each one makes.</p></div>
+</header>
+<div class="main"><div class="fit"><div class="cols two"><div class="col"><div class="blk"><div class="label"><div class="num">1</div><h2>Searches per question</h2></div><table class="t"><tr><th>Question</th><th>Two-step</th><th>Agentic</th></tr><tr><td>Hi! Thanks for your help.</td><td>1 search</td><td>0 searches</td></tr><tr><td>What time do you open on Sunday?</td><td>1 search</td><td>1 search</td></tr><tr><td>Model calls here</td><td>1 each</td><td>1 (greeting) or 2</td></tr><tr><td>Best for</td><td>simple, predictable Q&amp;A</td><td>mixed chat, several topics</td></tr></table></div><div class="takeaways"><h3>Key takeaways</h3><div class="tk">Two-step: cheap and predictable.</div><div class="tk">Agentic: skips useless searches.</div><div class="tk">Agentic: can search several times.</div><div class="tk">Pick by the questions you get.</div></div></div><div class="col"><div class="blk"><div class="label"><div class="num">2</div><h2>p169_two_step_vs_agentic.py (shortened)</h2></div><div class="col" style="gap:12px"><pre class="code"><span class="kw">def</span> two_step(question: <span class="ty">str</span>) -&gt; <span class="ty">str</span>:  <span class="cm"># 1 search + 1 call</span>
+    searches.append(question)
+    context = format_docs(retriever.invoke(question))
+    <span class="kw">return</span> model.invoke(<span class="st">f&quot;Context:\n{context}\n\n&quot;</span>
+                        <span class="st">f&quot;Question: {question}&quot;</span>).text
+
+<span class="kw">def</span> agentic(question: <span class="ty">str</span>) -&gt; <span class="ty">str</span>:
+    new = {<span class="st">&quot;messages&quot;</span>: [(<span class="st">&quot;user&quot;</span>, question)]}
+    <span class="kw">return</span> agent.invoke(new)[<span class="st">&quot;messages&quot;</span>][-1].text
+runs = [(<span class="st">&quot;two-step&quot;</span>, two_step), (<span class="st">&quot;agentic&quot;</span>, agentic)]
+<span class="kw">for</span> question <span class="kw">in</span> [<span class="st">&quot;Hi! Thanks for your help.&quot;</span>,
+                 <span class="st">&quot;What time do you open on Sunday?&quot;</span>]:
+    <span class="kw">for</span> name, run <span class="kw">in</span> runs:
+        searches.clear()
+        answer = run(question)
+        print(<span class="st">f&quot;[{name}] {question} -&gt; {len(searches)} search(es)&quot;</span>)
+        print(<span class="st">&quot;  &quot;</span> + answer)</pre><pre class="out"><span class="p">&gt;</span> python p169_two_step_vs_agentic.py
+[two-step] Hi! Thanks for your help. -&gt; 1 search(es)
+  You&#x27;re welcome! Happy reading.
+[agentic] Hi! Thanks for your help. -&gt; 0 search(es)
+  You&#x27;re welcome! Happy reading.
+<span class="dim"># Sunday: 1 search each, same answer</span>
+<span class="dim">#   On Sunday we open from 10:00 to 14:00.</span></pre></div></div></div></div></div></div>
+<div class="foot"><span class="try"><b>Try it:</b> ask a two-topic question and compare the counts.</span>
+  <span class="brand"><img class="flogo" src="../../brand/logo-light.svg" alt="LangChain">The 250-Prompt Method</span></div>
+<div class="legal">LangChain and the LangChain logo are trademarks of LangChain, Inc. This course is independent and not endorsed by LangChain, Inc.</div>
+</div></body></html>

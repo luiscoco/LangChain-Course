@@ -1,0 +1,58 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><title>Lecture 59 Infographic</title>
+<link rel="stylesheet" href="infographic.css">
+<script>addEventListener('load',()=>{document.body.dataset.h=Math.ceil(document.querySelector('.page').getBoundingClientRect().height)})</script>
+</head><body><div class="page">
+<header class="hero">
+  <img class="logo" src="brand/logo-dark.svg" alt="LangChain">
+  <div class="kicker">LangChain Masterclass · Section 8 · Lecture 59</div>
+  <h1>What middleware is</h1>
+  <div class="hook">An agent is a loop. <b>Middleware</b> is your code at fixed points of it: before and after the <b>run</b>, before and after <b>each model call</b>.</div>
+  <div class="badges"><span class="badge">Prompt #118 · The agent hooks</span><span class="badge">Prompt #119 · @before_model</span><span class="badge">API key needed</span></div>
+</header>
+<section><div class="label"><div class="num">1</div><h2>Four hooks, printed as they run</h2><span class="ptag">PROMPT #118</span></div><div class="grid2" style="grid-template-columns: 1.4fr 1fr;"><div><pre class="code"><span class="kw">class</span> <span class="ty">ShowHooks</span>(<span class="ty">AgentMiddleware</span>):
+    <span class="kw">def</span> before_agent(self, state, runtime):
+        print(<span class="st">&quot;before_agent  (once, at the start)&quot;</span>)
+
+    <span class="kw">def</span> before_model(self, state, runtime):
+        print(<span class="st">f&quot;before_model  ({len(state[&#x27;messages&#x27;])} messages)&quot;</span>)
+
+    <span class="kw">def</span> after_model(self, state, runtime):
+        last = state[<span class="st">&quot;messages&quot;</span>][-1]
+        print(<span class="st">f&quot;after_model   (tool calls: {len(last.tool_calls)})&quot;</span>)
+
+    <span class="kw">def</span> after_agent(self, state, runtime):
+        print(<span class="st">&quot;after_agent   (once, at the end)&quot;</span>)
+
+agent = create_agent(<span class="st">&quot;anthropic:claude-sonnet-5-5&quot;</span>,
+                     tools=[multiply], middleware=[<span class="ty">ShowHooks</span>()])</pre></div><pre class="out"><span class="p">&gt;</span> output
+before_agent  (once)
+before_model  (1 messages)
+after_model   (tool calls: 1)
+before_model  (3 messages)
+after_model   (tool calls: 0)
+after_agent   (once)
+<span class="ok">answer: 6 x 7 = 42.</span></pre></div><div class="flow mt"><div class="fbox c-slate"><div class="k">once</div><div class="v">before_agent</div><p>load data, check input</p></div><div class="sep">→</div><div class="fbox c-purple"><div class="k">each call</div><div class="v">before_model</div><p>guards, trim messages</p></div><div class="sep">→</div><div class="fbox c-blue"><div class="k">each call</div><div class="v">after_model</div><p>check the answer</p></div><div class="sep">→</div><div class="fbox c-teal"><div class="k">once</div><div class="v">after_agent</div><p>log, save results</p></div></div></section>
+<section><div class="label"><div class="num">2</div><h2>Stop a run before the model</h2><span class="ptag">PROMPT #119</span></div><div class="grid2" style="grid-template-columns: 1.4fr 1fr;"><div><pre class="code">BLOCKED = [<span class="st">&quot;password&quot;</span>, <span class="st">&quot;credit card number&quot;</span>]
+
+<span class="fn">@before_model</span>(can_jump_to=[<span class="st">&quot;end&quot;</span>])
+<span class="kw">def</span> block_topics(state, runtime):
+    question = state[<span class="st">&quot;messages&quot;</span>][-1].text.lower()
+    <span class="kw">if</span> any(word <span class="kw">in</span> question <span class="kw">for</span> word <span class="kw">in</span> BLOCKED):
+        <span class="kw">return</span> {<span class="st">&quot;messages&quot;</span>: [<span class="ty">AIMessage</span>(<span class="st">&quot;Sorry, I can&#x27;t help with that.&quot;</span>)],
+                <span class="st">&quot;jump_to&quot;</span>: <span class="st">&quot;end&quot;</span>}     <span class="cm"># no model call, no cost</span>
+    <span class="kw">return</span> <span class="kw">None</span>                        <span class="cm"># change nothing</span>
+
+agent = create_agent(<span class="st">&quot;anthropic:claude-sonnet-5-5&quot;</span>, tools=[],
+                     middleware=[block_topics])</pre></div><pre class="out"><span class="p">&gt;</span> output
+&gt; Recommend a sci-fi book.
+<span class="ok">  Try Project Hail Mary by</span>
+<span class="ok">  Andy Weir.</span>
+&gt; What is my colleague&#x27;s
+  password?
+<span class="err">  Sorry, I can&#x27;t help with that.</span></pre></div><div class="callout warn"><div class="ct">A word list is not real security</div>Users can write &quot;passw0rd&quot;. Guards save money; <b>narrow tools</b> and <b>human approval</b> protect you.</div></section>
+<section><div class="takeaways"><h3>Key takeaways</h3><div class="tk">Middleware runs at fixed points of the loop.</div><div class="tk"><code class="i">before_model</code> and <code class="i">after_model</code> run per call.</div><div class="tk">A hook returns a state update, or <code class="i">None</code>.</div><div class="tk"><code class="i">jump_to: &quot;end&quot;</code> skips the model.</div></div></section>
+<div class="run"><h3>Run it<small>Set ANTHROPIC_API_KEY first</small></h3><ol><li><b>Prompt #118</b><code>python course_code\s08_middleware\<br>p118_agent_hooks.py</code></li><li><b>Prompt #119</b><code>python course_code\s08_middleware\<br>p119_before_model.py</code></li></ol></div>
+<div class="foot"><span>Try it: ask <b>&quot;What is 6 x 7 x 8?&quot;</b>: how many times does <code class="i">before_model</code> run?</span><span>LangChain Masterclass · The 250-Prompt Method</span></div>
+<div class="legal">LangChain and the LangChain logo are trademarks of LangChain, Inc. This course is independent and not endorsed by LangChain, Inc.</div>
+</div></body></html>

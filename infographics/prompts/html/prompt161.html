@@ -1,0 +1,52 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><title>Prompt 161 Infographic</title>
+<link rel="stylesheet" href="../prompt.css">
+<script>
+// Scale the body so it fills the 16:9 canvas without overflowing (widening it as it shrinks).
+addEventListener('load', () => {
+  const main = document.querySelector('.main'), fit = document.querySelector('.fit');
+  const W = 1488, avail = main.clientHeight - 24;
+  let s = 1;
+  for (let i = 0; i < 8; i++) {
+    fit.style.width = (W / s) + 'px';
+    const next = Math.max(0.55, Math.min(1.18, avail / fit.offsetHeight));
+    if (Math.abs(next - s) < 0.003) break;
+    s = next;
+  }
+  fit.style.width = (W / s) + 'px';
+  while (fit.offsetHeight * s > avail && s > 0.55) { s -= 0.01; fit.style.width = (W / s) + 'px'; }
+  fit.style.transform = `scale(${s})`;
+  document.body.dataset.s = s.toFixed(3);
+  document.body.dataset.over = fit.offsetHeight * s > avail + 2 ? '1' : '0';
+});
+</script>
+</head><body><div class="page">
+<header class="hero">
+  <div>
+    <div class="kicker">LangChain Masterclass · Section 10 · <b>Prompt 161</b></div>
+    <h1>Production stores such as PGVector</h1>
+    <div class="hook">For a real app, keep vectors in your <b>database</b>. <code class="i">PGVectorStore</code> (langchain-postgres) has the <b>same methods</b>: only the setup changes.</div>
+    <div class="badges"><span class="badge kind">Concept</span><span class="badge">Section 10 · Documents, Embeddings and Vector Stores</span><span class="badge">Lecture 79</span><span class="badge free">No API key needed</span></div>
+  </div>
+  <div class="ask"><div class="k"><span class="who">💬</span>Prompt #161 · send this to Claude</div>
+    <p>Show me a production vector store: PGVectorStore from langchain-postgres, with the connection string from an environment variable.</p></div>
+</header>
+<div class="main"><div class="fit"><div class="cols two"><div class="col"><div class="blk"><div class="label"><div class="num">1</div><h2>Which store?</h2></div><table class="t"><tr><th>Store</th><th>Lives in</th><th>Good for</th></tr><tr><td>InMemoryVectorStore</td><td>memory</td><td>demos, tests</td></tr><tr><td>Chroma</td><td>a local folder</td><td>one machine, prototypes</td></tr><tr><td>PGVectorStore</td><td>PostgreSQL</td><td>production, many users</td></tr></table></div><div class="takeaways"><h3>Key takeaways</h3><div class="tk">Same API, different storage.</div><div class="tk">Connection strings from env vars.</div><div class="tk"><code class="i">vector_size</code> must match the model.</div><div class="tk">Postgres: backups, scale, SQL.</div></div></div><div class="col"><div class="blk"><div class="label"><div class="num">2</div><h2>p161_pgvector.py (simplified)</h2></div><div class="col" style="gap:12px"><pre class="code">PG_URL = os.getenv(<span class="st">&quot;PG_URL&quot;</span>)  <span class="cm"># never write passwords in the code</span>
+
+engine = <span class="ty">PGEngine</span>.from_connection_string(url=PG_URL)
+engine.init_vectorstore_table(table_name=<span class="st">&quot;lumen_chunks&quot;</span>,
+                              vector_size=768,  <span class="cm"># nomic-embed-text</span>
+                              overwrite_existing=<span class="kw">True</span>)
+store = <span class="ty">PGVectorStore</span>.create_sync(
+    engine=engine, table_name=<span class="st">&quot;lumen_chunks&quot;</span>,
+    embedding_service=init_embeddings(EMBEDDINGS))
+
+store.add_documents(load_chunks())  <span class="cm"># the same methods as before</span>
+<span class="kw">for</span> doc <span class="kw">in</span> store.similarity_search(<span class="st">&quot;Can I send a book back?&quot;</span>, k=2):
+    print(<span class="st">&quot;-&quot;</span>, preview(doc, 55))</pre><pre class="out"><span class="p">&gt;</span> python p161_pgvector.py
+- [returns.txt] Returns and refunds at ...
+- [returns.txt] If a book arrives damaged ...</pre></div></div><div class="callout tip"><div class="ct">Try it with Docker</div>The lesson starts PostgreSQL with pgvector in one <code class="i">docker run</code> command.</div></div></div></div></div>
+<div class="foot"><span class="try"><b>Try it:</b> run it twice: what does <code class="i">overwrite_existing=True</code> do?</span>
+  <span class="brand"><img class="flogo" src="../../brand/logo-light.svg" alt="LangChain">The 250-Prompt Method</span></div>
+<div class="legal">LangChain and the LangChain logo are trademarks of LangChain, Inc. This course is independent and not endorsed by LangChain, Inc.</div>
+</div></body></html>

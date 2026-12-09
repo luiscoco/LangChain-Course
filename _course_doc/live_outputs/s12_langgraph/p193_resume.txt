@@ -1,0 +1,8 @@
+[t-7] Can I return a book I got as a gift?
+  draft: I'm sorry, but I don't have the specific return policy for gifts in front of me, so I can't confirm eligibility yet. If you share your order number or the store where it was purchased, I can look into the return options for you.
+  ok, or your own reply: ok
+  SENT: I'm sorry, but I don't have the specific return policy for gifts in front of me, so I can't confirm eligibility yet. If you share your order number or the store where it was purchased, I can look into the return options for you.
+[t-8] Do you deliver to Andorra?
+  draft: Thanks for reaching out! I'm not able to confirm delivery to Andorra right now, but I'm happy to check and get back to you with an answer.
+  ok, or your own reply: Yes! Andorra is 9.90 EUR, 5 to 7 working days.
+  SENT: Yes! Andorra is 9.90 EUR, 5 to 7 working days.

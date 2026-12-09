@@ -1,0 +1,8 @@
+{
+  "number": "INV-2026-0142",
+  "issue_date": "2026-11-28",
+  "seller": "Lumen Books S.L.",
+  "buyer": "Norte Foods S.A.",
+  "currency": "EUR"
+}
+Payment due: 28 December 2026

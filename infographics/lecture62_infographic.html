@@ -1,0 +1,45 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><title>Lecture 62 Infographic</title>
+<link rel="stylesheet" href="infographic.css">
+<script>addEventListener('load',()=>{document.body.dataset.h=Math.ceil(document.querySelector('.page').getBoundingClientRect().height)})</script>
+</head><body><div class="page">
+<header class="hero">
+  <img class="logo" src="brand/logo-dark.svg" alt="LangChain">
+  <div class="kicker">LangChain Masterclass · Section 8 · Lecture 62</div>
+  <h1>Built-in middleware for limits</h1>
+  <div class="hook">Ready-made <b>limits</b>: how many <b>model calls</b> an agent may make, and how many times it may call a <b>tool</b>. No more loops or surprise bills.</div>
+  <div class="badges"><span class="badge">Prompt #124 · ModelCallLimitMiddleware</span><span class="badge">Prompt #125 · ToolCallLimitMiddleware</span><span class="badge">API key needed</span></div>
+</header>
+<section><div class="label"><div class="num">1</div><h2>Stop a loop after 3 model calls</h2><span class="ptag">PROMPT #124</span></div><div class="grid2" style="grid-template-columns: 1.4fr 1fr;"><div><pre class="code"><span class="fn">@tool</span>
+<span class="kw">def</span> report_status(report_id: <span class="ty">int</span>) -&gt; <span class="ty">str</span>:
+    <span class="st">&quot;&quot;&quot;Check if a report is ready. Check again until it is ready.&quot;&quot;&quot;</span>
+    <span class="kw">return</span> <span class="st">f&quot;Report {report_id} is still being generated.&quot;</span>
+
+agent = create_agent(
+    <span class="st">&quot;anthropic:claude-sonnet-5-5&quot;</span>, tools=[report_status],
+    middleware=[<span class="ty">ModelCallLimitMiddleware</span>(run_limit=3,
+                                         exit_behavior=<span class="st">&quot;end&quot;</span>)])</pre></div><pre class="out"><span class="p">&gt;</span> output
+messages: human &gt; ai &gt; tool &gt;
+  ai &gt; tool &gt; ai &gt; tool &gt; ai
+<span class="err">last message: Model call limits</span>
+<span class="err">  exceeded: run limit (3/3)</span></pre></div><div class="callout idea"><div class="ct">Not the same as recursion_limit</div><code class="i">recursion_limit</code> counts graph steps and <b>raises</b>. This counts <b>model calls</b>, the thing you pay for, and can end politely.</div></section>
+<section><div class="label"><div class="num">2</div><h2>At most 2 paid searches</h2><span class="ptag">PROMPT #125</span></div><div class="grid2" style="grid-template-columns: 1.4fr 1fr;"><div><pre class="code"><span class="fn">@tool</span>
+<span class="kw">def</span> search_flights(destination: <span class="ty">str</span>) -&gt; <span class="ty">str</span>:
+    <span class="st">&quot;&quot;&quot;Search flights from Madrid to one city. Each search costs.&quot;&quot;&quot;</span>
+    <span class="kw">return</span> <span class="st">f&quot;Madrid -&gt; {destination}: from {PRICES[destination]} EUR&quot;</span>
+
+agent = create_agent(
+    <span class="st">&quot;anthropic:claude-sonnet-5-5&quot;</span>, tools=[search_flights],
+    middleware=[<span class="ty">ToolCallLimitMiddleware</span>(tool_name=<span class="st">&quot;search_flights&quot;</span>,
+                                        run_limit=2)])</pre></div><pre class="out"><span class="p">&gt;</span> output
+<span class="err">tool: Tool call limit exceeded.</span>
+<span class="err">tool: Tool call limit exceeded.</span>
+tool: Madrid -&gt; Paris: 89 EUR
+tool: Madrid -&gt; Rome: 64 EUR
+<span class="ok">I could only check two cities:</span>
+<span class="ok">Rome is cheaper at 64 EUR.</span></pre></div><table class="t mt"><tr><th>Option</th><th>Meaning</th></tr><tr><td><code class="i">run_limit</code></td><td>Max calls in one <code class="i">invoke</code>.</td></tr><tr><td><code class="i">thread_limit</code></td><td>Max calls in a conversation (Section 9).</td></tr><tr><td><code class="i">exit_behavior</code> (model)</td><td><code class="i">&quot;end&quot;</code> stops politely; <code class="i">&quot;error&quot;</code> raises.</td></tr><tr><td><code class="i">exit_behavior</code> (tool)</td><td><code class="i">&quot;continue&quot;</code>: error messages, the run goes on.</td></tr></table></section>
+<section><div class="takeaways"><h3>Key takeaways</h3><div class="tk">Cap model calls: the thing you pay for.</div><div class="tk">Cap one tool, or all tools with <code class="i">tool_name=None</code>.</div><div class="tk">Limits per run and per conversation.</div><div class="tk">Extra calls get an error message, not a crash.</div></div></section>
+<div class="run"><h3>Run it<small>Set ANTHROPIC_API_KEY first</small></h3><ol><li><b>Prompt #124</b><code>python course_code\s08_middleware\<br>p124_model_call_limit.py</code></li><li><b>Prompt #125</b><code>python course_code\s08_middleware\<br>p125_tool_call_limit.py</code></li></ol></div>
+<div class="foot"><span>Try it: set <code class="i">exit_behavior=&quot;error&quot;</code> in Prompt #124 and <b>catch</b> the exception.</span><span>LangChain Masterclass · The 250-Prompt Method</span></div>
+<div class="legal">LangChain and the LangChain logo are trademarks of LangChain, Inc. This course is independent and not endorsed by LangChain, Inc.</div>
+</div></body></html>

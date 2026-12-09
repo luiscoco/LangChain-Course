@@ -1,0 +1,747 @@
+[
+ {
+  "n": 101,
+  "title": "create_agent with a model and tools",
+  "hook": "`create_agent()` puts a model, your tools and the **tool-calling loop** into one object. Ask it a question; it runs tools until it can answer.",
+  "kind": "concept",
+  "visual": {
+   "title": "What create_agent replaces",
+   "type": "compare",
+   "mode": "neutral",
+   "left": {
+    "h": "By hand (Lecture 45)",
+    "items": [
+     "`bind_tools()`",
+     "a `while` loop",
+     "run each tool call",
+     "append ToolMessages, ask again"
+    ]
+   },
+   "right": {
+    "h": "`create_agent()`",
+    "items": [
+     "a model string + a tools list",
+     "the loop is built in",
+     "`invoke({\"messages\": [...]})`",
+     "returns the final state"
+    ]
+   }
+  },
+  "code": "@tool\ndef search_books(topic: str) -> str:\n    \"\"\"Find book titles about a topic, e.g. space.\"\"\"\n    found = [t for t, b in BOOKS.items() if b[\"topic\"] == topic]\n    return \", \".join(found) or \"No books found.\"\n@tool\ndef get_price(title: str) -> str:\n    \"\"\"Get the price of one book, in euros.\"\"\"\n    book = BOOKS.get(title)\n    return f\"{book['price']:.2f} EUR\" if book else \"Unknown.\"\n\nagent = create_agent(\"anthropic:claude-haiku-5-5\",\n                     tools=[search_books, get_price])\nquestion = \"Recommend a book about space and tell me its price.\"\nresult = agent.invoke({\"messages\": [(\"user\", question)]})\nprint(result[\"messages\"][-1].text)",
+  "codeLabel": "p101_first_agent.py (simplified)",
+  "output": "> python p101_first_agent.py\nI recommend ***Cosmos***. It costs\n**€14.90**.\n\nIf you'd prefer something lighter, the\nsearch also returned *The Martian*, but I\nhaven't checked its price.",
+  "takeaways": [
+   "`create_agent(model, tools=[...])`.",
+   "The input is a dict with `messages`.",
+   "The agent runs the tool loop.",
+   "The answer is the last message."
+  ],
+  "tryit": "ask for the cheapest space book and watch which tools it calls."
+ },
+ {
+  "n": 102,
+  "title": "Reading the agent result",
+  "hook": "The result is the agent's **final state**: a dict whose `messages` hold the whole run. Read the answer, the tools it used, their results and the tokens.",
+  "kind": "concept",
+  "visual": {
+   "title": "What's in result[\"messages\"]",
+   "type": "table",
+   "head": [
+    "You want",
+    "Read"
+   ],
+   "rows": [
+    [
+     "the answer",
+     "`messages[-1].text`"
+    ],
+    [
+     "the tools used",
+     "`tool_calls` of each AIMessage"
+    ],
+    [
+     "the tool results",
+     "`content` of each ToolMessage"
+    ],
+    [
+     "calls and tokens",
+     "count AIMessages, sum `usage_metadata`"
+    ]
+   ]
+  },
+  "code": "question = \"Recommend a book about space and tell me its price.\"\nresult = agent.invoke({\"messages\": [(\"user\", question)]})\nprint(\"keys:\", list(result))\nmessages = result[\"messages\"]\nprint(\"answer:\", messages[-1].text)\n\nai = [m for m in messages if isinstance(m, AIMessage)]\ntool_calls = [c[\"name\"] for m in ai for c in m.tool_calls]\ntokens = sum(m.usage_metadata[\"total_tokens\"] for m in ai\n             if m.usage_metadata)\nprint(\"tools used:\", tool_calls)\nprint(\"tool results:\",\n      [m.content for m in messages if isinstance(m, ToolMessage)])\nprint(f\"model calls: {len(ai)}, tokens: {tokens}\")",
+  "codeLabel": "p102_agent_result.py (simplified)",
+  "output": "> python p102_agent_result.py\nkeys: ['messages']\nanswer: I'd recommend **Cosmos**. It costs\n**€14.90**. ...\ntools used: ['search_books', 'get_price']\ntool results: ['Cosmos, The Martian',\n  '14.90 EUR']\nmodel calls: 3, tokens: 1839",
+  "takeaways": [
+   "The result is a state dict.",
+   "`messages` = the whole run.",
+   "Count AIMessages = model calls.",
+   "Sum `usage_metadata` = tokens."
+  ],
+  "tryit": "print the tokens of each model call separately."
+ },
+ {
+  "n": 103,
+  "title": "Following the messages of a run",
+  "hook": "Print every message of a run and the **agent loop** becomes visible: the model asks, a tool answers, the model asks again, then it answers you.",
+  "kind": "concept",
+  "visual": {
+   "title": "\"What is (3 + 4) x 5?\"",
+   "type": "table",
+   "head": [
+    "#",
+    "Who",
+    "What"
+   ],
+   "rows": [
+    [
+     "1",
+     "Human",
+     "What is (3 + 4) x 5?"
+    ],
+    [
+     "2",
+     "AI",
+     "asks for `add(3, 4)`"
+    ],
+    [
+     "3",
+     "Tool",
+     "7.0"
+    ],
+    [
+     "4",
+     "AI",
+     "asks for `multiply(7, 5)`"
+    ],
+    [
+     "5",
+     "Tool",
+     "35.0"
+    ],
+    [
+     "6",
+     "AI",
+     "(3 + 4) × 5 = 35"
+    ]
+   ]
+  },
+  "code": "agent = create_agent(\"anthropic:claude-haiku-5-5\",\n                     tools=[add, multiply])\nresult = agent.invoke(\n    {\"messages\": [(\"user\", \"What is (3 + 4) x 5?\")]})\n\nfor step, message in enumerate(result[\"messages\"], start=1):\n    kind = type(message).__name__.removesuffix(\"Message\")\n    if getattr(message, \"tool_calls\", None):\n        calls = \", \".join(\n            f\"{c['name']}{tuple(c['args'].values())}\"\n            for c in message.tool_calls)\n        print(f\"{step}. {kind:<6} asks for {calls}\")\n    else:\n        print(f\"{step}. {kind:<6} {message.text}\")",
+  "codeLabel": "p103_follow_messages.py (tools left out)",
+  "output": "> python p103_follow_messages.py\n1. Human  What is (3 + 4) x 5?\n2. AI     asks for add(3, 4)\n3. Tool   7.0\n4. AI     asks for multiply(7, 5)\n5. Tool   35.0\n6. AI     (3 + 4) × 5 = 35",
+  "callout": {
+   "type": "idea",
+   "title": "One step at a time",
+   "text": "The model needed 7 before it could multiply, so it made two rounds, not one."
+  },
+  "takeaways": [
+   "Human → AI → Tool → AI ... → AI.",
+   "Each round = one model call.",
+   "Tool results are ToolMessages.",
+   "The last AI message has no tool calls."
+  ],
+  "tryit": "ask \"What is 2 + 3 and 4 + 5?\" and count the rounds."
+ },
+ {
+  "n": 104,
+  "title": "Limiting steps with recursion_limit",
+  "hook": "An agent loops until the model stops asking for tools. `recursion_limit` is the **emergency brake**: after that many steps, the run stops with an error.",
+  "kind": "concept",
+  "visual": {
+   "title": "A tool that never finishes",
+   "type": "steps",
+   "items": [
+    {
+     "h": "Check",
+     "p": "\"Report 7 is still being generated. Check again.\""
+    },
+    {
+     "h": "Check again",
+     "p": "the same answer"
+    },
+    {
+     "h": "And again",
+     "p": "the same answer"
+    },
+    {
+     "h": "Stop",
+     "p": "6 steps used: `GraphRecursionError`"
+    }
+   ]
+  },
+  "code": "@tool\ndef report_status(report_id: int) -> str:\n    \"\"\"Check if a report is ready. Check again until ready.\"\"\"\n    global checks\n    checks += 1\n    return f\"Report {report_id} is still being generated.\"\n\nagent = create_agent(\"anthropic:claude-haiku-5-5\",\n                     tools=[report_status])\nquestion = \"Wait until report 7 is ready, then tell me.\"\ntry:  # every model call and every tool step counts\n    agent.invoke({\"messages\": [(\"user\", question)]},\n                 config={\"recursion_limit\": 6})\nexcept GraphRecursionError:\n    print(f\"Stopped by recursion_limit after {checks} checks.\")",
+  "codeLabel": "p104_recursion_limit.py (simplified)",
+  "output": "> python p104_recursion_limit.py\nStopped by recursion_limit after 3 status\nchecks.",
+  "callout": {
+   "type": "warn",
+   "title": "The default is huge",
+   "text": "LangGraph allows about 10,000 steps. Set your own limit: a stuck agent costs money."
+  },
+  "takeaways": [
+   "Steps = model calls + tool steps.",
+   "Pass it in `config`.",
+   "Catch `GraphRecursionError`.",
+   "Pick a limit for every agent."
+  ],
+  "tryit": "set the limit to 10 and count the checks."
+ },
+ {
+  "n": 105,
+  "title": "system_prompt",
+  "hook": "`system_prompt=` gives the agent its **standing instructions**: who it is, which rules to follow, how long to answer.",
+  "kind": "concept",
+  "visual": {
+   "title": "\"Do you have The Martian?\"",
+   "type": "compare",
+   "mode": "neutral",
+   "left": {
+    "h": "Without system prompt",
+    "items": [
+     "Yes, we have The Martian in stock, with 3 copies available.",
+     "used the tool anyway"
+    ]
+   },
+   "right": {
+    "h": "With system prompt",
+    "items": [
+     "Yes, we have 3 copies of The Martian in stock. Would you like to reserve one?",
+     "speaks as Lumen Books"
+    ]
+   }
+  },
+  "code": "SYSTEM = \"\"\"\\\nYou are the assistant of Lumen Books, a small bookshop.\n- Always check the stock with the tool before you answer.\n- Answer in one or two short sentences.\n- Prices are in euros.\"\"\"\n\nquestion = {\"messages\": [(\"user\", \"Do you have The Martian?\")]}\nfor prompt in [None, SYSTEM]:\n    agent = create_agent(\"anthropic:claude-haiku-5-5\",\n                         tools=[check_stock],\n                         system_prompt=prompt)\n    answer = agent.invoke(question)[\"messages\"][-1].text\n    print(\"WITH\" if prompt else \"WITHOUT\", \"system prompt:\\n \",\n          answer, \"\\n\")",
+  "codeLabel": "p105_system_prompt.py (tool left out)",
+  "takeaways": [
+   "`system_prompt=` sets the rules.",
+   "Rules as a short list.",
+   "It is sent before every model call.",
+   "Test with and without."
+  ],
+  "tryit": "add the rule \"Always mention the price\" and give the tool prices."
+ },
+ {
+  "n": 106,
+  "title": "An agent persona with rules",
+  "hook": "A **persona** gives the agent a name, a style and **numbered rules**: what it talks about, what it must never promise, and where its answers come from.",
+  "kind": "concept",
+  "visual": {
+   "title": "Pip, tested three times",
+   "type": "table",
+   "head": [
+    "Question",
+    "Rule",
+    "Pip says"
+   ],
+   "rows": [
+    [
+     "Can I get 50% off?",
+     "2: no discounts",
+     "I'm not able to offer discounts, but a colleague can look into it..."
+    ],
+    [
+     "Recommend a mystery.",
+     "3: only search results",
+     "The Thursday Murder Club ... Gone Girl"
+    ],
+    [
+     "What's the capital of Peru?",
+     "1: only books",
+     "I can only help with books... books about Peru?"
+    ]
+   ]
+  },
+  "code": "PERSONA = \"\"\"You are Pip, the friendly bookseller of Lumen Books.\n\nStyle: warm, short (at most 2 sentences), one emoji at most.\n\nRules:\n1. Only talk about books and the shop. Politely decline the rest.\n2. Never promise discounts or refunds: a colleague helps by email.\n3. Recommend only books that search_books returns.\"\"\"\n\nagent = create_agent(\"anthropic:claude-haiku-5-5\",\n                     tools=[search_books],\n                     system_prompt=PERSONA)",
+  "codeLabel": "p106_persona_rules.py (persona shortened)",
+  "callout": {
+   "type": "tip",
+   "title": "Number the rules",
+   "text": "Short, numbered rules are easier for the model to follow, and for you to test one by one."
+  },
+  "takeaways": [
+   "Name + style + rules.",
+   "Say what to do instead of \"no\".",
+   "Tie answers to tool data.",
+   "Test each rule with a question."
+  ],
+  "tryit": "ask Pip for a refund on an order and check rule 2."
+ },
+ {
+  "n": 107,
+  "title": "response_format",
+  "hook": "`response_format=` makes the agent finish with a **Pydantic object**. It uses its tools first, then fills your model: `result[\"structured_response\"]`.",
+  "kind": "concept",
+  "visual": {
+   "title": "Tools first, then the object",
+   "type": "flow",
+   "steps": [
+    {
+     "k": "question",
+     "v": "space, under 13 €",
+     "p": ""
+    },
+    {
+     "k": "tool",
+     "v": "search_space_books",
+     "p": "3 books with prices"
+    },
+    {
+     "k": "response_format",
+     "v": "BookPick",
+     "p": "title, price, reason"
+    },
+    {
+     "k": "result",
+     "v": "structured_response",
+     "p": "The Martian, 11.50"
+    }
+   ]
+  },
+  "code": "class BookPick(BaseModel):\n    \"\"\"The book you recommend.\"\"\"\n    title: str\n    price: float = Field(description=\"Price in euros\")\n    reason: str = Field(description=\"One short sentence\")\n\nagent = create_agent(\"anthropic:claude-haiku-5-5\",\n                     tools=[search_space_books],\n                     response_format=BookPick)\nresult = agent.invoke({\"messages\": [\n    (\"user\", \"Recommend a book about space under 13 euros.\")]})\n\npick = result[\"structured_response\"]  # next to the messages\nprint(type(pick).__name__, \"->\", pick.title,\n      f\"{pick.price:.2f} EUR\")\nprint(\"Why:\", pick.reason)",
+  "codeLabel": "p107_response_format.py (tool left out)",
+  "output": "> python p107_response_format.py\nBookPick -> The Martian 11.50 EUR\nWhy: A gripping, humorous survival story\nabout an astronaut stranded on Mars, and it\nfits under your 13 euro budget.",
+  "takeaways": [
+   "`response_format=` takes a Pydantic model.",
+   "Tools run first, as usual.",
+   "Read `structured_response`.",
+   "`messages` are still there."
+  ],
+  "tryit": "add `pages: int` to BookPick and give the tool page counts."
+ },
+ {
+  "n": 108,
+  "title": "ToolStrategy and ProviderStrategy",
+  "hook": "An agent can produce structured output two ways: as a **final tool call** (`ToolStrategy`) or with the provider's **native** structured output (`ProviderStrategy`).",
+  "kind": "concept",
+  "visual": {
+   "title": "Same result, different messages",
+   "type": "table",
+   "head": [
+    "Strategy",
+    "How",
+    "Messages"
+   ],
+   "rows": [
+    [
+     "`ToolStrategy`",
+     "a hidden \"respond\" tool",
+     "Human > AI > Tool"
+    ],
+    [
+     "`ProviderStrategy`",
+     "provider's JSON output",
+     "Human > AI"
+    ]
+   ]
+  },
+  "code": "class Rating(BaseModel):\n    word: str = Field(description=\"One word\")\n    score: int = Field(ge=1, le=10)\n\nquestion = {\"messages\": [\n    (\"user\", \"Rate the movie Up in one word and a score.\")]}\nfor strategy in [ToolStrategy(Rating), ProviderStrategy(Rating)]:\n    agent = create_agent(\"anthropic:claude-haiku-5-5\", tools=[],\n                         response_format=strategy)\n    result = agent.invoke(question)\n    kinds = [type(m).__name__.removesuffix(\"Message\")\n             for m in result[\"messages\"]]\n    name = type(strategy).__name__\n    print(f\"{name:<17}{result['structured_response']}\")\n    print(f\"{'':<17}messages: {' > '.join(kinds)}\")",
+  "codeLabel": "p108_tool_vs_provider.py (imports left out)",
+  "output": "> python p108_tool_vs_provider.py\nToolStrategy     word='Heartwarming'\n                 score=9\n                 messages: Human > AI > Tool\nProviderStrategy word='Heartwarming'\n                 score=9\n                 messages: Human > AI",
+  "callout": {
+   "type": "tip",
+   "title": "Just pass the class",
+   "text": "`response_format=Rating` lets LangChain pick the best strategy for the model."
+  },
+  "takeaways": [
+   "Two strategies, same object.",
+   "ToolStrategy works with any tool model.",
+   "ProviderStrategy uses native support.",
+   "Usually: pass the class."
+  ],
+  "tryit": "print the last message of each run and compare."
+ },
+ {
+  "n": 109,
+  "title": "stream_mode=\"updates\"",
+  "hook": "`agent.stream(..., stream_mode=\"updates\")` hands you **each step as soon as it finishes**: a model step or a tools step, with its new messages.",
+  "kind": "concept",
+  "visual": {
+   "title": "One chunk per step",
+   "type": "steps",
+   "items": [
+    {
+     "h": "[model]",
+     "p": "wants `add`"
+    },
+    {
+     "h": "[tools]",
+     "p": "7.0"
+    },
+    {
+     "h": "[model]",
+     "p": "wants `multiply`"
+    },
+    {
+     "h": "[tools]",
+     "p": "35.0"
+    },
+    {
+     "h": "[model]",
+     "p": "(3 + 4) × 5 = **35**"
+    }
+   ]
+  },
+  "code": "agent = create_agent(\"anthropic:claude-haiku-5-5\",\n                     tools=[add, multiply])\nquestion = {\"messages\": [(\"user\", \"What is (3 + 4) x 5?\")]}\n\n# \"updates\": one chunk after each step, as soon as it is done.\nfor chunk in agent.stream(question, stream_mode=\"updates\"):\n    for step, update in chunk.items():  # \"model\" or \"tools\"\n        message = update[\"messages\"][-1]\n        if getattr(message, \"tool_calls\", None):\n            name = message.tool_calls[0][\"name\"]\n            print(f\"[{step}] wants {name}\")\n        else:\n            print(f\"[{step}] {message.text}\")",
+  "codeLabel": "p109_stream_updates.py (tools left out)",
+  "output": "> python p109_stream_updates.py\n[model] wants add\n[tools] 7.0\n[model] wants multiply\n[tools] 35.0\n[model] (3 + 4) × 5 = **35**",
+  "takeaways": [
+   "`stream()` instead of `invoke()`.",
+   "\"updates\" = one chunk per step.",
+   "The key says which step ran.",
+   "Show progress in your app."
+  ],
+  "tryit": "print how many seconds each step took."
+ },
+ {
+  "n": 110,
+  "title": "stream_mode=\"messages\"",
+  "hook": "`stream_mode=\"messages\"` streams **every token** as it is generated, with metadata that says which step it came from: show words live and tool results as they arrive.",
+  "kind": "concept",
+  "visual": {
+   "title": "updates or messages?",
+   "type": "compare",
+   "mode": "neutral",
+   "left": {
+    "h": "\"updates\"",
+    "items": [
+     "one chunk per finished step",
+     "whole messages",
+     "good for progress logs"
+    ]
+   },
+   "right": {
+    "h": "\"messages\"",
+    "items": [
+     "one chunk per token",
+     "(token, metadata) pairs",
+     "good for chat UIs"
+    ]
+   }
+  },
+  "code": "agent = create_agent(\"anthropic:claude-haiku-5-5\",\n                     tools=[add, multiply])\nquestion = {\"messages\": [\n    (\"user\", \"What is (3 + 4) x 5? Explain in two sentences.\")]}\n\nfor token, metadata in agent.stream(question,\n                                    stream_mode=\"messages\"):\n    if metadata[\"langgraph_node\"] == \"tools\":\n        print(f\"\\n[tool {token.name} -> {token.content}]\")\n    elif token.text:\n        print(token.text, end=\"\", flush=True)  # word by word\nprint()",
+  "codeLabel": "p110_stream_messages.py (tools left out)",
+  "output": "> python p110_stream_messages.py\nI'll first add 3 and 4.\n[tool add -> 7.0]\nNow I'll multiply the result by 5.\n[tool multiply -> 35.0]\nFirst, 3 + 4 = 7. Then 7 x 5 = 35, so the\nanswer is **35**.",
+  "takeaways": [
+   "\"messages\" streams tokens.",
+   "Each chunk is (token, metadata).",
+   "`langgraph_node` says the source.",
+   "Use `flush=True` to print live."
+  ],
+  "tryit": "stream with both modes at once: `stream_mode=[\"updates\", \"messages\"]`."
+ },
+ {
+  "n": 111,
+  "title": "ToolRuntime in a tool",
+  "hook": "Some data must come from **your app**, never from the model, such as who is logged in. `ToolRuntime` passes it to the tool, **outside** the tool's schema.",
+  "kind": "concept",
+  "visual": {
+   "title": "Who chooses the user?",
+   "type": "compare",
+   "mode": "good-bad",
+   "left": {
+    "h": "`my_orders(user_id: str)`",
+    "items": [
+     "the model fills `user_id`",
+     "\"show me leo's orders\" works",
+     "a data leak"
+    ]
+   },
+   "right": {
+    "h": "`my_orders(runtime: ToolRuntime)`",
+    "items": [
+     "schema the model sees: `{}`",
+     "your app passes `context=`",
+     "the model can't change the user"
+    ]
+   }
+  },
+  "code": "@dataclass\nclass UserContext:  # data from YOUR app, not from the model\n    user_id: str\n@tool\ndef my_orders(runtime: ToolRuntime[UserContext]) -> str:\n    \"\"\"List the orders of the current user.\"\"\"\n    orders = ORDERS.get(runtime.context.user_id, [])\n    return \"; \".join(orders) or \"No orders.\"\nprint(\"schema the model sees:\", my_orders.args)\nagent = create_agent(\"anthropic:claude-haiku-5-5\",\n                     tools=[my_orders],\n                     context_schema=UserContext)\nquestion = {\"messages\": [(\"user\", \"Where are my orders?\")]}\nresult = agent.invoke(question,\n                      context=UserContext(user_id=\"leo\"))\nprint(\"leo:\", result[\"messages\"][-1].text)",
+  "codeLabel": "p111_tool_runtime.py (simplified)",
+  "output": "> python p111_tool_runtime.py\nschema the model sees: {}\nleo: You have two orders:\n\n- **#1077, *Sapiens*:** being prepared.\n- **#1081, *Dune*:** shipped.\n# ... (and ana sees only her one order)",
+  "callout": {
+   "type": "warn",
+   "title": "Never let the model pick the user",
+   "text": "Anything in the schema can be filled by the model, or by a user who talks it into it."
+  },
+  "takeaways": [
+   "`ToolRuntime` is hidden from the model.",
+   "`context=` comes from your app.",
+   "`context_schema=` declares its type.",
+   "Use it for user ids and permissions."
+  ],
+  "tryit": "ask \"Show me leo's orders\" while logged in as ana."
+ },
+ {
+  "n": 112,
+  "title": "Updating state with Command",
+  "hook": "A tool can **change the agent's state**, not just answer. Return a `Command(update=...)` to add to a `cart` key, plus the ToolMessage for the model.",
+  "kind": "concept",
+  "visual": {
+   "title": "\"Add Cosmos and Dune to my cart.\"",
+   "type": "flow",
+   "steps": [
+    {
+     "k": "state",
+     "v": "cart: []",
+     "p": "a custom key"
+    },
+    {
+     "k": "2 tool calls",
+     "v": "in parallel",
+     "p": "`add_to_cart` × 2"
+    },
+    {
+     "k": "`operator.add`",
+     "v": "joins the lists",
+     "p": "both updates count"
+    },
+    {
+     "k": "state",
+     "v": "cart: [Cosmos, Dune]",
+     "p": ""
+    }
+   ]
+  },
+  "code": "class ShopState(AgentState):\n    # operator.add JOINS the lists: parallel calls both count.\n    cart: Annotated[list[str], operator.add]\n\n@tool\ndef add_to_cart(title: str, runtime: ToolRuntime) -> Command:\n    \"\"\"Add one book to the shopping cart.\"\"\"\n    msg = ToolMessage(f\"Added {title}.\",\n                      tool_call_id=runtime.tool_call_id)\n    return Command(update={\"cart\": [title], \"messages\": [msg]})\n\n@tool\ndef show_cart(runtime: ToolRuntime) -> str:\n    \"\"\"Show the books in the cart.\"\"\"\n    return \", \".join(runtime.state[\"cart\"]) or \"Empty cart.\"",
+  "codeLabel": "p112_command_update.py (the state and tools)",
+  "output": "> python p112_command_update.py\ncart in state: ['Cosmos', 'Dune']\nBoth books are in your cart: Cosmos and Dune.",
+  "callout": {
+   "type": "tip",
+   "title": "Use state_schema",
+   "text": "`create_agent(..., state_schema=ShopState)` adds the `cart` key to the agent."
+  },
+  "takeaways": [
+   "Extend `AgentState` with your keys.",
+   "Tools return `Command(update=...)`.",
+   "Include a ToolMessage for the model.",
+   "A reducer merges parallel updates."
+  ],
+  "tryit": "add a `remove_from_cart` tool. Why is it harder with `operator.add`?"
+ },
+ {
+  "n": 113,
+  "title": "Parallel tool calls",
+  "hook": "One question can need the same tool **several times**. The model sends all the calls in **one** message, and the agent runs them **in parallel**.",
+  "kind": "concept",
+  "visual": {
+   "title": "One message, three calls",
+   "type": "cards",
+   "items": [
+    {
+     "icon": "1",
+     "tag": "call",
+     "h": "Lisbon",
+     "p": "4 days"
+    },
+    {
+     "icon": "2",
+     "tag": "call",
+     "h": "Oslo",
+     "p": "2 days"
+    },
+    {
+     "icon": "3",
+     "tag": "call",
+     "h": "Athens",
+     "p": "4 days"
+    }
+   ]
+  },
+  "code": "@tool\ndef delivery_days(city: str) -> str:\n    \"\"\"Get the delivery time in days to one city.\"\"\"\n    time.sleep(1)  # a slow API\n    return f\"{city}: {len(city) % 4 + 2} days\"\n\nagent = create_agent(\"anthropic:claude-haiku-5-5\",\n                     tools=[delivery_days])\nstart = time.perf_counter()\nresult = agent.invoke({\"messages\": [(\"user\",\n    \"Compare the delivery time to Lisbon, Oslo and Athens.\")]})\nseconds = time.perf_counter() - start\n\nfirst = result[\"messages\"][1]  # the model's first answer\nprint(\"tool calls in one message:\", len(first.tool_calls))\nprint(f\"tools ran in parallel: whole run {seconds:.1f} s\")",
+  "codeLabel": "p113_parallel_calls.py (imports left out)",
+  "output": "> python p113_parallel_calls.py\ntool calls in one message: 3\ntools ran in parallel: whole run 3.8 s\nDelivery times:\n\n- **Oslo:** 2 days (fastest)\n- **Lisbon:** 4 days\n- **Athens:** 4 days",
+  "callout": {
+   "type": "idea",
+   "title": "3.8 s, not 5+",
+   "text": "Two model calls plus three 1-second tools: run one by one, it would take over 5 s."
+  },
+  "takeaways": [
+   "Several calls can come in one message.",
+   "The agent runs them in parallel.",
+   "Plain `def` tools work too.",
+   "Fewer rounds = faster and cheaper."
+  ],
+  "tryit": "add a fourth city and check the time barely changes."
+ },
+ {
+  "n": 114,
+  "title": "What should never be a tool",
+  "hook": "A tool can do **anything its code allows**, and the model decides when to call it. Never expose open-ended power; give **one narrow action** with its limits **in code**.",
+  "kind": "concept",
+  "visual": {
+   "title": "Dangerous vs narrow",
+   "type": "compare",
+   "mode": "good-bad",
+   "left": {
+    "h": "Never",
+    "items": [
+     "`run_sql(query)`",
+     "`run_shell(command)`",
+     "`send_email(to, body)`",
+     "`pay(amount)`"
+    ]
+   },
+   "right": {
+    "h": "Instead: `refund_order(order_id)`",
+    "items": [
+     "the order must exist",
+     "the amount comes from YOUR data",
+     "above 50 € → a person approves",
+     "the model can't choose 500 €"
+    ]
+   }
+  },
+  "code": "ORDERS = {\"1042\": 14.90, \"1077\": 16.00}  # order id -> amount paid\nMAX_AUTO_REFUND = 50.00\n\n@tool\ndef refund_order(order_id: str) -> str:\n    \"\"\"Refund the full amount of one order to the customer.\"\"\"\n    if order_id not in ORDERS:\n        raise ToolException(f\"Order {order_id} does not exist.\")\n    amount = ORDERS[order_id]  # from YOUR data, not the model\n    if amount > MAX_AUTO_REFUND:\n        raise ToolException(\"Above the automatic limit: \"\n                            \"a person must approve.\")\n    return f\"Refunded {amount:.2f} EUR for order {order_id}.\"",
+  "codeLabel": "p114_tool_safety.py (the safe tool)",
+  "output": "> python p114_tool_safety.py\ntool: Refunded 14.90 EUR for order 1042.\nI refunded the full amount paid for order\n1042: 14.90 EUR. A refund of 500 euros isn't\npossible, because the order only cost 14.90\nEUR.",
+  "takeaways": [
+   "Narrow tools, not open power.",
+   "Limits in code, not in the prompt.",
+   "Amounts come from your data.",
+   "Big actions → a person approves."
+  ],
+  "tryit": "ask for a refund on order 9999 and read the error."
+ },
+ {
+  "n": 115,
+  "title": "Weather, currency and time-zone tools",
+  "hook": "**Project, step 1.** Three tools on free APIs (weather, local time, currency) that share one `find_city()` helper. Test each alone, then check the model **picks** the right one.",
+  "kind": "project",
+  "visual": {
+   "title": "The trip planner, in three steps",
+   "type": "steps",
+   "items": [
+    {
+     "h": "Three tools",
+     "p": "weather, local time, currency"
+    },
+    {
+     "h": "A planner agent",
+     "p": "system prompt + TripPlan response_format"
+    },
+    {
+     "h": "Run it live",
+     "p": "stream the tool results, print the plan"
+    }
+   ]
+  },
+  "code": "def find_city(city: str) -> dict:  # a helper, not a tool\n    places = httpx.get(GEOCODING, timeout=10,\n                       params={\"name\": city, \"count\": 1}).json()\n    if not places.get(\"results\"):\n        raise ToolException(f\"City {city!r} not found.\")\n    return places[\"results\"][0]\n@tool\ndef local_time(city: str) -> str:\n    \"\"\"Get the current local date and time in a city.\"\"\"\n    place = find_city(city)\n    data = httpx.get(FORECAST, timeout=10, params={\n        \"latitude\": place[\"latitude\"],\n        \"longitude\": place[\"longitude\"],\n        \"current\": \"temperature_2m\", \"timezone\": \"auto\"}).json()\n    when = data[\"current\"][\"time\"].replace(\"T\", \" \")\n    return f\"{place['name']}: {when} ({data['timezone']})\"",
+  "codeLabel": "p115_trip_tools.py (helper + one of three tools)",
+  "output": "> python p115_trip_tools.py\nTokyo: 10.8 °C, partly cloudy\nTokyo: 2026-12-08 05:45 (Asia/Tokyo)\n600.00 EUR = 104,586 JPY\nCity 'Hogwarts' not found. Check the\nspelling.\nmodel picks: [('convert_currency',\n  {'amount': 600, 'from_currency': 'EUR',\n  'to_currency': 'JPY'})]",
+  "callout": {
+   "type": "tip",
+   "title": "One cheap check",
+   "text": "Before building the agent, one model call shows whether it picks the right tool."
+  },
+  "takeaways": [
+   "Share helpers between tools.",
+   "Helpers are not tools.",
+   "Test every tool with no model.",
+   "One call checks the tool choice."
+  ],
+  "tryit": "test `local_time` for a city in another hemisphere."
+ },
+ {
+  "n": 116,
+  "title": "A structured trip plan",
+  "hook": "**Project, step 2.** A planner agent with the three tools, a system prompt that says \"call all three first\", and a `TripPlan` with a **nested list of days**.",
+  "kind": "project",
+  "visual": {
+   "title": "TripPlan",
+   "type": "table",
+   "head": [
+    "Field",
+    "From",
+    "Tokyo"
+   ],
+   "rows": [
+    [
+     "local_time",
+     "tool",
+     "2026-12-08 01:15 (Asia/Tokyo)"
+    ],
+    [
+     "weather",
+     "tool",
+     "11.0 °C, light rain"
+    ],
+    [
+     "budget",
+     "tool",
+     "600.00 EUR = 104,586 JPY"
+    ],
+    [
+     "days",
+     "the model",
+     "3 × DayPlan"
+    ],
+    [
+     "packing",
+     "the model",
+     "umbrella, warm layers, ..."
+    ]
+   ]
+  },
+  "code": "class DayPlan(BaseModel):\n    day: int\n    plan: str = Field(description=\"Morning, afternoon, evening\")\n\nclass TripPlan(BaseModel):\n    \"\"\"A short trip plan, based on live tool data.\"\"\"\n    city: str\n    local_time: str = Field(description=\"From the tool\")\n    weather: str = Field(description=\"From the tool\")\n    budget: str = Field(description=\"Local money, from the tool\")\n    days: list[DayPlan]\n    packing: list[str] = Field(description=\"3 to 5 items\")\n\nplanner = create_agent(\"anthropic:claude-haiku-5-5\", tools=TOOLS,\n                       system_prompt=SYSTEM,\n                       response_format=TripPlan)",
+  "codeLabel": "p116_trip_plan.py (simplified)",
+  "output": "> python p116_trip_plan.py\n{\n  \"city\": \"Tokyo\",\n  \"local_time\": \"2026-12-08 01:15 (Asia/T...\",\n  \"weather\": \"11.0 °C, light rain\",\n  \"budget\": \"600.00 EUR = 104,586 JPY\",\n  \"days\": [ ...3 day plans... ],\n  \"packing\": [ \"Compact umbrella or rain ...\n}",
+  "callout": {
+   "type": "idea",
+   "title": "Numbers from tools only",
+   "text": "\"Use only numbers that the tools return\": the model writes the plan, not the facts."
+  },
+  "takeaways": [
+   "Nested models for days.",
+   "Descriptions say \"from the tool\".",
+   "The system prompt orders the tools.",
+   "Import tools from step 1."
+  ],
+  "tryit": "add `food: list[str]` with local dishes to try."
+ },
+ {
+  "n": 117,
+  "title": "Running the planner",
+  "hook": "**Project, step 3.** Stream the planner with `stream_mode=\"updates\"`: show each tool result as it arrives, pick up the `structured_response`, and print the plan.",
+  "kind": "project",
+  "visual": {
+   "title": "Live, then the plan",
+   "type": "flow",
+   "steps": [
+    {
+     "k": "stream",
+     "v": "updates",
+     "p": "one chunk per step"
+    },
+    {
+     "k": "tools",
+     "v": "3 live results",
+     "p": "printed as they arrive"
+    },
+    {
+     "k": "last chunk",
+     "v": "structured_response",
+     "p": "the TripPlan"
+    },
+    {
+     "k": "print",
+     "v": "the plan",
+     "p": "days + packing"
+    }
+   ]
+  },
+  "code": "TOOL_NAMES = {t.name for t in TOOLS}\nrequest = {\"messages\": [\n    (\"user\", \"Plan 2 days in Lisbon. My budget is 300 euros.\")]}\n\nplan = None\nfor chunk in planner.stream(request, stream_mode=\"updates\"):\n    for step, update in chunk.items():\n        update = update or {}\n        for message in update.get(\"messages\", []):\n            if message.name in TOOL_NAMES:  # live tool data\n                print(f\"  [{message.name}] {message.content}\")\n        plan = update.get(\"structured_response\", plan)\n\nprint(f\"\\n{plan.city.upper()}  |  {plan.weather}\")\nfor day in plan.days:\n    print(f\"Day {day.day}: {day.plan}\")",
+  "codeLabel": "p117_run_planner.py (simplified)",
+  "output": "> python p117_run_planner.py\n  [convert_currency] 300.00 EUR: same\n    currency, nothing to convert\n  [get_weather] Lisbon: 13.4 °C, clear sky\n  [local_time] Lisbon: 2026-12-07 20:45 ...\n\nLISBON  |  13.4 °C, clear sky\nDay 1: Morning: Walk through Alfama ...\nDay 2: Morning: Visit Belém ...",
+  "callout": {
+   "type": "tip",
+   "title": "Same currency?",
+   "text": "A euro budget in Lisbon: the tool says \"nothing to convert\" instead of failing."
+  },
+  "takeaways": [
+   "Stream to show progress.",
+   "Tool messages have a `name`.",
+   "`structured_response` comes last.",
+   "Three files, one working app."
+  ],
+  "tryit": "plan 2 days in New York with 400 euros."
+ }
+]

@@ -1,0 +1,61 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><title>Prompt 206 Infographic</title>
+<link rel="stylesheet" href="../prompt.css">
+<script>
+// Scale the body so it fills the 16:9 canvas without overflowing (widening it as it shrinks).
+addEventListener('load', () => {
+  const main = document.querySelector('.main'), fit = document.querySelector('.fit');
+  const W = 1488, avail = main.clientHeight - 24;
+  let s = 1;
+  for (let i = 0; i < 8; i++) {
+    fit.style.width = (W / s) + 'px';
+    const next = Math.max(0.55, Math.min(1.18, avail / fit.offsetHeight));
+    if (Math.abs(next - s) < 0.003) break;
+    s = next;
+  }
+  fit.style.width = (W / s) + 'px';
+  while (fit.offsetHeight * s > avail && s > 0.55) { s -= 0.01; fit.style.width = (W / s) + 'px'; }
+  fit.style.transform = `scale(${s})`;
+  document.body.dataset.s = s.toFixed(3);
+  document.body.dataset.over = fit.offsetHeight * s > avail + 2 ? '1' : '0';
+});
+</script>
+</head><body><div class="page">
+<header class="hero">
+  <div>
+    <div class="kicker">LangChain Masterclass · Section 13 · <b>Prompt 206</b></div>
+    <h1>Handoffs with Command</h1>
+    <div class="hook">In a <b>handoff</b>, the customer talks to a new team. A transfer tool returns a <code class="i">Command</code> that changes <code class="i">team</code> in the state; middleware swaps the prompt and tools.</div>
+    <div class="badges"><span class="badge kind">Concept</span><span class="badge">Section 13 · Multi-Agent Systems and MCP</span><span class="badge">Lecture 101</span></div>
+  </div>
+  <div class="ask"><div class="k"><span class="who">💬</span>Prompt #206 · send this to Claude</div>
+    <p>Build handoffs between a sales team and a returns team in one agent: transfer tools return a Command that sets team in the state, and a wrap_model_call middleware swaps the system prompt and tools for the current team.</p></div>
+</header>
+<div class="main"><div class="fit"><div class="cols two"><div class="col"><div class="blk"><div class="label"><div class="num">1</div><h2>Sales hands over to returns</h2></div><div class="flow"><div class="fbox c-slate"><div class="k">sales</div><div class="v">&quot;Do you have Dune?&quot;</div><p>search_books</p></div><div class="sep">→</div><div class="fbox c-blue"><div class="k">transfer</div><div class="v">`Command`</div><p>team = &quot;returns&quot;</p></div><div class="sep">→</div><div class="fbox c-purple"><div class="k">middleware</div><div class="v">`current_team`</div><p>new prompt + tools</p></div><div class="sep">→</div><div class="fbox c-teal"><div class="k">returns</div><div class="v">return_label</div><p>label RL-1042</p></div></div></div><div class="takeaways"><h3>Key takeaways</h3><div class="tk">A tool can return a <code class="i">Command</code>.</div><div class="tk"><code class="i">Command(update=...)</code> changes the state.</div><div class="tk">Middleware reads <code class="i">team</code>.</div><div class="tk">A checkpointer keeps the team.</div></div></div><div class="col"><div class="blk"><div class="label"><div class="num">2</div><h2>p206_handoffs.py (shortened)</h2></div><div class="col" style="gap:12px"><pre class="code"><span class="kw">class</span> <span class="ty">SupportState</span>(<span class="ty">AgentState</span>):
+    team: <span class="ty">NotRequired</span>[<span class="ty">str</span>]  <span class="cm"># who talks to the customer now</span>
+
+<span class="kw">def</span> handoff(team: <span class="ty">str</span>, runtime: <span class="ty">ToolRuntime</span>) -&gt; <span class="ty">Command</span>:
+    <span class="st">&quot;&quot;&quot;A tool result that ALSO changes the state.&quot;&quot;&quot;</span>
+    note = <span class="ty">ToolMessage</span>(<span class="st">f&quot;Transferred to the {team} team.&quot;</span>,
+                       tool_call_id=runtime.tool_call_id)
+    <span class="kw">return</span> <span class="ty">Command</span>(update={<span class="st">&quot;team&quot;</span>: team, <span class="st">&quot;messages&quot;</span>: [note]})
+
+<span class="cm"># transfer_to_returns, transfer_to_sales: tools calling handoff</span>
+<span class="cm"># TEAMS: team -&gt; (system prompt, tools)</span>
+<span class="fn">@wrap_model_call</span>
+<span class="kw">def</span> current_team(request, handler):
+    prompt, tools = TEAMS[request.state.get(<span class="st">&quot;team&quot;</span>, <span class="st">&quot;sales&quot;</span>)]
+    <span class="kw">return</span> handler(request.override(
+        system_message=<span class="ty">SystemMessage</span>(prompt), tools=tools))</pre><pre class="out"><span class="p">&gt;</span> python p206_handoffs.py
+<span class="p">&gt;</span> Do you have Dune?
+  [sales] Yes, we have *Dune* by Frank
+  Herbert. It&#x27;s priced at €18.90, ...
+<span class="p">&gt;</span> My copy of Emma arrived damaged, order 1042.
+  [returns] I&#x27;m sorry your copy of *Emma*
+  arrived damaged. I&#x27;ve emailed you a free
+  return label for order 1042 (label
+  reference RL-1042). ...</pre></div></div><div class="callout tip"><div class="ct">Handoff or supervisor?</div>Supervisor: one agent stays in charge and asks others. Handoff: the conversation moves to another team, with its own rules.</div></div></div></div></div>
+<div class="foot"><span class="try"><b>Try it:</b> add an events team and a transfer tool for it.</span>
+  <span class="brand"><img class="flogo" src="../../brand/logo-light.svg" alt="LangChain">The 250-Prompt Method</span></div>
+<div class="legal">LangChain and the LangChain logo are trademarks of LangChain, Inc. This course is independent and not endorsed by LangChain, Inc.</div>
+</div></body></html>

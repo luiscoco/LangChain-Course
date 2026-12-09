@@ -1,0 +1,2 @@
+4 messages are sent
+You're learning LangChain, a framework for building applications powered by large language models (LLMs). It provides tools for things like connecting models to data sources, chaining multiple steps together, managing prompts, and building agents that can use external tools.

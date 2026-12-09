@@ -1,0 +1,43 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><title>Lecture 77 Infographic</title>
+<link rel="stylesheet" href="infographic.css">
+<script>addEventListener('load',()=>{document.body.dataset.h=Math.ceil(document.querySelector('.page').getBoundingClientRect().height)})</script>
+</head><body><div class="page">
+<header class="hero">
+  <img class="logo" src="brand/logo-dark.svg" alt="LangChain">
+  <div class="kicker">LangChain Masterclass · Section 10 · Lecture 77</div>
+  <h1>Embeddings</h1>
+  <div class="hook">An <b>embedding</b> turns text into a vector that captures its <b>meaning</b>. Similar meaning, similar vectors, even with different words.</div>
+  <div class="badges"><span class="badge">Prompt #156 · Creating embeddings</span><span class="badge">Prompt #157 · Similarity</span><span class="badge">Ollama (free, local)</span></div>
+</header>
+<section><div class="label"><div class="num">1</div><h2>Text in, 768 numbers out</h2><span class="ptag">PROMPT #156</span></div><div class="grid2" style="grid-template-columns: 1.4fr 1fr;"><div><pre class="code"><span class="cm"># pip install langchain-ollama  ·  ollama pull nomic-embed-text</span>
+embeddings = init_embeddings(<span class="st">&quot;ollama:nomic-embed-text&quot;</span>)
+
+vector = embeddings.embed_query(<span class="st">&quot;Can I return a book?&quot;</span>)
+print(<span class="st">&quot;numbers in one vector:&quot;</span>, len(vector))
+
+vectors = embeddings.embed_documents([      <span class="cm"># many texts, one call</span>
+    <span class="st">&quot;Returns are free within 30 days.&quot;</span>,
+    <span class="st">&quot;Delivery to Portugal takes 3 working days.&quot;</span>])</pre></div><pre class="out"><span class="p">&gt;</span> output
+numbers in one vector: 768
+the first five: [0.412, 1.127,
+  -3.751, -0.86, 0.394]
+documents embedded: 2 x 768</pre></div><table class="t mt"><tr><th>Provider</th><th>In code</th></tr><tr><td>Ollama</td><td><code class="i">init_embeddings(&quot;ollama:nomic-embed-text&quot;)</code> · free, local</td></tr><tr><td>OpenAI</td><td><code class="i">init_embeddings(&quot;openai:text-embedding-3-small&quot;)</code></td></tr><tr><td>Voyage AI</td><td><code class="i">VoyageAIEmbeddings(model=&quot;voyage-3.5&quot;)</code> · recommended by Anthropic</td></tr><tr><td>Cohere, Mistral...</td><td><code class="i">init_embeddings(&quot;cohere:...&quot;)</code></td></tr></table></section>
+<section><div class="label"><div class="num">2</div><h2>Closest in meaning</h2><span class="ptag">PROMPT #157</span></div><div class="grid2" style="grid-template-columns: 1.4fr 1fr;"><div><pre class="code">query = np.array(embeddings.embed_query(<span class="st">&quot;Can I return a book?&quot;</span>))
+vectors = np.array(embeddings.embed_documents(sentences))
+
+<span class="kw">def</span> cosine(a, b) -&gt; <span class="ty">float</span>:
+    <span class="st">&quot;&quot;&quot;1.0 = same direction (same meaning); near 0 = unrelated.&quot;&quot;&quot;</span>
+    <span class="kw">return</span> <span class="ty">float</span>(a @ b / (np.linalg.norm(a) * np.linalg.norm(b)))
+
+scores = [cosine(query, vector) <span class="kw">for</span> vector <span class="kw">in</span> vectors]</pre></div><pre class="out"><span class="p">&gt;</span> output
+<span class="ok">0.84  How do I send a book back?</span>
+0.71  Refunds take 5 working days.
+0.62  Can I return a cat to the
+      shelter?
+0.48  Is the shop open on Sunday?</pre></div><div class="callout idea"><div class="ct">Meaning beats words</div>&quot;Send a book back&quot; wins without the word &quot;return&quot;; the cat sentence has it but means something else. The <b>order</b> matters, not the exact numbers.</div></section>
+<section><div class="takeaways"><h3>Key takeaways</h3><div class="tk">An embedding is a vector of meaning.</div><div class="tk"><code class="i">init_embeddings(&quot;provider:model&quot;)</code>.</div><div class="tk">Cosine similarity compares two vectors.</div><div class="tk">Same model for documents and questions.</div></div></section>
+<div class="run"><h3>Run it<small>ollama pull nomic-embed-text</small></h3><ol><li><b>Prompt #156</b><code>python course_code\s10_documents\<br>p156_embeddings.py</code></li><li><b>Prompt #157</b><code>python course_code\s10_documents\<br>p157_similarity.py</code></li></ol></div>
+<div class="foot"><span>Try it: add <b>&quot;¿Puedo devolver un libro?&quot;</b> to the sentences. Where does it rank?</span><span>LangChain Masterclass · The 250-Prompt Method</span></div>
+<div class="legal">LangChain and the LangChain logo are trademarks of LangChain, Inc. This course is independent and not endorsed by LangChain, Inc.</div>
+</div></body></html>

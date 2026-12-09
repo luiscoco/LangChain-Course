@@ -1,0 +1,53 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><title>Prompt 13 Infographic</title>
+<link rel="stylesheet" href="../prompt.css">
+<script>
+// Scale the body so it fills the 16:9 canvas without overflowing (widening it as it shrinks).
+addEventListener('load', () => {
+  const main = document.querySelector('.main'), fit = document.querySelector('.fit');
+  const W = 1488, avail = main.clientHeight - 24;
+  let s = 1;
+  for (let i = 0; i < 8; i++) {
+    fit.style.width = (W / s) + 'px';
+    const next = Math.max(0.55, Math.min(1.18, avail / fit.offsetHeight));
+    if (Math.abs(next - s) < 0.003) break;
+    s = next;
+  }
+  fit.style.width = (W / s) + 'px';
+  while (fit.offsetHeight * s > avail && s > 0.55) { s -= 0.01; fit.style.width = (W / s) + 'px'; }
+  fit.style.transform = `scale(${s})`;
+  document.body.dataset.s = s.toFixed(3);
+  document.body.dataset.over = fit.offsetHeight * s > avail + 2 ? '1' : '0';
+});
+</script>
+</head><body><div class="page">
+<header class="hero">
+  <div>
+    <div class="kicker">LangChain Masterclass · Section 2 · <b>Prompt 13</b></div>
+    <h1>Type hints on variables and functions</h1>
+    <div class="hook">A type hint is a <b>label</b> that says what kind of value is expected. Python does not check it, but LangChain <b>reads</b> it to tell the model what to send.</div>
+    <div class="badges"><span class="badge kind">Concept</span><span class="badge">Section 2 · Python Foundations for LangChain</span><span class="badge">Lecture 9</span></div>
+  </div>
+  <div class="ask"><div class="k"><span class="who">💬</span>Prompt #13 · send this to Claude</div>
+    <p>Explain Python type hints to a beginner. How do I add them to variables and functions, and does Python check them when the code runs? Then show a real model reading the hints of add() through bind_tools.</p></div>
+</header>
+<div class="main"><div class="fit"><div class="cols two"><div class="col"><div class="blk"><div class="label"><div class="num">1</div><h2>Where hints go</h2></div><table class="t"><tr><th>Hint</th><th>Labels</th><th>Example</th></tr><tr><td><code class="i">city: str</code></td><td>a variable</td><td><code class="i">&quot;Madrid&quot;</code></td></tr><tr><td><code class="i">a: int</code></td><td>a parameter</td><td><code class="i">2</code></td></tr><tr><td><code class="i">-&gt; int</code></td><td>the return value</td><td><code class="i">5</code></td></tr><tr><td><code class="i">add.__annotations__</code></td><td>the stored hints</td><td><code class="i">{&#x27;a&#x27;: int, ...}</code></td></tr></table></div><div class="takeaways"><h3>Key takeaways</h3><div class="tk"><code class="i">name: type</code> on variables and parameters.</div><div class="tk"><code class="i">-&gt; type</code> labels the return value.</div><div class="tk">Python stores hints but does not check them.</div><div class="tk">LangChain turns hints into a schema for the model.</div></div></div><div class="col"><div class="blk"><div class="label"><div class="num">2</div><h2>p013_type_hints.py (shortened)</h2></div><div class="col" style="gap:12px"><pre class="code"><span class="kw">def</span> add(a: <span class="ty">int</span>, b: <span class="ty">int</span>) -&gt; <span class="ty">int</span>:
+    <span class="st">&quot;&quot;&quot;Add two whole numbers.&quot;&quot;&quot;</span>
+    <span class="kw">return</span> a + b
+
+print(add(2, 3))
+print(add(<span class="st">&quot;2&quot;</span>, <span class="st">&quot;3&quot;</span>))  <span class="cm"># not checked: the texts join</span>
+
+model = init_chat_model(<span class="st">&quot;anthropic:claude-haiku-5-5&quot;</span>)
+model = model.bind_tools([add])
+call = model.invoke(<span class="st">&quot;What is 1234 plus 4321?&quot;</span>).tool_calls[0]
+print(<span class="st">&quot;The model asks for:&quot;</span>, call[<span class="st">&quot;name&quot;</span>], call[<span class="st">&quot;args&quot;</span>])
+print(<span class="st">&quot;Result:&quot;</span>, add(**call[<span class="st">&quot;args&quot;</span>]))</pre><pre class="out"><span class="p">&gt;</span> python p013_type_hints.py
+5
+23
+The model asks for: add {&#x27;a&#x27;: 1234, &#x27;b&#x27;: 4321}
+Result: 5555</pre></div></div><div class="callout warn"><div class="ct">Hints are not checks</div>Python runs <code class="i">add(&quot;2&quot;, &quot;3&quot;)</code> and returns <code class="i">&#x27;23&#x27;</code>. Your editor warns you; <b>Pydantic</b> (lecture 11) really enforces types.</div></div></div></div></div>
+<div class="foot"><span class="try"><b>Try it:</b> change <code class="i">b: int</code> to <code class="i">b: float</code> and ask for 1.5 plus 2.25.</span>
+  <span class="brand"><img class="flogo" src="../../brand/logo-light.svg" alt="LangChain">The 250-Prompt Method</span></div>
+<div class="legal">LangChain and the LangChain logo are trademarks of LangChain, Inc. This course is independent and not endorsed by LangChain, Inc.</div>
+</div></body></html>

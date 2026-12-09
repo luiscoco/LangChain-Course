@@ -1,0 +1,59 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><title>Prompt 193 Infographic</title>
+<link rel="stylesheet" href="../prompt.css">
+<script>
+// Scale the body so it fills the 16:9 canvas without overflowing (widening it as it shrinks).
+addEventListener('load', () => {
+  const main = document.querySelector('.main'), fit = document.querySelector('.fit');
+  const W = 1488, avail = main.clientHeight - 24;
+  let s = 1;
+  for (let i = 0; i < 8; i++) {
+    fit.style.width = (W / s) + 'px';
+    const next = Math.max(0.55, Math.min(1.18, avail / fit.offsetHeight));
+    if (Math.abs(next - s) < 0.003) break;
+    s = next;
+  }
+  fit.style.width = (W / s) + 'px';
+  while (fit.offsetHeight * s > avail && s > 0.55) { s -= 0.01; fit.style.width = (W / s) + 'px'; }
+  fit.style.transform = `scale(${s})`;
+  document.body.dataset.s = s.toFixed(3);
+  document.body.dataset.over = fit.offsetHeight * s > avail + 2 ? '1' : '0';
+});
+</script>
+</head><body><div class="page">
+<header class="hero">
+  <div>
+    <div class="kicker">LangChain Masterclass · Section 12 · <b>Prompt 193</b></div>
+    <h1>Resuming with Command(resume=...)</h1>
+    <div class="hook"><code class="i">Command(resume=answer)</code> continues a paused run. The node runs <b>again</b> from the top, and this time <code class="i">interrupt()</code> <b>returns</b> the person&#x27;s answer.</div>
+    <div class="badges"><span class="badge kind">Concept</span><span class="badge">Section 12 · LangGraph: Stateful Workflows</span><span class="badge">Lecture 95</span></div>
+  </div>
+  <div class="ask"><div class="k"><span class="who">💬</span>Prompt #193 · send this to Claude</div>
+    <p>Let a person review each draft in the terminal: &quot;ok&quot; sends it, anything else is sent instead. Resume the graph with Command(resume=...).</p></div>
+</header>
+<div class="main"><div class="fit"><div class="cols two"><div class="col"><div class="blk"><div class="label"><div class="num">1</div><h2>A person in the loop</h2></div><div class="flow"><div class="fbox c-slate"><div class="k">pause</div><div class="v">the draft</div><p><code class="i">interrupt()</code></p></div><div class="sep">→</div><div class="fbox c-blue"><div class="k">person</div><div class="v">&quot;ok&quot; or a reply</div><p><code class="i">input()</code></p></div><div class="sep">→</div><div class="fbox c-purple"><div class="k">resume</div><div class="v">`Command(resume=...)`</div><p>same thread_id</p></div><div class="sep">→</div><div class="fbox c-teal"><div class="k">send</div><div class="v">SENT</div><p>the draft or the edit</p></div></div></div><div class="takeaways"><h3>Key takeaways</h3><div class="tk">Resume with the same thread_id.</div><div class="tk"><code class="i">interrupt()</code> returns the answer.</div><div class="tk">The node restarts from the top.</div><div class="tk">Approve or edit, then send.</div></div></div><div class="col"><div class="blk"><div class="label"><div class="num">2</div><h2>p193_resume.py (shortened)</h2></div><div class="col" style="gap:12px"><pre class="code"><span class="kw">def</span> review(state: <span class="ty">State</span>) -&gt; <span class="ty">dict</span>:
+    <span class="cm"># Runs AGAIN on resume; interrupt() returns the answer.</span>
+    answer = interrupt({<span class="st">&quot;draft&quot;</span>: state[<span class="st">&quot;draft&quot;</span>]})
+    <span class="kw">return</span> {<span class="st">&quot;reply&quot;</span>: state[<span class="st">&quot;draft&quot;</span>] <span class="kw">if</span> answer == <span class="st">&quot;ok&quot;</span> <span class="kw">else</span> answer}
+
+tickets = [(<span class="st">&quot;t-7&quot;</span>, <span class="st">&quot;Can I return a book I got as a gift?&quot;</span>),
+           (<span class="st">&quot;t-8&quot;</span>, <span class="st">&quot;Do you deliver to Andorra?&quot;</span>)]
+<span class="kw">for</span> ticket, question <span class="kw">in</span> tickets:
+    config = {<span class="st">&quot;configurable&quot;</span>: {<span class="st">&quot;thread_id&quot;</span>: ticket}}
+    paused = graph.invoke({<span class="st">&quot;question&quot;</span>: question}, config)
+    print(<span class="st">f&quot;[{ticket}] {question}\n  draft: &quot;</span>
+          <span class="st">f&quot;{paused[&#x27;__interrupt__&#x27;][0].value[&#x27;draft&#x27;]}&quot;</span>)
+    answer = input(<span class="st">&quot;  ok, or your own reply: &quot;</span>)
+    graph.invoke(<span class="ty">Command</span>(resume=answer), config)  <span class="cm"># continue</span></pre><pre class="out"><span class="p">&gt;</span> python p193_resume.py
+[t-7] Can I return a book I got as a gift?
+  draft: I&#x27;m sorry, but I don&#x27;t have the...
+  ok, or your own reply: ok
+  SENT: I&#x27;m sorry, but I don&#x27;t have the...
+[t-8] Do you deliver to Andorra?
+  draft: Thanks for reaching out! I&#x27;m not...
+  ok, or your own reply: Yes! Andorra is...
+  SENT: Yes! Andorra is 9.90 EUR, 5 to 7...</pre></div></div><div class="callout warn"><div class="ct">The node runs twice</div>Everything before <code class="i">interrupt()</code> runs again on resume. Keep side effects (emails, payments) after it, or in the next node.</div></div></div></div></div>
+<div class="foot"><span class="try"><b>Try it:</b> add a &quot;no&quot; answer that skips the send node.</span>
+  <span class="brand"><img class="flogo" src="../../brand/logo-light.svg" alt="LangChain">The 250-Prompt Method</span></div>
+<div class="legal">LangChain and the LangChain logo are trademarks of LangChain, Inc. This course is independent and not endorsed by LangChain, Inc.</div>
+</div></body></html>

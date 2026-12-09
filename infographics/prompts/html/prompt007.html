@@ -1,0 +1,49 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><title>Prompt 7 Infographic</title>
+<link rel="stylesheet" href="../prompt.css">
+<script>
+// Scale the body so it fills the 16:9 canvas without overflowing (widening it as it shrinks).
+addEventListener('load', () => {
+  const main = document.querySelector('.main'), fit = document.querySelector('.fit');
+  const W = 1488, avail = main.clientHeight - 24;
+  let s = 1;
+  for (let i = 0; i < 8; i++) {
+    fit.style.width = (W / s) + 'px';
+    const next = Math.max(0.55, Math.min(1.18, avail / fit.offsetHeight));
+    if (Math.abs(next - s) < 0.003) break;
+    s = next;
+  }
+  fit.style.width = (W / s) + 'px';
+  while (fit.offsetHeight * s > avail && s > 0.55) { s -= 0.01; fit.style.width = (W / s) + 'px'; }
+  fit.style.transform = `scale(${s})`;
+  document.body.dataset.s = s.toFixed(3);
+  document.body.dataset.over = fit.offsetHeight * s > avail + 2 ? '1' : '0';
+});
+</script>
+</head><body><div class="page">
+<header class="hero">
+  <div>
+    <div class="kicker">LangChain Masterclass · Section 1 · <b>Prompt 7</b></div>
+    <h1>Checking your Python version</h1>
+    <div class="hook">LangChain 1.x needs <b>Python 3.11 or newer</b>. Check it once in the terminal and once from Python.</div>
+    <div class="badges"><span class="badge kind">Concept</span><span class="badge">Section 1 · Welcome and Setup</span><span class="badge">Lecture 5</span><span class="badge free">No API key needed</span></div>
+  </div>
+  <div class="ask"><div class="k"><span class="who">💬</span>Prompt #7 · send this to Claude</div>
+    <p>How do I check which Python version I have, from the terminal and from a Python script? Which version does LangChain 1.x need?</p></div>
+</header>
+<div class="main"><div class="fit"><div class="cols two"><div class="col"><div class="blk"><div class="label"><div class="num">1</div><h2>Three ways to know</h2></div><div class="grid3"><div class="card"><div class="icon">🖥️</div><h3>Terminal</h3><p><code class="i">python --version</code>; on Windows <code class="i">py --list</code> shows every Python you have.</p></div><div class="card"><div class="icon">🐍</div><h3>Inside Python</h3><p><code class="i">sys.version_info &gt;= (3, 11)</code> is <code class="i">True</code> on a good version.</p></div><div class="card"><div class="icon">✅</div><h3>Recommended</h3><p>3.12 or 3.13 from python.org, with <b>Add to PATH</b> ticked.</p></div></div></div><div class="takeaways"><h3>Key takeaways</h3><div class="tk"><code class="i">python --version</code> in the terminal.</div><div class="tk"><code class="i">sys.version_info</code> inside a script.</div><div class="tk">3.11 is the minimum for LangChain 1.x.</div><div class="tk">Use the same Python every time (next: venv).</div></div></div><div class="col"><div class="blk"><div class="label"><div class="num">2</div><h2>p007_python_version.py</h2></div><div class="col" style="gap:12px"><pre class="code"><span class="kw">import</span> sys
+
+print(<span class="st">&quot;Python&quot;</span>, sys.version.split()[0])
+
+<span class="kw">if</span> sys.version_info &gt;= (3, 11):
+    print(<span class="st">&quot;OK: LangChain needs Python 3.11 or newer.&quot;</span>)
+<span class="kw">else</span>:
+    print(<span class="st">&quot;Too old: install Python 3.11 or newer (Lecture 5).&quot;</span>)</pre><pre class="out"><span class="p">&gt;</span> python --version
+Python 3.13.17
+<span class="p">&gt;</span> python p007_python_version.py
+Python 3.13.17
+OK: LangChain needs Python 3.11 or newer.</pre></div></div><div class="callout warn"><div class="ct">Several Pythons?</div><code class="i">py -3.13</code> picks a version on Windows. If <code class="i">python</code> opens the Microsoft Store, install from python.org instead.</div></div></div></div></div>
+<div class="foot"><span class="try"><b>Try it:</b> run the script with another Python: <code class="i">py -3.11 p007_python_version.py</code>.</span>
+  <span class="brand"><img class="flogo" src="../../brand/logo-light.svg" alt="LangChain">The 250-Prompt Method</span></div>
+<div class="legal">LangChain and the LangChain logo are trademarks of LangChain, Inc. This course is independent and not endorsed by LangChain, Inc.</div>
+</div></body></html>

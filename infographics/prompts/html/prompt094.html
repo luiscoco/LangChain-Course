@@ -1,0 +1,55 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><title>Prompt 94 Infographic</title>
+<link rel="stylesheet" href="../prompt.css">
+<script>
+// Scale the body so it fills the 16:9 canvas without overflowing (widening it as it shrinks).
+addEventListener('load', () => {
+  const main = document.querySelector('.main'), fit = document.querySelector('.fit');
+  const W = 1488, avail = main.clientHeight - 24;
+  let s = 1;
+  for (let i = 0; i < 8; i++) {
+    fit.style.width = (W / s) + 'px';
+    const next = Math.max(0.55, Math.min(1.18, avail / fit.offsetHeight));
+    if (Math.abs(next - s) < 0.003) break;
+    s = next;
+  }
+  fit.style.width = (W / s) + 'px';
+  while (fit.offsetHeight * s > avail && s > 0.55) { s -= 0.01; fit.style.width = (W / s) + 'px'; }
+  fit.style.transform = `scale(${s})`;
+  document.body.dataset.s = s.toFixed(3);
+  document.body.dataset.over = fit.offsetHeight * s > avail + 2 ? '1' : '0';
+});
+</script>
+</head><body><div class="page">
+<header class="hero">
+  <div>
+    <div class="kicker">LangChain Masterclass · Section 6 · <b>Prompt 94</b></div>
+    <h1>Returning errors to the model</h1>
+    <div class="hook">A tool that crashes stops everything. Raise a <code class="i">ToolException</code>, set <code class="i">handle_tool_error=True</code>, and the <b>error goes back to the model</b>, which can fix its call.</div>
+    <div class="badges"><span class="badge kind">Concept</span><span class="badge">Section 6 · Tools</span><span class="badge">Lecture 48</span></div>
+  </div>
+  <div class="ask"><div class="k"><span class="who">💬</span>Prompt #94 · send this to Claude</div>
+    <p>Show me how to return tool errors to the model instead of crashing, so it can correct its call.</p></div>
+</header>
+<div class="main"><div class="fit"><div class="cols two"><div class="col"><div class="blk"><div class="label"><div class="num">1</div><h2>The model corrects itself</h2></div><div class="steps n4"><div class="step"><div class="sn">1</div><h3>First call</h3><p><code class="i">get_stock(&#x27;blue mug&#x27;)</code></p></div><div class="step"><div class="sn">2</div><h3>Error, as a message</h3><p>Unknown product id. Valid ids: mug-blue, ...</p></div><div class="step"><div class="sn">3</div><h3>Second call</h3><p><code class="i">get_stock(&#x27;mug-blue&#x27;)</code> → 14</p></div><div class="step"><div class="sn">4</div><h3>Answer</h3><p>We have 14 blue mugs in stock.</p></div></div></div><div class="takeaways"><h3>Key takeaways</h3><div class="tk">Raise <code class="i">ToolException</code> for bad input.</div><div class="tk"><code class="i">handle_tool_error=True</code> returns it.</div><div class="tk">The ToolMessage has <code class="i">status=&quot;error&quot;</code>.</div><div class="tk">Write errors the model can act on.</div></div></div><div class="col"><div class="blk"><div class="label"><div class="num">2</div><h2>p094_tool_errors.py (the tool; the loop is as in #89)</h2></div><div class="col" style="gap:12px"><pre class="code">STOCK = {<span class="st">&quot;mug-blue&quot;</span>: 14, <span class="st">&quot;mug-white&quot;</span>: 0, <span class="st">&quot;tshirt-m&quot;</span>: 31}
+
+<span class="fn">@tool</span>
+<span class="kw">def</span> get_stock(product_id: <span class="ty">str</span>) -&gt; <span class="ty">int</span>:
+    <span class="st">&quot;&quot;&quot;Get the number of units in stock for one product id.&quot;&quot;&quot;</span>
+    <span class="kw">if</span> product_id <span class="kw">not</span> <span class="kw">in</span> STOCK:
+        <span class="cm"># For the model: say what is wrong and how to fix it.</span>
+        <span class="kw">raise</span> <span class="ty">ToolException</span>(<span class="st">f&quot;Unknown product id {product_id!r}. &quot;</span>
+                            <span class="st">f&quot;Valid ids: {&#x27;, &#x27;.join(STOCK)}&quot;</span>)
+    <span class="kw">return</span> STOCK[product_id]
+
+get_stock.handle_tool_error = <span class="kw">True</span>  <span class="cm"># send it back, don&#x27;t crash</span></pre><pre class="out"><span class="p">&gt;</span> python p094_tool_errors.py
+{&#x27;product_id&#x27;: &#x27;blue mug&#x27;} -&gt; error
+    Unknown product id &#x27;blue mug&#x27;. Valid
+    ids: mug-blue, mug-white, tshirt-m
+{&#x27;product_id&#x27;: &#x27;mug-blue&#x27;} -&gt; success
+    14
+answer: We have 14 blue mugs in stock.</pre></div></div><div class="callout tip"><div class="ct">Helpful errors</div>List the valid values in the message. The model reads it and tries again.</div></div></div></div></div>
+<div class="foot"><span class="try"><b>Try it:</b> ask for &quot;white mugs&quot; and see the answer for 0 in stock.</span>
+  <span class="brand"><img class="flogo" src="../../brand/logo-light.svg" alt="LangChain">The 250-Prompt Method</span></div>
+<div class="legal">LangChain and the LangChain logo are trademarks of LangChain, Inc. This course is independent and not endorsed by LangChain, Inc.</div>
+</div></body></html>

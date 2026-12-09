@@ -1,0 +1,47 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><title>Lecture 29 Infographic</title>
+<link rel="stylesheet" href="infographic.css">
+<script>addEventListener('load',()=>{document.body.dataset.h=Math.ceil(document.querySelector('.page').getBoundingClientRect().height)})</script>
+</head><body><div class="page">
+<header class="hero">
+  <img class="logo" src="brand/logo-dark.svg" alt="LangChain">
+  <div class="kicker">LangChain Masterclass · Section 4 · Lecture 29</div>
+  <h1>LCEL: the pipe operator</h1>
+  <div class="hook"><code class="i">|</code> passes the output of one step to the next. It works because every piece is a <b>Runnable</b>, with the <b>same methods</b>.</div>
+  <div class="badges"><span class="badge">Prompt #55 · prompt | model | parser</span><span class="badge">Prompt #56 · The Runnable interface</span><span class="badge">API key needed</span></div>
+</header>
+<section><div class="label"><div class="num">1</div><h2>Three steps, then one chain</h2><span class="ptag">PROMPT #55</span></div><div class="grid2" style="grid-template-columns: 1.3fr 1fr;"><div><pre class="code">prompt_value = prompt.invoke({<span class="st">&quot;animal&quot;</span>: <span class="st">&quot;otters&quot;</span>})
+message = model.invoke(prompt_value)
+text = parser.invoke(message)
+print(type(prompt_value).__name__, <span class="st">&quot;-&gt;&quot;</span>,
+      type(message).__name__, <span class="st">&quot;-&gt; str:&quot;</span>, isinstance(text, <span class="ty">str</span>))
+
+<span class="cm"># The same three steps as one chain:</span>
+chain = prompt | model | parser
+print(chain.invoke({<span class="st">&quot;animal&quot;</span>: <span class="st">&quot;otters&quot;</span>}))</pre></div><pre class="out"><span class="p">&gt;</span> output
+<span class="ok">ChatPromptValue -&gt; AIMessage -&gt; str: True</span>
+Sea otters hold hands while they
+sleep so they don&#x27;t drift apart.</pre></div><div class="flow mt"><div class="fbox c-purple"><div class="k">dict</div><div class="v">ChatPromptTemplate</div><p>→ a <b>ChatPromptValue</b></p></div><div class="sep">→</div><div class="fbox c-blue"><div class="k">messages</div><div class="v">chat model</div><p>→ an <b>AIMessage</b></p></div><div class="sep">→</div><div class="fbox c-teal"><div class="k">AIMessage</div><div class="v">StrOutputParser</div><p>→ a <b>str</b></p></div></div></section>
+<section><div class="label"><div class="num">2</div><h2>Everything is a Runnable</h2><span class="ptag">PROMPT #56</span></div><div class="grid2" style="grid-template-columns: 1.3fr 1fr;"><div><pre class="code">chain = prompt | model | parser
+
+<span class="kw">for</span> part <span class="kw">in</span> (prompt, model, parser, chain):
+    print(<span class="st">f&quot;{type(part).__name__:&lt;20} &quot;</span>
+          <span class="st">f&quot;Runnable: {isinstance(part, Runnable)}&quot;</span>)
+
+print(chain.invoke({<span class="st">&quot;topic&quot;</span>: <span class="st">&quot;the moon&quot;</span>}))
+print(chain.batch([{<span class="st">&quot;topic&quot;</span>: <span class="st">&quot;Mars&quot;</span>}, {<span class="st">&quot;topic&quot;</span>: <span class="st">&quot;Venus&quot;</span>}]))
+<span class="kw">for</span> piece <span class="kw">in</span> chain.stream({<span class="st">&quot;topic&quot;</span>: <span class="st">&quot;the sun&quot;</span>}):
+    print(piece, end=<span class="st">&quot;|&quot;</span>)</pre></div><pre class="out"><span class="p">&gt;</span> output
+ChatPromptTemplate   Runnable: True
+ChatAnthropic        Runnable: True
+StrOutputParser      Runnable: True
+<span class="ok">RunnableSequence     Runnable: True</span>
+The Silver Silence
+[&#x27;Red Dust Rising&#x27;,
+ &#x27;Beneath the Venus Clouds&#x27;]
+The| Last| Sunrise|</pre></div><div class="grid4 mt"><div class="card"><div class="tag">invoke / ainvoke</div><p>One input, one output.</p></div><div class="card"><div class="tag">stream / astream</div><p>The output in pieces, through the parser.</p></div><div class="card"><div class="tag">batch / abatch</div><p>Many inputs, in parallel.</p></div><div class="card tint"><div class="tag">a | b</div><p>A chain is a Runnable too: a step in a <b>bigger</b> chain.</p></div></div></section>
+<section><div class="takeaways"><h3>Key takeaways</h3><div class="tk"><code class="i">|</code> passes each step&#x27;s output to the next.</div><div class="tk">Prompts, models, parsers and chains are Runnables.</div><div class="tk">Same methods everywhere: invoke, stream, batch, async.</div><div class="tk">A chain can be a step in another chain.</div></div></section>
+<div class="run"><h3>Run it<small>Set ANTHROPIC_API_KEY first</small></h3><ol><li><b>Prompt #55</b><code>python course_code\s04_prompts_lcel\<br>p055_lcel_pipe.py</code></li><li><b>Prompt #56</b><code>python course_code\s04_prompts_lcel\<br>p056_runnable_interface.py</code></li></ol></div>
+<div class="foot"><span>Try it: build a <b>translator chain</b> with the language as a variable, and run 3 languages with <code class="i">batch()</code>.</span><span>LangChain Masterclass · The 250-Prompt Method</span></div>
+<div class="legal">LangChain and the LangChain logo are trademarks of LangChain, Inc. This course is independent and not endorsed by LangChain, Inc.</div>
+</div></body></html>

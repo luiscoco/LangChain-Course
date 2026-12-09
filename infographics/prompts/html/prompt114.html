@@ -1,0 +1,55 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><title>Prompt 114 Infographic</title>
+<link rel="stylesheet" href="../prompt.css">
+<script>
+// Scale the body so it fills the 16:9 canvas without overflowing (widening it as it shrinks).
+addEventListener('load', () => {
+  const main = document.querySelector('.main'), fit = document.querySelector('.fit');
+  const W = 1488, avail = main.clientHeight - 24;
+  let s = 1;
+  for (let i = 0; i < 8; i++) {
+    fit.style.width = (W / s) + 'px';
+    const next = Math.max(0.55, Math.min(1.18, avail / fit.offsetHeight));
+    if (Math.abs(next - s) < 0.003) break;
+    s = next;
+  }
+  fit.style.width = (W / s) + 'px';
+  while (fit.offsetHeight * s > avail && s > 0.55) { s -= 0.01; fit.style.width = (W / s) + 'px'; }
+  fit.style.transform = `scale(${s})`;
+  document.body.dataset.s = s.toFixed(3);
+  document.body.dataset.over = fit.offsetHeight * s > avail + 2 ? '1' : '0';
+});
+</script>
+</head><body><div class="page">
+<header class="hero">
+  <div>
+    <div class="kicker">LangChain Masterclass · Section 7 · <b>Prompt 114</b></div>
+    <h1>What should never be a tool</h1>
+    <div class="hook">A tool can do <b>anything its code allows</b>, and the model decides when to call it. Never expose open-ended power; give <b>one narrow action</b> with its limits <b>in code</b>.</div>
+    <div class="badges"><span class="badge kind">Concept</span><span class="badge">Section 7 · Agents with create_agent</span><span class="badge">Lecture 57</span></div>
+  </div>
+  <div class="ask"><div class="k"><span class="who">💬</span>Prompt #114 · send this to Claude</div>
+    <p>What should never be a tool? Show me a dangerous tool idea and a safe, narrow refund tool with its limits in code.</p></div>
+</header>
+<div class="main"><div class="fit"><div class="cols two"><div class="col"><div class="blk"><div class="label"><div class="num">1</div><h2>Dangerous vs narrow</h2></div><div class="compare"><div class="col left"><h3>Never</h3><ul><li><code class="i">run_sql(query)</code></li><li><code class="i">run_shell(command)</code></li><li><code class="i">send_email(to, body)</code></li><li><code class="i">pay(amount)</code></li></ul></div><div class="col right"><h3>Instead: <code class="i">refund_order(order_id)</code></h3><ul><li>the order must exist</li><li>the amount comes from YOUR data</li><li>above 50 € → a person approves</li><li>the model can&#x27;t choose 500 €</li></ul></div></div></div><div class="takeaways"><h3>Key takeaways</h3><div class="tk">Narrow tools, not open power.</div><div class="tk">Limits in code, not in the prompt.</div><div class="tk">Amounts come from your data.</div><div class="tk">Big actions → a person approves.</div></div></div><div class="col"><div class="blk"><div class="label"><div class="num">2</div><h2>p114_tool_safety.py (the safe tool)</h2></div><div class="col" style="gap:12px"><pre class="code">ORDERS = {<span class="st">&quot;1042&quot;</span>: 14.90, <span class="st">&quot;1077&quot;</span>: 16.00}  <span class="cm"># order id -&gt; amount paid</span>
+MAX_AUTO_REFUND = 50.00
+
+<span class="fn">@tool</span>
+<span class="kw">def</span> refund_order(order_id: <span class="ty">str</span>) -&gt; <span class="ty">str</span>:
+    <span class="st">&quot;&quot;&quot;Refund the full amount of one order to the customer.&quot;&quot;&quot;</span>
+    <span class="kw">if</span> order_id <span class="kw">not</span> <span class="kw">in</span> ORDERS:
+        <span class="kw">raise</span> <span class="ty">ToolException</span>(<span class="st">f&quot;Order {order_id} does not exist.&quot;</span>)
+    amount = ORDERS[order_id]  <span class="cm"># from YOUR data, not the model</span>
+    <span class="kw">if</span> amount &gt; MAX_AUTO_REFUND:
+        <span class="kw">raise</span> <span class="ty">ToolException</span>(<span class="st">&quot;Above the automatic limit: &quot;</span>
+                            <span class="st">&quot;a person must approve.&quot;</span>)
+    <span class="kw">return</span> <span class="st">f&quot;Refunded {amount:.2f} EUR for order {order_id}.&quot;</span></pre><pre class="out"><span class="p">&gt;</span> python p114_tool_safety.py
+tool: Refunded 14.90 EUR for order 1042.
+I refunded the full amount paid for order
+1042: 14.90 EUR. A refund of 500 euros isn&#x27;t
+possible, because the order only cost 14.90
+EUR.</pre></div></div></div></div></div></div>
+<div class="foot"><span class="try"><b>Try it:</b> ask for a refund on order 9999 and read the error.</span>
+  <span class="brand"><img class="flogo" src="../../brand/logo-light.svg" alt="LangChain">The 250-Prompt Method</span></div>
+<div class="legal">LangChain and the LangChain logo are trademarks of LangChain, Inc. This course is independent and not endorsed by LangChain, Inc.</div>
+</div></body></html>

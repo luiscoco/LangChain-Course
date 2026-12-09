@@ -1,0 +1,59 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><title>Prompt 56 Infographic</title>
+<link rel="stylesheet" href="../prompt.css">
+<script>
+// Scale the body so it fills the 16:9 canvas without overflowing (widening it as it shrinks).
+addEventListener('load', () => {
+  const main = document.querySelector('.main'), fit = document.querySelector('.fit');
+  const W = 1488, avail = main.clientHeight - 24;
+  let s = 1;
+  for (let i = 0; i < 8; i++) {
+    fit.style.width = (W / s) + 'px';
+    const next = Math.max(0.55, Math.min(1.18, avail / fit.offsetHeight));
+    if (Math.abs(next - s) < 0.003) break;
+    s = next;
+  }
+  fit.style.width = (W / s) + 'px';
+  while (fit.offsetHeight * s > avail && s > 0.55) { s -= 0.01; fit.style.width = (W / s) + 'px'; }
+  fit.style.transform = `scale(${s})`;
+  document.body.dataset.s = s.toFixed(3);
+  document.body.dataset.over = fit.offsetHeight * s > avail + 2 ? '1' : '0';
+});
+</script>
+</head><body><div class="page">
+<header class="hero">
+  <div>
+    <div class="kicker">LangChain Masterclass · Section 4 · <b>Prompt 56</b></div>
+    <h1>The Runnable interface</h1>
+    <div class="hook">Prompts, models, parsers and whole chains are all <b>Runnables</b>. They share the same methods, so once you know them, you know every component.</div>
+    <div class="badges"><span class="badge kind">Concept</span><span class="badge">Section 4 · Prompt Templates and LCEL</span><span class="badge">Lecture 29</span></div>
+  </div>
+  <div class="ask"><div class="k"><span class="who">💬</span>Prompt #56 · send this to Claude</div>
+    <p>Explain the Runnable interface: invoke, stream, batch and their async versions, shared by every LangChain component and by whole chains.</p></div>
+</header>
+<div class="main"><div class="fit"><div class="cols two"><div class="col"><div class="blk"><div class="label"><div class="num">1</div><h2>The methods every Runnable has</h2></div><table class="t"><tr><th>Method</th><th>What it does</th><th>Async</th></tr><tr><td><code class="i">invoke(x)</code></td><td>one input, one output</td><td><code class="i">ainvoke</code></td></tr><tr><td><code class="i">batch([x, y])</code></td><td>many inputs, run in parallel</td><td><code class="i">abatch</code></td></tr><tr><td><code class="i">stream(x)</code></td><td>the output in pieces, as it is made</td><td><code class="i">astream</code></td></tr></table></div><div class="takeaways"><h3>Key takeaways</h3><div class="tk">Everything is a Runnable.</div><div class="tk">Same methods on parts and chains.</div><div class="tk"><code class="i">batch</code> runs inputs in parallel.</div><div class="tk">Each method has an async version.</div></div></div><div class="col"><div class="blk"><div class="label"><div class="num">2</div><h2>p056_runnable_interface.py (shortened)</h2></div><div class="col" style="gap:12px"><pre class="code">prompt = <span class="ty">ChatPromptTemplate</span>.from_template(
+    <span class="st">&quot;Give me a title for a story about {topic}. Title only.&quot;</span>)
+model = init_chat_model(<span class="st">&quot;anthropic:claude-haiku-5-5&quot;</span>)
+parser = <span class="ty">StrOutputParser</span>()
+chain = prompt | model | parser
+
+<span class="kw">for</span> part <span class="kw">in</span> (prompt, model, parser, chain):
+    print(<span class="st">f&quot;{type(part).__name__:&lt;20} &quot;</span>
+          <span class="st">f&quot;Runnable: {isinstance(part, Runnable)}&quot;</span>)
+
+print(chain.invoke({<span class="st">&quot;topic&quot;</span>: <span class="st">&quot;the moon&quot;</span>}))
+print(chain.batch([{<span class="st">&quot;topic&quot;</span>: <span class="st">&quot;Mars&quot;</span>}, {<span class="st">&quot;topic&quot;</span>: <span class="st">&quot;Venus&quot;</span>}]))
+<span class="kw">for</span> piece <span class="kw">in</span> chain.stream({<span class="st">&quot;topic&quot;</span>: <span class="st">&quot;the sun&quot;</span>}):
+    print(piece, end=<span class="st">&quot;|&quot;</span>)</pre><pre class="out"><span class="p">&gt;</span> python p056_runnable_interface.py
+ChatPromptTemplate   Runnable: True
+ChatAnthropic        Runnable: True
+StrOutputParser      Runnable: True
+RunnableSequence     Runnable: True
+The Girl Who Borrowed the Moon
+[&#x27;**Red Horizon**&#x27;,
+ &quot;**The Morning Star&#x27;s Lament**&quot;]
+|**The| S|un&#x27;s| Last Mor|ning**||</pre></div></div></div></div></div></div>
+<div class="foot"><span class="try"><b>Try it:</b> call <code class="i">await chain.ainvoke(...)</code> inside an <code class="i">async def main()</code>.</span>
+  <span class="brand"><img class="flogo" src="../../brand/logo-light.svg" alt="LangChain">The 250-Prompt Method</span></div>
+<div class="legal">LangChain and the LangChain logo are trademarks of LangChain, Inc. This course is independent and not endorsed by LangChain, Inc.</div>
+</div></body></html>

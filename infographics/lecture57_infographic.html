@@ -1,0 +1,51 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><title>Lecture 57 Infographic</title>
+<link rel="stylesheet" href="infographic.css">
+<script>addEventListener('load',()=>{document.body.dataset.h=Math.ceil(document.querySelector('.page').getBoundingClientRect().height)})</script>
+</head><body><div class="page">
+<header class="hero">
+  <img class="logo" src="brand/logo-dark.svg" alt="LangChain">
+  <div class="kicker">LangChain Masterclass · Section 7 · Lecture 57</div>
+  <h1>Parallel tool calls and tool safety</h1>
+  <div class="hook">Independent tool calls run <b>in parallel</b>. But every tool is a <b>power</b> you hand to the model: keep tools <b>narrow</b> and limits <b>in code</b>.</div>
+  <div class="badges"><span class="badge">Prompt #113 · Parallel tool calls</span><span class="badge">Prompt #114 · Tool safety</span><span class="badge">API key needed</span></div>
+</header>
+<section><div class="label"><div class="num">1</div><h2>Three calls, the time of one</h2><span class="ptag">PROMPT #113</span></div><div class="grid2" style="grid-template-columns: 1.4fr 1fr;"><div><pre class="code"><span class="fn">@tool</span>
+<span class="kw">def</span> delivery_days(city: <span class="ty">str</span>) -&gt; <span class="ty">str</span>:
+    <span class="st">&quot;&quot;&quot;Get the delivery time in days to one city.&quot;&quot;&quot;</span>
+    time.sleep(1)          <span class="cm"># a slow API</span>
+    <span class="kw">return</span> <span class="st">f&quot;{city}: {len(city) % 4 + 2} days&quot;</span>
+
+agent = create_agent(<span class="st">&quot;anthropic:claude-sonnet-5-5&quot;</span>,
+                     tools=[delivery_days])
+result = agent.invoke({<span class="st">&quot;messages&quot;</span>: [(<span class="st">&quot;user&quot;</span>,
+    <span class="st">&quot;Compare the delivery time to Lisbon, Oslo and Athens.&quot;</span>)]})
+first = result[<span class="st">&quot;messages&quot;</span>][1]
+print(<span class="st">&quot;tool calls in one message:&quot;</span>, len(first.tool_calls))</pre></div><pre class="out"><span class="p">&gt;</span> output
+<span class="ok">tool calls in one message: 3</span>
+tools ran in parallel: whole
+run 3.8 s
+Oslo is the fastest at 2 days;
+Lisbon and Athens both take 4.</pre></div></section>
+<section><div class="label"><div class="num">2</div><h2>A narrow tool with limits in code</h2><span class="ptag">PROMPT #114</span></div><div class="grid2" style="grid-template-columns: 1.4fr 1fr;"><div><pre class="code"><span class="cm"># NEVER: run_sql(query), run_shell(command), pay(amount)</span>
+
+<span class="fn">@tool</span>
+<span class="kw">def</span> refund_order(order_id: <span class="ty">str</span>) -&gt; <span class="ty">str</span>:
+    <span class="st">&quot;&quot;&quot;Refund the full amount of one order.&quot;&quot;&quot;</span>
+    <span class="kw">if</span> order_id <span class="kw">not</span> <span class="kw">in</span> ORDERS:
+        <span class="kw">raise</span> <span class="ty">ToolException</span>(<span class="st">f&quot;Order {order_id} does not exist.&quot;</span>)
+    amount = ORDERS[order_id]     <span class="cm"># from YOUR data</span>
+    <span class="kw">if</span> amount &gt; MAX_AUTO_REFUND:
+        <span class="kw">raise</span> <span class="ty">ToolException</span>(<span class="st">&quot;Above the limit: a person &quot;</span>
+                            <span class="st">&quot;must approve.&quot;</span>)
+    <span class="kw">return</span> <span class="st">f&quot;Refunded {amount:.2f} EUR for order {order_id}.&quot;</span></pre></div><pre class="out"><span class="p">&gt;</span> output
+tool: Refunded 14.90 EUR for
+  order 1042.
+<span class="ok">A refund of 500 euros isn&#x27;t</span>
+<span class="ok">possible: the order only cost</span>
+<span class="ok">14.90 EUR.</span></pre></div><table class="t mt"><tr><th>Never a tool</th><th>Instead</th></tr><tr><td><code class="i">run_sql(query)</code></td><td>Narrow read-only tools; SELECT only.</td></tr><tr><td><code class="i">run_shell(command)</code></td><td>One tool per safe action, from a fixed list.</td></tr><tr><td><code class="i">send_email(to, body)</code></td><td>Drafts a person approves (Section 8).</td></tr><tr><td><code class="i">refund(amount)</code></td><td>Amount from <b>your</b> data; limit in code.</td></tr><tr><td>A secret as a parameter</td><td>Keys stay in code or the runtime context.</td></tr></table></section>
+<section><div class="takeaways"><h3>Key takeaways</h3><div class="tk">Tool calls in one message run in parallel.</div><div class="tk">A tool can do anything its code allows.</div><div class="tk">No amount, query or command from the model.</div><div class="tk">Risky actions need a person (Section 8).</div></div></section>
+<div class="run"><h3>Run it<small>Set ANTHROPIC_API_KEY first</small></h3><ol><li><b>Prompt #113</b><code>python course_code\s07_agents\<br>p113_parallel_calls.py</code></li><li><b>Prompt #114</b><code>python course_code\s07_agents\<br>p114_tool_safety.py</code></li></ol></div>
+<div class="foot"><span>Try it: mark each tool of your next agent: <b>read-only, limited or needs approval</b>.</span><span>LangChain Masterclass · The 250-Prompt Method</span></div>
+<div class="legal">LangChain and the LangChain logo are trademarks of LangChain, Inc. This course is independent and not endorsed by LangChain, Inc.</div>
+</div></body></html>

@@ -1,0 +1,5 @@
+text:     Returns are free within 30 days.
+metadata: {'source': 'returns.txt', 'topic': 'returns'}
+id:       returns-1
+2 documents, sources: ['faq', 'faq']
+Yes, returns are free within 30 days, so a book bought 3 weeks ago is still eligible.

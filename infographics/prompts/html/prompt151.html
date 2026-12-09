@@ -1,0 +1,61 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><title>Prompt 151 Infographic</title>
+<link rel="stylesheet" href="../prompt.css">
+<script>
+// Scale the body so it fills the 16:9 canvas without overflowing (widening it as it shrinks).
+addEventListener('load', () => {
+  const main = document.querySelector('.main'), fit = document.querySelector('.fit');
+  const W = 1488, avail = main.clientHeight - 24;
+  let s = 1;
+  for (let i = 0; i < 8; i++) {
+    fit.style.width = (W / s) + 'px';
+    const next = Math.max(0.55, Math.min(1.18, avail / fit.offsetHeight));
+    if (Math.abs(next - s) < 0.003) break;
+    s = next;
+  }
+  fit.style.width = (W / s) + 'px';
+  while (fit.offsetHeight * s > avail && s > 0.55) { s -= 0.01; fit.style.width = (W / s) + 'px'; }
+  fit.style.transform = `scale(${s})`;
+  document.body.dataset.s = s.toFixed(3);
+  document.body.dataset.over = fit.offsetHeight * s > avail + 2 ? '1' : '0';
+});
+</script>
+</head><body><div class="page">
+<header class="hero">
+  <div>
+    <div class="kicker">LangChain Masterclass · Section 10 · <b>Prompt 151</b></div>
+    <h1>The Document object</h1>
+    <div class="hook">LangChain passes text around as <b>Documents</b>: <code class="i">page_content</code> (the text), <code class="i">metadata</code> (where it came from) and an optional <code class="i">id</code>.</div>
+    <div class="badges"><span class="badge kind">Concept</span><span class="badge">Section 10 · Documents, Embeddings and Vector Stores</span><span class="badge">Lecture 75</span></div>
+  </div>
+  <div class="ask"><div class="k"><span class="who">💬</span>Prompt #151 · send this to Claude</div>
+    <p>Show me the LangChain Document object: page_content, metadata and id. Then let a real model answer a question from those Documents.</p></div>
+</header>
+<div class="main"><div class="fit"><div class="cols two"><div class="col"><div class="blk"><div class="label"><div class="num">1</div><h2>A Document</h2></div><table class="t"><tr><th>Field</th><th>Example</th><th>Used for</th></tr><tr><td><code class="i">page_content</code></td><td>Returns are free within 30 days.</td><td>the text the model reads</td></tr><tr><td><code class="i">metadata</code></td><td>source, topic</td><td>citations and filters</td></tr><tr><td><code class="i">id</code></td><td>returns-1</td><td>updates and deletes</td></tr></table></div><div class="takeaways"><h3>Key takeaways</h3><div class="tk">Document = text + metadata.</div><div class="tk">Loaders, splitters and stores use it.</div><div class="tk">Metadata says where text came from.</div><div class="tk">The id helps you update it later.</div></div></div><div class="col"><div class="blk"><div class="label"><div class="num">2</div><h2>p151_document.py (shortened)</h2></div><div class="col" style="gap:12px"><pre class="code">doc = <span class="ty">Document</span>(
+    page_content=<span class="st">&quot;Returns are free within 30 days.&quot;</span>,  <span class="cm"># the text</span>
+    metadata={<span class="st">&quot;source&quot;</span>: <span class="st">&quot;returns.txt&quot;</span>, <span class="st">&quot;topic&quot;</span>: <span class="st">&quot;returns&quot;</span>},
+    id=<span class="st">&quot;returns-1&quot;</span>,                                   <span class="cm"># optional</span>
+)
+print(<span class="st">&quot;text:    &quot;</span>, doc.page_content)
+print(<span class="st">&quot;metadata:&quot;</span>, doc.metadata)
+print(<span class="st">&quot;id:      &quot;</span>, doc.id)
+
+notes = [<span class="st">&quot;We open at 10:00.&quot;</span>, <span class="st">&quot;Click and collect is free.&quot;</span>]
+docs = [<span class="ty">Document</span>(text, metadata={<span class="st">&quot;source&quot;</span>: <span class="st">&quot;faq&quot;</span>}) <span class="kw">for</span> text <span class="kw">in</span> notes]
+
+context = <span class="st">&quot;\n&quot;</span>.join(d.page_content <span class="kw">for</span> d <span class="kw">in</span> [doc, *docs])
+model = init_chat_model(<span class="st">&quot;anthropic:claude-haiku-5-5&quot;</span>)
+question = <span class="st">&quot;Can I return a book I bought 3 weeks ago? One sentence.&quot;</span>
+reply = model.invoke(<span class="st">f&quot;Answer only from these notes:\n{context}\n\n&quot;</span>
+                     + question)</pre><pre class="out"><span class="p">&gt;</span> python p151_document.py
+text:     Returns are free within 30 days.
+metadata: {&#x27;source&#x27;: &#x27;returns.txt&#x27;, &#x27;topic&#x27;:
+  &#x27;returns&#x27;}
+id:       returns-1
+2 documents, sources: [&#x27;faq&#x27;, &#x27;faq&#x27;]
+Yes, returns are free within 30 days, so a
+book bought 3 weeks ago is still eligible.</pre></div></div></div></div></div></div>
+<div class="foot"><span class="try"><b>Try it:</b> add an <code class="i">updated: &quot;2026-12&quot;</code> key to the metadata and print it.</span>
+  <span class="brand"><img class="flogo" src="../../brand/logo-light.svg" alt="LangChain">The 250-Prompt Method</span></div>
+<div class="legal">LangChain and the LangChain logo are trademarks of LangChain, Inc. This course is independent and not endorsed by LangChain, Inc.</div>
+</div></body></html>

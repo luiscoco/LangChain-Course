@@ -1,0 +1,58 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><title>Prompt 185 Infographic</title>
+<link rel="stylesheet" href="../prompt.css">
+<script>
+// Scale the body so it fills the 16:9 canvas without overflowing (widening it as it shrinks).
+addEventListener('load', () => {
+  const main = document.querySelector('.main'), fit = document.querySelector('.fit');
+  const W = 1488, avail = main.clientHeight - 24;
+  let s = 1;
+  for (let i = 0; i < 8; i++) {
+    fit.style.width = (W / s) + 'px';
+    const next = Math.max(0.55, Math.min(1.18, avail / fit.offsetHeight));
+    if (Math.abs(next - s) < 0.003) break;
+    s = next;
+  }
+  fit.style.width = (W / s) + 'px';
+  while (fit.offsetHeight * s > avail && s > 0.55) { s -= 0.01; fit.style.width = (W / s) + 'px'; }
+  fit.style.transform = `scale(${s})`;
+  document.body.dataset.s = s.toFixed(3);
+  document.body.dataset.over = fit.offsetHeight * s > avail + 2 ? '1' : '0';
+});
+</script>
+</head><body><div class="page">
+<header class="hero">
+  <div>
+    <div class="kicker">LangChain Masterclass · Section 12 · <b>Prompt 185</b></div>
+    <h1>add_messages and MessagesState</h1>
+    <div class="hook"><code class="i">MessagesState</code> is a ready-made state with one key, <code class="i">messages</code>, and the <code class="i">add_messages</code> reducer: new messages are <b>appended</b>, a known id is <b>replaced</b>.</div>
+    <div class="badges"><span class="badge kind">Concept</span><span class="badge">Section 12 · LangGraph: Stateful Workflows</span><span class="badge">Lecture 91</span></div>
+  </div>
+  <div class="ask"><div class="k"><span class="who">💬</span>Prompt #185 · send this to Claude</div>
+    <p>Build a one-node chatbot on MessagesState, then call add_messages by hand to show that it appends new messages and replaces a message with the same id.</p></div>
+</header>
+<div class="main"><div class="fit"><div class="cols two"><div class="col"><div class="blk"><div class="label"><div class="num">1</div><h2>add_messages(old, new)</h2></div><table class="t"><tr><th>id</th><th>old</th><th>new</th><th>result</th></tr><tr><td>1</td><td>Hello</td><td></td><td>Hello</td></tr><tr><td>2</td><td>Hi there!</td><td>Hi Ana!</td><td>Hi Ana! (replaced)</td></tr><tr><td>3</td><td></td><td>Bye</td><td>Bye (appended)</td></tr></table></div><div class="takeaways"><h3>Key takeaways</h3><div class="tk">The node returns only the new message.</div><div class="tk"><code class="i">add_messages</code> appends it.</div><div class="tk">Same id: the message is replaced.</div><div class="tk">The base of every chat graph.</div></div></div><div class="col"><div class="blk"><div class="label"><div class="num">2</div><h2>p185_messages_state.py (shortened)</h2></div><div class="col" style="gap:12px"><pre class="code"><span class="kw">def</span> chatbot(state: <span class="ty">MessagesState</span>) -&gt; <span class="ty">dict</span>:
+    <span class="kw">return</span> {<span class="st">&quot;messages&quot;</span>: [model.invoke(state[<span class="st">&quot;messages&quot;</span>])]}
+
+builder = <span class="ty">StateGraph</span>(<span class="ty">MessagesState</span>)  <span class="cm"># &quot;messages&quot; + add_messages</span>
+builder.add_node(chatbot)
+builder.add_edge(START, <span class="st">&quot;chatbot&quot;</span>)
+builder.add_edge(<span class="st">&quot;chatbot&quot;</span>, END)
+graph = builder.compile()
+
+hi = <span class="ty">HumanMessage</span>(<span class="st">&quot;Hi! I&#x27;m Ana.&quot;</span>)
+result = graph.invoke({<span class="st">&quot;messages&quot;</span>: [hi]})
+<span class="kw">for</span> message <span class="kw">in</span> result[<span class="st">&quot;messages&quot;</span>]:
+    print(<span class="st">f&quot;{message.type:5} {message.text}&quot;</span>)
+old = [<span class="ty">HumanMessage</span>(<span class="st">&quot;Hello&quot;</span>, id=<span class="st">&quot;1&quot;</span>),
+       <span class="ty">AIMessage</span>(<span class="st">&quot;Hi there!&quot;</span>, id=<span class="st">&quot;2&quot;</span>)]
+new = [<span class="ty">AIMessage</span>(<span class="st">&quot;Hi Ana!&quot;</span>, id=<span class="st">&quot;2&quot;</span>), <span class="ty">HumanMessage</span>(<span class="st">&quot;Bye&quot;</span>, id=<span class="st">&quot;3&quot;</span>)]
+print([message.text <span class="kw">for</span> message <span class="kw">in</span> add_messages(old, new)])</pre><pre class="out"><span class="p">&gt;</span> python p185_messages_state.py
+human Hi! I&#x27;m Ana.
+ai    Hi Ana! It&#x27;s nice to meet you. How can I
+      help you today?
+[&#x27;Hello&#x27;, &#x27;Hi Ana!&#x27;, &#x27;Bye&#x27;]</pre></div></div></div></div></div></div>
+<div class="foot"><span class="try"><b>Try it:</b> add a second human message to the first invoke.</span>
+  <span class="brand"><img class="flogo" src="../../brand/logo-light.svg" alt="LangChain">The 250-Prompt Method</span></div>
+<div class="legal">LangChain and the LangChain logo are trademarks of LangChain, Inc. This course is independent and not endorsed by LangChain, Inc.</div>
+</div></body></html>

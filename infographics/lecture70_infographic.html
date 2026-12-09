@@ -1,0 +1,53 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><title>Lecture 70 Infographic</title>
+<link rel="stylesheet" href="infographic.css">
+<script>addEventListener('load',()=>{document.body.dataset.h=Math.ceil(document.querySelector('.page').getBoundingClientRect().height)})</script>
+</head><body><div class="page">
+<header class="hero">
+  <img class="logo" src="brand/logo-dark.svg" alt="LangChain">
+  <div class="kicker">LangChain Masterclass · Section 9 · Lecture 70</div>
+  <h1>Keeping history short</h1>
+  <div class="hook">Every call sends the whole thread. Two fixes: <b>trim</b> (send only the end) or <b>summarize</b> (replace old messages with a summary).</div>
+  <div class="badges"><span class="badge">Prompt #140 · trim_messages</span><span class="badge">Prompt #141 · Summarizing old messages</span><span class="badge">API key needed</span></div>
+</header>
+<section><div class="label"><div class="num">1</div><h2>The model sees only the end</h2><span class="ptag">PROMPT #140</span></div><div class="grid2" style="grid-template-columns: 1.4fr 1fr;"><div><pre class="code"><span class="kw">def</span> last_part(messages):
+    <span class="kw">return</span> trim_messages(
+        messages, max_tokens=60,        <span class="cm"># keep about 60 tokens...</span>
+        strategy=<span class="st">&quot;last&quot;</span>,                <span class="cm"># ...from the end</span>
+        token_counter=<span class="st">&quot;approximate&quot;</span>,    <span class="cm"># fast: counts characters</span>
+        start_on=<span class="st">&quot;human&quot;</span>)               <span class="cm"># never start with an AI message</span>
+
+<span class="fn">@wrap_model_call</span>
+<span class="kw">def</span> short_window(request, handler):
+    short = last_part(request.messages)
+    print(<span class="st">f&quot;  model sees {len(short)} of {len(request.messages)} messages&quot;</span>)
+    <span class="kw">return</span> handler(request.override(messages=short))</pre></div><pre class="out"><span class="p">&gt;</span> output
+kept: human: I&#x27;m looking for a
+  gift for my dad.
+kept: ai: What does he like...
+kept: human: History...
+kept: ai: Try SPQR...
+  model sees 3 of 7 messages
+<span class="err">Sorry, I don&#x27;t know your name.</span></pre></div><div class="callout idea"><div class="ct">Trimming is free, but it forgets</div>The name was in the <b>first</b> message, so the model never saw it.</div></section>
+<section><div class="label"><div class="num">2</div><h2>A thread that stays short</h2><span class="ptag">PROMPT #141</span></div><div class="grid2" style="grid-template-columns: 1.4fr 1fr;"><div><pre class="code">agent = create_agent(
+    <span class="st">&quot;anthropic:claude-sonnet-5-5&quot;</span>, tools=[],
+    checkpointer=<span class="ty">InMemorySaver</span>(),
+    middleware=[<span class="ty">SummarizationMiddleware</span>(
+        model=<span class="st">&quot;anthropic:claude-haiku-5-5&quot;</span>,
+        trigger=(<span class="st">&quot;messages&quot;</span>, 6), keep=(<span class="st">&quot;messages&quot;</span>, 2))])
+
+<span class="kw">for</span> question <span class="kw">in</span> questions:                      <span class="cm"># 5 turns</span>
+    result = agent.invoke({<span class="st">&quot;messages&quot;</span>: [(<span class="st">&quot;user&quot;</span>, question)]}, config)
+    saved = agent.get_state(config).values[<span class="st">&quot;messages&quot;</span>]
+    print(<span class="st">f&quot;[{len(saved)} saved] {result[&#x27;messages&#x27;][-1].text}&quot;</span>)</pre></div><pre class="out"><span class="p">&gt;</span> output
+[2 saved] Hi Ana!
+[4 saved] What does he enjoy?
+[6 saved] SPQR is a great pick.
+[4 saved] Get it on Kindle.
+<span class="ok">[6 saved] You&#x27;re Ana, and SPQR</span>
+<span class="ok">  on Kindle fits your dad.</span></pre></div><div class="compare mt neutral"><div class="col left"><h3>Trim</h3><ul><li>Free and fast</li><li>Old details are lost</li><li>The saved thread stays complete</li></ul></div><div class="col right"><h3>Summarize</h3><ul><li>One extra cheap model call</li><li>Old details kept in short form</li><li>The saved thread gets shorter</li></ul></div></div></section>
+<section><div class="takeaways"><h3>Key takeaways</h3><div class="tk">Long threads cost tokens on every call.</div><div class="tk"><code class="i">trim_messages</code> keeps the end of the chat.</div><div class="tk"><code class="i">start_on=&quot;human&quot;</code> keeps the window valid.</div><div class="tk">Summaries keep the important details.</div></div></section>
+<div class="run"><h3>Run it<small>Set ANTHROPIC_API_KEY first</small></h3><ol><li><b>Prompt #140</b><code>python course_code\s09_memory\<br>p140_trim_messages.py</code></li><li><b>Prompt #141</b><code>python course_code\s09_memory\<br>p141_summarize_old.py</code></li></ol></div>
+<div class="foot"><span>Try it: set <code class="i">max_tokens=200</code> in Prompt #140. Does the model know your name now?</span><span>LangChain Masterclass · The 250-Prompt Method</span></div>
+<div class="legal">LangChain and the LangChain logo are trademarks of LangChain, Inc. This course is independent and not endorsed by LangChain, Inc.</div>
+</div></body></html>

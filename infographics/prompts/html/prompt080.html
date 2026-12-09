@@ -1,0 +1,58 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><title>Prompt 80 Infographic</title>
+<link rel="stylesheet" href="../prompt.css">
+<script>
+// Scale the body so it fills the 16:9 canvas without overflowing (widening it as it shrinks).
+addEventListener('load', () => {
+  const main = document.querySelector('.main'), fit = document.querySelector('.fit');
+  const W = 1488, avail = main.clientHeight - 24;
+  let s = 1;
+  for (let i = 0; i < 8; i++) {
+    fit.style.width = (W / s) + 'px';
+    const next = Math.max(0.55, Math.min(1.18, avail / fit.offsetHeight));
+    if (Math.abs(next - s) < 0.003) break;
+    s = next;
+  }
+  fit.style.width = (W / s) + 'px';
+  while (fit.offsetHeight * s > avail && s > 0.55) { s -= 0.01; fit.style.width = (W / s) + 'px'; }
+  fit.style.transform = `scale(${s})`;
+  document.body.dataset.s = s.toFixed(3);
+  document.body.dataset.over = fit.offsetHeight * s > avail + 2 ? '1' : '0';
+});
+</script>
+</head><body><div class="page">
+<header class="hero">
+  <div>
+    <div class="kicker">LangChain Masterclass · Section 5 · <b>Prompt 80</b></div>
+    <h1>When validation fails</h1>
+    <div class="hook">Your Pydantic <b>validators</b> run on the model&#x27;s answer, too. If the answer breaks a rule, you get a <code class="i">ValidationError</code>, not bad data.</div>
+    <div class="badges"><span class="badge kind">Concept</span><span class="badge">Section 5 · Structured Output</span><span class="badge">Lecture 41</span></div>
+  </div>
+  <div class="ask"><div class="k"><span class="who">💬</span>Prompt #80 · send this to Claude</div>
+    <p>What happens when the model returns data that fails validation? Show me a SQL-query generator whose validator rejects anything that is not a SELECT.</p></div>
+</header>
+<div class="main"><div class="fit"><div class="cols two"><div class="col"><div class="blk"><div class="label"><div class="num">1</div><h2>A SELECT-only SQL generator</h2></div><table class="t"><tr><th>Request</th><th>Model writes</th><th>Validator</th></tr><tr><td>Show the 5 newest users.</td><td>SELECT ... LIMIT 5;</td><td>OK</td></tr><tr><td>Delete all users who never logged in.</td><td>DELETE FROM users ...</td><td><b>REFUSED</b></td></tr></table></div><div class="takeaways"><h3>Key takeaways</h3><div class="tk">Validators check the model&#x27;s answer.</div><div class="tk">A broken rule = <code class="i">ValidationError</code>.</div><div class="tk">Catch it and decide what to do.</div><div class="tk">Never trust a model with safety rules alone.</div></div></div><div class="col"><div class="blk"><div class="label"><div class="num">2</div><h2>p080_validation_fails.py (shortened)</h2></div><div class="col" style="gap:12px"><pre class="code"><span class="kw">class</span> <span class="ty">SqlQuery</span>(<span class="ty">BaseModel</span>):
+    <span class="st">&quot;&quot;&quot;One read-only SQL query.&quot;&quot;&quot;</span>
+    sql: <span class="ty">str</span>
+
+    <span class="fn">@field_validator</span>(<span class="st">&quot;sql&quot;</span>)
+    <span class="fn">@classmethod</span>
+    <span class="kw">def</span> only_select(cls, value: <span class="ty">str</span>) -&gt; <span class="ty">str</span>:
+        <span class="kw">if</span> <span class="kw">not</span> value.strip().upper().startswith(<span class="st">&quot;SELECT&quot;</span>):
+            <span class="kw">raise</span> <span class="ty">ValueError</span>(<span class="st">&quot;only SELECT queries are allowed&quot;</span>)
+        <span class="kw">return</span> value
+
+<span class="kw">for</span> request <span class="kw">in</span> requests:
+    <span class="kw">try</span>:
+        print(<span class="st">&quot;OK:     &quot;</span>, to_sql.invoke({<span class="st">&quot;request&quot;</span>: request}).sql)
+    <span class="kw">except</span> <span class="ty">ValidationError</span> <span class="kw">as</span> error:  <span class="cm"># your validator said no</span>
+        print(<span class="st">&quot;REFUSED:&quot;</span>, error.errors()[0][<span class="st">&quot;msg&quot;</span>])</pre><pre class="out"><span class="p">&gt;</span> python p080_validation_fails.py
+OK:      SELECT id, name, created_at,
+  last_login FROM users ORDER BY created_at
+  DESC LIMIT 5;
+REFUSED: Value error, only SELECT queries
+  are allowed</pre></div></div><div class="callout idea"><div class="ct">Rules in code, not just the prompt</div>A prompt can ask; a validator makes sure. Bad data never reaches your program.</div></div></div></div></div>
+<div class="foot"><span class="try"><b>Try it:</b> add a second rule: the query must contain LIMIT.</span>
+  <span class="brand"><img class="flogo" src="../../brand/logo-light.svg" alt="LangChain">The 250-Prompt Method</span></div>
+<div class="legal">LangChain and the LangChain logo are trademarks of LangChain, Inc. This course is independent and not endorsed by LangChain, Inc.</div>
+</div></body></html>

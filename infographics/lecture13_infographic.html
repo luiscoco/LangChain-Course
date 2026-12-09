@@ -1,0 +1,54 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><title>Lecture 13 Infographic</title>
+<link rel="stylesheet" href="infographic.css">
+<script>addEventListener('load',()=>{document.body.dataset.h=Math.ceil(document.querySelector('.page').getBoundingClientRect().height)})</script>
+</head><body><div class="page">
+<header class="hero">
+  <img class="logo" src="brand/logo-dark.svg" alt="LangChain">
+  <div class="kicker">LangChain Masterclass · Section 2 · Lecture 13</div>
+  <h1>Nested models, Literal and Enum</h1>
+  <div class="hook">An order <b>contains</b> items; a sentiment is <b>one of</b> three words. Pydantic describes both, and a real model fills them in.</div>
+  <div class="badges"><span class="badge">Prompt #21 · Nested models</span><span class="badge">Prompt #22 · Literal and Enum</span><span class="badge">API key needed</span></div>
+</header>
+<section><div class="label"><div class="num">1</div><h2>An Order with a list of Items</h2><span class="ptag">PROMPT #21</span></div><p class="lead">Run prompt: &quot;2 coffees at 1.50 and 1 croissant at 2.20, for Ana.&quot;</p><div class="grid2" style="grid-template-columns: 1.4fr 1fr;"><div><pre class="code"><span class="kw">class</span> <span class="ty">Item</span>(<span class="ty">BaseModel</span>):
+    name: <span class="ty">str</span>
+    quantity: <span class="ty">int</span>
+    unit_price: <span class="ty">float</span>
+
+
+<span class="kw">class</span> <span class="ty">Order</span>(<span class="ty">BaseModel</span>):
+    customer: <span class="ty">str</span>
+    items: <span class="ty">list</span>[<span class="ty">Item</span>]   <span class="cm"># a list of other models</span>
+
+
+extract = model.with_structured_output(<span class="ty">Order</span>)
+order = extract.invoke(<span class="st">&quot;2 coffees at 1.50 and ...&quot;</span>)
+<span class="cm"># Python does the maths, not the model:</span>
+total = sum(i.quantity * i.unit_price <span class="kw">for</span> i <span class="kw">in</span> order.items)</pre></div><pre class="out"><span class="p">&gt;</span> output
+Customer: Ana
+2 x coffee     3.00
+1 x croissant  2.20
+<span class="ok">Total: 5.20</span></pre></div><div class="callout idea"><div class="ct">Extract with the model, calculate with Python</div>The model turns one sentence into an <code class="i">Order</code> with two <code class="i">Item</code> objects. Your code adds the total: more reliable than asking a model to add.</div></section>
+<section><div class="label"><div class="num">2</div><h2>Fixed choices: Literal and Enum</h2><span class="ptag">PROMPT #22</span></div><p class="lead">Run prompt: &quot;The battery died after two days. Very disappointed.&quot;</p><div class="grid2" style="grid-template-columns: 1.4fr 1fr;"><div><pre class="code"><span class="kw">class</span> <span class="ty">Department</span>(<span class="ty">str</span>, <span class="ty">Enum</span>):
+    SALES = <span class="st">&quot;sales&quot;</span>
+    SUPPORT = <span class="st">&quot;support&quot;</span>
+    BILLING = <span class="st">&quot;billing&quot;</span>
+
+
+<span class="kw">class</span> <span class="ty">Ticket</span>(<span class="ty">BaseModel</span>):
+    sentiment: <span class="ty">Literal</span>[<span class="st">&quot;positive&quot;</span>, <span class="st">&quot;negative&quot;</span>, <span class="st">&quot;neutral&quot;</span>]
+    department: <span class="ty">Department</span>
+
+
+ticket = classify.invoke(<span class="st">&quot;The battery died after ...&quot;</span>)
+<span class="kw">if</span> ticket.department <span class="kw">is</span> <span class="ty">Department</span>.SUPPORT:
+    print(<span class="st">&quot;Send to the support team.&quot;</span>)</pre></div><pre class="out"><span class="p">&gt;</span> output
+sentiment=&#x27;negative&#x27;
+department=&lt;Department.SUPPORT:
+            &#x27;support&#x27;&gt;
+<span class="ok">Send to the support team.</span></pre></div><div class="compare mt neutral"><div class="col left"><h3>Literal[&quot;a&quot;, &quot;b&quot;]</h3><ul><li>Defined right in the field</li><li>Value is a plain string: <code class="i">&quot;negative&quot;</code></li><li>A few choices used in one place</li></ul></div><div class="col right"><h3>class X(str, Enum)</h3><ul><li>Defined as its own class</li><li>Value is a member: <code class="i">Department.SUPPORT</code></li><li>Choices used in many places</li></ul></div></div></section>
+<section><div class="takeaways"><h3>Key takeaways</h3><div class="tk">Models can contain models and lists of models.</div><div class="tk"><code class="i">Literal</code> and <code class="i">Enum</code> limit a field to fixed choices.</div><div class="tk">The schema lists the allowed values; Pydantic rejects others.</div><div class="tk">Let the model extract; let Python calculate.</div></div></section>
+<div class="run"><h3>Run it<small>Set ANTHROPIC_API_KEY first</small></h3><ol><li><b>Prompt #21</b><code>python course_code\s02_python\<br>p021_nested_models.py</code></li><li><b>Prompt #22</b><code>python course_code\s02_python\<br>p022_literal_enum.py</code></li></ol></div>
+<div class="foot"><span>Try it: classify <b>&quot;I was charged twice this month.&quot;</b> Which department?</span><span>LangChain Masterclass · The 250-Prompt Method</span></div>
+<div class="legal">LangChain and the LangChain logo are trademarks of LangChain, Inc. This course is independent and not endorsed by LangChain, Inc.</div>
+</div></body></html>

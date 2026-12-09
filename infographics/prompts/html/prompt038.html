@@ -1,0 +1,56 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><title>Prompt 38 Infographic</title>
+<link rel="stylesheet" href="../prompt.css">
+<script>
+// Scale the body so it fills the 16:9 canvas without overflowing (widening it as it shrinks).
+addEventListener('load', () => {
+  const main = document.querySelector('.main'), fit = document.querySelector('.fit');
+  const W = 1488, avail = main.clientHeight - 24;
+  let s = 1;
+  for (let i = 0; i < 8; i++) {
+    fit.style.width = (W / s) + 'px';
+    const next = Math.max(0.55, Math.min(1.18, avail / fit.offsetHeight));
+    if (Math.abs(next - s) < 0.003) break;
+    s = next;
+  }
+  fit.style.width = (W / s) + 'px';
+  while (fit.offsetHeight * s > avail && s > 0.55) { s -= 0.01; fit.style.width = (W / s) + 'px'; }
+  fit.style.transform = `scale(${s})`;
+  document.body.dataset.s = s.toFixed(3);
+  document.body.dataset.over = fit.offsetHeight * s > avail + 2 ? '1' : '0';
+});
+</script>
+</head><body><div class="page">
+<header class="hero">
+  <div>
+    <div class="kicker">LangChain Masterclass · Section 3 · <b>Prompt 38</b></div>
+    <h1>Estimating the cost of a call</h1>
+    <div class="hook">Cost = <b>input tokens × input price + output tokens × output price</b>, with prices given <b>per million tokens</b>. A small function turns <code class="i">usage_metadata</code> into dollars.</div>
+    <div class="badges"><span class="badge kind">Concept</span><span class="badge">Section 3 · Chat Models and Messages</span><span class="badge">Lecture 21</span></div>
+  </div>
+  <div class="ask"><div class="k"><span class="who">💬</span>Prompt #38 · send this to Claude</div>
+    <p>How do I estimate the cost of a model call from usage_metadata? Write a small function that turns tokens into dollars, with the prices as constants.</p></div>
+</header>
+<div class="main"><div class="fit"><div class="cols two"><div class="col"><div class="blk"><div class="label"><div class="num">1</div><h2>The Rome summary, worked out</h2></div><table class="t"><tr><th></th><th>Tokens</th><th>$ per million</th><th>Cost units</th></tr><tr><td>Input</td><td>24</td><td>0.10</td><td>2.4</td></tr><tr><td>Output</td><td>210</td><td>0.50</td><td>105.0</td></tr><tr><td>Total</td><td></td><td></td><td>107.4 / 1,000,000</td></tr><tr><td>= this call</td><td></td><td></td><td><b>$0.000107</b></td></tr></table></div><div class="takeaways"><h3>Key takeaways</h3><div class="tk">Prices are per million tokens.</div><div class="tk">Output tokens cost more than input.</div><div class="tk">Multiply, add, divide by 1,000,000.</div><div class="tk">Estimate before you run 1,000 calls.</div></div></div><div class="col"><div class="blk"><div class="label"><div class="num">2</div><h2>p038_estimate_cost.py (shortened)</h2></div><div class="col" style="gap:12px"><pre class="code">PRICE_IN = 0.10   <span class="cm"># $ per million tokens, claude-haiku-5-5</span>
+PRICE_OUT = 0.50  <span class="cm"># check your provider&#x27;s pricing page</span>
+
+<span class="kw">def</span> cost(usage: <span class="ty">dict</span>) -&gt; <span class="ty">float</span>:
+    spent = (usage[<span class="st">&quot;input_tokens&quot;</span>] * PRICE_IN
+             + usage[<span class="st">&quot;output_tokens&quot;</span>] * PRICE_OUT)
+    <span class="kw">return</span> spent / 1_000_000
+
+model = init_chat_model(<span class="st">&quot;anthropic:claude-haiku-5-5&quot;</span>)
+response = model.invoke(
+    <span class="st">&quot;Summarize the history of Rome in 100 words.&quot;</span>)
+usage = response.usage_metadata
+print(<span class="st">f&quot;{usage[&#x27;input_tokens&#x27;]} tokens in, &quot;</span>
+      <span class="st">f&quot;{usage[&#x27;output_tokens&#x27;]} tokens out&quot;</span>)
+print(<span class="st">f&quot;This call:        ${cost(usage):.6f}&quot;</span>)
+print(<span class="st">f&quot;1,000 like it:    ${cost(usage) * 1000:.2f}&quot;</span>)</pre><pre class="out"><span class="p">&gt;</span> python p038_estimate_cost.py
+24 tokens in, 210 tokens out
+This call:        $0.000107
+1,000 like it:    $0.11</pre></div></div><div class="callout warn"><div class="ct">Prices change</div>They differ per model and change over time. Keep them as constants and check the provider&#x27;s pricing page.</div></div></div></div></div>
+<div class="foot"><span class="try"><b>Try it:</b> ask for 300 words instead of 100 and compare the cost.</span>
+  <span class="brand"><img class="flogo" src="../../brand/logo-light.svg" alt="LangChain">The 250-Prompt Method</span></div>
+<div class="legal">LangChain and the LangChain logo are trademarks of LangChain, Inc. This course is independent and not endorsed by LangChain, Inc.</div>
+</div></body></html>

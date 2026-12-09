@@ -1,0 +1,26 @@
+{
+  "properties": {
+    "name": {
+      "title": "Name",
+      "type": "string"
+    },
+    "country": {
+      "title": "Country",
+      "type": "string"
+    },
+    "population": {
+      "description": "Number of people living there",
+      "exclusiveMinimum": 0,
+      "title": "Population",
+      "type": "integer"
+    }
+  },
+  "required": [
+    "name",
+    "country",
+    "population"
+  ],
+  "title": "City",
+  "type": "object"
+}
+name='Porto' country='Portugal' population=231000

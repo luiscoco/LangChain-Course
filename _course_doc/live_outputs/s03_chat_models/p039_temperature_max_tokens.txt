@@ -1,0 +1,79 @@
+
+--- stderr ---
+Traceback (most recent call last):
+  File "C:\LCE learning\LangChain\.venv\Lib\site-packages\langchain_anthropic\chat_models.py", line 2814, in _generate
+    raw_response = self._create(payload)
+  File "C:\LCE learning\LangChain\.venv\Lib\site-packages\langchain_anthropic\chat_models.py", line 2378, in _create
+    return self._client.messages.with_raw_response.create(**payload)
+           ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^
+  File "C:\LCE learning\LangChain\.venv\Lib\site-packages\anthropic\_response.py", line 806, in wrapped
+    return cast(APIResponse[R], func(*args, **kwargs))
+                                ~~~~^^^^^^^^^^^^^^^^^
+  File "C:\LCE learning\LangChain\.venv\Lib\site-packages\anthropic\_utils\_utils.py", line 294, in wrapper
+    return func(*args, **kwargs)
+  File "C:\LCE learning\LangChain\.venv\Lib\site-packages\anthropic\resources\messages\messages.py", line 1279, in create
+    return self._post(
+           ~~~~~~~~~~^
+        "/v1/messages",
+        ^^^^^^^^^^^^^^^
+    ...<30 lines>...
+        stream_cls=Stream[RawMessageStreamEvent],
+        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    )
+    ^
+  File "C:\LCE learning\LangChain\.venv\Lib\site-packages\anthropic\_base_client.py", line 1798, in post
+    return cast(ResponseT, self.request(cast_to, opts, stream=stream, stream_cls=stream_cls))
+                           ~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\LCE learning\LangChain\.venv\Lib\site-packages\anthropic\_base_client.py", line 1334, in request
+    return self._request(cast_to, options, stream=stream, stream_cls=stream_cls)
+           ~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\LCE learning\LangChain\.venv\Lib\site-packages\anthropic\_base_client.py", line 1441, in _request
+    raise self._make_status_error_from_response(response) from None
+anthropic.AuthenticationError: 401 invalid x-api-key (request_id: req_011ChncpN9cKMGM6o6ZRCzyo, path: /v1/messages, type: authentication_error)
+
+The above exception was the direct cause of the following exception:
+
+Traceback (most recent call last):
+  File "C:\LCE learning\LangChain\_course_doc\live_one.py", line 34, in <module>
+    runpy.run_path(str(path), run_name="imported" if mode == "import" else "__main__")
+    ~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "<frozen runpy>", line 294, in run_path
+  File "<frozen runpy>", line 98, in _run_module_code
+  File "<frozen runpy>", line 88, in _run_code
+  File "C:\LCE learning\LangChain\course_code\s03_chat_models\p039_temperature_max_tokens.py", line 14, in <module>
+    response = model.invoke(question)
+  File "C:\LCE learning\LangChain\.venv\Lib\site-packages\langchain_core\language_models\chat_models.py", line 554, in invoke
+    self.generate_prompt(
+    ~~~~~~~~~~~~~~~~~~~~^
+        [self._convert_input(input)],
+        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    ...<6 lines>...
+        **kwargs,
+        ^^^^^^^^^
+    ).generations[0][0],
+    ^
+  File "C:\LCE learning\LangChain\.venv\Lib\site-packages\langchain_core\language_models\chat_models.py", line 1955, in generate_prompt
+    return self.generate(prompt_messages, stop=stop, callbacks=callbacks, **kwargs)
+           ~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\LCE learning\LangChain\.venv\Lib\site-packages\langchain_core\language_models\chat_models.py", line 1762, in generate
+    self._generate_with_cache(
+    ~~~~~~~~~~~~~~~~~~~~~~~~~^
+        m,
+        ^^
+    ...<2 lines>...
+        **kwargs,
+        ^^^^^^^^^
+    )
+    ^
+  File "C:\LCE learning\LangChain\.venv\Lib\site-packages\langchain_core\language_models\chat_models.py", line 2104, in _generate_with_cache
+    result = self._generate(
+        messages, stop=stop, run_manager=run_manager, **kwargs
+    )
+  File "C:\LCE learning\LangChain\.venv\Lib\site-packages\langchain_anthropic\chat_models.py", line 2818, in _generate
+    _handle_anthropic_api_error(e)
+    ~~~~~~~~~~~~~~~~~~~~~~~~~~~^^^
+  File "C:\LCE learning\LangChain\.venv\Lib\site-packages\langchain_anthropic\chat_models.py", line 1321, in _handle_anthropic_api_error
+    raise AnthropicAuthenticationError(
+        message=e.message, response=e.response, body=e.body
+    ) from e
+langchain_anthropic.chat_models.AnthropicAuthenticationError: 401 invalid x-api-key (request_id: req_011ChncpN9cKMGM6o6ZRCzyo, path: /v1/messages, type: authentication_error)

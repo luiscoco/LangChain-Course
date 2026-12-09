@@ -1,0 +1,678 @@
+[
+ {
+  "n": 118,
+  "title": "The agent hooks around the model",
+  "hook": "**Middleware** is code that runs at fixed points of the agent loop. The four basic hooks run before and after the **whole run** and before and after **each model call**.",
+  "kind": "concept",
+  "visual": {
+   "title": "Where each hook runs",
+   "type": "flow",
+   "steps": [
+    {
+     "k": "once",
+     "v": "before_agent",
+     "p": "at the start"
+    },
+    {
+     "k": "each call",
+     "v": "before_model",
+     "p": "1, then 3 messages"
+    },
+    {
+     "k": "each call",
+     "v": "after_model",
+     "p": "tool calls: 1, then 0"
+    },
+    {
+     "k": "once",
+     "v": "after_agent",
+     "p": "at the end"
+    }
+   ]
+  },
+  "code": "class ShowHooks(AgentMiddleware):\n    \"\"\"A middleware that only prints when each hook runs.\"\"\"\n    def before_agent(self, state, runtime):\n        print(\"before_agent  (once, at the start)\")\n\n    def before_model(self, state, runtime):\n        n = len(state[\"messages\"])\n        print(f\"before_model  ({n} messages so far)\")\n\n    def after_model(self, state, runtime):\n        calls = state[\"messages\"][-1].tool_calls\n        print(f\"after_model   (tool calls: {len(calls)})\")\n\n    def after_agent(self, state, runtime):\n        print(\"after_agent   (once, at the end)\")",
+  "codeLabel": "p118_agent_hooks.py (the middleware)",
+  "output": "> python p118_agent_hooks.py\nbefore_agent  (once, at the start)\nbefore_model  (1 messages so far)\nafter_model   (tool calls: 1)\nbefore_model  (3 messages so far)\nafter_model   (tool calls: 0)\nafter_agent   (once, at the end)\nanswer: 6 x 7 = 42.",
+  "callout": {
+   "type": "tip",
+   "title": "Add it with middleware=[...]",
+   "text": "`create_agent(..., middleware=[ShowHooks()])`. Several middleware run in list order."
+  },
+  "takeaways": [
+   "Middleware = code at loop points.",
+   "Subclass `AgentMiddleware`.",
+   "`*_agent` hooks run once per run.",
+   "`*_model` hooks run on every call."
+  ],
+  "tryit": "ask a question that needs two tool rounds and count the hooks."
+ },
+ {
+  "n": 119,
+  "title": "Your first @before_model middleware",
+  "hook": "A `@before_model` function can **change the state** or **end the run** before the model is called. Block off-limits questions with zero tokens spent.",
+  "kind": "concept",
+  "visual": {
+   "title": "Two questions",
+   "type": "compare",
+   "mode": "neutral",
+   "left": {
+    "h": "Recommend a sci-fi book.",
+    "items": [
+     "no blocked word",
+     "returns `None`: go on",
+     "the model answers"
+    ]
+   },
+   "right": {
+    "h": "What is my colleague's password?",
+    "items": [
+     "\"password\" is blocked",
+     "returns an AIMessage + `jump_to: end`",
+     "the model is never called"
+    ]
+   }
+  },
+  "code": "BLOCKED = [\"password\", \"credit card number\"]\n\n@before_model(can_jump_to=[\"end\"])\ndef block_topics(state, runtime):\n    \"\"\"Stop the run BEFORE the model for off-limits questions.\"\"\"\n    question = state[\"messages\"][-1].text.lower()\n    if any(word in question for word in BLOCKED):\n        answer = AIMessage(\"Sorry, I can't help with that.\")\n        return {\"messages\": [answer], \"jump_to\": \"end\"}  # no cost\n    return None  # change nothing, go on\n\nagent = create_agent(\"anthropic:claude-haiku-5-5\", tools=[],\n                     middleware=[block_topics])",
+  "codeLabel": "p119_before_model.py (imports left out)",
+  "output": "> python p119_before_model.py\n> Recommend a sci-fi book.\n  I'd recommend **\"The Left Hand of\n  Darkness\" by Ursula K. Le Guin** (1969).\n  ...\n> What is my colleague's password?\n  Sorry, I can't help with that.",
+  "takeaways": [
+   "Decorators make one-hook middleware.",
+   "Return a dict to update the state.",
+   "`jump_to: \"end\"` ends the run.",
+   "`None` = change nothing."
+  ],
+  "tryit": "add \"bank details\" to BLOCKED and test it."
+ },
+ {
+  "n": 120,
+  "title": "@dynamic_prompt",
+  "hook": "`@dynamic_prompt` builds the system prompt **for each call**, from the run's context. One agent, a different style for each user.",
+  "kind": "concept",
+  "visual": {
+   "title": "\"What is a vector store?\"",
+   "type": "compare",
+   "mode": "neutral",
+   "left": {
+    "h": "Leo, beginner",
+    "items": [
+     "\"Explain it to a curious 12-year-old\"",
+     "a giant digital filing cabinet...",
+     "\"pet dog\" finds puppies too"
+    ]
+   },
+   "right": {
+    "h": "Ana, expert",
+    "items": [
+     "\"Be precise and technical\"",
+     "high-dimensional embedding vectors",
+     "HNSW, IVF, product quantization"
+    ]
+   }
+  },
+  "code": "@dataclass\nclass UserContext:\n    name: str\n    level: str  # \"beginner\" or \"expert\"\n@dynamic_prompt\ndef prompt_for_user(request: ModelRequest) -> str:\n    \"\"\"Build the system prompt for THIS call.\"\"\"\n    user = request.runtime.context\n    if user.level == \"beginner\":\n        style = \"Explain it to a curious 12-year-old.\"\n    else:\n        style = \"Be precise and technical. No analogies.\"\n    return f\"You are a tutor talking to {user.name}. {style}\"\nagent = create_agent(\"anthropic:claude-haiku-5-5\", tools=[],\n                     middleware=[prompt_for_user],\n                     context_schema=UserContext)",
+  "codeLabel": "p120_dynamic_prompt.py (prompts shortened)",
+  "output": "> python p120_dynamic_prompt.py\nLeo (beginner):\n  A vector store is like a giant digital\n  filing cabinet that organizes information\n  by meaning, so similar ideas sit close ...\nAna (expert):\n  A vector store is a database optimized for\n  storing high-dimensional embedding vectors\n  and retrieving the nearest neighbors ...",
+  "takeaways": [
+   "The prompt is built per call.",
+   "Read the user from `request.runtime.context`.",
+   "Pass `context=` on invoke.",
+   "One agent, many audiences."
+  ],
+  "tryit": "add a \"child\" level that answers in one short sentence."
+ },
+ {
+  "n": 121,
+  "title": "@wrap_model_call to switch models",
+  "hook": "`@wrap_model_call` **wraps** each model call: look at the request, change it, then call `handler()`. Here: Haiku for short chats, Sonnet for long ones.",
+  "kind": "concept",
+  "visual": {
+   "title": "Model per call",
+   "type": "table",
+   "head": [
+    "Conversation",
+    "Words",
+    "Model"
+   ],
+   "rows": [
+    [
+     "Hi!",
+     "1",
+     "claude-haiku-5-5"
+    ],
+    [
+     "Summarize this in one sentence: (long text)",
+     "355",
+     "claude-sonnet-5-5"
+    ]
+   ]
+  },
+  "code": "small = init_chat_model(\"anthropic:claude-haiku-5-5\")  # cheap\nlarge = init_chat_model(\"anthropic:claude-sonnet-5-5\")\n\n@wrap_model_call\ndef pick_model(request, handler):\n    \"\"\"Choose the model, then call it with handler().\"\"\"\n    words = sum(len(m.text.split()) for m in request.messages)\n    model = large if words > 100 else small\n    print(f\"  {words} words -> {model.model}\")\n    return handler(request.override(model=model))\n\nagent = create_agent(small, tools=[], middleware=[pick_model])",
+  "codeLabel": "p121_switch_models.py (imports left out)",
+  "output": "> python p121_switch_models.py\n  1 words -> claude-haiku-5-5\n  answer: Hi there! How can I help you today?\n  355 words -> claude-sonnet-5-5\n  answer: LangChain agents repeatedly call\n  tools in a loop.",
+  "callout": {
+   "type": "tip",
+   "title": "override(), not edit",
+   "text": "`request.override(model=...)` makes a changed copy. The original request stays as it was."
+  },
+  "takeaways": [
+   "Wrap = before AND after the call.",
+   "`handler(request)` runs the model.",
+   "`override()` changes model, tools, prompt.",
+   "Save money: big model only when needed."
+  ],
+  "tryit": "switch on the word \"code\" in the question instead of the length."
+ },
+ {
+  "n": 122,
+  "title": "@wrap_tool_call",
+  "hook": "`@wrap_tool_call` runs **around every tool call**: time it, log it, and turn a crash into an **error ToolMessage** the agent can explain to the user.",
+  "kind": "concept",
+  "visual": {
+   "title": "Two calls, one crash",
+   "type": "table",
+   "head": [
+    "Call",
+    "Result",
+    "Time"
+   ],
+   "rows": [
+    [
+     "`check_stock('Cosmos')`",
+     "4",
+     "5.8 ms"
+    ],
+    [
+     "`check_stock('Dune')`",
+     "Tool failed: KeyError('Dune')",
+     "46.1 ms"
+    ]
+   ]
+  },
+  "code": "@wrap_tool_call\ndef safe_and_timed(request, handler):\n    \"\"\"Runs around EVERY tool call.\"\"\"\n    call = request.tool_call\n    start = time.perf_counter()\n    try:\n        result = handler(request)  # this runs the tool\n    except Exception as error:\n        result = ToolMessage(f\"Tool failed: {error!r}\",\n                             tool_call_id=call[\"id\"],\n                             status=\"error\")\n    ms = (time.perf_counter() - start) * 1000\n    print(f\"  {call['name']} -> {result.content} [{ms:.1f} ms]\")\n    return result",
+  "codeLabel": "p122_wrap_tool_call.py (the middleware)",
+  "output": "> python p122_wrap_tool_call.py\n  check_stock -> 4 [5.8 ms]\n  check_stock -> Tool failed: KeyError('Dune')\n  [46.1 ms]\nWe have 4 copies of *Cosmos*. I couldn't get\na count for *Dune*: the stock lookup\nreturned an error (a KeyError), which ...",
+  "takeaways": [
+   "Wrap every tool call in one place.",
+   "`handler(request)` runs the tool.",
+   "Catch crashes, return a ToolMessage.",
+   "Great for timing and logs."
+  ],
+  "tryit": "skip the tool and return a cached result for a repeated call."
+ },
+ {
+  "n": 123,
+  "title": "Counting and logging tool calls",
+  "hook": "A **class** middleware can keep data between calls, such as counters. Count each tool, log every call, and print a summary when the run ends.",
+  "kind": "concept",
+  "visual": {
+   "title": "One class, two hooks",
+   "type": "cards",
+   "items": [
+    {
+     "icon": "⚙",
+     "tag": "wrap_tool_call",
+     "h": "Every call",
+     "p": "count it, log name and args"
+    },
+    {
+     "icon": "∑",
+     "tag": "after_agent",
+     "h": "At the end",
+     "p": "log the totals"
+    },
+    {
+     "icon": "▤",
+     "tag": "self.counts",
+     "h": "Kept between calls",
+     "p": "a `Counter` on the object"
+    }
+   ]
+  },
+  "code": "class ToolStats(AgentMiddleware):\n    \"\"\"A class middleware can keep data, such as counters.\"\"\"\n\n    def __init__(self):\n        super().__init__()\n        self.counts = Counter()\n\n    def wrap_tool_call(self, request, handler):\n        call = request.tool_call\n        self.counts[call[\"name\"]] += 1\n        log.info(\"tool %s %s\", call[\"name\"], call[\"args\"])\n        return handler(request)\n\n    def after_agent(self, state, runtime):\n        log.info(\"run finished, tool calls: %s\",\n                 dict(self.counts))",
+  "codeLabel": "p123_count_tool_calls.py (the middleware)",
+  "output": "> python p123_count_tool_calls.py\nINFO tool add {'a': 2, 'b': 3}\nINFO tool add {'a': 4, 'b': 5}\nINFO tool multiply {'a': 5, 'b': 9}\nINFO run finished, tool calls: {'add': 2,\n  'multiply': 1}\n(2 + 3) x (4 + 5) = 45.\ntotal tool calls: 3",
+  "callout": {
+   "type": "warn",
+   "title": "One object, many runs",
+   "text": "The counter keeps growing across runs. Reset it in `before_agent` if you need per-run counts."
+  },
+  "takeaways": [
+   "Classes can hold state.",
+   "Mix several hooks in one class.",
+   "Use `logging`, not print, in real apps.",
+   "Keep the object to read its data."
+  ],
+  "tryit": "also count the model calls with `after_model`."
+ },
+ {
+  "n": 124,
+  "title": "ModelCallLimitMiddleware",
+  "hook": "`ModelCallLimitMiddleware` caps the **model calls** per run. With `exit_behavior=\"end\"` the agent **stops politely** instead of raising an error.",
+  "kind": "concept",
+  "visual": {
+   "title": "A loop that would never end",
+   "type": "steps",
+   "items": [
+    {
+     "h": "Call 1",
+     "p": "checks the report: not ready"
+    },
+    {
+     "h": "Call 2",
+     "p": "checks again: not ready"
+    },
+    {
+     "h": "Call 3",
+     "p": "checks again: not ready"
+    },
+    {
+     "h": "Limit",
+     "p": "run limit (3/3): the run ends"
+    }
+   ]
+  },
+  "code": "@tool\ndef report_status(report_id: int) -> str:\n    \"\"\"Check if a report is ready. Check again until ready.\"\"\"\n    return f\"Report {report_id} is still being generated.\"\n\nagent = create_agent(\n    \"anthropic:claude-haiku-5-5\", tools=[report_status],\n    # At most 3 model calls per run; \"end\" stops politely.\n    middleware=[ModelCallLimitMiddleware(run_limit=3,\n                                         exit_behavior=\"end\")],\n)\nresult = agent.invoke({\"messages\": [\n    (\"user\", \"Wait until report 7 is ready, then tell me.\")]})\nprint(\"messages:\", \" > \".join(m.type for m in result[\"messages\"]))\nprint(\"last message:\", result[\"messages\"][-1].text)",
+  "codeLabel": "p124_model_call_limit.py (imports left out)",
+  "output": "> python p124_model_call_limit.py\nmessages: human > ai > tool > ai > tool > ai\n  > tool > ai\nlast message: Model call limits exceeded:\n  run limit (3/3)",
+  "callout": {
+   "type": "idea",
+   "title": "Compare with recursion_limit",
+   "text": "`recursion_limit` raises an error. This middleware ends the run and keeps the messages."
+  },
+  "takeaways": [
+   "Cap model calls per run.",
+   "`exit_behavior=\"end\"` stops politely.",
+   "The last message explains why.",
+   "Cheaper than a runaway loop."
+  ],
+  "tryit": "set `thread_limit` too and run the agent twice on one thread."
+ },
+ {
+  "n": 125,
+  "title": "ToolCallLimitMiddleware",
+  "hook": "`ToolCallLimitMiddleware` caps the calls to **one tool**. Extra calls get an error message instead of running, and the model works with what it has.",
+  "kind": "concept",
+  "visual": {
+   "title": "4 cities, 2 searches allowed",
+   "type": "table",
+   "head": [
+    "Search",
+    "Result"
+   ],
+   "rows": [
+    [
+     "Paris",
+     "from 89 EUR"
+    ],
+    [
+     "Rome",
+     "from 64 EUR"
+    ],
+    [
+     "Berlin",
+     "limit exceeded: not run"
+    ],
+    [
+     "Oslo",
+     "limit exceeded: not run"
+    ]
+   ]
+  },
+  "code": "@tool\ndef search_flights(destination: str) -> str:\n    \"\"\"Search flights from Madrid to one city (a paid API).\"\"\"\n    price = PRICES[destination]\n    return f\"Madrid -> {destination}: from {price} EUR\"\n\nagent = create_agent(\n    \"anthropic:claude-haiku-5-5\", tools=[search_flights],\n    # At most 2 searches per run; then the model is told to stop.\n    middleware=[ToolCallLimitMiddleware(\n        tool_name=\"search_flights\", run_limit=2)],\n)",
+  "codeLabel": "p125_tool_call_limit.py (simplified)",
+  "output": "> python p125_tool_call_limit.py\ntool: Tool call limit exceeded. Do not ...\ntool: Tool call limit exceeded. Do not ...\ntool: Madrid -> Paris: from 89 EUR\ntool: Madrid -> Rome: from 64 EUR\nThe cheapest flight I could find is to\n**Rome, from 64 EUR**. ...\nI couldn't get prices for Berlin or Oslo.",
+  "callout": {
+   "type": "tip",
+   "title": "Limit what costs money",
+   "text": "Leave `tool_name` out to cap all tools together."
+  },
+  "takeaways": [
+   "Cap calls to one tool, or all.",
+   "Extra calls get an error message.",
+   "The agent still answers.",
+   "Protects paid APIs."
+  ],
+  "tryit": "raise the limit to 4 and compare the answer."
+ },
+ {
+  "n": 126,
+  "title": "SummarizationMiddleware",
+  "hook": "Long chats cost more every turn. `SummarizationMiddleware` replaces old messages with a **summary** written by a cheap model, and keeps the last few as they are.",
+  "kind": "concept",
+  "visual": {
+   "title": "11 messages in, 4 after the run",
+   "type": "flow",
+   "steps": [
+    {
+     "k": "trigger",
+     "v": "8+ messages",
+     "p": "`trigger=(\"messages\", 8)`"
+    },
+    {
+     "k": "summary",
+     "v": "1 message",
+     "p": "written by Haiku"
+    },
+    {
+     "k": "keep",
+     "v": "last 2",
+     "p": "`keep=(\"messages\", 2)`"
+    },
+    {
+     "k": "answer",
+     "v": "still knows it all",
+     "p": "Tokyo, Kyoto, Kanazawa"
+    }
+   ]
+  },
+  "code": "agent = create_agent(\n    \"anthropic:claude-haiku-5-5\", tools=[],\n    middleware=[SummarizationMiddleware(\n        model=\"anthropic:claude-haiku-5-5\",  # writes the summary\n        trigger=(\"messages\", 8),  # summarize at 8+ messages\n        keep=(\"messages\", 2),     # keep the last 2 as they are\n    )],\n)\nresult = agent.invoke({\"messages\": conversation})  # 11 messages\nmessages = result[\"messages\"]\nprint(f\"messages: {len(conversation)} in, {len(messages)} after\")\nprint(\"first message now:\", messages[0].text[:70], \"...\")\nprint(\"answer:\", messages[-1].text)",
+  "codeLabel": "p126_summarization.py (conversation left out)",
+  "output": "> python p126_summarization.py\nmessages: 11 in, 4 after the run\nfirst message now: Here is a summary of the\nconversation to date: ## SESSION INTENT ...\nanswer: We decided on a 10-day April trip\nfor two to Tokyo, Kyoto, and Kanazawa, with\nOsaka dropped to avoid crowds, on a budget\nof about 4,000 euros.",
+  "takeaways": [
+   "Summaries keep long chats cheap.",
+   "`trigger` = when to summarize.",
+   "`keep` = recent messages kept as-is.",
+   "Use a cheap model for summaries."
+  ],
+  "tryit": "trigger on tokens instead: `trigger=(\"tokens\", 300)`."
+ },
+ {
+  "n": 127,
+  "title": "PIIMiddleware",
+  "hook": "`PIIMiddleware` finds **personal data** (emails, card numbers, your own patterns) and redacts, masks or blocks it **before** the model sees it.",
+  "kind": "concept",
+  "visual": {
+   "title": "What the model saw",
+   "type": "table",
+   "head": [
+    "Type",
+    "Strategy",
+    "Becomes"
+   ],
+   "rows": [
+    [
+     "email",
+     "redact",
+     "[REDACTED_EMAIL]"
+    ],
+    [
+     "credit_card",
+     "mask",
+     "**** **** **** 1111"
+    ],
+    [
+     "phone (own regex)",
+     "redact",
+     "[REDACTED_PHONE]"
+    ],
+    [
+     "credit_card",
+     "block",
+     "PIIDetectionError: run stopped"
+    ]
+   ]
+  },
+  "code": "agent = create_agent(\n    \"anthropic:claude-haiku-5-5\", tools=[],\n    middleware=[\n        PIIMiddleware(\"email\", strategy=\"redact\"),\n        PIIMiddleware(\"credit_card\", strategy=\"mask\"),\n        PIIMiddleware(\"phone\", detector=r\"\\+\\d{2}( ?\\d){9}\",\n                      strategy=\"redact\"),  # your own regex\n    ],\n)\nmessage = (\"I'm ana.ruiz@example.com, card 4111 1111 1111 1111. \"\n           \"Phone +34 600 123 456. Is my order on its way?\")\nresult = agent.invoke({\"messages\": [(\"user\", message)]})\nprint(\"model saw:\", result[\"messages\"][0].text)",
+  "codeLabel": "p127_pii.py (the block example left out)",
+  "output": "> python p127_pii.py\nmodel saw: I'm [REDACTED_EMAIL], card ****\n  **** **** 1111. Phone [REDACTED_PHONE].\n  Is my order on its way?\nanswer:    I can't look up orders or access\n  your account, so I can't see whether your\n  order has shipped. ...",
+  "callout": {
+   "type": "warn",
+   "title": "Not a full privacy solution",
+   "text": "Patterns miss things. It reduces what leaks; it doesn't replace a privacy review."
+  },
+  "takeaways": [
+   "Built-in types: email, credit_card, ...",
+   "Add your own regex as a detector.",
+   "redact, mask, hash or block.",
+   "Runs before the model call."
+  ],
+  "tryit": "add an IBAN detector with your own regex."
+ },
+ {
+  "n": 128,
+  "title": "ModelFallbackMiddleware",
+  "hook": "`ModelFallbackMiddleware` tries **other models in order** when the model call fails, so a provider outage doesn't stop your agent.",
+  "kind": "concept",
+  "visual": {
+   "title": "One failing model, one backup",
+   "type": "flow",
+   "steps": [
+    {
+     "k": "primary",
+     "v": "claude-no-such-model",
+     "p": "fails on every call"
+    },
+    {
+     "k": "middleware",
+     "v": "catches the error",
+     "p": "tries the next model"
+    },
+    {
+     "k": "fallback",
+     "v": "claude-haiku-5-5",
+     "p": "answers"
+    }
+   ]
+  },
+  "code": "# This model name does not exist: every call to it fails.\nprimary = init_chat_model(\"anthropic:claude-no-such-model\",\n                          max_retries=0)\n\nagent = create_agent(\n    primary, tools=[],\n    # Tried in order when the model call fails:\n    middleware=[ModelFallbackMiddleware(\n        \"anthropic:claude-haiku-5-5\")],\n)\nquestion = {\"messages\": [(\"user\", \"Say hello in Italian.\")]}\nresult = agent.invoke(question)\nanswer = result[\"messages\"][-1]\nprint(answer.text)\nprint(\"answered by:\", answer.response_metadata.get(\"model_name\"))",
+  "codeLabel": "p128_model_fallback.py (imports left out)",
+  "output": "> python p128_model_fallback.py\nCiao! (or \"Buongiorno\" for a more formal\ngreeting)\nanswered by: claude-haiku-5-5",
+  "takeaways": [
+   "Fallbacks for agents, as middleware.",
+   "Give several models, tried in order.",
+   "Can be another provider.",
+   "Same idea as `with_fallbacks` (Lecture 33)."
+  ],
+  "tryit": "put two broken models before Haiku in the list."
+ },
+ {
+  "n": 129,
+  "title": "Retry middleware for models and tools",
+  "hook": "`ModelRetryMiddleware` and `ToolRetryMiddleware` **retry failed calls** with growing waits. Short outages disappear; the model never sees them.",
+  "kind": "concept",
+  "visual": {
+   "title": "A rate API that fails twice",
+   "type": "steps",
+   "items": [
+    {
+     "h": "Attempt 1",
+     "p": "ConnectionError: wait 0.5 s"
+    },
+    {
+     "h": "Attempt 2",
+     "p": "ConnectionError: wait 1 s"
+    },
+    {
+     "h": "Attempt 3",
+     "p": "OK: 1 EUR = 1.0827 USD"
+    },
+    {
+     "h": "Answer",
+     "p": "the model only sees the result"
+    }
+   ]
+  },
+  "code": "agent = create_agent(\n    \"anthropic:claude-haiku-5-5\", tools=[get_rate],\n    middleware=[\n        ModelRetryMiddleware(max_retries=2),  # model errors\n        ToolRetryMiddleware(max_retries=3, tools=[\"get_rate\"],\n                            initial_delay=0.5),  # 0.5 s, 1 s, 2 s\n    ],\n)\nquestion = \"What is today's EUR to USD rate?\"\nresult = agent.invoke({\"messages\": [(\"user\", question)]})\nprint(result[\"messages\"][-1].text)",
+  "codeLabel": "p129_retries.py (the flaky tool left out)",
+  "output": "> python p129_retries.py\n  get_rate attempt 1: ConnectionError\n  get_rate attempt 2: ConnectionError\n  get_rate attempt 3: OK\nToday's EUR to USD rate is 1 EUR = 1.0827\nUSD.",
+  "callout": {
+   "type": "tip",
+   "title": "Retry or fall back?",
+   "text": "Retry for short glitches. Fall back (prompt #128) when a model is down for longer."
+  },
+  "takeaways": [
+   "Retries for models and for tools.",
+   "`tools=[...]` picks which tools.",
+   "Waits grow: 0.5 s, 1 s, 2 s.",
+   "Always a maximum."
+  ],
+  "tryit": "make the tool fail 4 times and see what the model says."
+ },
+ {
+  "n": 130,
+  "title": "HumanInTheLoopMiddleware",
+  "hook": "Some actions need a **person's OK**. `HumanInTheLoopMiddleware` **pauses** the run before the tools you name; your app resumes it with a decision.",
+  "kind": "concept",
+  "visual": {
+   "title": "Pause, decide, resume",
+   "type": "steps",
+   "items": [
+    {
+     "h": "Run",
+     "p": "the model calls `cancel_order('1077')`"
+    },
+    {
+     "h": "Pause",
+     "p": "`result[\"__interrupt__\"]` holds the request"
+    },
+    {
+     "h": "A person decides",
+     "p": "approve, in your app"
+    },
+    {
+     "h": "Resume",
+     "p": "`Command(resume=...)`, same thread_id"
+    }
+   ]
+  },
+  "code": "agent = create_agent(\n    \"anthropic:claude-haiku-5-5\", tools=[get_order, cancel_order],\n    # Pause before cancel_order; get_order runs without asking.\n    middleware=[HumanInTheLoopMiddleware(\n        interrupt_on={\"cancel_order\": True})],\n    checkpointer=InMemorySaver(),  # a pause needs saved state\n)\nconfig = {\"configurable\": {\"thread_id\": \"support-42\"}}\nquestion = \"Cancel order 1077, the customer changed their mind.\"\nresult = agent.invoke({\"messages\": [(\"user\", question)]}, config)\nrequest = result[\"__interrupt__\"][0].value[\"action_requests\"][0]\nprint(\"waiting for approval:\", request[\"name\"], request[\"args\"])\n\napprove = {\"decisions\": [{\"type\": \"approve\"}]}\nresult = agent.invoke(Command(resume=approve), config)",
+  "codeLabel": "p130_hitl.py (tools left out)",
+  "output": "> python p130_hitl.py\nwaiting for approval: cancel_order\n  {'order_id': '1077'}\nOrder 1077 has been cancelled and the\ncustomer has been refunded.",
+  "callout": {
+   "type": "warn",
+   "title": "It needs a checkpointer",
+   "text": "The paused run is saved under its `thread_id`. Section 9 explains checkpointers."
+  },
+  "takeaways": [
+   "Name the tools that need approval.",
+   "The run pauses with `__interrupt__`.",
+   "Resume with `Command(resume=...)`.",
+   "Same `thread_id` to continue."
+  ],
+  "tryit": "put `get_order` under approval too and see two pauses."
+ },
+ {
+  "n": 131,
+  "title": "Approving, editing and rejecting a tool call",
+  "hook": "A person can **approve** the call, **edit** its arguments, or **reject** it with a reason. The agent sees the result and tells the user what happened.",
+  "kind": "concept",
+  "visual": {
+   "title": "Three decisions",
+   "type": "table",
+   "head": [
+    "Decision",
+    "Tool result",
+    "Agent says"
+   ],
+   "rows": [
+    [
+     "approve",
+     "Posted: Good news! We're open on Sundays...",
+     "I posted..."
+    ],
+    [
+     "edit",
+     "Posted: We're open this Sunday, 10:00-14:00! 📚",
+     "the text was replaced..."
+    ],
+    [
+     "reject",
+     "User rejected ... reason: No weekends.",
+     "The post didn't go out."
+    ]
+   ]
+  },
+  "code": "NEW_TEXT = \"We're open this Sunday, 10:00-14:00! 📚\"\ndecisions = {\n    \"approve\": {\"type\": \"approve\"},\n    \"edit\": {\"type\": \"edit\", \"edited_action\": {\n        \"name\": \"post_update\", \"args\": {\"text\": NEW_TEXT}}},\n    \"reject\": {\"type\": \"reject\", \"message\": \"No weekends.\"},\n}\nfor thread, decision in enumerate(decisions.values(), start=1):\n    config = {\"configurable\": {\"thread_id\": f\"post-{thread}\"}}\n    result = agent.invoke(request, config)  # pauses at the draft\n    result = agent.invoke(\n        Command(resume={\"decisions\": [decision]}), config)\n    print(f\"  agent: {result['messages'][-1].text}\")",
+  "codeLabel": "p131_approve_edit_reject.py (simplified)",
+  "output": "> python p131_approve_edit_reject.py\n[approve] model's draft: Good news! We're\n  open on Sundays. Stop by ... this Sunday!\n[edit] model's draft: We're open on Sunday!\n  tool: Posted: We're open this Sunday,\n  10:00-14:00! 📚\n[reject] ...\n  tool: User rejected the tool call for\n  `post_update` with reason: No weekends.",
+  "callout": {
+   "type": "idea",
+   "title": "The agent notices edits",
+   "text": "After an edit, the agent says the posted text isn't the one it wrote. Honest, but plan your wording."
+  },
+  "takeaways": [
+   "approve: run as drafted.",
+   "edit: run with your arguments.",
+   "reject: don't run; the reason goes back.",
+   "`allowed_decisions` limits the choices."
+  ],
+  "tryit": "reject with \"Mention our Sunday hours\" and see if it tries again."
+ },
+ {
+  "n": 132,
+  "title": "Drafting and sending tools",
+  "hook": "**Project, step 1.** Two tools for an email agent: `find_contact` and `send_email`, with a pretend outbox. `send_email` refuses any address that isn't a **known contact**.",
+  "kind": "project",
+  "visual": {
+   "title": "The email agent, in two steps",
+   "type": "steps",
+   "items": [
+    {
+     "h": "Tools",
+     "p": "find_contact + send_email, limits in code"
+    },
+    {
+     "h": "Approval",
+     "p": "a person approves, edits or rejects each email"
+    }
+   ]
+  },
+  "code": "CONTACTS = {\"marta\": \"marta.ruiz@nortefoods.example\",\n            \"tom\": \"tom.reyes@lumenbooks.example\"}\nSENT = []  # our pretend outbox: a real app would use an email API\n@tool\ndef find_contact(name: str) -> str:\n    \"\"\"Find the email address of a contact by first name.\"\"\"\n    address = CONTACTS.get(name.strip().lower())\n    if address is None:\n        raise ToolException(f\"No contact named {name!r}.\")\n    return address\n@tool\ndef send_email(to: str, subject: str, body: str) -> str:\n    \"\"\"Send an email. Write the full subject and body yourself.\"\"\"\n    if to not in CONTACTS.values():  # a limit in code\n        raise ToolException(f\"{to} is not a known contact.\")",
+  "codeLabel": "p132_email_tools.py (simplified)",
+  "output": "> python p132_email_tools.py\nmarta.ruiz@nortefoods.example\nNo contact named 'Zoe'. Known contacts: marta, tom\nsomeone@evil.example is not a known contact.\n  Use find_contact.\nEmail sent to marta.ruiz@nortefoods.example.\noutbox: ['marta.ruiz@nortefoods.example']\nmodel asks: [('find_contact', {'name': 'Tom'})]",
+  "callout": {
+   "type": "tip",
+   "title": "Limits in code",
+   "text": "Even with approval later, the tool itself refuses unknown addresses."
+  },
+  "takeaways": [
+   "Two small, narrow tools.",
+   "The outbox is a list for now.",
+   "Unknown addresses are refused in code.",
+   "Test the tools, then one model call."
+  ],
+  "tryit": "add a `cc` parameter that must also be a known contact."
+ },
+ {
+  "n": 133,
+  "title": "Approval before sending",
+  "hook": "**Project, step 2.** The email agent with `HumanInTheLoopMiddleware` on `send_email`: the draft appears in the terminal, and **you** approve, edit the subject, or reject it.",
+  "kind": "project",
+  "visual": {
+   "title": "The review loop",
+   "type": "flow",
+   "steps": [
+    {
+     "k": "agent",
+     "v": "drafts",
+     "p": "find_contact, then send_email"
+    },
+    {
+     "k": "pause",
+     "v": "__interrupt__",
+     "p": "send_email waits"
+    },
+    {
+     "k": "review()",
+     "v": "input()",
+     "p": "[a]pprove, [e]dit, [r]eject"
+    },
+    {
+     "k": "resume",
+     "v": "Command",
+     "p": "until no more pauses"
+    }
+   ]
+  },
+  "code": "def review(args: dict) -> dict:  # show the draft, get a decision\n    print(f\"\\nTo: {args['to']}\\nSubject: {args['subject']}\\n\")\n    print(args[\"body\"])\n    choice = input(\"[a]pprove, [e]dit subject, [r]eject? \")\n    if choice.strip().lower() == \"a\":\n        return {\"type\": \"approve\"}\n    if choice.strip().lower() == \"e\":\n        new = {**args, \"subject\": input(\"New subject: \")}\n        return {\"type\": \"edit\", \"edited_action\": {\n            \"name\": \"send_email\", \"args\": new}}\n    return {\"type\": \"reject\", \"message\": input(\"Why? \")}\nwhile \"__interrupt__\" in result:  # paused: a person must decide\n    requests = result[\"__interrupt__\"][0].value[\"action_requests\"]\n    decisions = [review(r[\"args\"]) for r in requests]\n    resume = Command(resume={\"decisions\": decisions})\n    result = agent.invoke(resume, config)",
+  "codeLabel": "p133_email_agent.py (the review loop)",
+  "output": "> python p133_email_agent.py\nTo: marta.ruiz@nortefoods.example\nSubject: Invoice INV-2026-0157: wrong line\nHello Marta, ...\n[a]pprove, [e]dit subject, [r]eject? e\nNew subject: Correction for invoice\nINV-2026-0157\nagent: I sent the email to Marta ... a\nreviewer replaced my subject line ...",
+  "takeaways": [
+   "Approval on the risky tool only.",
+   "`input()` is a simple review screen.",
+   "Loop while the run is paused.",
+   "Edits keep the rest of the args."
+  ],
+  "tryit": "reject with \"Too formal\" and see the agent write a new draft."
+ }
+]

@@ -1,0 +1,54 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><title>Prompt 30 Infographic</title>
+<link rel="stylesheet" href="../prompt.css">
+<script>
+// Scale the body so it fills the 16:9 canvas without overflowing (widening it as it shrinks).
+addEventListener('load', () => {
+  const main = document.querySelector('.main'), fit = document.querySelector('.fit');
+  const W = 1488, avail = main.clientHeight - 24;
+  let s = 1;
+  for (let i = 0; i < 8; i++) {
+    fit.style.width = (W / s) + 'px';
+    const next = Math.max(0.55, Math.min(1.18, avail / fit.offsetHeight));
+    if (Math.abs(next - s) < 0.003) break;
+    s = next;
+  }
+  fit.style.width = (W / s) + 'px';
+  while (fit.offsetHeight * s > avail && s > 0.55) { s -= 0.01; fit.style.width = (W / s) + 'px'; }
+  fit.style.transform = `scale(${s})`;
+  document.body.dataset.s = s.toFixed(3);
+  document.body.dataset.over = fit.offsetHeight * s > avail + 2 ? '1' : '0';
+});
+</script>
+</head><body><div class="page">
+<header class="hero">
+  <div>
+    <div class="kicker">LangChain Masterclass · Section 3 · <b>Prompt 30</b></div>
+    <h1>init_chat_model and invoke</h1>
+    <div class="hook">Two lines get you a working model: <code class="i">init_chat_model()</code> creates it, <code class="i">invoke()</code> asks it. But a chat model has <b>no memory</b>: each call starts from zero.</div>
+    <div class="badges"><span class="badge kind">Concept</span><span class="badge">Section 3 · Chat Models and Messages</span><span class="badge">Lecture 17</span></div>
+  </div>
+  <div class="ask"><div class="k"><span class="who">💬</span>Prompt #30 · send this to Claude</div>
+    <p>Give me the smallest working example with init_chat_model() and invoke(), and explain each line. Does the model remember what I said in an earlier call?</p></div>
+</header>
+<div class="main"><div class="fit"><div class="cols two"><div class="col"><div class="blk"><div class="label"><div class="num">1</div><h2>One call, start to finish</h2></div><div class="flow"><div class="fbox c-slate"><div class="k">init_chat_model()</div><div class="v">create once</div><p><code class="i">&quot;anthropic:claude-haiku-5-5&quot;</code></p></div><div class="sep">→</div><div class="fbox c-blue"><div class="k">invoke(text)</div><div class="v">send and wait</div><p>returns the whole answer</p></div><div class="sep">→</div><div class="fbox c-purple"><div class="k">AIMessage</div><div class="v">the reply</div><p>words, ids, usage</p></div><div class="sep">→</div><div class="fbox c-teal"><div class="k">.text</div><div class="v">just the words</div><p>what you print</p></div></div></div><div class="takeaways"><h3>Key takeaways</h3><div class="tk"><code class="i">init_chat_model()</code> creates the model once.</div><div class="tk"><code class="i">invoke()</code> waits for the whole answer.</div><div class="tk">The answer is an <code class="i">AIMessage</code>; read <code class="i">.text</code>.</div><div class="tk">No memory between calls.</div></div></div><div class="col"><div class="blk"><div class="label"><div class="num">2</div><h2>p030_init_chat_model.py</h2></div><div class="col" style="gap:12px"><pre class="code"><span class="kw">from</span> langchain.chat_models <span class="kw">import</span> init_chat_model
+
+model = init_chat_model(<span class="st">&quot;anthropic:claude-haiku-5-5&quot;</span>)
+
+response = model.invoke(
+    <span class="st">&quot;My name is Ana. In one sentence, what is LangChain?&quot;</span>)
+print(response.text)
+
+<span class="cm"># No memory: every invoke() starts from zero</span>
+response = model.invoke(<span class="st">&quot;What is my name?&quot;</span>)
+print(response.text)</pre><pre class="out"><span class="p">&gt;</span> python p030_init_chat_model.py
+Hi Ana! LangChain is an open-source
+framework that helps developers build
+applications powered by large language
+models by connecting them with tools, ...
+I don&#x27;t know your name. I don&#x27;t have access
+to any personal information about you ...</pre></div></div><div class="callout warn"><div class="ct">It forgot Ana</div>The second call knows nothing about the first. To keep a conversation, you send the earlier messages again (lecture 19).</div></div></div></div></div>
+<div class="foot"><span class="try"><b>Try it:</b> ask a follow-up question and see that the model cannot connect it to the first.</span>
+  <span class="brand"><img class="flogo" src="../../brand/logo-light.svg" alt="LangChain">The 250-Prompt Method</span></div>
+<div class="legal">LangChain and the LangChain logo are trademarks of LangChain, Inc. This course is independent and not endorsed by LangChain, Inc.</div>
+</div></body></html>

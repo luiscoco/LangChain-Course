@@ -1,0 +1,4 @@
+  get_rate attempt 1: ConnectionError
+  get_rate attempt 2: ConnectionError
+  get_rate attempt 3: OK
+Today's EUR to USD rate is 1 EUR = 1.0827 USD.

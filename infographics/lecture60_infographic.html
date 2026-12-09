@@ -1,0 +1,56 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><title>Lecture 60 Infographic</title>
+<link rel="stylesheet" href="infographic.css">
+<script>addEventListener('load',()=>{document.body.dataset.h=Math.ceil(document.querySelector('.page').getBoundingClientRect().height)})</script>
+</head><body><div class="page">
+<header class="hero">
+  <img class="logo" src="brand/logo-dark.svg" alt="LangChain">
+  <div class="kicker">LangChain Masterclass · Section 8 · Lecture 60</div>
+  <h1>Dynamic prompts and model choice</h1>
+  <div class="hook">Middleware can change the <b>model request</b>: <code class="i">@dynamic_prompt</code> builds the system prompt per call, <code class="i">@wrap_model_call</code> wraps the call itself.</div>
+  <div class="badges"><span class="badge">Prompt #120 · @dynamic_prompt</span><span class="badge">Prompt #121 · @wrap_model_call</span><span class="badge">API key needed</span></div>
+</header>
+<section><div class="label"><div class="num">1</div><h2>One agent, a prompt per user</h2><span class="ptag">PROMPT #120</span></div><div class="grid2" style="grid-template-columns: 1.4fr 1fr;"><div><pre class="code"><span class="fn">@dataclass</span>
+<span class="kw">class</span> <span class="ty">UserContext</span>:
+    name: <span class="ty">str</span>
+    level: <span class="ty">str</span>          <span class="cm"># &quot;beginner&quot; or &quot;expert&quot;</span>
+
+<span class="fn">@dynamic_prompt</span>
+<span class="kw">def</span> prompt_for_user(request: <span class="ty">ModelRequest</span>) -&gt; <span class="ty">str</span>:
+    user = request.runtime.context
+    <span class="kw">if</span> user.level == <span class="st">&quot;beginner&quot;</span>:
+        style = <span class="st">&quot;Explain it to a curious 12-year-old.&quot;</span>
+    <span class="kw">else</span>:
+        style = <span class="st">&quot;Be precise and technical. No analogies.&quot;</span>
+    <span class="kw">return</span> <span class="st">f&quot;You are a tutor talking to {user.name}. {style}&quot;</span>
+
+agent = create_agent(model, tools=[], middleware=[prompt_for_user],
+                     context_schema=<span class="ty">UserContext</span>)
+agent.invoke(question, context=<span class="ty">UserContext</span>(<span class="st">&quot;Leo&quot;</span>, <span class="st">&quot;beginner&quot;</span>))</pre></div><pre class="out"><span class="p">&gt;</span> output
+Leo (beginner):
+<span class="ok">  Like a library that shelves</span>
+<span class="ok">  books by what they&#x27;re about.</span>
+Ana (expert):
+<span class="ok">  Indexes embedding vectors for</span>
+<span class="ok">  nearest-neighbour search.</span></pre></div></section>
+<section><div class="label"><div class="num">2</div><h2>Pick the model for each call</h2><span class="ptag">PROMPT #121</span></div><div class="grid2" style="grid-template-columns: 1.4fr 1fr;"><div><pre class="code">small = init_chat_model(<span class="st">&quot;anthropic:claude-haiku-5-5&quot;</span>)
+large = init_chat_model(<span class="st">&quot;anthropic:claude-sonnet-5-5&quot;</span>)
+
+<span class="fn">@wrap_model_call</span>
+<span class="kw">def</span> pick_model(request, handler):
+    words = sum(len(m.text.split()) <span class="kw">for</span> m <span class="kw">in</span> request.messages)
+    model = large <span class="kw">if</span> words &gt; 100 <span class="kw">else</span> small
+    print(<span class="st">f&quot;  {words} words -&gt; {model.model}&quot;</span>)
+    <span class="kw">return</span> handler(request.override(model=model))  <span class="cm"># the call</span>
+
+agent = create_agent(small, tools=[], middleware=[pick_model])</pre></div><pre class="out"><span class="p">&gt;</span> output
+  1 words -&gt; claude-haiku-5-5
+<span class="ok">  Hi! How can I help you today?</span>
+  355 words -&gt; claude-sonnet-5-5
+<span class="ok">  LangChain agents repeatedly</span>
+<span class="ok">  call tools in a loop.</span></pre></div><div class="grid4 mt"><div class="card"><div class="tag">model</div><p>The chat model for this call.</p></div><div class="card"><div class="tag">messages</div><p>What the model will see.</p></div><div class="card"><div class="tag">system_prompt</div><p>The system prompt.</p></div><div class="card"><div class="tag">tools</div><p>The tools it may call.</p></div></div></section>
+<section><div class="takeaways"><h3>Key takeaways</h3><div class="tk"><code class="i">@dynamic_prompt</code> builds the prompt per call.</div><div class="tk">It reads <code class="i">request.runtime.context</code>.</div><div class="tk"><code class="i">handler(request)</code> is the model call.</div><div class="tk"><code class="i">request.override(...)</code> changes the request.</div></div></section>
+<div class="run"><h3>Run it<small>Set ANTHROPIC_API_KEY first</small></h3><ol><li><b>Prompt #120</b><code>python course_code\s08_middleware\<br>p120_dynamic_prompt.py</code></li><li><b>Prompt #121</b><code>python course_code\s08_middleware\<br>p121_switch_models.py</code></li></ol></div>
+<div class="foot"><span>Try it: add a <b>language</b> field to <code class="i">UserContext</code> and answer in that language.</span><span>LangChain Masterclass · The 250-Prompt Method</span></div>
+<div class="legal">LangChain and the LangChain logo are trademarks of LangChain, Inc. This course is independent and not endorsed by LangChain, Inc.</div>
+</div></body></html>

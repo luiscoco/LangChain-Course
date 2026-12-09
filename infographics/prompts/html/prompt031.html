@@ -1,0 +1,59 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><title>Prompt 31 Infographic</title>
+<link rel="stylesheet" href="../prompt.css">
+<script>
+// Scale the body so it fills the 16:9 canvas without overflowing (widening it as it shrinks).
+addEventListener('load', () => {
+  const main = document.querySelector('.main'), fit = document.querySelector('.fit');
+  const W = 1488, avail = main.clientHeight - 24;
+  let s = 1;
+  for (let i = 0; i < 8; i++) {
+    fit.style.width = (W / s) + 'px';
+    const next = Math.max(0.55, Math.min(1.18, avail / fit.offsetHeight));
+    if (Math.abs(next - s) < 0.003) break;
+    s = next;
+  }
+  fit.style.width = (W / s) + 'px';
+  while (fit.offsetHeight * s > avail && s > 0.55) { s -= 0.01; fit.style.width = (W / s) + 'px'; }
+  fit.style.transform = `scale(${s})`;
+  document.body.dataset.s = s.toFixed(3);
+  document.body.dataset.over = fit.offsetHeight * s > avail + 2 ? '1' : '0';
+});
+</script>
+</head><body><div class="page">
+<header class="hero">
+  <div>
+    <div class="kicker">LangChain Masterclass · Section 3 · <b>Prompt 31</b></div>
+    <h1>The &quot;provider:model&quot; string</h1>
+    <div class="hook">The text you give <code class="i">init_chat_model()</code> says <b>which provider</b> and <b>which model</b>. There are three ways to write it, and two mistakes everyone makes once.</div>
+    <div class="badges"><span class="badge kind">Concept</span><span class="badge">Section 3 · Chat Models and Messages</span><span class="badge">Lecture 17</span><span class="badge free">No API key needed</span></div>
+  </div>
+  <div class="ask"><div class="k"><span class="who">💬</span>Prompt #31 · send this to Claude</div>
+    <p>Explain the &quot;provider:model&quot; string in init_chat_model(). What other ways can I write it, which providers are supported, and what errors do I get when I make a mistake?</p></div>
+</header>
+<div class="main"><div class="fit"><div class="cols two"><div class="col"><div class="blk"><div class="label"><div class="num">1</div><h2>Three ways, one model</h2></div><table class="t"><tr><th>You write</th><th>Provider comes from</th></tr><tr><td><code class="i">&quot;anthropic:claude-haiku-5-5&quot;</code></td><td>the part before <code class="i">:</code></td></tr><tr><td><code class="i">&quot;claude-haiku-5-5&quot;, model_provider=&quot;anthropic&quot;</code></td><td>the argument</td></tr><tr><td><code class="i">&quot;claude-haiku-5-5&quot;</code></td><td>guessed from <code class="i">claude-</code></td></tr><tr><td><code class="i">&quot;antropic:...&quot;</code> (typo)</td><td><code class="i">ValueError</code></td></tr><tr><td><code class="i">&quot;openai:...&quot;</code> (not installed)</td><td><code class="i">ImportError</code></td></tr></table></div><div class="takeaways"><h3>Key takeaways</h3><div class="tk">Write <code class="i">&quot;provider:model-name&quot;</code>.</div><div class="tk"><code class="i">claude-...</code> names find their provider alone.</div><div class="tk">A typo gives <code class="i">ValueError</code>.</div><div class="tk">A missing package gives <code class="i">ImportError</code>.</div></div></div><div class="col"><div class="blk"><div class="label"><div class="num">2</div><h2>p031_provider_string.py (import left out)</h2></div><div class="col" style="gap:12px"><pre class="code">a = init_chat_model(<span class="st">&quot;anthropic:claude-haiku-5-5&quot;</span>)
+b = init_chat_model(<span class="st">&quot;claude-haiku-5-5&quot;</span>,
+                    model_provider=<span class="st">&quot;anthropic&quot;</span>)
+c = init_chat_model(<span class="st">&quot;claude-haiku-5-5&quot;</span>)  <span class="cm"># provider inferred</span>
+
+<span class="kw">for</span> model <span class="kw">in</span> (a, b, c):
+    print(type(model).__name__, <span class="st">&quot;-&gt;&quot;</span>, model.model)
+
+<span class="kw">for</span> name <span class="kw">in</span> [<span class="st">&quot;antropic:claude-haiku-5-5&quot;</span>,
+             <span class="st">&quot;openai:gpt-4.1-mini&quot;</span>]:
+    <span class="kw">try</span>:
+        init_chat_model(name)
+    <span class="kw">except</span> (<span class="ty">ValueError</span>, <span class="ty">ImportError</span>) <span class="kw">as</span> error:
+        msg = <span class="ty">str</span>(error).split(<span class="st">&quot;. &quot;</span>)[0]
+        print(type(error).__name__, <span class="st">&quot;-&gt;&quot;</span>, msg)</pre><pre class="out"><span class="p">&gt;</span> python p031_provider_string.py
+ChatAnthropic -&gt; claude-haiku-5-5
+ChatAnthropic -&gt; claude-haiku-5-5
+ChatAnthropic -&gt; claude-haiku-5-5
+<span class="err">ValueError -&gt; Unable to infer model</span>
+  provider for model=&#x27;antropic:claude-...&#x27;
+<span class="err">ImportError -&gt; Initializing ChatOpenAI</span>
+  requires the langchain-openai package</pre></div></div><div class="callout tip"><div class="ct">No call, no cost</div>Creating a model sends nothing, so this file runs without an API key.</div></div></div></div></div>
+<div class="foot"><span class="try"><b>Try it:</b> write <code class="i">&quot;anthropic:claude-haiku&quot;</code> (no version) and read the error from the API.</span>
+  <span class="brand"><img class="flogo" src="../../brand/logo-light.svg" alt="LangChain">The 250-Prompt Method</span></div>
+<div class="legal">LangChain and the LangChain logo are trademarks of LangChain, Inc. This course is independent and not endorsed by LangChain, Inc.</div>
+</div></body></html>

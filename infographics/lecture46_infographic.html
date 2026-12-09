@@ -1,0 +1,58 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><title>Lecture 46 Infographic</title>
+<link rel="stylesheet" href="infographic.css">
+<script>addEventListener('load',()=>{document.body.dataset.h=Math.ceil(document.querySelector('.page').getBoundingClientRect().height)})</script>
+</head><body><div class="page">
+<header class="hero">
+  <img class="logo" src="brand/logo-dark.svg" alt="LangChain">
+  <div class="kicker">LangChain Masterclass · Section 6 · Lecture 46</div>
+  <h1>Tools with several parameters</h1>
+  <div class="hook">Type hints describe <b>numbers, defaults and choices</b>. A Pydantic <b>args_schema</b> adds limits and checks arguments <b>before</b> your function runs.</div>
+  <div class="badges"><span class="badge">Prompt #90 · Typed parameters</span><span class="badge">Prompt #91 · args_schema</span><span class="badge">API key needed</span></div>
+</header>
+<section><div class="label"><div class="num">1</div><h2>Required, default and Literal</h2><span class="ptag">PROMPT #90</span></div><div class="grid2" style="grid-template-columns: 1.35fr 1fr;"><div><pre class="code"><span class="fn">@tool</span>
+<span class="kw">def</span> book_table(restaurant: <span class="ty">str</span>, people: <span class="ty">int</span>, date: <span class="ty">str</span>,
+               time: <span class="ty">str</span> = <span class="st">&quot;20:00&quot;</span>,
+               area: <span class="ty">Literal</span>[<span class="st">&quot;inside&quot;</span>, <span class="st">&quot;outside&quot;</span>] = <span class="st">&quot;inside&quot;</span>
+               ) -&gt; <span class="ty">str</span>:
+    <span class="st">&quot;&quot;&quot;Book a restaurant table. date is YYYY-MM-DD,
+    time is HH:MM.&quot;&quot;&quot;</span>
+    <span class="kw">return</span> <span class="st">f&quot;Booked {restaurant}: {people} people, ...&quot;</span>
+
+response = model.bind_tools([book_table]).invoke(
+    <span class="st">&quot;Book a table at Casa Lola for 4 people &quot;</span>
+    <span class="st">&quot;on 2026-12-12, outside.&quot;</span>)
+call = response.tool_calls[0]</pre></div><pre class="out"><span class="p">&gt;</span> output
+restaurant string  required
+people     integer required
+date       string  required
+time       string  20:00
+area       string  inside
+             [&#x27;inside&#x27;, &#x27;outside&#x27;]
+<span class="ok">people = 4</span>
+<span class="ok">area = &#x27;outside&#x27;</span>
+<span class="ok">Booked Casa Lola: 4 people,</span>
+<span class="ok">2026-12-12 20:00, outside.</span></pre></div></section>
+<section><div class="label"><div class="num">2</div><h2>Limits with args_schema</h2><span class="ptag">PROMPT #91</span></div><div class="grid2" style="grid-template-columns: 1.35fr 1fr;"><div><pre class="code"><span class="kw">class</span> <span class="ty">FlightSearch</span>(<span class="ty">BaseModel</span>):
+    origin: <span class="ty">str</span> = <span class="ty">Field</span>(description=<span class="st">&quot;3-letter IATA code&quot;</span>,
+                        min_length=3, max_length=3)
+    destination: <span class="ty">str</span> = <span class="ty">Field</span>(description=<span class="st">&quot;3-letter IATA code&quot;</span>,
+                             min_length=3, max_length=3)
+    date: <span class="ty">str</span> = <span class="ty">Field</span>(description=<span class="st">&quot;YYYY-MM-DD&quot;</span>)
+    adults: <span class="ty">int</span> = <span class="ty">Field</span>(default=1, ge=1, le=9)
+
+<span class="fn">@tool</span>(args_schema=<span class="ty">FlightSearch</span>)
+<span class="kw">def</span> search_flights(origin, destination, date, adults=1):
+    <span class="st">&quot;&quot;&quot;Search flights between two airports on one day.&quot;&quot;&quot;</span></pre></div><pre class="out"><span class="p">&gt;</span> output
+<span class="err">rejected: (&#x27;origin&#x27;,) String should</span>
+<span class="err">  have at most 3 characters</span>
+<span class="ok">args: {&#x27;origin&#x27;: &#x27;MAD&#x27;,</span>
+<span class="ok">  &#x27;destination&#x27;: &#x27;FCO&#x27;,</span>
+<span class="ok">  &#x27;date&#x27;: &#x27;2026-12-20&#x27;, &#x27;adults&#x27;: 2}</span>
+3 flights MAD-&gt;FCO on 2026-12-20
+for 2 adult(s).</pre></div><div class="callout idea"><div class="ct">Descriptions change the arguments</div>&quot;3-letter IATA code&quot; made the model send <b>MAD</b> and <b>FCO</b>, not &quot;Madrid&quot; and &quot;Rome&quot;. Invalid arguments never reach your function.</div></section>
+<section><div class="takeaways"><h3>Key takeaways</h3><div class="tk">Hints give types, defaults and choices.</div><div class="tk">Missing optional args use the default.</div><div class="tk"><code class="i">args_schema</code> adds descriptions and limits.</div><div class="tk">Bad arguments are rejected before your code runs.</div></div></section>
+<div class="run"><h3>Run it<small>Set ANTHROPIC_API_KEY first</small></h3><ol><li><b>Prompt #90</b><code>python course_code\s06_tools\<br>p090_typed_parameters.py</code></li><li><b>Prompt #91</b><code>python course_code\s06_tools\<br>p091_args_schema.py</code></li></ol></div>
+<div class="foot"><span>Try it: write a <code class="i">create_event(title, date, duration_minutes, attendees)</code> tool.</span><span>LangChain Masterclass · The 250-Prompt Method</span></div>
+<div class="legal">LangChain and the LangChain logo are trademarks of LangChain, Inc. This course is independent and not endorsed by LangChain, Inc.</div>
+</div></body></html>

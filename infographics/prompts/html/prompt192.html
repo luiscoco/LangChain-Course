@@ -1,0 +1,57 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><title>Prompt 192 Infographic</title>
+<link rel="stylesheet" href="../prompt.css">
+<script>
+// Scale the body so it fills the 16:9 canvas without overflowing (widening it as it shrinks).
+addEventListener('load', () => {
+  const main = document.querySelector('.main'), fit = document.querySelector('.fit');
+  const W = 1488, avail = main.clientHeight - 24;
+  let s = 1;
+  for (let i = 0; i < 8; i++) {
+    fit.style.width = (W / s) + 'px';
+    const next = Math.max(0.55, Math.min(1.18, avail / fit.offsetHeight));
+    if (Math.abs(next - s) < 0.003) break;
+    s = next;
+  }
+  fit.style.width = (W / s) + 'px';
+  while (fit.offsetHeight * s > avail && s > 0.55) { s -= 0.01; fit.style.width = (W / s) + 'px'; }
+  fit.style.transform = `scale(${s})`;
+  document.body.dataset.s = s.toFixed(3);
+  document.body.dataset.over = fit.offsetHeight * s > avail + 2 ? '1' : '0';
+});
+</script>
+</head><body><div class="page">
+<header class="hero">
+  <div>
+    <div class="kicker">LangChain Masterclass · Section 12 · <b>Prompt 192</b></div>
+    <h1>interrupt()</h1>
+    <div class="hook"><code class="i">interrupt()</code> <b>pauses</b> the graph inside a node and hands a value to a person. The checkpointer keeps the run waiting until someone resumes it.</div>
+    <div class="badges"><span class="badge kind">Concept</span><span class="badge">Section 12 · LangGraph: Stateful Workflows</span><span class="badge">Lecture 95</span></div>
+  </div>
+  <div class="ask"><div class="k"><span class="who">💬</span>Prompt #192 · send this to Claude</div>
+    <p>Build a graph that drafts a reply with Haiku and then pauses with interrupt() so a person can review the draft. Show what invoke returns and where the graph is waiting.</p></div>
+</header>
+<div class="main"><div class="fit"><div class="cols two"><div class="col"><div class="blk"><div class="label"><div class="num">1</div><h2>Draft, then pause</h2></div><div class="steps n4"><div class="step"><div class="sn">1</div><h3>draft</h3><p>Haiku writes a 2-sentence reply</p></div><div class="step"><div class="sn">2</div><h3>review</h3><p><code class="i">interrupt({&quot;draft&quot;: ...})</code>: pause</p></div><div class="step"><div class="sn">3</div><h3>invoke returns</h3><p>with <code class="i">__interrupt__</code> and the draft</p></div><div class="step"><div class="sn">4</div><h3>waiting</h3><p>next node: (&#x27;review&#x27;,)</p></div></div></div><div class="takeaways"><h3>Key takeaways</h3><div class="tk"><code class="i">interrupt()</code> pauses inside a node.</div><div class="tk">The value goes to the caller.</div><div class="tk">The run waits at that node.</div><div class="tk">Resume it in the next prompt.</div></div></div><div class="col"><div class="blk"><div class="label"><div class="num">2</div><h2>p192_interrupt.py (shortened)</h2></div><div class="col" style="gap:12px"><pre class="code"><span class="kw">def</span> draft(state: <span class="ty">State</span>) -&gt; <span class="ty">dict</span>:
+    prompt = (<span class="st">&quot;Reply in 2 sentences to this customer:\n&quot;</span>
+              <span class="st">f&quot;{state[&#x27;question&#x27;]}&quot;</span>)
+    <span class="kw">return</span> {<span class="st">&quot;draft&quot;</span>: model.invoke(prompt).text}
+
+<span class="kw">def</span> review(state: <span class="ty">State</span>) -&gt; <span class="ty">dict</span>:
+    decision = interrupt({<span class="st">&quot;draft&quot;</span>: state[<span class="st">&quot;draft&quot;</span>]})  <span class="cm"># pause here</span>
+    <span class="kw">return</span> {<span class="st">&quot;decision&quot;</span>: decision}  <span class="cm"># runs only after a resume</span>
+
+<span class="cm"># START -&gt; draft -&gt; review -&gt; END</span>
+graph = builder.compile(checkpointer=<span class="ty">InMemorySaver</span>())  <span class="cm"># to pause</span>
+config = {<span class="st">&quot;configurable&quot;</span>: {<span class="st">&quot;thread_id&quot;</span>: <span class="st">&quot;ticket-7&quot;</span>}}
+question = <span class="st">&quot;Can I return a book I got as a gift?&quot;</span>
+result = graph.invoke({<span class="st">&quot;question&quot;</span>: question}, config)
+print(<span class="st">&quot;paused with:&quot;</span>, result[<span class="st">&quot;__interrupt__&quot;</span>][0].value)
+print(<span class="st">&quot;next node:&quot;</span>, graph.get_state(config).next)</pre><pre class="out"><span class="p">&gt;</span> python p192_interrupt.py
+paused with: {&#x27;draft&#x27;: &quot;Yes, you can return a
+  gift book, but you&#x27;ll typically need a gift
+  receipt or the order number, ...&quot;}
+next node: (&#x27;review&#x27;,)</pre></div></div><div class="callout warn"><div class="ct">Needs a checkpointer</div>A paused run must be saved somewhere. Without a checkpointer, <code class="i">interrupt()</code> fails.</div></div></div></div></div>
+<div class="foot"><span class="try"><b>Try it:</b> print <code class="i">graph.get_state(config).values</code> while it waits.</span>
+  <span class="brand"><img class="flogo" src="../../brand/logo-light.svg" alt="LangChain">The 250-Prompt Method</span></div>
+<div class="legal">LangChain and the LangChain logo are trademarks of LangChain, Inc. This course is independent and not endorsed by LangChain, Inc.</div>
+</div></body></html>

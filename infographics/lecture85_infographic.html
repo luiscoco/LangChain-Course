@@ -1,0 +1,66 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><title>Lecture 85 Infographic</title>
+<link rel="stylesheet" href="infographic.css">
+<script>addEventListener('load',()=>{document.body.dataset.h=Math.ceil(document.querySelector('.page').getBoundingClientRect().height)})</script>
+</head><body><div class="page">
+<header class="hero">
+  <img class="logo" src="brand/logo-dark.svg" alt="LangChain">
+  <div class="kicker">LangChain Masterclass · Section 11 · Lecture 85</div>
+  <h1>Better retrieval</h1>
+  <div class="hook">Bad answers usually start with <b>bad retrieval</b>. Three fixes: <b>several queries</b>, <b>keyword + vector</b> search, and a <b>reranker</b>.</div>
+  <div class="badges"><span class="badge">Prompt #172 · Multi-query</span><span class="badge">Prompt #173 · Hybrid BM25</span><span class="badge">Prompt #174 · Reranking</span><span class="badge">Ollama + API key</span></div>
+</header>
+<section><div class="label"><div class="num">1</div><h2>One messy message, several clean queries</h2><span class="ptag">PROMPT #172</span></div><div class="grid2" style="grid-template-columns: 1.4fr 1fr;"><div><pre class="code"><span class="kw">class</span> <span class="ty">SearchQueries</span>(<span class="ty">BaseModel</span>):
+    queries: <span class="ty">list</span>[<span class="ty">str</span>] = <span class="ty">Field</span>(description=<span class="st">&quot;2 to 4 short search &quot;</span>
+                               <span class="st">&quot;queries, one per topic in the question.&quot;</span>)
+
+rewrite = haiku.with_structured_output(<span class="ty">SearchQueries</span>).invoke(
+    <span class="st">f&quot;Rewrite this customer message as search queries:\n{question}&quot;</span>)
+
+found = {}                      <span class="cm"># the dict removes duplicate chunks</span>
+<span class="kw">for</span> query <span class="kw">in</span> rewrite.queries:
+    <span class="kw">for</span> doc <span class="kw">in</span> store.similarity_search(query, k=2):
+        found[doc.id] = doc</pre></div><pre class="out"><span class="p">&gt;</span> output
+query: parcel not delivered
+query: damaged book replacement
+query: tracking number
+<span class="ok">5 different chunks: shipping,</span>
+<span class="ok">returns, handbook...</span></pre></div></section>
+<section><div class="label"><div class="num">2</div><h2>Keywords + vectors, fused</h2><span class="ptag">PROMPT #173</span></div><div class="grid2" style="grid-template-columns: 1.4fr 1fr;"><div><pre class="code">bm25 = <span class="ty">BM25Okapi</span>([tokens(c.page_content) <span class="kw">for</span> c <span class="kw">in</span> chunks])
+keyword_hits = top_4_by(bm25.get_scores(tokens(question)))
+vector_hits = store.similarity_search(question, k=4)
+
+<span class="kw">def</span> fuse(*rankings, k: <span class="ty">int</span> = 60) -&gt; <span class="ty">list</span>:
+    <span class="st">&quot;&quot;&quot;Reciprocal rank fusion: points for a high rank in ANY list.&quot;&quot;&quot;</span>
+    points = {}
+    <span class="kw">for</span> ranking <span class="kw">in</span> rankings:
+        <span class="kw">for</span> rank, doc <span class="kw">in</span> enumerate(ranking):
+            points[doc] = points.get(doc, 0) + 1 / (k + rank + 1)
+    <span class="kw">return</span> sorted(points, key=points.get, reverse=<span class="kw">True</span>)</pre></div><pre class="out"><span class="p">&gt;</span> output
+<span class="ok">keyword: We are closed on 25</span>
+<span class="ok">  December... On 24 December</span>
+<span class="err">vector:  Opening hours and</span>
+<span class="err">  visiting us...</span>
+<span class="ok">hybrid:  We are closed on 25</span>
+<span class="ok">  December...</span></pre></div></section>
+<section><div class="label"><div class="num">3</div><h2>Many candidates fast, then a careful look</h2><span class="ptag">PROMPT #174</span></div><div class="grid2" style="grid-template-columns: 1.4fr 1fr;"><div><pre class="code"><span class="kw">class</span> <span class="ty">Ranking</span>(<span class="ty">BaseModel</span>):
+    ids: <span class="ty">list</span>[<span class="ty">int</span>] = <span class="ty">Field</span>(description=<span class="st">&quot;Document ids, most useful &quot;</span>
+                           <span class="st">&quot;first. Leave out documents that don&#x27;t help.&quot;</span>)
+
+candidates = store.similarity_search(question, k=8)    <span class="cm"># 1. fast</span>
+ranking = haiku.with_structured_output(<span class="ty">Ranking</span>).invoke(  <span class="cm"># 2. careful</span>
+    <span class="st">f&quot;&lt;documents&gt;\n{format_docs(candidates)}\n&lt;/documents&gt;\n\n&quot;</span>
+    <span class="st">f&quot;Which documents best answer: {question}&quot;</span>)
+best = [candidates[i - 1] <span class="kw">for</span> i <span class="kw">in</span> ranking.ids[:3]]     <span class="cm"># 3. top 3</span></pre></div><pre class="out"><span class="p">&gt;</span> output
+vector order: returns.txt,
+  handbook.pdf, returns.txt
+after rerank:
+<span class="ok">  [returns.txt] If a book</span>
+<span class="ok">  arrives damaged...</span>
+<span class="ok">  [returns.txt] Refunds go</span>
+<span class="ok">  back to the original...</span></pre></div></section>
+<section><div class="takeaways"><h3>Key takeaways</h3><div class="tk">Bad answers start with bad retrieval.</div><div class="tk">Multi-query covers every topic.</div><div class="tk">BM25 finds dates, codes and names.</div><div class="tk">A reranker reads question and chunk together.</div></div></section>
+<div class="run"><h3>Run it<small>pip install rank-bm25</small></h3><ol><li><b>Prompt #172</b><code>python course_code\s11_rag\<br>p172_multi_query.py</code></li><li><b>Prompt #173</b><code>python course_code\s11_rag\<br>p173_hybrid_bm25.py</code></li><li><b>Prompt #174</b><code>python course_code\s11_rag\<br>p174_rerank.py</code></li></ol></div>
+<div class="foot"><span>Try it: search <b>&quot;Calle de las Letras&quot;</b>: which method finds it?</span><span>LangChain Masterclass · The 250-Prompt Method</span></div>
+<div class="legal">LangChain and the LangChain logo are trademarks of LangChain, Inc. This course is independent and not endorsed by LangChain, Inc.</div>
+</div></body></html>

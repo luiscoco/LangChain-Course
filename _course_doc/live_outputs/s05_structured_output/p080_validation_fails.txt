@@ -1,0 +1,2 @@
+OK:      SELECT id, name, created_at, last_login FROM users ORDER BY created_at DESC LIMIT 5;
+REFUSED: Value error, only SELECT queries are allowed

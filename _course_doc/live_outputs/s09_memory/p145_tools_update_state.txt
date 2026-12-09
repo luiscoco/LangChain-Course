@@ -1,0 +1,4 @@
+> Add Dune and Cosmos to my list.
+  list: ['Dune', 'Cosmos']
+> Swap Dune for Sapiens.
+  list: ['Cosmos', 'Sapiens']

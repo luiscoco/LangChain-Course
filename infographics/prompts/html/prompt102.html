@@ -1,0 +1,58 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><title>Prompt 102 Infographic</title>
+<link rel="stylesheet" href="../prompt.css">
+<script>
+// Scale the body so it fills the 16:9 canvas without overflowing (widening it as it shrinks).
+addEventListener('load', () => {
+  const main = document.querySelector('.main'), fit = document.querySelector('.fit');
+  const W = 1488, avail = main.clientHeight - 24;
+  let s = 1;
+  for (let i = 0; i < 8; i++) {
+    fit.style.width = (W / s) + 'px';
+    const next = Math.max(0.55, Math.min(1.18, avail / fit.offsetHeight));
+    if (Math.abs(next - s) < 0.003) break;
+    s = next;
+  }
+  fit.style.width = (W / s) + 'px';
+  while (fit.offsetHeight * s > avail && s > 0.55) { s -= 0.01; fit.style.width = (W / s) + 'px'; }
+  fit.style.transform = `scale(${s})`;
+  document.body.dataset.s = s.toFixed(3);
+  document.body.dataset.over = fit.offsetHeight * s > avail + 2 ? '1' : '0';
+});
+</script>
+</head><body><div class="page">
+<header class="hero">
+  <div>
+    <div class="kicker">LangChain Masterclass · Section 7 · <b>Prompt 102</b></div>
+    <h1>Reading the agent result</h1>
+    <div class="hook">The result is the agent&#x27;s <b>final state</b>: a dict whose <code class="i">messages</code> hold the whole run. Read the answer, the tools it used, their results and the tokens.</div>
+    <div class="badges"><span class="badge kind">Concept</span><span class="badge">Section 7 · Agents with create_agent</span><span class="badge">Lecture 51</span></div>
+  </div>
+  <div class="ask"><div class="k"><span class="who">💬</span>Prompt #102 · send this to Claude</div>
+    <p>Show me how to read an agent result: the final answer, the tools it used, the tool results, the number of model calls and the tokens.</p></div>
+</header>
+<div class="main"><div class="fit"><div class="cols two"><div class="col"><div class="blk"><div class="label"><div class="num">1</div><h2>What&#x27;s in result[&quot;messages&quot;]</h2></div><table class="t"><tr><th>You want</th><th>Read</th></tr><tr><td>the answer</td><td><code class="i">messages[-1].text</code></td></tr><tr><td>the tools used</td><td><code class="i">tool_calls</code> of each AIMessage</td></tr><tr><td>the tool results</td><td><code class="i">content</code> of each ToolMessage</td></tr><tr><td>calls and tokens</td><td>count AIMessages, sum <code class="i">usage_metadata</code></td></tr></table></div><div class="takeaways"><h3>Key takeaways</h3><div class="tk">The result is a state dict.</div><div class="tk"><code class="i">messages</code> = the whole run.</div><div class="tk">Count AIMessages = model calls.</div><div class="tk">Sum <code class="i">usage_metadata</code> = tokens.</div></div></div><div class="col"><div class="blk"><div class="label"><div class="num">2</div><h2>p102_agent_result.py (simplified)</h2></div><div class="col" style="gap:12px"><pre class="code">question = <span class="st">&quot;Recommend a book about space and tell me its price.&quot;</span>
+result = agent.invoke({<span class="st">&quot;messages&quot;</span>: [(<span class="st">&quot;user&quot;</span>, question)]})
+print(<span class="st">&quot;keys:&quot;</span>, <span class="ty">list</span>(result))
+messages = result[<span class="st">&quot;messages&quot;</span>]
+print(<span class="st">&quot;answer:&quot;</span>, messages[-1].text)
+
+ai = [m <span class="kw">for</span> m <span class="kw">in</span> messages <span class="kw">if</span> isinstance(m, <span class="ty">AIMessage</span>)]
+tool_calls = [c[<span class="st">&quot;name&quot;</span>] <span class="kw">for</span> m <span class="kw">in</span> ai <span class="kw">for</span> c <span class="kw">in</span> m.tool_calls]
+tokens = sum(m.usage_metadata[<span class="st">&quot;total_tokens&quot;</span>] <span class="kw">for</span> m <span class="kw">in</span> ai
+             <span class="kw">if</span> m.usage_metadata)
+print(<span class="st">&quot;tools used:&quot;</span>, tool_calls)
+print(<span class="st">&quot;tool results:&quot;</span>,
+      [m.content <span class="kw">for</span> m <span class="kw">in</span> messages <span class="kw">if</span> isinstance(m, <span class="ty">ToolMessage</span>)])
+print(<span class="st">f&quot;model calls: {len(ai)}, tokens: {tokens}&quot;</span>)</pre><pre class="out"><span class="p">&gt;</span> python p102_agent_result.py
+keys: [&#x27;messages&#x27;]
+answer: I&#x27;d recommend **Cosmos**. It costs
+**€14.90**. ...
+tools used: [&#x27;search_books&#x27;, &#x27;get_price&#x27;]
+tool results: [&#x27;Cosmos, The Martian&#x27;,
+  &#x27;14.90 EUR&#x27;]
+model calls: 3, tokens: 1839</pre></div></div></div></div></div></div>
+<div class="foot"><span class="try"><b>Try it:</b> print the tokens of each model call separately.</span>
+  <span class="brand"><img class="flogo" src="../../brand/logo-light.svg" alt="LangChain">The 250-Prompt Method</span></div>
+<div class="legal">LangChain and the LangChain logo are trademarks of LangChain, Inc. This course is independent and not endorsed by LangChain, Inc.</div>
+</div></body></html>

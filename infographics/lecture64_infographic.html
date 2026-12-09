@@ -1,0 +1,47 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><title>Lecture 64 Infographic</title>
+<link rel="stylesheet" href="infographic.css">
+<script>addEventListener('load',()=>{document.body.dataset.h=Math.ceil(document.querySelector('.page').getBoundingClientRect().height)})</script>
+</head><body><div class="page">
+<header class="hero">
+  <img class="logo" src="brand/logo-dark.svg" alt="LangChain">
+  <div class="kicker">LangChain Masterclass · Section 8 · Lecture 64</div>
+  <h1>Fallbacks and retries</h1>
+  <div class="hook">APIs fail. A <b>fallback</b> tries <b>another model</b>; a <b>retry</b> tries the <b>same call</b> again, waiting longer each time.</div>
+  <div class="badges"><span class="badge">Prompt #128 · ModelFallbackMiddleware</span><span class="badge">Prompt #129 · Retry middleware</span><span class="badge">API key needed</span></div>
+</header>
+<section><div class="label"><div class="num">1</div><h2>Another model when one fails</h2><span class="ptag">PROMPT #128</span></div><div class="grid2" style="grid-template-columns: 1.4fr 1fr;"><div><pre class="code"><span class="cm"># This model name does not exist: every call fails.</span>
+primary = init_chat_model(<span class="st">&quot;anthropic:claude-no-such-model&quot;</span>,
+                          max_retries=0)
+
+agent = create_agent(
+    primary, tools=[],
+    middleware=[<span class="ty">ModelFallbackMiddleware</span>(<span class="st">&quot;anthropic:claude-haiku-5-5&quot;</span>)])
+
+answer = agent.invoke({<span class="st">&quot;messages&quot;</span>: [
+    (<span class="st">&quot;user&quot;</span>, <span class="st">&quot;Say hello in Italian.&quot;</span>)]})[<span class="st">&quot;messages&quot;</span>][-1]
+print(<span class="st">&quot;answered by:&quot;</span>, answer.response_metadata.get(<span class="st">&quot;model_name&quot;</span>))</pre></div><pre class="out"><span class="p">&gt;</span> output
+<span class="ok">Ciao!</span>
+answered by: claude-haiku-5-5</pre></div></section>
+<section><div class="label"><div class="num">2</div><h2>The same call again, with growing waits</h2><span class="ptag">PROMPT #129</span></div><div class="grid2" style="grid-template-columns: 1.4fr 1fr;"><div><pre class="code"><span class="fn">@tool</span>
+<span class="kw">def</span> get_rate(base: <span class="ty">str</span>, target: <span class="ty">str</span>) -&gt; <span class="ty">str</span>:
+    <span class="st">&quot;&quot;&quot;Get today&#x27;s exchange rate between two currencies.&quot;&quot;&quot;</span>
+    ...                  <span class="cm"># fails twice with ConnectionError</span>
+
+agent = create_agent(
+    <span class="st">&quot;anthropic:claude-sonnet-5-5&quot;</span>, tools=[get_rate],
+    middleware=[
+        <span class="ty">ModelRetryMiddleware</span>(max_retries=2),
+        <span class="ty">ToolRetryMiddleware</span>(max_retries=3, tools=[<span class="st">&quot;get_rate&quot;</span>],
+                            initial_delay=0.5),   <span class="cm"># 0.5 s, 1 s, 2 s</span>
+    ])</pre></div><pre class="out"><span class="p">&gt;</span> output
+<span class="err">  attempt 1: ConnectionError</span>
+<span class="err">  attempt 2: ConnectionError</span>
+<span class="ok">  attempt 3: OK</span>
+<span class="ok">Today 1 EUR is worth</span>
+<span class="ok">1.0827 USD.</span></pre></div><div class="callout warn"><div class="ct">Only retry what is safe to repeat</div>Reading a rate twice is harmless; <b>sending an email or paying twice is not</b>. List only safe tools in <code class="i">tools=[...]</code>.</div></section>
+<section><div class="takeaways"><h3>Key takeaways</h3><div class="tk">Fallback: the next model in the list.</div><div class="tk">Chat models already retry twice by themselves.</div><div class="tk">Retry waits longer each time (backoff).</div><div class="tk">Retry only tools that are safe to repeat.</div></div></section>
+<div class="run"><h3>Run it<small>Set ANTHROPIC_API_KEY first</small></h3><ol><li><b>Prompt #128</b><code>python course_code\s08_middleware\<br>p128_model_fallback.py</code></li><li><b>Prompt #129</b><code>python course_code\s08_middleware\<br>p129_retries.py</code></li></ol></div>
+<div class="foot"><span>Try it: set <code class="i">max_retries=1</code> in Prompt #129. What does the agent say now?</span><span>LangChain Masterclass · The 250-Prompt Method</span></div>
+<div class="legal">LangChain and the LangChain logo are trademarks of LangChain, Inc. This course is independent and not endorsed by LangChain, Inc.</div>
+</div></body></html>

@@ -1,0 +1,55 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><title>Prompt 109 Infographic</title>
+<link rel="stylesheet" href="../prompt.css">
+<script>
+// Scale the body so it fills the 16:9 canvas without overflowing (widening it as it shrinks).
+addEventListener('load', () => {
+  const main = document.querySelector('.main'), fit = document.querySelector('.fit');
+  const W = 1488, avail = main.clientHeight - 24;
+  let s = 1;
+  for (let i = 0; i < 8; i++) {
+    fit.style.width = (W / s) + 'px';
+    const next = Math.max(0.55, Math.min(1.18, avail / fit.offsetHeight));
+    if (Math.abs(next - s) < 0.003) break;
+    s = next;
+  }
+  fit.style.width = (W / s) + 'px';
+  while (fit.offsetHeight * s > avail && s > 0.55) { s -= 0.01; fit.style.width = (W / s) + 'px'; }
+  fit.style.transform = `scale(${s})`;
+  document.body.dataset.s = s.toFixed(3);
+  document.body.dataset.over = fit.offsetHeight * s > avail + 2 ? '1' : '0';
+});
+</script>
+</head><body><div class="page">
+<header class="hero">
+  <div>
+    <div class="kicker">LangChain Masterclass · Section 7 · <b>Prompt 109</b></div>
+    <h1>stream_mode=&quot;updates&quot;</h1>
+    <div class="hook"><code class="i">agent.stream(..., stream_mode=&quot;updates&quot;)</code> hands you <b>each step as soon as it finishes</b>: a model step or a tools step, with its new messages.</div>
+    <div class="badges"><span class="badge kind">Concept</span><span class="badge">Section 7 · Agents with create_agent</span><span class="badge">Lecture 55</span></div>
+  </div>
+  <div class="ask"><div class="k"><span class="who">💬</span>Prompt #109 · send this to Claude</div>
+    <p>Show me agent.stream with stream_mode=&quot;updates&quot; and print what each step did.</p></div>
+</header>
+<div class="main"><div class="fit"><div class="cols two"><div class="col"><div class="blk"><div class="label"><div class="num">1</div><h2>One chunk per step</h2></div><div class="steps n5"><div class="step"><div class="sn">1</div><h3>[model]</h3><p>wants <code class="i">add</code></p></div><div class="step"><div class="sn">2</div><h3>[tools]</h3><p>7.0</p></div><div class="step"><div class="sn">3</div><h3>[model]</h3><p>wants <code class="i">multiply</code></p></div><div class="step"><div class="sn">4</div><h3>[tools]</h3><p>35.0</p></div><div class="step"><div class="sn">5</div><h3>[model]</h3><p>(3 + 4) × 5 = <b>35</b></p></div></div></div><div class="takeaways"><h3>Key takeaways</h3><div class="tk"><code class="i">stream()</code> instead of <code class="i">invoke()</code>.</div><div class="tk">&quot;updates&quot; = one chunk per step.</div><div class="tk">The key says which step ran.</div><div class="tk">Show progress in your app.</div></div></div><div class="col"><div class="blk"><div class="label"><div class="num">2</div><h2>p109_stream_updates.py (tools left out)</h2></div><div class="col" style="gap:12px"><pre class="code">agent = create_agent(<span class="st">&quot;anthropic:claude-haiku-5-5&quot;</span>,
+                     tools=[add, multiply])
+question = {<span class="st">&quot;messages&quot;</span>: [(<span class="st">&quot;user&quot;</span>, <span class="st">&quot;What is (3 + 4) x 5?&quot;</span>)]}
+
+<span class="cm"># &quot;updates&quot;: one chunk after each step, as soon as it is done.</span>
+<span class="kw">for</span> chunk <span class="kw">in</span> agent.stream(question, stream_mode=<span class="st">&quot;updates&quot;</span>):
+    <span class="kw">for</span> step, update <span class="kw">in</span> chunk.items():  <span class="cm"># &quot;model&quot; or &quot;tools&quot;</span>
+        message = update[<span class="st">&quot;messages&quot;</span>][-1]
+        <span class="kw">if</span> getattr(message, <span class="st">&quot;tool_calls&quot;</span>, <span class="kw">None</span>):
+            name = message.tool_calls[0][<span class="st">&quot;name&quot;</span>]
+            print(<span class="st">f&quot;[{step}] wants {name}&quot;</span>)
+        <span class="kw">else</span>:
+            print(<span class="st">f&quot;[{step}] {message.text}&quot;</span>)</pre><pre class="out"><span class="p">&gt;</span> python p109_stream_updates.py
+[model] wants add
+[tools] 7.0
+[model] wants multiply
+[tools] 35.0
+[model] (3 + 4) × 5 = **35**</pre></div></div></div></div></div></div>
+<div class="foot"><span class="try"><b>Try it:</b> print how many seconds each step took.</span>
+  <span class="brand"><img class="flogo" src="../../brand/logo-light.svg" alt="LangChain">The 250-Prompt Method</span></div>
+<div class="legal">LangChain and the LangChain logo are trademarks of LangChain, Inc. This course is independent and not endorsed by LangChain, Inc.</div>
+</div></body></html>

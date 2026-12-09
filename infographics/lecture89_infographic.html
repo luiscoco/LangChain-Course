@@ -1,0 +1,36 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><title>Lecture 89 Infographic</title>
+<link rel="stylesheet" href="infographic.css">
+<script>addEventListener('load',()=>{document.body.dataset.h=Math.ceil(document.querySelector('.page').getBoundingClientRect().height)})</script>
+</head><body><div class="page">
+<header class="hero">
+  <img class="logo" src="brand/logo-dark.svg" alt="LangChain">
+  <div class="kicker">LangChain Masterclass · Section 12 · Lecture 89</div>
+  <h1>Why LangGraph</h1>
+  <div class="hook">A chain runs fixed steps; an agent lets the model decide. In a <b>graph</b>, <b>you</b> draw the steps and the decisions, and models fill in the work.</div>
+  <div class="badges"><span class="badge">Prompt #181 · A graph beats a chain</span><span class="badge">API key needed</span></div>
+</header>
+<section><div class="label"><div class="num">1</div><h2>A support workflow as a small graph</h2><span class="ptag">PROMPT #181</span></div><div class="grid2" style="grid-template-columns: 1.4fr 1fr;"><div><pre class="code"><span class="kw">def</span> route(ticket: <span class="ty">Ticket</span>) -&gt; <span class="ty">Literal</span>[<span class="st">&quot;refund&quot;</span>, <span class="st">&quot;answer&quot;</span>]:
+    <span class="kw">return</span> <span class="st">&quot;refund&quot;</span> <span class="kw">if</span> ticket[<span class="st">&quot;kind&quot;</span>] == <span class="st">&quot;refund&quot;</span> <span class="kw">else</span> <span class="st">&quot;answer&quot;</span>  <span class="cm"># YOUR rule</span>
+
+builder = <span class="ty">StateGraph</span>(<span class="ty">Ticket</span>)
+builder.add_node(classify)          <span class="cm"># Haiku: REFUND or QUESTION</span>
+builder.add_node(refund)            <span class="cm"># no model: a fixed rule</span>
+builder.add_node(answer)            <span class="cm"># Haiku answers</span>
+builder.add_edge(START, <span class="st">&quot;classify&quot;</span>)
+builder.add_conditional_edges(<span class="st">&quot;classify&quot;</span>, route)
+builder.add_edge(<span class="st">&quot;refund&quot;</span>, END)
+builder.add_edge(<span class="st">&quot;answer&quot;</span>, END)
+graph = builder.compile()</pre></div><pre class="out"><span class="p">&gt;</span> output
+&gt; I want my money back for
+  order 1042.
+<span class="ok">  refund: Refund request sent</span>
+<span class="ok">  to the shop manager.</span>
+&gt; Do you sell gift cards?
+<span class="ok">  question: Yes: gift cards</span>
+<span class="ok">  from 10 to 100 EUR.</span></pre></div><table class="t mt"><tr><th></th><th>Chain</th><th>Agent</th><th>Graph</th></tr><tr><td>Next step chosen by</td><td>Nobody</td><td>The model</td><td>You, in code</td></tr><tr><td>Loops and branches</td><td>No</td><td>Yes, hidden</td><td>Yes, visible</td></tr><tr><td>Pause for a person</td><td>No</td><td>Middleware</td><td><code class="i">interrupt()</code></td></tr><tr><td>Best for</td><td>Fixed pipelines</td><td>Open tasks</td><td>Known workflows</td></tr></table></section>
+<section><div class="takeaways"><h3>Key takeaways</h3><div class="tk">Chain: fixed steps.</div><div class="tk">Agent: the model decides.</div><div class="tk">Graph: you decide, models do the work.</div><div class="tk">create_agent is a graph too.</div></div></section>
+<div class="run"><h3>Run it<small>ANTHROPIC_API_KEY</small></h3><ol><li><b>Prompt #181</b><code>python course_code\s12_langgraph\<br>p181_why_langgraph.py</code></li></ol></div>
+<div class="foot"><span>Try it: add a <b>COMPLAINT</b> kind with its own node.</span><span>LangChain Masterclass · The 250-Prompt Method</span></div>
+<div class="legal">LangChain and the LangChain logo are trademarks of LangChain, Inc. This course is independent and not endorsed by LangChain, Inc.</div>
+</div></body></html>

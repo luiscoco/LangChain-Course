@@ -1,0 +1,56 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><title>Lecture 41 Infographic</title>
+<link rel="stylesheet" href="infographic.css">
+<script>addEventListener('load',()=>{document.body.dataset.h=Math.ceil(document.querySelector('.page').getBoundingClientRect().height)})</script>
+</head><body><div class="page">
+<header class="hero">
+  <img class="logo" src="brand/logo-dark.svg" alt="LangChain">
+  <div class="kicker">LangChain Masterclass · Section 5 · Lecture 41</div>
+  <h1>Validation failures and retries</h1>
+  <div class="hook">Your schema is also a <b>guard</b>. A validator rejects answers that are the right shape but <b>wrong for your app</b>, and the error can go back to the model.</div>
+  <div class="badges"><span class="badge">Prompt #80 · When validation fails</span><span class="badge">Prompt #81 · Retry with the error</span><span class="badge">API key needed</span></div>
+</header>
+<section><div class="label"><div class="num">1</div><h2>Only SELECT queries</h2><span class="ptag">PROMPT #80</span></div><div class="grid2" style="grid-template-columns: 1.4fr 1fr;"><div><pre class="code"><span class="kw">class</span> <span class="ty">SqlQuery</span>(<span class="ty">BaseModel</span>):
+    <span class="st">&quot;&quot;&quot;One read-only SQL query.&quot;&quot;&quot;</span>
+
+    sql: <span class="ty">str</span>
+
+    <span class="fn">@field_validator</span>(<span class="st">&quot;sql&quot;</span>)
+    <span class="fn">@classmethod</span>
+    <span class="kw">def</span> only_select(cls, value: <span class="ty">str</span>) -&gt; <span class="ty">str</span>:
+        <span class="kw">if</span> <span class="kw">not</span> value.strip().upper().startswith(<span class="st">&quot;SELECT&quot;</span>):
+            <span class="kw">raise</span> <span class="ty">ValueError</span>(<span class="st">&quot;only SELECT queries are allowed&quot;</span>)
+        <span class="kw">return</span> value
+
+<span class="kw">try</span>:
+    print(<span class="st">&quot;OK:&quot;</span>, to_sql.invoke({<span class="st">&quot;request&quot;</span>: request}).sql)
+<span class="kw">except</span> <span class="ty">ValidationError</span> <span class="kw">as</span> error:
+    print(<span class="st">&quot;REFUSED:&quot;</span>, error.errors()[0][<span class="st">&quot;msg&quot;</span>])</pre></div><pre class="out"><span class="p">&gt;</span> output
+<span class="ok">OK:      SELECT * FROM users</span>
+<span class="ok">  ORDER BY created_at DESC LIMIT 5;</span>
+<span class="err">REFUSED: Value error, only SELECT</span>
+<span class="err">  queries are allowed</span></pre></div><div class="callout warn"><div class="ct">One layer, not the only one</div>Also connect with a <b>read-only</b> database user. Never trust model output alone with real actions (Lecture 34).</div></section>
+<section><div class="label"><div class="num">2</div><h2>Send the error back</h2><span class="ptag">PROMPT #81</span></div><div class="grid2" style="grid-template-columns: 1.35fr 1fr;"><div><pre class="code">structured = model.with_structured_output(
+    <span class="ty">Slogans</span>, include_raw=<span class="kw">True</span>)
+messages = [(<span class="st">&quot;human&quot;</span>, <span class="st">&quot;Write 3 slogans for a bike shop.&quot;</span>)]
+
+<span class="kw">for</span> attempt <span class="kw">in</span> range(1, 4):
+    result = structured.invoke(messages)
+    error = result[<span class="st">&quot;parsing_error&quot;</span>]
+    <span class="kw">if</span> error <span class="kw">is</span> <span class="kw">None</span>:
+        <span class="kw">break</span>
+    reason = error.errors()[0][<span class="st">&quot;msg&quot;</span>]
+    print(<span class="st">f&quot;attempt {attempt} failed: {reason}&quot;</span>)
+    messages.append((<span class="st">&quot;human&quot;</span>, <span class="st">&quot;Your answer failed &quot;</span>
+                     <span class="st">f&quot;validation: {reason}. Try again.&quot;</span>))</pre></div><pre class="out"><span class="p">&gt;</span> output
+<span class="err">attempt 1 failed: Value error,</span>
+<span class="err">  over 5 words: &#x27;Your next ride</span>
+<span class="err">  starts right here&#x27;</span>
+<span class="ok">- Ride further, smile wider</span>
+<span class="ok">- Adventure starts here</span>
+<span class="ok">- Pedal power, people power</span></pre></div><table class="t mt"><tr><th>Situation</th><th>What to do</th></tr><tr><td>The model broke a rule it <b>can</b> follow</td><td>Retry with the error, <b>2–3 times</b> at most.</td></tr><tr><td>The request is not allowed (DELETE)</td><td>Don&#x27;t retry: <b>refuse</b> and explain.</td></tr><tr><td>The source data is wrong</td><td>Don&#x27;t retry: <b>flag it</b> for a person (Lecture 42).</td></tr></table></section>
+<section><div class="takeaways"><h3>Key takeaways</h3><div class="tk">Validators check meaning, not only types.</div><div class="tk">A failed check raises <code class="i">ValidationError</code>.</div><div class="tk">Good errors say what is wrong and which value.</div><div class="tk">Retry only when the model can fix it.</div></div></section>
+<div class="run"><h3>Run it<small>Set ANTHROPIC_API_KEY first</small></h3><ol><li><b>Prompt #80</b><code>python course_code\<br>s05_structured_output\<br>p080_validation_fails.py</code></li><li><b>Prompt #81</b><code>python course_code\<br>s05_structured_output\<br>p081_retry_with_error.py</code></li></ol></div>
+<div class="foot"><span>Try it: in Prompt #80, also reject queries <b>without a LIMIT</b>. Ask for &quot;all users&quot;.</span><span>LangChain Masterclass · The 250-Prompt Method</span></div>
+<div class="legal">LangChain and the LangChain logo are trademarks of LangChain, Inc. This course is independent and not endorsed by LangChain, Inc.</div>
+</div></body></html>

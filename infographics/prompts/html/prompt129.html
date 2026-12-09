@@ -1,0 +1,53 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><title>Prompt 129 Infographic</title>
+<link rel="stylesheet" href="../prompt.css">
+<script>
+// Scale the body so it fills the 16:9 canvas without overflowing (widening it as it shrinks).
+addEventListener('load', () => {
+  const main = document.querySelector('.main'), fit = document.querySelector('.fit');
+  const W = 1488, avail = main.clientHeight - 24;
+  let s = 1;
+  for (let i = 0; i < 8; i++) {
+    fit.style.width = (W / s) + 'px';
+    const next = Math.max(0.55, Math.min(1.18, avail / fit.offsetHeight));
+    if (Math.abs(next - s) < 0.003) break;
+    s = next;
+  }
+  fit.style.width = (W / s) + 'px';
+  while (fit.offsetHeight * s > avail && s > 0.55) { s -= 0.01; fit.style.width = (W / s) + 'px'; }
+  fit.style.transform = `scale(${s})`;
+  document.body.dataset.s = s.toFixed(3);
+  document.body.dataset.over = fit.offsetHeight * s > avail + 2 ? '1' : '0';
+});
+</script>
+</head><body><div class="page">
+<header class="hero">
+  <div>
+    <div class="kicker">LangChain Masterclass · Section 8 · <b>Prompt 129</b></div>
+    <h1>Retry middleware for models and tools</h1>
+    <div class="hook"><code class="i">ModelRetryMiddleware</code> and <code class="i">ToolRetryMiddleware</code> <b>retry failed calls</b> with growing waits. Short outages disappear; the model never sees them.</div>
+    <div class="badges"><span class="badge kind">Concept</span><span class="badge">Section 8 · Middleware and Human in the Loop</span><span class="badge">Lecture 64</span></div>
+  </div>
+  <div class="ask"><div class="k"><span class="who">💬</span>Prompt #129 · send this to Claude</div>
+    <p>Show me ModelRetryMiddleware and ToolRetryMiddleware: a rate tool that fails twice with a ConnectionError and works the third time.</p></div>
+</header>
+<div class="main"><div class="fit"><div class="cols two"><div class="col"><div class="blk"><div class="label"><div class="num">1</div><h2>A rate API that fails twice</h2></div><div class="steps n4"><div class="step"><div class="sn">1</div><h3>Attempt 1</h3><p>ConnectionError: wait 0.5 s</p></div><div class="step"><div class="sn">2</div><h3>Attempt 2</h3><p>ConnectionError: wait 1 s</p></div><div class="step"><div class="sn">3</div><h3>Attempt 3</h3><p>OK: 1 EUR = 1.0827 USD</p></div><div class="step"><div class="sn">4</div><h3>Answer</h3><p>the model only sees the result</p></div></div></div><div class="takeaways"><h3>Key takeaways</h3><div class="tk">Retries for models and for tools.</div><div class="tk"><code class="i">tools=[...]</code> picks which tools.</div><div class="tk">Waits grow: 0.5 s, 1 s, 2 s.</div><div class="tk">Always a maximum.</div></div></div><div class="col"><div class="blk"><div class="label"><div class="num">2</div><h2>p129_retries.py (the flaky tool left out)</h2></div><div class="col" style="gap:12px"><pre class="code">agent = create_agent(
+    <span class="st">&quot;anthropic:claude-haiku-5-5&quot;</span>, tools=[get_rate],
+    middleware=[
+        <span class="ty">ModelRetryMiddleware</span>(max_retries=2),  <span class="cm"># model errors</span>
+        <span class="ty">ToolRetryMiddleware</span>(max_retries=3, tools=[<span class="st">&quot;get_rate&quot;</span>],
+                            initial_delay=0.5),  <span class="cm"># 0.5 s, 1 s, 2 s</span>
+    ],
+)
+question = <span class="st">&quot;What is today&#x27;s EUR to USD rate?&quot;</span>
+result = agent.invoke({<span class="st">&quot;messages&quot;</span>: [(<span class="st">&quot;user&quot;</span>, question)]})
+print(result[<span class="st">&quot;messages&quot;</span>][-1].text)</pre><pre class="out"><span class="p">&gt;</span> python p129_retries.py
+<span class="err">  get_rate attempt 1: ConnectionError</span>
+<span class="err">  get_rate attempt 2: ConnectionError</span>
+  get_rate attempt 3: OK
+Today&#x27;s EUR to USD rate is 1 EUR = 1.0827
+USD.</pre></div></div><div class="callout tip"><div class="ct">Retry or fall back?</div>Retry for short glitches. Fall back (prompt #128) when a model is down for longer.</div></div></div></div></div>
+<div class="foot"><span class="try"><b>Try it:</b> make the tool fail 4 times and see what the model says.</span>
+  <span class="brand"><img class="flogo" src="../../brand/logo-light.svg" alt="LangChain">The 250-Prompt Method</span></div>
+<div class="legal">LangChain and the LangChain logo are trademarks of LangChain, Inc. This course is independent and not endorsed by LangChain, Inc.</div>
+</div></body></html>

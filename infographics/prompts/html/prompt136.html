@@ -1,0 +1,56 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><title>Prompt 136 Infographic</title>
+<link rel="stylesheet" href="../prompt.css">
+<script>
+// Scale the body so it fills the 16:9 canvas without overflowing (widening it as it shrinks).
+addEventListener('load', () => {
+  const main = document.querySelector('.main'), fit = document.querySelector('.fit');
+  const W = 1488, avail = main.clientHeight - 24;
+  let s = 1;
+  for (let i = 0; i < 8; i++) {
+    fit.style.width = (W / s) + 'px';
+    const next = Math.max(0.55, Math.min(1.18, avail / fit.offsetHeight));
+    if (Math.abs(next - s) < 0.003) break;
+    s = next;
+  }
+  fit.style.width = (W / s) + 'px';
+  while (fit.offsetHeight * s > avail && s > 0.55) { s -= 0.01; fit.style.width = (W / s) + 'px'; }
+  fit.style.transform = `scale(${s})`;
+  document.body.dataset.s = s.toFixed(3);
+  document.body.dataset.over = fit.offsetHeight * s > avail + 2 ? '1' : '0';
+});
+</script>
+</head><body><div class="page">
+<header class="hero">
+  <div>
+    <div class="kicker">LangChain Masterclass · Section 9 · <b>Prompt 136</b></div>
+    <h1>InMemorySaver and thread_id</h1>
+    <div class="hook">A <b>checkpointer</b> saves the state after every step. Give each conversation a <code class="i">thread_id</code>, send only the <b>new</b> message, and the history is added for you.</div>
+    <div class="badges"><span class="badge kind">Concept</span><span class="badge">Section 9 · Memory and Context</span><span class="badge">Lecture 68</span></div>
+  </div>
+  <div class="ask"><div class="k"><span class="who">💬</span>Prompt #136 · send this to Claude</div>
+    <p>Give my agent memory with InMemorySaver and a thread_id, so I only send the new message each time. Then show what is saved.</p></div>
+</header>
+<div class="main"><div class="fit"><div class="cols two"><div class="col"><div class="blk"><div class="label"><div class="num">1</div><h2>Who keeps the history?</h2></div><div class="compare neutral"><div class="col left"><h3>By hand (#135)</h3><ul><li>you keep a list</li><li>you send everything</li><li>lost when the program ends</li></ul></div><div class="col right"><h3>Checkpointer</h3><ul><li><code class="i">checkpointer=InMemorySaver()</code></li><li>you send the new message + <code class="i">thread_id</code></li><li><code class="i">get_state()</code> shows what is saved</li></ul></div></div></div><div class="takeaways"><h3>Key takeaways</h3><div class="tk">A checkpointer saves the state.</div><div class="tk"><code class="i">thread_id</code> names the conversation.</div><div class="tk">Send only the new message.</div><div class="tk"><code class="i">get_state()</code> shows what is saved.</div></div></div><div class="col"><div class="blk"><div class="label"><div class="num">2</div><h2>p136_checkpointer.py (imports left out)</h2></div><div class="col" style="gap:12px"><pre class="code">agent = create_agent(<span class="st">&quot;anthropic:claude-haiku-5-5&quot;</span>, tools=[],
+                     checkpointer=<span class="ty">InMemorySaver</span>())  <span class="cm"># saves steps</span>
+config = {<span class="st">&quot;configurable&quot;</span>: {<span class="st">&quot;thread_id&quot;</span>: <span class="st">&quot;ana-1&quot;</span>}}  <span class="cm"># which chat</span>
+
+<span class="kw">for</span> question <span class="kw">in</span> [<span class="st">&quot;Hi, I&#x27;m Ana.&quot;</span>, <span class="st">&quot;What is my name?&quot;</span>]:
+    <span class="cm"># Only the NEW message: the checkpointer adds the history.</span>
+    new = {<span class="st">&quot;messages&quot;</span>: [(<span class="st">&quot;user&quot;</span>, question)]}
+    result = agent.invoke(new, config)
+    print(<span class="st">f&quot;&gt; {question}\n  {result[&#x27;messages&#x27;][-1].text}&quot;</span>)
+
+state = agent.get_state(config)  <span class="cm"># what is saved for this thread</span>
+print(<span class="st">&quot;saved:&quot;</span>, len(state.values[<span class="st">&quot;messages&quot;</span>]), <span class="st">&quot;messages&quot;</span>)</pre><pre class="out"><span class="p">&gt;</span> python p136_checkpointer.py
+<span class="p">&gt;</span> Hi, I&#x27;m Ana.
+  Hi Ana, nice to meet you! How can I help
+  you today?
+<span class="p">&gt;</span> What is my name?
+  Your name is Ana, according to what you
+  told me in your first message.
+saved in thread ana-1: 4 messages</pre></div></div></div></div></div></div>
+<div class="foot"><span class="try"><b>Try it:</b> use a new thread_id for the second question and see it forget.</span>
+  <span class="brand"><img class="flogo" src="../../brand/logo-light.svg" alt="LangChain">The 250-Prompt Method</span></div>
+<div class="legal">LangChain and the LangChain logo are trademarks of LangChain, Inc. This course is independent and not endorsed by LangChain, Inc.</div>
+</div></body></html>

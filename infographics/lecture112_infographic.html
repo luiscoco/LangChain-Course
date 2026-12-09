@@ -1,0 +1,50 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><title>Lecture 112 Infographic</title>
+<link rel="stylesheet" href="infographic.css">
+<script>addEventListener('load',()=>{document.body.dataset.h=Math.ceil(document.querySelector('.page').getBoundingClientRect().height)})</script>
+</head><body><div class="page">
+<header class="hero">
+  <img class="logo" src="brand/logo-dark.svg" alt="LangChain">
+  <div class="kicker">LangChain Masterclass · Section 14 · Lecture 112</div>
+  <h1>Datasets and evaluate()</h1>
+  <div class="hook">An <b>eval</b> is a test for quality: a <b>dataset</b> of examples, your app as a <b>target</b>, and <b>evaluators</b> that score every answer.</div>
+  <div class="badges"><span class="badge">Prompt #229 · A dataset</span><span class="badge">Prompt #230 · evaluate()</span><span class="badge">API key + LangSmith key</span></div>
+</header>
+<section><div class="label"><div class="num">1</div><h2>Examples with reference outputs</h2><span class="ptag">PROMPT #229</span></div><div class="grid2" style="grid-template-columns: 1.45fr 1fr;"><div><pre class="code">EXAMPLES = [  <span class="cm"># (inputs, reference outputs)</span>
+    ({<span class="st">&quot;question&quot;</span>: <span class="st">&quot;Do you have Dune?&quot;</span>},
+     {<span class="st">&quot;answer&quot;</span>: <span class="st">&quot;Yes, 3 copies at 18.90 EUR.&quot;</span>, <span class="st">&quot;must_include&quot;</span>: <span class="st">&quot;18.90&quot;</span>,
+      <span class="st">&quot;tools&quot;</span>: [<span class="st">&quot;check_stock&quot;</span>]}),
+    ...
+]
+dataset = client.create_dataset(NAME, description=<span class="st">&quot;Lumen Books questions.&quot;</span>)
+client.create_examples(dataset_id=dataset.id, examples=[
+    {<span class="st">&quot;inputs&quot;</span>: i, <span class="st">&quot;outputs&quot;</span>: o} <span class="kw">for</span> i, o <span class="kw">in</span> EXAMPLES])</pre></div><pre class="out"><span class="p">&gt;</span> output
+created &#x27;lumen-faq&#x27; with 5
+examples
+- Do you have Dune?
+- Is Emma in stock?
+- Where is my order 1042?
+- Do you have Kindred? ...
+- When do you open on Sunday?</pre></div></section>
+<section><div class="label"><div class="num">2</div><h2>Target + evaluators = an experiment</h2><span class="ptag">PROMPT #230</span></div><div class="grid2" style="grid-template-columns: 1.45fr 1fr;"><div><pre class="code"><span class="kw">def</span> target(inputs: <span class="ty">dict</span>) -&gt; <span class="ty">dict</span>:
+    result = agent.invoke({<span class="st">&quot;messages&quot;</span>: [(<span class="st">&quot;user&quot;</span>, inputs[<span class="st">&quot;question&quot;</span>])]})
+    <span class="kw">return</span> {<span class="st">&quot;answer&quot;</span>: result[<span class="st">&quot;messages&quot;</span>][-1].text}
+
+<span class="kw">def</span> has_key_fact(outputs: <span class="ty">dict</span>, reference_outputs: <span class="ty">dict</span>) -&gt; <span class="ty">bool</span>:
+    fact = reference_outputs[<span class="st">&quot;must_include&quot;</span>].lower()
+    <span class="kw">return</span> fact <span class="kw">in</span> outputs[<span class="st">&quot;answer&quot;</span>].lower()
+
+results = evaluate(target, data=<span class="st">&quot;lumen-faq&quot;</span>, evaluators=[has_key_fact],
+                   experiment_prefix=<span class="st">&quot;haiku-agent&quot;</span>)</pre></div><pre class="out"><span class="p">&gt;</span> output
+<span class="ok">PASS Do you have Dune?</span>
+<span class="err">FAIL Is Emma in stock?</span>
+<span class="ok">PASS Where is my order 1042?</span>
+<span class="ok">PASS Do you have Kindred?...</span>
+<span class="ok">PASS When do you open on</span>
+<span class="ok">  Sunday?</span>
+has_key_fact: 4/5</pre></div><div class="callout warn"><div class="ct">Right answer, wrong words</div>The agent said &quot;out of stock&quot;, not &quot;sold out&quot;. Code evaluators are <b>free but strict</b>: Lecture 113 adds a judge.</div></section>
+<section><div class="takeaways"><h3>Key takeaways</h3><div class="tk">Dataset + target + evaluators.</div><div class="tk">Arguments arrive by name.</div><div class="tk">Add each fixed bug as an example.</div><div class="tk">Code evaluators: free, strict.</div></div></section>
+<div class="run"><h3>Run it<small>Run #229 once</small></h3><ol><li><b>Prompt #229</b><code>python course_code\s14_testing\<br>p229_dataset.py</code></li><li><b>Prompt #230</b><code>python course_code\s14_testing\<br>p230_evaluate.py</code></li></ol></div>
+<div class="foot"><span>Try it: write a <b>no_apology</b> evaluator for answers starting with &quot;Sorry&quot;.</span><span>LangChain Masterclass · The 250-Prompt Method</span></div>
+<div class="legal">LangChain and the LangChain logo are trademarks of LangChain, Inc. This course is independent and not endorsed by LangChain, Inc.</div>
+</div></body></html>

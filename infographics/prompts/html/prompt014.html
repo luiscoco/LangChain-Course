@@ -1,0 +1,55 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><title>Prompt 14 Infographic</title>
+<link rel="stylesheet" href="../prompt.css">
+<script>
+// Scale the body so it fills the 16:9 canvas without overflowing (widening it as it shrinks).
+addEventListener('load', () => {
+  const main = document.querySelector('.main'), fit = document.querySelector('.fit');
+  const W = 1488, avail = main.clientHeight - 24;
+  let s = 1;
+  for (let i = 0; i < 8; i++) {
+    fit.style.width = (W / s) + 'px';
+    const next = Math.max(0.55, Math.min(1.18, avail / fit.offsetHeight));
+    if (Math.abs(next - s) < 0.003) break;
+    s = next;
+  }
+  fit.style.width = (W / s) + 'px';
+  while (fit.offsetHeight * s > avail && s > 0.55) { s -= 0.01; fit.style.width = (W / s) + 'px'; }
+  fit.style.transform = `scale(${s})`;
+  document.body.dataset.s = s.toFixed(3);
+  document.body.dataset.over = fit.offsetHeight * s > avail + 2 ? '1' : '0';
+});
+</script>
+</head><body><div class="page">
+<header class="hero">
+  <div>
+    <div class="kicker">LangChain Masterclass · Section 2 · <b>Prompt 14</b></div>
+    <h1>list, dict and X | None hints</h1>
+    <div class="hook">Collections get hints too: what is <b>inside</b> the list or dict, and whether a value may be <b>missing</b>.</div>
+    <div class="badges"><span class="badge kind">Concept</span><span class="badge">Section 2 · Python Foundations for LangChain</span><span class="badge">Lecture 9</span></div>
+  </div>
+  <div class="ask"><div class="k"><span class="who">💬</span>Prompt #14 · send this to Claude</div>
+    <p>Show me how to write type hints for a list, a dict and a value that can be None in modern Python. What is the difference between Optional[str] and str | None? Then let a real model call average() with a real list.</p></div>
+</header>
+<div class="main"><div class="fit"><div class="cols two"><div class="col"><div class="blk"><div class="label"><div class="num">1</div><h2>Modern collection hints</h2></div><table class="t"><tr><th>Hint</th><th>Means</th></tr><tr><td><code class="i">list[float]</code></td><td>a list of decimal numbers</td></tr><tr><td><code class="i">dict[str, str]</code></td><td>text keys → text values</td></tr><tr><td><code class="i">str | None</code></td><td>text, or nothing at all</td></tr><tr><td><code class="i">Optional[str]</code></td><td>the older spelling of <code class="i">str | None</code></td></tr><tr><td><code class="i">list[dict[str, str]]</code></td><td>a list of messages like <code class="i">{&quot;role&quot;: ..., &quot;content&quot;: ...}</code></td></tr></table></div><div class="takeaways"><h3>Key takeaways</h3><div class="tk"><code class="i">list[float]</code>: a list of numbers.</div><div class="tk"><code class="i">dict[str, str]</code>: key and value types.</div><div class="tk"><code class="i">str | None</code>: the value may be missing.</div><div class="tk">The hint makes the model send a real list.</div></div></div><div class="col"><div class="blk"><div class="label"><div class="num">2</div><h2>p014_collection_hints.py (shortened)</h2></div><div class="col" style="gap:12px"><pre class="code"><span class="kw">def</span> average(scores: <span class="ty">list</span>[<span class="ty">float</span>]) -&gt; <span class="ty">float</span>:
+    <span class="st">&quot;&quot;&quot;Return the average of a list of scores.&quot;&quot;&quot;</span>
+    <span class="kw">return</span> sum(scores) / len(scores)
+
+<span class="kw">def</span> find_email(emails: <span class="ty">dict</span>[<span class="ty">str</span>, <span class="ty">str</span>], name: <span class="ty">str</span>) -&gt; <span class="ty">str</span> | <span class="kw">None</span>:
+    <span class="kw">return</span> emails.get(name)  <span class="cm"># None when the name is missing</span>
+
+print(find_email({<span class="st">&quot;ana&quot;</span>: <span class="st">&quot;ana@example.com&quot;</span>}, <span class="st">&quot;luis&quot;</span>))
+
+model = init_chat_model(<span class="st">&quot;anthropic:claude-haiku-5-5&quot;</span>)
+model = model.bind_tools([average])
+q = <span class="st">&quot;What is the average of 7.5, 9 and 8?&quot;</span>
+call = model.invoke(q).tool_calls[0]
+print(<span class="st">&quot;The model sends:&quot;</span>, call[<span class="st">&quot;args&quot;</span>])
+print(<span class="st">&quot;Average:&quot;</span>, average(**call[<span class="st">&quot;args&quot;</span>]))</pre><pre class="out"><span class="p">&gt;</span> python p014_collection_hints.py
+None
+The model sends: {&#x27;scores&#x27;: [7.5, 9, 8]}
+Average: 8.166666666666666</pre></div></div><div class="callout tip"><div class="ct">Modern spelling</div>Write <code class="i">str | None</code> and <code class="i">list[str]</code>. <code class="i">Optional[str]</code> and <code class="i">List[str]</code> from <code class="i">typing</code> still work, but they are the old style.</div></div></div></div></div>
+<div class="foot"><span class="try"><b>Try it:</b> ask for the average of numbers written in words, like &quot;seven and a half&quot;.</span>
+  <span class="brand"><img class="flogo" src="../../brand/logo-light.svg" alt="LangChain">The 250-Prompt Method</span></div>
+<div class="legal">LangChain and the LangChain logo are trademarks of LangChain, Inc. This course is independent and not endorsed by LangChain, Inc.</div>
+</div></body></html>

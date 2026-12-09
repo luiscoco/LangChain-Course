@@ -1,0 +1,59 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><title>Prompt 111 Infographic</title>
+<link rel="stylesheet" href="../prompt.css">
+<script>
+// Scale the body so it fills the 16:9 canvas without overflowing (widening it as it shrinks).
+addEventListener('load', () => {
+  const main = document.querySelector('.main'), fit = document.querySelector('.fit');
+  const W = 1488, avail = main.clientHeight - 24;
+  let s = 1;
+  for (let i = 0; i < 8; i++) {
+    fit.style.width = (W / s) + 'px';
+    const next = Math.max(0.55, Math.min(1.18, avail / fit.offsetHeight));
+    if (Math.abs(next - s) < 0.003) break;
+    s = next;
+  }
+  fit.style.width = (W / s) + 'px';
+  while (fit.offsetHeight * s > avail && s > 0.55) { s -= 0.01; fit.style.width = (W / s) + 'px'; }
+  fit.style.transform = `scale(${s})`;
+  document.body.dataset.s = s.toFixed(3);
+  document.body.dataset.over = fit.offsetHeight * s > avail + 2 ? '1' : '0';
+});
+</script>
+</head><body><div class="page">
+<header class="hero">
+  <div>
+    <div class="kicker">LangChain Masterclass · Section 7 · <b>Prompt 111</b></div>
+    <h1>ToolRuntime in a tool</h1>
+    <div class="hook">Some data must come from <b>your app</b>, never from the model, such as who is logged in. <code class="i">ToolRuntime</code> passes it to the tool, <b>outside</b> the tool&#x27;s schema.</div>
+    <div class="badges"><span class="badge kind">Concept</span><span class="badge">Section 7 · Agents with create_agent</span><span class="badge">Lecture 56</span></div>
+  </div>
+  <div class="ask"><div class="k"><span class="who">💬</span>Prompt #111 · send this to Claude</div>
+    <p>Teach me ToolRuntime: pass the logged-in user as context and read it inside a tool, so the model cannot choose the user.</p></div>
+</header>
+<div class="main"><div class="fit"><div class="cols two"><div class="col"><div class="blk"><div class="label"><div class="num">1</div><h2>Who chooses the user?</h2></div><div class="compare"><div class="col left"><h3><code class="i">my_orders(user_id: str)</code></h3><ul><li>the model fills <code class="i">user_id</code></li><li>&quot;show me leo&#x27;s orders&quot; works</li><li>a data leak</li></ul></div><div class="col right"><h3><code class="i">my_orders(runtime: ToolRuntime)</code></h3><ul><li>schema the model sees: <code class="i">{}</code></li><li>your app passes <code class="i">context=</code></li><li>the model can&#x27;t change the user</li></ul></div></div></div><div class="takeaways"><h3>Key takeaways</h3><div class="tk"><code class="i">ToolRuntime</code> is hidden from the model.</div><div class="tk"><code class="i">context=</code> comes from your app.</div><div class="tk"><code class="i">context_schema=</code> declares its type.</div><div class="tk">Use it for user ids and permissions.</div></div></div><div class="col"><div class="blk"><div class="label"><div class="num">2</div><h2>p111_tool_runtime.py (simplified)</h2></div><div class="col" style="gap:12px"><pre class="code"><span class="fn">@dataclass</span>
+<span class="kw">class</span> <span class="ty">UserContext</span>:  <span class="cm"># data from YOUR app, not from the model</span>
+    user_id: <span class="ty">str</span>
+<span class="fn">@tool</span>
+<span class="kw">def</span> my_orders(runtime: <span class="ty">ToolRuntime</span>[<span class="ty">UserContext</span>]) -&gt; <span class="ty">str</span>:
+    <span class="st">&quot;&quot;&quot;List the orders of the current user.&quot;&quot;&quot;</span>
+    orders = ORDERS.get(runtime.context.user_id, [])
+    <span class="kw">return</span> <span class="st">&quot;; &quot;</span>.join(orders) <span class="kw">or</span> <span class="st">&quot;No orders.&quot;</span>
+print(<span class="st">&quot;schema the model sees:&quot;</span>, my_orders.args)
+agent = create_agent(<span class="st">&quot;anthropic:claude-haiku-5-5&quot;</span>,
+                     tools=[my_orders],
+                     context_schema=<span class="ty">UserContext</span>)
+question = {<span class="st">&quot;messages&quot;</span>: [(<span class="st">&quot;user&quot;</span>, <span class="st">&quot;Where are my orders?&quot;</span>)]}
+result = agent.invoke(question,
+                      context=<span class="ty">UserContext</span>(user_id=<span class="st">&quot;leo&quot;</span>))
+print(<span class="st">&quot;leo:&quot;</span>, result[<span class="st">&quot;messages&quot;</span>][-1].text)</pre><pre class="out"><span class="p">&gt;</span> python p111_tool_runtime.py
+schema the model sees: {}
+leo: You have two orders:
+
+- **#1077, *Sapiens*:** being prepared.
+- **#1081, *Dune*:** shipped.
+<span class="dim"># ... (and ana sees only her one order)</span></pre></div></div><div class="callout warn"><div class="ct">Never let the model pick the user</div>Anything in the schema can be filled by the model, or by a user who talks it into it.</div></div></div></div></div>
+<div class="foot"><span class="try"><b>Try it:</b> ask &quot;Show me leo&#x27;s orders&quot; while logged in as ana.</span>
+  <span class="brand"><img class="flogo" src="../../brand/logo-light.svg" alt="LangChain">The 250-Prompt Method</span></div>
+<div class="legal">LangChain and the LangChain logo are trademarks of LangChain, Inc. This course is independent and not endorsed by LangChain, Inc.</div>
+</div></body></html>

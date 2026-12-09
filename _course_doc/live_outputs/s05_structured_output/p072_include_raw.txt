@@ -1,0 +1,5 @@
+['raw', 'parsed', 'parsing_error']
+parsed: city='Rome' country='Italy' population=2750000
+error:  None
+tool call: Capital {'city': 'Rome', 'country': 'Italy', 'population': 2750000}
+tokens: 595

@@ -1,0 +1,7 @@
+question,answer,category
+Do you sell second-hand books?,"No, we only sell new books, but we run a book swap shelf in the cafe.",shop
+Can I order a book you don't have?,"Yes. Special orders arrive in 3 to 5 working days and you pay when you pick them up.",orders
+Do you have gift cards?,"Yes, from 10 to 200 EUR. They are valid for 2 years, in the shop and online.",shop
+Can I pay with a bank transfer?,"Only for orders from schools and companies. Everyone else can pay by card, cash or Bizum.",payment
+Do you deliver to schools?,"Yes. Schools get 10% off and free delivery in Madrid for orders over 100 EUR.",orders
+Can I reserve a book by phone?,"Yes, call 910 000 123. We keep reserved books for 3 days.",orders

@@ -1,0 +1,45 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><title>Lecture 93 Infographic</title>
+<link rel="stylesheet" href="infographic.css">
+<script>addEventListener('load',()=>{document.body.dataset.h=Math.ceil(document.querySelector('.page').getBoundingClientRect().height)})</script>
+</head><body><div class="page">
+<header class="hero">
+  <img class="logo" src="brand/logo-dark.svg" alt="LangChain">
+  <div class="kicker">LangChain Masterclass · Section 12 · Lecture 93</div>
+  <h1>Building an agent from scratch</h1>
+  <div class="hook">An agent is a <b>loop of two nodes</b>: the model decides, the tools run, back to the model. <code class="i">ToolNode</code> and <code class="i">tools_condition</code> do the work.</div>
+  <div class="badges"><span class="badge">Prompt #188 · ToolNode</span><span class="badge">Prompt #189 · vs create_agent</span><span class="badge">API key needed</span></div>
+</header>
+<section><div class="label"><div class="num">1</div><h2>The agent loop in a graph</h2><span class="ptag">PROMPT #188</span></div><div class="grid2" style="grid-template-columns: 1.4fr 1fr;"><div><pre class="code">model = init_chat_model(<span class="st">&quot;anthropic:claude-sonnet-5-5&quot;</span>).bind_tools(tools)
+
+<span class="kw">def</span> agent(state: <span class="ty">MessagesState</span>) -&gt; <span class="ty">dict</span>:
+    <span class="kw">return</span> {<span class="st">&quot;messages&quot;</span>: [model.invoke(state[<span class="st">&quot;messages&quot;</span>])]}
+
+builder = <span class="ty">StateGraph</span>(<span class="ty">MessagesState</span>)
+builder.add_node(agent)
+builder.add_node(<span class="st">&quot;tools&quot;</span>, <span class="ty">ToolNode</span>(tools))       <span class="cm"># runs the tool calls</span>
+builder.add_edge(START, <span class="st">&quot;agent&quot;</span>)
+builder.add_conditional_edges(<span class="st">&quot;agent&quot;</span>, tools_condition)  <span class="cm"># tools or END</span>
+builder.add_edge(<span class="st">&quot;tools&quot;</span>, <span class="st">&quot;agent&quot;</span>)               <span class="cm"># the loop</span></pre></div><pre class="out"><span class="p">&gt;</span> output
+human Where is order 1042...?
+ai    order_status({&#x27;order_id&#x27;:
+      &#x27;1042&#x27;}), opening_hours(...)
+tool  shipped on 2 December...
+tool  10:00 to 14:00
+<span class="ok">ai    Order 1042 arrives on</span>
+<span class="ok">      Friday. On Sunday: 10-14.</span></pre></div><div class="flow mt"><div class="fbox c-slate"><div class="k">START</div><div class="v">question</div><p>user message</p></div><div class="sep">→</div><div class="fbox c-purple"><div class="k">node</div><div class="v">agent</div><p>the model decides</p></div><div class="sep">→</div><div class="fbox c-orange"><div class="k">node</div><div class="v">tools</div><p>ToolNode, then back</p></div><div class="sep">→</div><div class="fbox c-green"><div class="k">END</div><div class="v">answer</div><p>no tool calls left</p></div></div></section>
+<section><div class="label"><div class="num">2</div><h2>The same agent, two ways</h2><span class="ptag">PROMPT #189</span></div><div class="grid2" style="grid-template-columns: 1.4fr 1fr;"><div><pre class="code">agent = create_agent(<span class="st">&quot;anthropic:claude-sonnet-5-5&quot;</span>, tools=tools)
+
+<span class="kw">for</span> name, app <span class="kw">in</span> [(<span class="st">&quot;from scratch&quot;</span>, graph), (<span class="st">&quot;create_agent&quot;</span>, agent)]:
+    nodes = [node <span class="kw">for</span> node <span class="kw">in</span> app.get_graph().nodes <span class="kw">if</span> node[0] != <span class="st">&quot;_&quot;</span>]
+    result = app.invoke({<span class="st">&quot;messages&quot;</span>: [(<span class="st">&quot;user&quot;</span>, QUESTION)]})</pre></div><pre class="out"><span class="p">&gt;</span> output
+from scratch: nodes [&#x27;agent&#x27;,
+  &#x27;tools&#x27;], 5 messages
+create_agent: nodes [&#x27;model&#x27;,
+  &#x27;tools&#x27;], 5 messages
+<span class="ok">Same loop, same answer.</span></pre></div></section>
+<section><div class="takeaways"><h3>Key takeaways</h3><div class="tk">Agent = model node + tool node + loop.</div><div class="tk">tools_condition routes to tools or END.</div><div class="tk">create_agent builds the same graph.</div><div class="tk">Build your own for custom steps.</div></div></section>
+<div class="run"><h3>Run it<small>ANTHROPIC_API_KEY</small></h3><ol><li><b>Prompt #188</b><code>python course_code\s12_langgraph\<br>p188_agent_from_scratch.py</code></li><li><b>Prompt #189</b><code>python course_code\s12_langgraph\<br>p189_vs_create_agent.py</code></li></ol></div>
+<div class="foot"><span>Try it: add a <b>check_reply</b> node before END.</span><span>LangChain Masterclass · The 250-Prompt Method</span></div>
+<div class="legal">LangChain and the LangChain logo are trademarks of LangChain, Inc. This course is independent and not endorsed by LangChain, Inc.</div>
+</div></body></html>

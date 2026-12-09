@@ -1,0 +1,47 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><title>Lecture 109 Infographic</title>
+<link rel="stylesheet" href="infographic.css">
+<script>addEventListener('load',()=>{document.body.dataset.h=Math.ceil(document.querySelector('.page').getBoundingClientRect().height)})</script>
+</head><body><div class="page">
+<header class="hero">
+  <img class="logo" src="brand/logo-dark.svg" alt="LangChain">
+  <div class="kicker">LangChain Masterclass · Section 14 · Lecture 109</div>
+  <h1>Keeping tests free and repeatable</h1>
+  <div class="hook">A <b>guard</b> blocks every real call in tests. A <b>cassette</b> records real answers once and replays them for free.</div>
+  <div class="badges"><span class="badge">Prompt #223 · A conftest.py guard</span><span class="badge">Prompt #224 · Record and replay</span><span class="badge">API key for #224</span></div>
+</header>
+<section><div class="label"><div class="num">1</div><h2>A guard around every test</h2><span class="ptag">PROMPT #223</span></div><div class="grid2" style="grid-template-columns: 1.45fr 1fr;"><div><pre class="code"><span class="fn">@pytest.fixture</span>(autouse=<span class="kw">True</span>)          <span class="cm"># conftest.py: runs for EVERY test</span>
+<span class="kw">def</span> no_network(request, monkeypatch):
+    <span class="kw">if</span> <span class="st">&quot;live&quot;</span> <span class="kw">in</span> request.keywords:
+        <span class="kw">return</span>                        <span class="cm"># a paid test, run on purpose</span>
+    <span class="kw">def</span> guarded_connect(sock, address):
+        <span class="kw">if</span> address[0] <span class="kw">not</span> <span class="kw">in</span> LOCAL:
+            <span class="kw">raise</span> <span class="ty">RuntimeError</span>(<span class="st">&quot;Network blocked in tests&quot;</span>)
+        <span class="kw">return</span> real_connect(sock, address)
+    monkeypatch.setattr(socket.socket, <span class="st">&quot;connect&quot;</span>, guarded_connect)
+    monkeypatch.setenv(<span class="st">&quot;ANTHROPIC_API_KEY&quot;</span>, <span class="st">&quot;blocked-in-tests&quot;</span>)</pre></div><pre class="out"><span class="p">&gt;</span> output
+<span class="ok">test_the_real_key_is_hidden</span>
+<span class="ok">  PASSED</span>
+<span class="ok">test_a_real_model_call</span>
+<span class="ok">  _fails_fast PASSED</span>
+test_claude_answers_for_real
+  SKIPPED: set RUN_LIVE=1
+<span class="ok">2 passed, 1 skipped</span></pre></div></section>
+<section><div class="label"><div class="num">2</div><h2>A cassette: a cache with a file behind it</h2><span class="ptag">PROMPT #224</span></div><div class="grid2" style="grid-template-columns: 1.45fr 1fr;"><div><pre class="code"><span class="kw">class</span> <span class="ty">Cassette</span>(<span class="ty">BaseCache</span>):
+    <span class="kw">def</span> lookup(self, prompt, llm_string):     <span class="cm"># before every call</span>
+        saved = self.data.get(self.key(prompt, llm_string))
+        <span class="kw">return</span> <span class="kw">None</span> <span class="kw">if</span> saved <span class="kw">is</span> <span class="kw">None</span> <span class="kw">else</span> [
+            <span class="ty">ChatGeneration</span>(message=m) <span class="kw">for</span> m <span class="kw">in</span> messages_from_dict(saved)]
+
+    <span class="kw">def</span> update(self, prompt, llm_string, return_val):  <span class="cm"># after a new one</span>
+        ...  <span class="cm"># save the messages to cassette.json</span>
+
+set_llm_cache(<span class="ty">Cassette</span>(CASSETTE))</pre></div><pre class="out"><span class="p">&gt;</span> output
+run 1: &#x27;Read boldly.&#x27; in 0.84 s
+<span class="ok">run 2: &#x27;Read boldly.&#x27; in 0.00 s</span>
+recorded answers: 1</pre></div><table class="t mt"><tr><th>Tool</th><th>Use it for</th></tr><tr><td>Fake model</td><td>Most tests: you write the answers</td></tr><tr><td>Cassette</td><td>A <b>real</b> answer, without paying every time</td></tr><tr><td><code class="i">live</code> test</td><td>A few checks that the real API works</td></tr></table></section>
+<section><div class="takeaways"><h3>Key takeaways</h3><div class="tk">autouse fixture: every test.</div><div class="tk">monkeypatch undoes itself.</div><div class="tk">live tests: skipped by default.</div><div class="tk">Commit cassette.json.</div></div></section>
+<div class="run"><h3>Run it<small>API key for the first #224 run</small></h3><ol><li><b>Prompt #223</b><code>pytest p223_guard_test.py -v -rs</code></li><li><b>Prompt #224</b><code>python p224_record_replay.py</code></li></ol></div>
+<div class="foot"><span>Try it: remove <b>max_retries=0</b> and time the guard test again.</span><span>LangChain Masterclass · The 250-Prompt Method</span></div>
+<div class="legal">LangChain and the LangChain logo are trademarks of LangChain, Inc. This course is independent and not endorsed by LangChain, Inc.</div>
+</div></body></html>

@@ -1,0 +1,46 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><title>Lecture 101 Infographic</title>
+<link rel="stylesheet" href="infographic.css">
+<script>addEventListener('load',()=>{document.body.dataset.h=Math.ceil(document.querySelector('.page').getBoundingClientRect().height)})</script>
+</head><body><div class="page">
+<header class="hero">
+  <img class="logo" src="brand/logo-dark.svg" alt="LangChain">
+  <div class="kicker">LangChain Masterclass · Section 13 · Lecture 101</div>
+  <h1>Handoffs and routers</h1>
+  <div class="hook"><b>Handoffs</b>: a tool&#x27;s <code class="i">Command</code> changes the active team. <b>Router</b>: one cheap call sends each part to a specialist.</div>
+  <div class="badges"><span class="badge">Prompt #206 · Handoffs with Command</span><span class="badge">Prompt #207 · A router</span><span class="badge">API key needed</span></div>
+</header>
+<section><div class="label"><div class="num">1</div><h2>Sales hands the customer to returns</h2><span class="ptag">PROMPT #206</span></div><div class="grid2" style="grid-template-columns: 1.4fr 1fr;"><div><pre class="code"><span class="fn">@tool</span>
+<span class="kw">def</span> transfer_to_returns(runtime: <span class="ty">ToolRuntime</span>) -&gt; <span class="ty">Command</span>:
+    <span class="st">&quot;&quot;&quot;Hand the customer to the returns team (damaged or unwanted books).&quot;&quot;&quot;</span>
+    note = <span class="ty">ToolMessage</span>(<span class="st">&quot;Transferred to the returns team.&quot;</span>,
+                       tool_call_id=runtime.tool_call_id)
+    <span class="kw">return</span> <span class="ty">Command</span>(update={<span class="st">&quot;team&quot;</span>: <span class="st">&quot;returns&quot;</span>, <span class="st">&quot;messages&quot;</span>: [note]})
+
+<span class="fn">@wrap_model_call</span>
+<span class="kw">def</span> current_team(request, handler):
+    prompt, tools = TEAMS[request.state.get(<span class="st">&quot;team&quot;</span>, <span class="st">&quot;sales&quot;</span>)]
+    <span class="kw">return</span> handler(request.override(system_message=<span class="ty">SystemMessage</span>(prompt),
+                                    tools=tools))</pre></div><pre class="out"><span class="p">&gt;</span> output
+&gt; Do you have Dune?
+<span class="ok">  [sales] Yes! 18.90 EUR...</span>
+&gt; My Emma arrived damaged,
+  order 1042.
+<span class="ok">  [returns] I&#x27;m sorry... I&#x27;ve</span>
+<span class="ok">  emailed a free return label.</span></pre></div></section>
+<section><div class="label"><div class="num">2</div><h2>One decision, then plain code</h2><span class="ptag">PROMPT #207</span></div><div class="grid2" style="grid-template-columns: 1.4fr 1fr;"><div><pre class="code"><span class="kw">def</span> route(state: <span class="ty">State</span>) -&gt; <span class="ty">list</span>[<span class="ty">Send</span>]:      <span class="cm"># ONE cheap model call</span>
+    routes = router.invoke(<span class="st">f&quot;Split this message ...&quot;</span>).routes
+    <span class="kw">return</span> [<span class="ty">Send</span>(<span class="st">&quot;specialist&quot;</span>, {<span class="st">&quot;team&quot;</span>: r.team, <span class="st">&quot;question&quot;</span>: r.question})
+            <span class="kw">for</span> r <span class="kw">in</span> routes]
+
+builder.add_conditional_edges(START, route, [<span class="st">&quot;specialist&quot;</span>])</pre></div><pre class="out"><span class="p">&gt;</span> output
+&gt; Is Kindred in stock, and
+  has order 1043 shipped?
+<span class="ok">  [catalogue] Yes: 5 copies.</span>
+<span class="ok">  [orders] Not yet: ships</span>
+<span class="ok">  tomorrow.</span></pre></div><table class="t mt"><tr><th></th><th>Supervisor</th><th>Handoffs</th><th>Router</th></tr><tr><td>Who decides</td><td>An agent, each step</td><td>The active agent</td><td>One call, up front</td></tr><tr><td>Model calls</td><td>Most</td><td>Medium</td><td>Fewest</td></tr><tr><td>Talks to the user</td><td>Supervisor</td><td>Active team</td><td>Specialists</td></tr></table></section>
+<section><div class="takeaways"><h3>Key takeaways</h3><div class="tk">A handoff tool returns a Command.</div><div class="tk">Middleware swaps prompt and tools.</div><div class="tk">The team is saved per thread.</div><div class="tk">A router is cheap and testable.</div></div></section>
+<div class="run"><h3>Run it<small>ANTHROPIC_API_KEY</small></h3><ol><li><b>Prompt #206</b><code>python course_code\s13_multi_agent\<br>p206_handoffs.py</code></li><li><b>Prompt #207</b><code>python course_code\s13_multi_agent\<br>p207_router.py</code></li></ol></div>
+<div class="foot"><span>Try it: say <b>&quot;Thanks! Do you have Kindred?&quot;</b>: does returns hand back?</span><span>LangChain Masterclass · The 250-Prompt Method</span></div>
+<div class="legal">LangChain and the LangChain logo are trademarks of LangChain, Inc. This course is independent and not endorsed by LangChain, Inc.</div>
+</div></body></html>

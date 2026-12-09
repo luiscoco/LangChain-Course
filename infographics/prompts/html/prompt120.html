@@ -1,0 +1,61 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><title>Prompt 120 Infographic</title>
+<link rel="stylesheet" href="../prompt.css">
+<script>
+// Scale the body so it fills the 16:9 canvas without overflowing (widening it as it shrinks).
+addEventListener('load', () => {
+  const main = document.querySelector('.main'), fit = document.querySelector('.fit');
+  const W = 1488, avail = main.clientHeight - 24;
+  let s = 1;
+  for (let i = 0; i < 8; i++) {
+    fit.style.width = (W / s) + 'px';
+    const next = Math.max(0.55, Math.min(1.18, avail / fit.offsetHeight));
+    if (Math.abs(next - s) < 0.003) break;
+    s = next;
+  }
+  fit.style.width = (W / s) + 'px';
+  while (fit.offsetHeight * s > avail && s > 0.55) { s -= 0.01; fit.style.width = (W / s) + 'px'; }
+  fit.style.transform = `scale(${s})`;
+  document.body.dataset.s = s.toFixed(3);
+  document.body.dataset.over = fit.offsetHeight * s > avail + 2 ? '1' : '0';
+});
+</script>
+</head><body><div class="page">
+<header class="hero">
+  <div>
+    <div class="kicker">LangChain Masterclass · Section 8 · <b>Prompt 120</b></div>
+    <h1>@dynamic_prompt</h1>
+    <div class="hook"><code class="i">@dynamic_prompt</code> builds the system prompt <b>for each call</b>, from the run&#x27;s context. One agent, a different style for each user.</div>
+    <div class="badges"><span class="badge kind">Concept</span><span class="badge">Section 8 · Middleware and Human in the Loop</span><span class="badge">Lecture 60</span></div>
+  </div>
+  <div class="ask"><div class="k"><span class="who">💬</span>Prompt #120 · send this to Claude</div>
+    <p>Show me @dynamic_prompt: the same agent explains things simply to a beginner and technically to an expert, using the user from the run context.</p></div>
+</header>
+<div class="main"><div class="fit"><div class="cols two"><div class="col"><div class="blk"><div class="label"><div class="num">1</div><h2>&quot;What is a vector store?&quot;</h2></div><div class="compare neutral"><div class="col left"><h3>Leo, beginner</h3><ul><li>&quot;Explain it to a curious 12-year-old&quot;</li><li>a giant digital filing cabinet...</li><li>&quot;pet dog&quot; finds puppies too</li></ul></div><div class="col right"><h3>Ana, expert</h3><ul><li>&quot;Be precise and technical&quot;</li><li>high-dimensional embedding vectors</li><li>HNSW, IVF, product quantization</li></ul></div></div></div><div class="takeaways"><h3>Key takeaways</h3><div class="tk">The prompt is built per call.</div><div class="tk">Read the user from <code class="i">request.runtime.context</code>.</div><div class="tk">Pass <code class="i">context=</code> on invoke.</div><div class="tk">One agent, many audiences.</div></div></div><div class="col"><div class="blk"><div class="label"><div class="num">2</div><h2>p120_dynamic_prompt.py (prompts shortened)</h2></div><div class="col" style="gap:12px"><pre class="code"><span class="fn">@dataclass</span>
+<span class="kw">class</span> <span class="ty">UserContext</span>:
+    name: <span class="ty">str</span>
+    level: <span class="ty">str</span>  <span class="cm"># &quot;beginner&quot; or &quot;expert&quot;</span>
+<span class="fn">@dynamic_prompt</span>
+<span class="kw">def</span> prompt_for_user(request: <span class="ty">ModelRequest</span>) -&gt; <span class="ty">str</span>:
+    <span class="st">&quot;&quot;&quot;Build the system prompt for THIS call.&quot;&quot;&quot;</span>
+    user = request.runtime.context
+    <span class="kw">if</span> user.level == <span class="st">&quot;beginner&quot;</span>:
+        style = <span class="st">&quot;Explain it to a curious 12-year-old.&quot;</span>
+    <span class="kw">else</span>:
+        style = <span class="st">&quot;Be precise and technical. No analogies.&quot;</span>
+    <span class="kw">return</span> <span class="st">f&quot;You are a tutor talking to {user.name}. {style}&quot;</span>
+agent = create_agent(<span class="st">&quot;anthropic:claude-haiku-5-5&quot;</span>, tools=[],
+                     middleware=[prompt_for_user],
+                     context_schema=<span class="ty">UserContext</span>)</pre><pre class="out"><span class="p">&gt;</span> python p120_dynamic_prompt.py
+Leo (beginner):
+  A vector store is like a giant digital
+  filing cabinet that organizes information
+  by meaning, so similar ideas sit close ...
+Ana (expert):
+  A vector store is a database optimized for
+  storing high-dimensional embedding vectors
+  and retrieving the nearest neighbors ...</pre></div></div></div></div></div></div>
+<div class="foot"><span class="try"><b>Try it:</b> add a &quot;child&quot; level that answers in one short sentence.</span>
+  <span class="brand"><img class="flogo" src="../../brand/logo-light.svg" alt="LangChain">The 250-Prompt Method</span></div>
+<div class="legal">LangChain and the LangChain logo are trademarks of LangChain, Inc. This course is independent and not endorsed by LangChain, Inc.</div>
+</div></body></html>

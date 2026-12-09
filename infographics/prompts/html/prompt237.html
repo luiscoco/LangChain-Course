@@ -1,0 +1,59 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><title>Prompt 237 Infographic</title>
+<link rel="stylesheet" href="../prompt.css">
+<script>
+// Scale the body so it fills the 16:9 canvas without overflowing (widening it as it shrinks).
+addEventListener('load', () => {
+  const main = document.querySelector('.main'), fit = document.querySelector('.fit');
+  const W = 1488, avail = main.clientHeight - 24;
+  let s = 1;
+  for (let i = 0; i < 8; i++) {
+    fit.style.width = (W / s) + 'px';
+    const next = Math.max(0.55, Math.min(1.18, avail / fit.offsetHeight));
+    if (Math.abs(next - s) < 0.003) break;
+    s = next;
+  }
+  fit.style.width = (W / s) + 'px';
+  while (fit.offsetHeight * s > avail && s > 0.55) { s -= 0.01; fit.style.width = (W / s) + 'px'; }
+  fit.style.transform = `scale(${s})`;
+  document.body.dataset.s = s.toFixed(3);
+  document.body.dataset.over = fit.offsetHeight * s > avail + 2 ? '1' : '0';
+});
+</script>
+</head><body><div class="page">
+<header class="hero">
+  <div>
+    <div class="kicker">LangChain Masterclass · Section 15 · <b>Prompt 237</b></div>
+    <h1>Server-sent events</h1>
+    <div class="hook"><b>Server-sent events</b> (SSE) send named events over one HTTP response: a <code class="i">tool</code> event when a tool finishes, <code class="i">token</code> events for the text, then <code class="i">done</code>.</div>
+    <div class="badges"><span class="badge kind">Concept</span><span class="badge">Section 15 · Production and Capstone Project</span><span class="badge">Lecture 115</span></div>
+  </div>
+  <div class="ask"><div class="k"><span class="who">💬</span>Prompt #237 · send this to Claude</div>
+    <p>Send my agent&#x27;s progress as server-sent events with FastAPI&#x27;s EventSourceResponse: a tool event when a tool finishes, token events for the text, and a done event at the end.</p></div>
+</header>
+<div class="main"><div class="fit"><div class="cols two"><div class="col"><div class="blk"><div class="label"><div class="num">1</div><h2>Plain text or events?</h2></div><div class="compare neutral"><div class="col left"><h3>StreamingResponse</h3><ul><li>only the text</li><li>the client just prints it</li></ul></div><div class="col right"><h3>EventSourceResponse</h3><ul><li>named events: tool, token, done</li><li>the UI can show &quot;checking stock...&quot;</li><li>built into FastAPI</li></ul></div></div></div><div class="takeaways"><h3>Key takeaways</h3><div class="tk">Name each event.</div><div class="tk"><code class="i">data</code> is JSON.</div><div class="tk">A <code class="i">done</code> event ends it.</div><div class="tk"><code class="i">fastapi.sse</code> is built in.</div></div></div><div class="col"><div class="blk"><div class="label"><div class="num">2</div><h2>p237_sse.py (shortened)</h2></div><div class="col" style="gap:12px"><pre class="code">agent = build_agent(<span class="st">&quot;anthropic:claude-haiku-5-5&quot;</span>)
+
+<span class="fn">@app.post</span>(<span class="st">&quot;/chat/events&quot;</span>, response_class=<span class="ty">EventSourceResponse</span>)
+<span class="kw">async</span> <span class="kw">def</span> chat_events(request: <span class="ty">ChatRequest</span>):
+    <span class="kw">async</span> <span class="kw">for</span> chunk, metadata <span class="kw">in</span> agent.astream(
+            {<span class="st">&quot;messages&quot;</span>: [(<span class="st">&quot;user&quot;</span>, request.message)]},
+            stream_mode=<span class="st">&quot;messages&quot;</span>):
+        <span class="kw">if</span> metadata[<span class="st">&quot;langgraph_node&quot;</span>] == <span class="st">&quot;tools&quot;</span>:  <span class="cm"># tool done</span>
+            <span class="kw">yield</span> <span class="ty">ServerSentEvent</span>(event=<span class="st">&quot;tool&quot;</span>,
+                                  data={<span class="st">&quot;name&quot;</span>: chunk.name})
+        <span class="kw">elif</span> chunk.text:
+            <span class="kw">yield</span> <span class="ty">ServerSentEvent</span>(event=<span class="st">&quot;token&quot;</span>,
+                                  data={<span class="st">&quot;text&quot;</span>: chunk.text})
+    <span class="kw">yield</span> <span class="ty">ServerSentEvent</span>(event=<span class="st">&quot;done&quot;</span>, data={})</pre><pre class="out">event: tool
+data: {&quot;name&quot;:&quot;check_stock&quot;}
+event: tool
+data: {&quot;name&quot;:&quot;order_status&quot;}
+event: token
+data: {&quot;text&quot;:&quot;Yes, Dune is&quot;}
+<span class="dim"># ... one more token event</span>
+event: done
+data: {}</pre></div></div></div></div></div></div>
+<div class="foot"><span class="try"><b>Try it:</b> add an <code class="i">error</code> event when the agent raises.</span>
+  <span class="brand"><img class="flogo" src="../../brand/logo-light.svg" alt="LangChain">The 250-Prompt Method</span></div>
+<div class="legal">LangChain and the LangChain logo are trademarks of LangChain, Inc. This course is independent and not endorsed by LangChain, Inc.</div>
+</div></body></html>

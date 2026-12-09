@@ -1,0 +1,59 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><title>Prompt 181 Infographic</title>
+<link rel="stylesheet" href="../prompt.css">
+<script>
+// Scale the body so it fills the 16:9 canvas without overflowing (widening it as it shrinks).
+addEventListener('load', () => {
+  const main = document.querySelector('.main'), fit = document.querySelector('.fit');
+  const W = 1488, avail = main.clientHeight - 24;
+  let s = 1;
+  for (let i = 0; i < 8; i++) {
+    fit.style.width = (W / s) + 'px';
+    const next = Math.max(0.55, Math.min(1.18, avail / fit.offsetHeight));
+    if (Math.abs(next - s) < 0.003) break;
+    s = next;
+  }
+  fit.style.width = (W / s) + 'px';
+  while (fit.offsetHeight * s > avail && s > 0.55) { s -= 0.01; fit.style.width = (W / s) + 'px'; }
+  fit.style.transform = `scale(${s})`;
+  document.body.dataset.s = s.toFixed(3);
+  document.body.dataset.over = fit.offsetHeight * s > avail + 2 ? '1' : '0';
+});
+</script>
+</head><body><div class="page">
+<header class="hero">
+  <div>
+    <div class="kicker">LangChain Masterclass · Section 12 · <b>Prompt 181</b></div>
+    <h1>When a graph beats an agent or a chain</h1>
+    <div class="hook">A chain always runs the same steps. An agent lets the model decide everything. A <b>graph</b> runs <b>your</b> steps and <b>your</b> rules, and calls the model only where it helps.</div>
+    <div class="badges"><span class="badge kind">Concept</span><span class="badge">Section 12 · LangGraph: Stateful Workflows</span><span class="badge">Lecture 89</span></div>
+  </div>
+  <div class="ask"><div class="k"><span class="who">💬</span>Prompt #181 · send this to Claude</div>
+    <p>Show me a case where a LangGraph graph beats a chain and an agent: a support workflow that classifies a message, then either sends a refund request (no model) or answers the question.</p></div>
+</header>
+<div class="main"><div class="fit"><div class="cols two"><div class="col"><div class="blk"><div class="label"><div class="num">1</div><h2>Three ways to build it</h2></div><div class="grid3"><div class="card"><div class="icon">1</div><div class="tag">chain</div><h3>Fixed steps</h3><p>same path for every message: no branching</p></div><div class="card"><div class="icon">2</div><div class="tag">agent</div><h3>The model decides</h3><p>flexible, but it could &quot;refund&quot; by itself</p></div><div class="card"><div class="icon">3</div><div class="tag">graph</div><h3>Your rules</h3><p>the model classifies; code routes; refunds need no model</p></div></div></div><div class="takeaways"><h3>Key takeaways</h3><div class="tk">A graph = state + nodes + edges.</div><div class="tk">Routing rules live in your code.</div><div class="tk">Nodes without a model are fine.</div><div class="tk">Use it when the steps matter.</div></div></div><div class="col"><div class="blk"><div class="label"><div class="num">2</div><h2>p181_why_langgraph.py (shortened)</h2></div><div class="col" style="gap:12px"><pre class="code"><span class="kw">def</span> classify(ticket: <span class="ty">Ticket</span>) -&gt; <span class="ty">dict</span>:
+    prompt = (<span class="st">&quot;Is this message a REFUND request or a QUESTION? &quot;</span>
+              <span class="st">f&quot;Reply with one word.\n\n{ticket[&#x27;message&#x27;]}&quot;</span>)
+    <span class="kw">return</span> {<span class="st">&quot;kind&quot;</span>: model.invoke(prompt).text.strip().lower()}
+
+<span class="kw">def</span> route(ticket: <span class="ty">Ticket</span>) -&gt; <span class="ty">Literal</span>[<span class="st">&quot;refund&quot;</span>, <span class="st">&quot;answer&quot;</span>]:
+    <span class="kw">return</span> <span class="st">&quot;refund&quot;</span> <span class="kw">if</span> ticket[<span class="st">&quot;kind&quot;</span>] == <span class="st">&quot;refund&quot;</span> <span class="kw">else</span> <span class="st">&quot;answer&quot;</span>
+
+<span class="kw">def</span> refund(ticket: <span class="ty">Ticket</span>) -&gt; <span class="ty">dict</span>:  <span class="cm"># no model at all</span>
+    <span class="kw">return</span> {<span class="st">&quot;reply&quot;</span>: <span class="st">&quot;Refund request sent to the shop manager.&quot;</span>}
+
+builder = <span class="ty">StateGraph</span>(<span class="ty">Ticket</span>)
+<span class="kw">for</span> node <span class="kw">in</span> [classify, refund, answer]:
+    builder.add_node(node)
+builder.add_edge(START, <span class="st">&quot;classify&quot;</span>)
+builder.add_conditional_edges(<span class="st">&quot;classify&quot;</span>, route)  <span class="cm"># YOUR rule</span></pre><pre class="out"><span class="p">&gt;</span> python p181_why_langgraph.py
+<span class="p">&gt;</span> I want my money back for order 1042.
+  refund: Refund request sent to the shop
+  manager.
+<span class="p">&gt;</span> Do you sell gift cards?
+  question: Yes: gift cards from 10 to 100
+  EUR, in the shop or online.</pre></div></div></div></div></div></div>
+<div class="foot"><span class="try"><b>Try it:</b> add a &quot;complaint&quot; kind and a node that answers it.</span>
+  <span class="brand"><img class="flogo" src="../../brand/logo-light.svg" alt="LangChain">The 250-Prompt Method</span></div>
+<div class="legal">LangChain and the LangChain logo are trademarks of LangChain, Inc. This course is independent and not endorsed by LangChain, Inc.</div>
+</div></body></html>

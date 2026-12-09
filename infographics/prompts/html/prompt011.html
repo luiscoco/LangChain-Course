@@ -1,0 +1,51 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><title>Prompt 11 Infographic</title>
+<link rel="stylesheet" href="../prompt.css">
+<script>
+// Scale the body so it fills the 16:9 canvas without overflowing (widening it as it shrinks).
+addEventListener('load', () => {
+  const main = document.querySelector('.main'), fit = document.querySelector('.fit');
+  const W = 1488, avail = main.clientHeight - 24;
+  let s = 1;
+  for (let i = 0; i < 8; i++) {
+    fit.style.width = (W / s) + 'px';
+    const next = Math.max(0.55, Math.min(1.18, avail / fit.offsetHeight));
+    if (Math.abs(next - s) < 0.003) break;
+    s = next;
+  }
+  fit.style.width = (W / s) + 'px';
+  while (fit.offsetHeight * s > avail && s > 0.55) { s -= 0.01; fit.style.width = (W / s) + 'px'; }
+  fit.style.transform = `scale(${s})`;
+  document.body.dataset.s = s.toFixed(3);
+  document.body.dataset.over = fit.offsetHeight * s > avail + 2 ? '1' : '0';
+});
+</script>
+</head><body><div class="page">
+<header class="hero">
+  <div>
+    <div class="kicker">LangChain Masterclass · Section 1 · <b>Prompt 11</b></div>
+    <h1>Loading API keys from a .env file</h1>
+    <div class="hook">Keep keys in a <b>.env</b> file, load them with <code class="i">load_dotenv()</code>, and list <code class="i">.env</code> in <b>.gitignore</b> so it never reaches GitHub.</div>
+    <div class="badges"><span class="badge kind">Concept</span><span class="badge">Section 1 · Welcome and Setup</span><span class="badge">Lecture 7</span></div>
+  </div>
+  <div class="ask"><div class="k"><span class="who">💬</span>Prompt #11 · send this to Claude</div>
+    <p>How do I keep my API keys in a .env file and load them with python-dotenv? How do I make sure the file never ends up on GitHub? Then make one tiny model call that uses the loaded key.</p></div>
+</header>
+<div class="main"><div class="fit"><div class="cols two"><div class="col"><div class="blk"><div class="label"><div class="num">1</div><h2>The .env routine</h2></div><div class="steps n4"><div class="step"><div class="sn">1</div><h3>Create .env</h3><p><code class="i">ANTHROPIC_API_KEY=sk-ant-...</code></p></div><div class="step"><div class="sn">2</div><h3>Hide it</h3><p>add <code class="i">.env</code> to <code class="i">.gitignore</code></p></div><div class="step"><div class="sn">3</div><h3>Load it</h3><p>call <code class="i">load_dotenv()</code> at the top</p></div><div class="step"><div class="sn">4</div><h3>Use it</h3><p>LangChain reads the key from the environment</p></div></div></div><div class="takeaways"><h3>Key takeaways</h3><div class="tk"><code class="i">.env</code> keeps keys out of your code.</div><div class="tk"><code class="i">load_dotenv()</code> loads them at start-up.</div><div class="tk"><code class="i">.gitignore</code> keeps <code class="i">.env</code> off GitHub.</div><div class="tk">Share a <code class="i">.env.example</code> without real values.</div></div></div><div class="col"><div class="blk"><div class="label"><div class="num">2</div><h2>p011_load_dotenv.py</h2></div><div class="col" style="gap:12px"><pre class="code"><span class="kw">import</span> os
+
+<span class="kw">from</span> dotenv <span class="kw">import</span> load_dotenv
+<span class="kw">from</span> langchain.chat_models <span class="kw">import</span> init_chat_model
+
+load_dotenv()  <span class="cm"># reads .env into the environment</span>
+print(<span class="st">&quot;Key loaded:&quot;</span>, os.getenv(<span class="st">&quot;ANTHROPIC_API_KEY&quot;</span>) <span class="kw">is</span> <span class="kw">not</span> <span class="kw">None</span>)
+
+model = init_chat_model(<span class="st">&quot;anthropic:claude-haiku-5-5&quot;</span>,
+                        max_tokens=20)
+reply = model.invoke(<span class="st">&quot;Reply with exactly: .env works.&quot;</span>)
+print(<span class="st">&quot;Claude says:&quot;</span>, reply.text)</pre><pre class="out"><span class="p">&gt;</span> python p011_load_dotenv.py
+Key loaded: True
+Claude says: .env works.</pre></div></div><div class="callout tip"><div class="ct">.gitignore first</div>Add <code class="i">.env</code> and <code class="i">.venv/</code> to <code class="i">.gitignore</code> <b>before</b> your first commit. A key pushed once stays in the Git history.</div></div></div></div></div>
+<div class="foot"><span class="try"><b>Try it:</b> rename <code class="i">.env</code>, run again and see <code class="i">Key loaded: False</code>.</span>
+  <span class="brand"><img class="flogo" src="../../brand/logo-light.svg" alt="LangChain">The 250-Prompt Method</span></div>
+<div class="legal">LangChain and the LangChain logo are trademarks of LangChain, Inc. This course is independent and not endorsed by LangChain, Inc.</div>
+</div></body></html>

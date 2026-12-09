@@ -1,0 +1,61 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><title>Prompt 247 Infographic</title>
+<link rel="stylesheet" href="../prompt.css">
+<script>
+// Scale the body so it fills the 16:9 canvas without overflowing (widening it as it shrinks).
+addEventListener('load', () => {
+  const main = document.querySelector('.main'), fit = document.querySelector('.fit');
+  const W = 1488, avail = main.clientHeight - 24;
+  let s = 1;
+  for (let i = 0; i < 8; i++) {
+    fit.style.width = (W / s) + 'px';
+    const next = Math.max(0.55, Math.min(1.18, avail / fit.offsetHeight));
+    if (Math.abs(next - s) < 0.003) break;
+    s = next;
+  }
+  fit.style.width = (W / s) + 'px';
+  while (fit.offsetHeight * s > avail && s > 0.55) { s -= 0.01; fit.style.width = (W / s) + 'px'; }
+  fit.style.transform = `scale(${s})`;
+  document.body.dataset.s = s.toFixed(3);
+  document.body.dataset.over = fit.offsetHeight * s > avail + 2 ? '1' : '0';
+});
+</script>
+</head><body><div class="page">
+<header class="hero">
+  <div>
+    <div class="kicker">LangChain Masterclass · Section 15 · <b>Prompt 247</b></div>
+    <h1>Capstone: the API</h1>
+    <div class="hook"><b>Capstone, step 4.</b> FastAPI serves the help desk: <code class="i">POST /chat</code> for customers, <code class="i">POST /approvals/{user_id}</code> for staff, and a <b>lifespan</b> that builds the agent once.</div>
+    <div class="badges"><span class="badge kind">Project</span><span class="badge">Section 15 · Production and Capstone Project</span><span class="badge">Lecture 119</span></div>
+  </div>
+  <div class="ask"><div class="k"><span class="who">💬</span>Prompt #247 · send this to Claude</div>
+    <p>Capstone, step 4: serve the help desk with FastAPI: POST /chat and POST /approvals/{user_id} for staff, build the agent at startup in a lifespan, and let tests pass in their own agent.</p></div>
+</header>
+<div class="main"><div class="fit"><div class="cols two"><div class="col"><div class="blk"><div class="label"><div class="num">1</div><h2>Three endpoints</h2></div><table class="t"><tr><th>Endpoint</th><th>Who</th><th>Does</th></tr><tr><td>POST /chat</td><td>customers</td><td><code class="i">ask()</code> → ChatReply</td></tr><tr><td>POST /approvals/{user_id}</td><td>staff</td><td><code class="i">decide()</code>, or 404 if nothing waits</td></tr><tr><td>GET /health</td><td>monitoring</td><td>{&quot;status&quot;: &quot;ok&quot;}</td></tr></table></div><div class="takeaways"><h3>Key takeaways</h3><div class="tk">A factory: <code class="i">create_app()</code>.</div><div class="tk">Lifespan builds it once.</div><div class="tk">404 when nothing waits.</div><div class="tk">Protect the staff endpoint.</div></div></div><div class="col"><div class="blk"><div class="label"><div class="num">2</div><h2>p247_capstone_api.py (shortened)</h2></div><div class="col" style="gap:12px"><pre class="code"><span class="kw">def</span> create_app(helpdesk=<span class="kw">None</span>) -&gt; <span class="ty">FastAPI</span>:  <span class="cm"># tests pass a fake</span>
+    state = {}
+    <span class="fn">@asynccontextmanager</span>
+    <span class="kw">async</span> <span class="kw">def</span> lifespan(app: <span class="ty">FastAPI</span>):  <span class="cm"># once, at startup</span>
+        state[<span class="st">&quot;helpdesk&quot;</span>] = helpdesk <span class="kw">or</span> build_helpdesk(
+            <span class="ty">Settings</span>.from_env())
+        <span class="kw">yield</span>  <span class="cm"># the server runs here</span>
+    app = <span class="ty">FastAPI</span>(title=<span class="st">&quot;Lumen Books help desk&quot;</span>,
+                  lifespan=lifespan)
+    <span class="fn">@app.post</span>(<span class="st">&quot;/approvals/{user_id}&quot;</span>)  <span class="cm"># staff only: add auth!</span>
+    <span class="kw">async</span> <span class="kw">def</span> approve(user_id: <span class="ty">str</span>, decision: <span class="ty">Decision</span>):
+        config = {<span class="st">&quot;configurable&quot;</span>: {<span class="st">&quot;thread_id&quot;</span>: user_id}}
+        snapshot = <span class="kw">await</span> state[<span class="st">&quot;helpdesk&quot;</span>].aget_state(config)
+        <span class="kw">if</span> <span class="kw">not</span> snapshot.interrupts:
+            <span class="kw">raise</span> <span class="ty">HTTPException</span>(
+                404, <span class="st">f&quot;Nothing waits for approval for {user_id}&quot;</span>)
+        <span class="kw">return</span> <span class="kw">await</span> decide(state[<span class="st">&quot;helpdesk&quot;</span>], user_id, decision)</pre><pre class="out">POST /chat -&gt; 200
+{&quot;answer&quot;: null, &quot;sources&quot;: [], &quot;waiting_for&quot;:
+{&quot;tool&quot;: &quot;refund_order&quot;, ...}}
+POST /approvals/ana -&gt; 200
+{&quot;answer&quot;: &quot;I&#x27;m sorry your Dune arrived
+damaged! I&#x27;ve refunded 18.90 EUR...&quot;, ...}
+POST /approvals/leo -&gt; 404
+{&quot;detail&quot;: &quot;Nothing waits for approval for leo&quot;}</pre></div></div></div></div></div></div>
+<div class="foot"><span class="try"><b>Try it:</b> add GET /approvals that lists the waiting users.</span>
+  <span class="brand"><img class="flogo" src="../../brand/logo-light.svg" alt="LangChain">The 250-Prompt Method</span></div>
+<div class="legal">LangChain and the LangChain logo are trademarks of LangChain, Inc. This course is independent and not endorsed by LangChain, Inc.</div>
+</div></body></html>

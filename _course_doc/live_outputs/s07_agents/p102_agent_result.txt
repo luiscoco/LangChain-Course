@@ -1,0 +1,7 @@
+keys: ['messages']
+answer: I'd recommend **Cosmos**. It costs **€14.90**.
+
+The search also returned *The Martian* if you'd like an alternative, but I haven't checked its price.
+tools used: ['search_books', 'get_price']
+tool results: ['Cosmos, The Martian', '14.90 EUR']
+model calls: 3, tokens: 1839

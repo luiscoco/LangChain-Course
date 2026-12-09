@@ -1,0 +1,57 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><title>Lecture 37 Infographic</title>
+<link rel="stylesheet" href="infographic.css">
+<script>addEventListener('load',()=>{document.body.dataset.h=Math.ceil(document.querySelector('.page').getBoundingClientRect().height)})</script>
+</head><body><div class="page">
+<header class="hero">
+  <img class="logo" src="brand/logo-dark.svg" alt="LangChain">
+  <div class="kicker">LangChain Masterclass · Section 5 · Lecture 37</div>
+  <h1>TypedDict and JSON Schema outputs</h1>
+  <div class="hook">A <b>TypedDict</b> or a <b>JSON Schema</b> also describe the shape, and give you a plain <b>dict</b>. <code class="i">include_raw=True</code> shows what the model <b>really</b> sent.</div>
+  <div class="badges"><span class="badge">Prompt #71 · TypedDict and JSON Schema</span><span class="badge">Prompt #72 · include_raw</span><span class="badge">API key needed</span></div>
+</header>
+<section><div class="label"><div class="num">1</div><h2>Three ways to describe the shape</h2><span class="ptag">PROMPT #71</span></div><div class="grid2" style="grid-template-columns: 1.45fr 1fr;"><div><pre class="code"><span class="kw">class</span> <span class="ty">Capital</span>(<span class="ty">TypedDict</span>):
+    <span class="st">&quot;&quot;&quot;Facts about a capital city.&quot;&quot;&quot;</span>
+
+    city: <span class="ty">str</span>
+    <span class="cm"># Annotated[type, default, description]</span>
+    country: <span class="ty">Annotated</span>[<span class="ty">str</span>, ..., <span class="st">&quot;The country&quot;</span>]
+    population: <span class="ty">Annotated</span>[<span class="ty">int</span>, ..., <span class="st">&quot;Approximate population&quot;</span>]
+
+capital_schema = {<span class="st">&quot;title&quot;</span>: <span class="st">&quot;Capital&quot;</span>, <span class="st">&quot;type&quot;</span>: <span class="st">&quot;object&quot;</span>,
+                  <span class="st">&quot;properties&quot;</span>: {...}, <span class="st">&quot;required&quot;</span>: [...]}
+
+<span class="kw">for</span> schema <span class="kw">in</span> [<span class="ty">Capital</span>, capital_schema]:
+    result = model.with_structured_output(schema).invoke(
+        <span class="st">&quot;Tell me about Paris.&quot;</span>)
+    print(type(result).__name__, result)</pre></div><pre class="out"><span class="p">&gt;</span> output
+dict {&#x27;city&#x27;: &#x27;Paris&#x27;,
+  &#x27;country&#x27;: &#x27;France&#x27;,
+  &#x27;population&#x27;: 2100000}
+dict {&#x27;city&#x27;: &#x27;Paris&#x27;,
+  &#x27;country&#x27;: &#x27;France&#x27;,
+  &#x27;population&#x27;: 2100000}</pre></div><table class="t mt"><tr><th>Schema</th><th>You get</th><th>Use it when</th></tr><tr><td><b>Pydantic</b></td><td>An object, <b>validated</b></td><td>Almost always: the safe default.</td></tr><tr><td>TypedDict</td><td>A dict, not validated</td><td>You want dicts, or stream partial results.</td></tr><tr><td>JSON Schema</td><td>A dict, not validated</td><td>The schema comes from a file or an API.</td></tr></table></section>
+<section><div class="label"><div class="num">2</div><h2>Debug with include_raw</h2><span class="ptag">PROMPT #72</span></div><div class="grid2" style="grid-template-columns: 1.3fr 1fr;"><div><pre class="code">structured = model.with_structured_output(
+    <span class="ty">Capital</span>, include_raw=<span class="kw">True</span>)
+result = structured.invoke(<span class="st">&quot;Tell me about Rome.&quot;</span>)
+
+print(<span class="ty">list</span>(result))
+print(<span class="st">&quot;parsed:&quot;</span>, result[<span class="st">&quot;parsed&quot;</span>])
+print(<span class="st">&quot;error: &quot;</span>, result[<span class="st">&quot;parsing_error&quot;</span>])
+
+raw = result[<span class="st">&quot;raw&quot;</span>]        <span class="cm"># the real AIMessage</span>
+call = raw.tool_calls[0]
+print(<span class="st">&quot;tool call:&quot;</span>, call[<span class="st">&quot;name&quot;</span>], call[<span class="st">&quot;args&quot;</span>])
+print(<span class="st">&quot;tokens:&quot;</span>, raw.usage_metadata[<span class="st">&quot;total_tokens&quot;</span>])</pre></div><pre class="out"><span class="p">&gt;</span> output
+[&#x27;raw&#x27;, &#x27;parsed&#x27;, &#x27;parsing_error&#x27;]
+<span class="ok">parsed: city=&#x27;Rome&#x27; country=&#x27;Italy&#x27;</span>
+<span class="ok">  population=2750000</span>
+error:  None
+tool call: Capital {&#x27;city&#x27;: &#x27;Rome&#x27;,
+  &#x27;country&#x27;: &#x27;Italy&#x27;, ...}
+tokens: 512</pre></div><div class="callout idea"><div class="ct">Now you can see how it works</div>The schema is sent as a <b>tool</b>; the model answers with a <b>tool call</b> named after your class. With <code class="i">include_raw</code>, errors are <b>returned</b>, not raised.</div></section>
+<section><div class="takeaways"><h3>Key takeaways</h3><div class="tk">TypedDict and JSON Schema return dicts.</div><div class="tk">Dicts are not validated: Pydantic is the safe default.</div><div class="tk"><code class="i">include_raw=True</code>: raw, parsed, parsing_error.</div><div class="tk">By default, the schema travels as a tool.</div></div></section>
+<div class="run"><h3>Run it<small>Set ANTHROPIC_API_KEY first</small></h3><ol><li><b>Prompt #71</b><code>python course_code\<br>s05_structured_output\<br>p071_typeddict_output.py</code></li><li><b>Prompt #72</b><code>python course_code\<br>s05_structured_output\<br>p072_include_raw.py</code></li></ol></div>
+<div class="foot"><span>Try it: print <code class="i">raw.usage_metadata</code> in Prompt #72. How many tokens does <b>the schema</b> cost?</span><span>LangChain Masterclass · The 250-Prompt Method</span></div>
+<div class="legal">LangChain and the LangChain logo are trademarks of LangChain, Inc. This course is independent and not endorsed by LangChain, Inc.</div>
+</div></body></html>

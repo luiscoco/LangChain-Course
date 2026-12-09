@@ -1,0 +1,4 @@
+  1 words -> claude-haiku-5-5
+  answer: Hi there! How can I help you today?
+  355 words -> claude-sonnet-5-5
+  answer: LangChain agents repeatedly call tools in a loop.

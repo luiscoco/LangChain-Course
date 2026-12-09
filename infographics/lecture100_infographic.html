@@ -1,0 +1,51 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><title>Lecture 100 Infographic</title>
+<link rel="stylesheet" href="infographic.css">
+<script>addEventListener('load',()=>{document.body.dataset.h=Math.ceil(document.querySelector('.page').getBoundingClientRect().height)})</script>
+</head><body><div class="page">
+<header class="hero">
+  <img class="logo" src="brand/logo-dark.svg" alt="LangChain">
+  <div class="kicker">LangChain Masterclass · Section 13 · Lecture 100</div>
+  <h1>Subagents as tools</h1>
+  <div class="hook">A <b>supervisor</b> whose tools <b>are</b> agents. Each subagent starts fresh, does one job and returns only its final answer.</div>
+  <div class="badges"><span class="badge">Prompt #204 · A supervisor</span><span class="badge">Prompt #205 · Structured results</span><span class="badge">API key needed</span></div>
+</header>
+<section><div class="label"><div class="num">1</div><h2>A supervisor with two specialists</h2><span class="ptag">PROMPT #204</span></div><div class="grid2" style="grid-template-columns: 1.4fr 1fr;"><div><pre class="code">catalogue_agent = create_agent(<span class="st">&quot;anthropic:claude-haiku-5-5&quot;</span>,
+                               tools=[search_books], system_prompt=...)
+
+<span class="fn">@tool</span>
+<span class="kw">def</span> ask_catalogue(request: <span class="ty">str</span>) -&gt; <span class="ty">str</span>:
+    <span class="st">&quot;&quot;&quot;Ask the catalogue specialist about books, stock and prices.
+    Write a complete request: the specialist can&#x27;t see the conversation.&quot;&quot;&quot;</span>
+    result = catalogue_agent.invoke({<span class="st">&quot;messages&quot;</span>: [(<span class="st">&quot;user&quot;</span>, request)]})
+    <span class="kw">return</span> result[<span class="st">&quot;messages&quot;</span>][-1].text      <span class="cm"># only the final answer</span>
+
+supervisor = create_agent(<span class="st">&quot;anthropic:claude-sonnet-5-5&quot;</span>,
+                          tools=[ask_catalogue, ask_orders])</pre></div><pre class="out"><span class="p">&gt;</span> output
+&gt; Dune in stock? Order 1042?
+  -&gt; catalogue: Is Dune in
+     stock, and at what price?
+  -&gt; orders: What is the status
+     of order 1042?
+<span class="ok">Yes: 3 copies, 18.90 EUR.</span>
+<span class="ok">Order 1042 arrives Friday.</span></pre></div><div class="flow mt"><div class="fbox c-slate"><div class="k">user</div><div class="v">one message</div><p>two topics</p></div><div class="sep">→</div><div class="fbox c-purple"><div class="k">supervisor</div><div class="v">Sonnet</div><p>splits and combines</p></div><div class="sep">→</div><div class="fbox c-teal"><div class="k">subagents</div><div class="v">Haiku x 2</div><p>own prompt and tools</p></div><div class="sep">→</div><div class="fbox c-green"><div class="k">answer</div><div class="v">one reply</div><p>small context</p></div></div></section>
+<section><div class="label"><div class="num">2</div><h2>Data back, not prose</h2><span class="ptag">PROMPT #205</span></div><div class="grid2" style="grid-template-columns: 1.4fr 1fr;"><div><pre class="code"><span class="kw">class</span> <span class="ty">StockReport</span>(<span class="ty">BaseModel</span>):
+    title: <span class="ty">str</span>
+    copies: <span class="ty">int</span>
+    shops: <span class="ty">list</span>[<span class="ty">str</span>]
+    price_eur: <span class="ty">float</span>
+
+catalogue_agent = create_agent(..., response_format=<span class="ty">StockReport</span>)
+report = catalogue_agent.invoke(...)[<span class="st">&quot;structured_response&quot;</span>]
+<span class="kw">return</span> report.model_dump_json()     <span class="cm"># exact numbers for the supervisor</span></pre></div><pre class="out"><span class="p">&gt;</span> output
+&gt; 5 copies of Dune?
+  StockReport(title=&#x27;Dune&#x27;,
+  copies=3, shops=[&#x27;Madrid&#x27;,
+  &#x27;Valencia&#x27;], price_eur=18.9)
+<span class="ok">We have 3; I can order the</span>
+<span class="ok">other 2 for your book club.</span></pre></div></section>
+<section><div class="takeaways"><h3>Key takeaways</h3><div class="tk">Subagents are tools.</div><div class="tk">Requests must be complete.</div><div class="tk">Only the final answer goes back.</div><div class="tk">Schemas give exact data.</div></div></section>
+<div class="run"><h3>Run it<small>ANTHROPIC_API_KEY</small></h3><ol><li><b>Prompt #204</b><code>python course_code\s13_multi_agent\<br>p204_supervisor.py</code></li><li><b>Prompt #205</b><code>python course_code\s13_multi_agent\<br>p205_structured_subagent.py</code></li></ol></div>
+<div class="foot"><span>Try it: add an <b>events</b> specialist with a list_events tool.</span><span>LangChain Masterclass · The 250-Prompt Method</span></div>
+<div class="legal">LangChain and the LangChain logo are trademarks of LangChain, Inc. This course is independent and not endorsed by LangChain, Inc.</div>
+</div></body></html>

@@ -1,0 +1,57 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><title>Prompt 167 Infographic</title>
+<link rel="stylesheet" href="../prompt.css">
+<script>
+// Scale the body so it fills the 16:9 canvas without overflowing (widening it as it shrinks).
+addEventListener('load', () => {
+  const main = document.querySelector('.main'), fit = document.querySelector('.fit');
+  const W = 1488, avail = main.clientHeight - 24;
+  let s = 1;
+  for (let i = 0; i < 8; i++) {
+    fit.style.width = (W / s) + 'px';
+    const next = Math.max(0.55, Math.min(1.18, avail / fit.offsetHeight));
+    if (Math.abs(next - s) < 0.003) break;
+    s = next;
+  }
+  fit.style.width = (W / s) + 'px';
+  while (fit.offsetHeight * s > avail && s > 0.55) { s -= 0.01; fit.style.width = (W / s) + 'px'; }
+  fit.style.transform = `scale(${s})`;
+  document.body.dataset.s = s.toFixed(3);
+  document.body.dataset.over = fit.offsetHeight * s > avail + 2 ? '1' : '0';
+});
+</script>
+</head><body><div class="page">
+<header class="hero">
+  <div>
+    <div class="kicker">LangChain Masterclass · Section 11 · <b>Prompt 167</b></div>
+    <h1>Formatting the context</h1>
+    <div class="hook">How you <b>format</b> the chunks matters. Numbered <code class="i">&lt;doc&gt;</code> tags with the <b>source and page</b> let the model cite ids like <b>[1]</b>, and let you check them.</div>
+    <div class="badges"><span class="badge kind">Concept</span><span class="badge">Section 11 · RAG: Chat with Your Documents</span><span class="badge">Lecture 82</span></div>
+  </div>
+  <div class="ask"><div class="k"><span class="who">💬</span>Prompt #167 · send this to Claude</div>
+    <p>Format the retrieved chunks as numbered XML blocks with their source and page, and make the model cite the ids like [2].</p></div>
+</header>
+<div class="main"><div class="fit"><div class="cols two"><div class="col"><div class="blk"><div class="label"><div class="num">1</div><h2>Plain join or tagged documents?</h2></div><div class="compare"><div class="col left"><h3><code class="i">&lt;doc id=&quot;1&quot; source=&quot;...&quot;&gt;</code></h3><ul><li>each chunk has an id and a source</li><li>the model cites [1], [2]</li><li>the reader can open the page</li></ul></div><div class="col right"><h3>Chunks joined with blank lines</h3><ul><li>no idea where a fact came from</li><li>nothing to cite</li><li>you can&#x27;t check the answer</li></ul></div></div></div><div class="takeaways"><h3>Key takeaways</h3><div class="tk">XML tags separate the documents.</div><div class="tk">Put the source and page in the tag.</div><div class="tk">Ask for [id] citations.</div><div class="tk"><code class="i">format_docs</code> lives in <code class="i">shop.py</code>.</div></div></div><div class="col"><div class="blk"><div class="label"><div class="num">2</div><h2>p167_format_context.py (shortened)</h2></div><div class="col" style="gap:12px"><pre class="code">retriever = build_store().as_retriever(search_kwargs={<span class="st">&quot;k&quot;</span>: 3})
+question = <span class="st">&quot;Who must approve a refund of 80 euros?&quot;</span>
+
+docs = retriever.invoke(question)
+context = format_docs(docs)  <span class="cm"># &lt;doc id=&quot;1&quot; source=&quot;...&quot;&gt; ...</span>
+print(context.split(<span class="st">&quot;\n&quot;</span>)[0], <span class="st">&quot;...&quot;</span>)  <span class="cm"># the first tag</span>
+
+prompt = <span class="ty">ChatPromptTemplate</span>.from_messages([
+    (<span class="st">&quot;system&quot;</span>, <span class="st">&quot;Answer from the documents only. After each &quot;</span>
+               <span class="st">&quot;fact, cite the doc id in brackets, like [2].&quot;</span>),
+    (<span class="st">&quot;human&quot;</span>, <span class="st">&quot;&lt;documents&gt;\n{context}\n&lt;/documents&gt;\n\n&quot;</span>
+              <span class="st">&quot;Question: {question}&quot;</span>)])
+model = init_chat_model(<span class="st">&quot;anthropic:claude-haiku-5-5&quot;</span>)
+answer = (prompt | model).invoke({<span class="st">&quot;context&quot;</span>: context,
+                                  <span class="st">&quot;question&quot;</span>: question})
+print(answer.text)</pre><pre class="out"><span class="p">&gt;</span> python p167_format_context.py
+&lt;doc id=&quot;1&quot; source=&quot;handbook.pdf, page 2&quot;&gt; ...
+A refund above 50 EUR needs approval from the
+shop manager [1]. If Carmen is not in the
+shop, call her before you refund [1].</pre></div></div></div></div></div></div>
+<div class="foot"><span class="try"><b>Try it:</b> ask about Sunday hours and check which doc id it cites.</span>
+  <span class="brand"><img class="flogo" src="../../brand/logo-light.svg" alt="LangChain">The 250-Prompt Method</span></div>
+<div class="legal">LangChain and the LangChain logo are trademarks of LangChain, Inc. This course is independent and not endorsed by LangChain, Inc.</div>
+</div></body></html>

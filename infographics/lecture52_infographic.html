@@ -1,0 +1,48 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><title>Lecture 52 Infographic</title>
+<link rel="stylesheet" href="infographic.css">
+<script>addEventListener('load',()=>{document.body.dataset.h=Math.ceil(document.querySelector('.page').getBoundingClientRect().height)})</script>
+</head><body><div class="page">
+<header class="hero">
+  <img class="logo" src="brand/logo-dark.svg" alt="LangChain">
+  <div class="kicker">LangChain Masterclass · Section 7 · Lecture 52</div>
+  <h1>The agent loop step by step</h1>
+  <div class="hook">A run is a <b>list of messages</b>: question, tool calls, results, answer. <code class="i">recursion_limit</code> puts a <b>hard stop</b> on the steps.</div>
+  <div class="badges"><span class="badge">Prompt #103 · Following the messages</span><span class="badge">Prompt #104 · recursion_limit</span><span class="badge">API key needed</span></div>
+</header>
+<section><div class="label"><div class="num">1</div><h2>Read the run, message by message</h2><span class="ptag">PROMPT #103</span></div><div class="grid2" style="grid-template-columns: 1.3fr 1fr;"><div><pre class="code">agent = create_agent(<span class="st">&quot;anthropic:claude-sonnet-5-5&quot;</span>,
+                     tools=[add, multiply])
+result = agent.invoke(
+    {<span class="st">&quot;messages&quot;</span>: [(<span class="st">&quot;user&quot;</span>, <span class="st">&quot;What is (3 + 4) x 5?&quot;</span>)]})
+
+<span class="kw">for</span> step, message <span class="kw">in</span> enumerate(result[<span class="st">&quot;messages&quot;</span>], 1):
+    kind = type(message).__name__.removesuffix(<span class="st">&quot;Message&quot;</span>)
+    <span class="kw">if</span> getattr(message, <span class="st">&quot;tool_calls&quot;</span>, <span class="kw">None</span>):
+        print(step, kind, <span class="st">&quot;asks for&quot;</span>, ...)
+    <span class="kw">else</span>:
+        print(step, kind, message.text)</pre></div><pre class="out"><span class="p">&gt;</span> output
+1. Human  What is (3 + 4) x 5?
+2. AI     asks for add(3, 4)
+3. Tool   7.0
+4. AI     asks for multiply(7, 5)
+5. Tool   35.0
+<span class="ok">6. AI     (3 + 4) x 5 = **35**.</span></pre></div><div class="grid2 mt"><div class="card"><div class="tag">model step</div><p>The AI <b>decides</b>: a tool call or the answer.</p></div><div class="card"><div class="tag">tools step</div><p><b>Your functions</b> run; results become ToolMessages.</p></div></div></section>
+<section><div class="label"><div class="num">2</div><h2>Stop runaway loops</h2><span class="ptag">PROMPT #104</span></div><div class="grid2" style="grid-template-columns: 1.4fr 1fr;"><div><pre class="code"><span class="fn">@tool</span>
+<span class="kw">def</span> report_status(report_id: <span class="ty">int</span>) -&gt; <span class="ty">str</span>:
+    <span class="st">&quot;&quot;&quot;Check if a report is ready. Check again until ready.&quot;&quot;&quot;</span>
+    <span class="kw">return</span> <span class="st">f&quot;Report {report_id} is still being generated.&quot;</span>
+
+<span class="kw">try</span>:
+    <span class="cm"># every model call and tool step counts: 6 = ~3 rounds</span>
+    agent.invoke({<span class="st">&quot;messages&quot;</span>: [(<span class="st">&quot;user&quot;</span>, <span class="st">&quot;Wait until report &quot;</span>
+                                <span class="st">&quot;7 is ready, then tell me.&quot;</span>)]},
+                 config={<span class="st">&quot;recursion_limit&quot;</span>: 6})
+<span class="kw">except</span> <span class="ty">GraphRecursionError</span>:
+    print(<span class="st">f&quot;Stopped by recursion_limit after {checks} checks.&quot;</span>)</pre></div><pre class="out"><span class="p">&gt;</span> output
+<span class="err">Stopped by recursion_limit after</span>
+<span class="err">3 status checks.</span></pre></div><div class="callout warn"><div class="ct">Always set a limit</div>A confused agent can loop and spend tokens for minutes. Set <code class="i">recursion_limit</code> in production; Section 8 adds call limits.</div></section>
+<section><div class="takeaways"><h3>Key takeaways</h3><div class="tk">A run is a list of messages.</div><div class="tk">Steps alternate: model, tools, model...</div><div class="tk"><code class="i">recursion_limit</code> stops loops with an error.</div><div class="tk">Catch <code class="i">GraphRecursionError</code> like any error.</div></div></section>
+<div class="run"><h3>Run it<small>Set ANTHROPIC_API_KEY first</small></h3><ol><li><b>Prompt #103</b><code>python course_code\s07_agents\<br>p103_follow_messages.py</code></li><li><b>Prompt #104</b><code>python course_code\s07_agents\<br>p104_recursion_limit.py</code></li></ol></div>
+<div class="foot"><span>Try it: use <code class="i">message.pretty_print()</code> to print each message.</span><span>LangChain Masterclass · The 250-Prompt Method</span></div>
+<div class="legal">LangChain and the LangChain logo are trademarks of LangChain, Inc. This course is independent and not endorsed by LangChain, Inc.</div>
+</div></body></html>

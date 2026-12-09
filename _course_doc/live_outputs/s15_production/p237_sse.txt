@@ -1,0 +1,35 @@
+POST /chat/events -> 200
+event: tool
+data: {"name": "order_status"}
+
+event: tool
+data: {"name": "check_stock"}
+
+event: token
+data: {"text": "Yes, we have D"}
+
+event: token
+data: {"text": "une in"}
+
+event: token
+data: {"text": " stock:"}
+
+event: token
+data: {"text": " 3 copies at "}
+
+event: token
+data: {"text": "18.90 EUR."}
+
+event: token
+data: {"text": " Order 1042 sh"}
+
+event: token
+data: {"text": "ipped on 2 December and"}
+
+event: token
+data: {"text": " arrives on Friday."}
+
+event: done
+data: {}
+
+

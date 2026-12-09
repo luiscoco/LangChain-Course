@@ -1,0 +1,11 @@
+> List my notes.
+  tool: '#1: Call the printer abo...\n#3: Order more copies of...'
+  agent: You have two notes:
+
+1. **#1:** "Call the printer abo..."
+2. **#3:** "Order more copies of..."
+
+The list only shows the first few words of each note. I can open either one if you want the full text.
+> Read note #2.
+  tool: 'Note #2 not found.'
+  agent: Note #2 doesn't exist. The system returned "Note #2 not found." It may have been deleted, or the number might be wrong. I can list your notes to see which IDs are available if you'd like.

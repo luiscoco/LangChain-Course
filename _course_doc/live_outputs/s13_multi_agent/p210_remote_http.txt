@@ -1,0 +1,2 @@
+tools: ['ask_wiki_question', 'read_wiki_contents', 'read_wiki_structure']
+A checkpointer in LangGraph (via the `BaseCheckpointSaver` interface) saves snapshots of graph state at each superstep, keyed by `thread_id`. This lets state persist across invocations, supports resuming after an interruption or failure, and allows inspecting earlier checkpoints. It is distinct from a store, which holds longer-term data shared across threads.

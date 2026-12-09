@@ -1,0 +1,74 @@
+planner: 4 sub-questions
+searcher: What is the current size and growth rate of the e-book market in Spain, and how is it forecast to change through 2027? (4 sources)
+searcher: What share of Spanish book sales do independent bookshops (librerías independientes) hold, and how have their sales trended recently? (3 sources)
+searcher: What are the costs, platform options, and fixed-price book law (Ley del Libro / precio fijo) constraints for a small Spanish bookshop selling e-books, including VAT rates on e-books in Spain? (10 sources)
+searcher: What do Spanish consumers and readers say about e-book adoption versus print, and are there examples of small bookshops in Spain or comparable European markets that added e-books and what results they saw? (8 sources)
+writer: 4 sets of findings
+
+# Should a small Spanish bookshop start selling e-books in 2027?
+
+**Answer:** Probably not as a growth bet. The Spanish e-book market looks roughly flat through 2027, print still dominates, and no documented Spanish bookshop case shows results from adding e-books, so a low-cost, reversible test through an existing platform is the most defensible option.
+
+## Market size and outlook to 2027
+
+Forecasts disagree widely. Statista puts Spanish e-book revenue at about US$92.6m in 2024, growing about 0.51% a year to roughly US$94.0m by 2027 [1]. Deep Market Insights values the market at about US$664m in 2025 and projects a 4.85% CAGR to 2034, but gives no 2027 figure [2]. Neither is an official government statistic, and neither gives a year-by-year path to 2027.
+
+The best recent measured data supports the flatter view. Spanish-language e-book revenue grew only 1.5% in 2025, after 10.4% in 2024 and 8.6% in 2023 [3]. Spain and Latin America each grew about 3% in 2025 [3][4]. These figures cover the whole Spanish-language market, not Spain alone.
+
+## Independent bookshop share and trends
+
+Independent bookshops held about 36% of Spanish book revenue in 2024, a figure taken from a secondary business-plan source citing Statista [5]. That is consistent with the sector totals of €1.101bn out of €3.037bn [6]. Independent revenue rose 8% in 2024, while chains grew 2.2% [6].
+
+The number of independent bookshops is falling. Cegal counted 2,754 in 2025, down from about 4,000 in 2018 [7]. A 2026 report says chains have overtaken independents, but the metric is unclear and appears to refer to title range, not sales [7]. No authoritative 2025 or 2026 independent share was found.
+
+## Costs, platforms and fixed-price rules
+
+**VAT:** E-books whose content is primarily editorial qualify for Spain's 4% reduced rate [8]. A binding ruling extends 4% to e-book licences sold via QR codes in physical notebooks [9]. Pages still citing 21% predate this change [8].
+
+**Fixed price:** Under Ley 10/2007, publishers or importers set e-book retail prices, just as they do for print [10]. Sellers may discount a new book by at most 5%, with larger discounts allowed only in legally defined cases such as Día del Libro or book fairs [10][11][12]. Subscription and lending arrangements fall outside the rule [10]. The 5% cap limits price competition but also means the bookshop cannot differentiate on price.
+
+**Platforms (verify current terms):**
+- Casa del Libro: 15% commission plus €39 a month after a trial, from an old snapshot [13][14].
+- Amazon KDP: 70% royalty excluding VAT for prices from €2.69 to €12.99; 35% outside that range [15].
+- Kobo Writing Life: 70% for e-books priced from €1.99; 45% below that; no upfront cost [16].
+- Cegal's Todos Tus eBooks and the Todos Tus Libros marketplace are the relevant options for a bookshop [17]. The Todos Tus Libros page says it charges no commissions, but it may be out of date [17].
+
+Bookshop-specific margins were not found in the sources, so the net economics for a bookshop remain unquantified.
+
+## Consumer demand and examples
+
+Print dominates. Paper accounts for 94.5% of Spanish book sales revenue [18]. In a 2025 barometer, 33.2% of readers used digital formats, mostly e-readers [19]. A Foro del Papel study (October 2025) found 45.7% prefer paper, 31.8% prefer digital and 18.7% combine both [20]. Half of e-book readers (50.7%) said they downloaded digital books for free, while 32.7% said they paid [19]. This suggests a limited paying market.
+
+Bookshop.org lets independent bookshops sell e-books directly, but its reported growth is at platform level, not per bookshop [21][22][23]. Libelista, a Spanish platform linked to independents, has no published sales figures [24]. **No documented case of a small Spanish or European bookshop reporting results after adding e-books was found.**
+
+## Recommendation
+
+Do not make e-books a strategic priority for 2027. If the shop wants to test demand, use a platform with no upfront fee and no commission (such as Todos Tus eBooks, after confirming current terms). Set a small range, track sales against a clear threshold, and review after 12 months. Revisit the decision if paying e-book demand in Spain grows well above the flat trend.
+
+## Sources
+
+1. Statista, Spain e-books outlook: https://www.statista.com/outlook/213/153/ebooks/spain
+2. Deep Market Insights, Spain e-books market: https://deepmarketinsights.com/vista/insights/e-books-market/spain
+3. Bookwire, Spanish market report 2026, e-book report: https://www.bookwire.com/spanish-market-report-2026/ebook-report-2026/
+4. Bookwire, Annual Report 2025 (PDF): https://www.bookwire.com/fileadmin/media/landingpages/spanish_market_report/EN/Annual_Report_2025_engl_korr_30_04.pdf
+5. Cofike, business plan for a bookshop: https://blog.cofike.com/plan-de-negocio-para-una-libreria/amp/
+6. Publishers Weekly, Spanish publishing industry: https://www.publishersweekly.com/pw/by-topic/international/international-book-news/article/98130-spanish-publishing-industry-continues-hot-streak.html
+7. The Olive Press, "Is reading dying?" (April 2026): https://www.theolivepress.es/spain-news/2026/04/13/is-reading-dying-almost-half-of-spanish-books-sell-no-copies/
+8. El Independiente, VAT on books in Spain (April 2026): https://www.elindependiente.com/tendencias/2026/04/15/de-cuanto-es-iva-libros-espana/
+9. Primera Lectura Ediciones, VAT ruling on QR-code e-book licences: https://primeralecturaediciones.com/consultas/archivo/iva-del-4-para-licencias-de-libros-electronicos-incluyendo-su-comercializacion-a-traves-de-cuadernos-fisicos-con-codigo-qr/
+10. eldiario.es, fixed-price e-book law upheld: https://www.eldiario.es/turing/industria_editorial/valida-ley-precio-fijo-ebooks_1_4684714.html
+11. Ideas Propias Editorial, why books have no discounts: https://www.ideaspropiaseditorial.com/blog/por-que-los-libros-no-tienen-descuento/
+12. Blackfriday Chollos, book discount guide 2026: https://blackfridaychollos.es/guias/black-friday-libros-2026/
+13. El Economista, fixed book price in Spain: https://www.eleconomista.es/legislacion/noticias/7590045/05/16/El-precio-fijo-de-los-libros-en-Espana-se-impone-un-cambio.html
+14. Casa del Libro, sell with us: https://www.casadellibro.com/vende-con-nosotros
+15. Letra Minúscula, how Amazon KDP pays royalties: https://www.letraminuscula.com/como-paga-amazon-kdp-las-regalias/
+16. Letra Minúscula, publishing platforms: https://www.letraminuscula.com/plataformas-para-publicar-libros/
+17. Todostuslibros: https://www.todostuslibros.com/
+18. Federación de Gremios de Editores, reading for leisure: https://federacioneditores.org/la-lectura-por-ocio-sigue-creciendo-en-espana-el-662-de-la-poblacion-lee-libros-en-su-tiempo/
+19. Todo Literatura, reading barometer coverage: https://www.todoliteratura.es/noticia/62640/
+20. Descubrir el Arte, Spaniards prefer paper (April 2026): https://www.descubrirelarte.es/2026/04/27/los-espanoles-prefieren-leer-libros-en-papel.html
+21. Universidad de La Laguna, revival of independent bookshops: https://periodismo.ull.es/el-renacer-de-las-librerias-independientes-cercania-y-resistencia/
+22. Cegal, bookshop observatory: https://www.cegal.es/que-hacemos/proyectos-tecnologicos-y-de-innovacion/observatorio-de-la-libreria/
+23. Publishnews, Bookshop.org launches an e-book store for independents: https://publishnews.es/bookshop-org-lanza-una-tienda-de-libros-electronicos-para-librerias-independientes/
+24. Reseñas Literarias, Bookshop.org passes $50m for independents: https://resenasliterarias.com/bookshop-org-supera-los-50-millones-para-librerias-independientes/
+25. El Confidencial Digital, Libelista case: https://www.elconfidencialdigital.com/monarquia/mc-an/nueva-forma-comprar-libros-ebooks-que-impulsa-comercio-local-caso-libelista/202505290902311104084.html

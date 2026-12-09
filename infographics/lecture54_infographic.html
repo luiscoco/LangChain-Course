@@ -1,0 +1,48 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><title>Lecture 54 Infographic</title>
+<link rel="stylesheet" href="infographic.css">
+<script>addEventListener('load',()=>{document.body.dataset.h=Math.ceil(document.querySelector('.page').getBoundingClientRect().height)})</script>
+</head><body><div class="page">
+<header class="hero">
+  <img class="logo" src="brand/logo-dark.svg" alt="LangChain">
+  <div class="kicker">LangChain Masterclass · Section 7 · Lecture 54</div>
+  <h1>Structured results from agents</h1>
+  <div class="hook">Pass <code class="i">response_format</code>: the agent uses its tools, then returns a <b>validated object</b> in <code class="i">result[&quot;structured_response&quot;]</code>.</div>
+  <div class="badges"><span class="badge">Prompt #107 · response_format</span><span class="badge">Prompt #108 · Tool vs Provider strategy</span><span class="badge">API key needed</span></div>
+</header>
+<section><div class="label"><div class="num">1</div><h2>Tools first, then an object</h2><span class="ptag">PROMPT #107</span></div><div class="grid2" style="grid-template-columns: 1.4fr 1fr;"><div><pre class="code"><span class="kw">class</span> <span class="ty">BookPick</span>(<span class="ty">BaseModel</span>):
+    <span class="st">&quot;&quot;&quot;The book you recommend.&quot;&quot;&quot;</span>
+
+    title: <span class="ty">str</span>
+    price: <span class="ty">float</span> = <span class="ty">Field</span>(description=<span class="st">&quot;Price in euros&quot;</span>)
+    reason: <span class="ty">str</span> = <span class="ty">Field</span>(description=<span class="st">&quot;One short sentence&quot;</span>)
+
+agent = create_agent(<span class="st">&quot;anthropic:claude-sonnet-5-5&quot;</span>,
+                     tools=[search_space_books],
+                     response_format=<span class="ty">BookPick</span>)
+result = agent.invoke({<span class="st">&quot;messages&quot;</span>: [(<span class="st">&quot;user&quot;</span>,
+    <span class="st">&quot;Recommend a book about space under 13 euros.&quot;</span>)]})
+
+pick = result[<span class="st">&quot;structured_response&quot;</span>]</pre></div><pre class="out"><span class="p">&gt;</span> output
+<span class="ok">BookPick -&gt; The Martian 11.50 EUR</span>
+Why: A funny, gripping survival
+story on Mars, and the cheapest
+of the three.</pre></div></section>
+<section><div class="label"><div class="num">2</div><h2>Two strategies</h2><span class="ptag">PROMPT #108</span></div><div class="grid2" style="grid-template-columns: 1.3fr 1fr;"><div><pre class="code"><span class="kw">for</span> strategy <span class="kw">in</span> [<span class="ty">ToolStrategy</span>(<span class="ty">Rating</span>),
+                 <span class="ty">ProviderStrategy</span>(<span class="ty">Rating</span>)]:
+    agent = create_agent(<span class="st">&quot;anthropic:claude-sonnet-5-5&quot;</span>,
+                         tools=[], response_format=strategy)
+    result = agent.invoke(question)
+    print(result[<span class="st">&quot;structured_response&quot;</span>])
+    print(<span class="st">&quot; &gt; &quot;</span>.join(kinds_of(result[<span class="st">&quot;messages&quot;</span>])))</pre></div><pre class="out"><span class="p">&gt;</span> output
+ToolStrategy
+<span class="ok">  word=&#x27;Heartwarming&#x27; score=9</span>
+  Human &gt; AI &gt; Tool
+ProviderStrategy
+<span class="ok">  word=&#x27;Heartwarming&#x27; score=9</span>
+  Human &gt; AI</pre></div><div class="grid3 mt"><div class="card"><div class="tag">ToolStrategy</div><p>The schema is an <b>extra tool</b>. Any tool-calling model; retries validation errors.</p></div><div class="card good"><div class="tag">ProviderStrategy</div><p>The provider&#x27;s <b>native</b> structured output. The strictest.</p></div><div class="card"><div class="tag">Just the schema</div><p>LangChain <b>picks</b>: Provider if supported, else Tool.</p></div></div></section>
+<section><div class="takeaways"><h3>Key takeaways</h3><div class="tk"><code class="i">response_format</code> gives <code class="i">structured_response</code>.</div><div class="tk">The agent can use tools before answering.</div><div class="tk">ToolStrategy adds a tool; Provider uses native output.</div><div class="tk">Pass just the schema and LangChain picks.</div></div></section>
+<div class="run"><h3>Run it<small>Set ANTHROPIC_API_KEY first</small></h3><ol><li><b>Prompt #107</b><code>python course_code\s07_agents\<br>p107_response_format.py</code></li><li><b>Prompt #108</b><code>python course_code\s07_agents\<br>p108_tool_vs_provider.py</code></li></ol></div>
+<div class="foot"><span>Try it: add <code class="i">alternatives: list[str]</code> to <b>BookPick</b>.</span><span>LangChain Masterclass · The 250-Prompt Method</span></div>
+<div class="legal">LangChain and the LangChain logo are trademarks of LangChain, Inc. This course is independent and not endorsed by LangChain, Inc.</div>
+</div></body></html>

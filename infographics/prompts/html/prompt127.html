@@ -1,0 +1,56 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><title>Prompt 127 Infographic</title>
+<link rel="stylesheet" href="../prompt.css">
+<script>
+// Scale the body so it fills the 16:9 canvas without overflowing (widening it as it shrinks).
+addEventListener('load', () => {
+  const main = document.querySelector('.main'), fit = document.querySelector('.fit');
+  const W = 1488, avail = main.clientHeight - 24;
+  let s = 1;
+  for (let i = 0; i < 8; i++) {
+    fit.style.width = (W / s) + 'px';
+    const next = Math.max(0.55, Math.min(1.18, avail / fit.offsetHeight));
+    if (Math.abs(next - s) < 0.003) break;
+    s = next;
+  }
+  fit.style.width = (W / s) + 'px';
+  while (fit.offsetHeight * s > avail && s > 0.55) { s -= 0.01; fit.style.width = (W / s) + 'px'; }
+  fit.style.transform = `scale(${s})`;
+  document.body.dataset.s = s.toFixed(3);
+  document.body.dataset.over = fit.offsetHeight * s > avail + 2 ? '1' : '0';
+});
+</script>
+</head><body><div class="page">
+<header class="hero">
+  <div>
+    <div class="kicker">LangChain Masterclass · Section 8 · <b>Prompt 127</b></div>
+    <h1>PIIMiddleware</h1>
+    <div class="hook"><code class="i">PIIMiddleware</code> finds <b>personal data</b> (emails, card numbers, your own patterns) and redacts, masks or blocks it <b>before</b> the model sees it.</div>
+    <div class="badges"><span class="badge kind">Concept</span><span class="badge">Section 8 · Middleware and Human in the Loop</span><span class="badge">Lecture 63</span></div>
+  </div>
+  <div class="ask"><div class="k"><span class="who">💬</span>Prompt #127 · send this to Claude</div>
+    <p>Show me PIIMiddleware: redact emails, mask card numbers, redact phone numbers with my own regex, and block card numbers completely in a second agent.</p></div>
+</header>
+<div class="main"><div class="fit"><div class="cols two"><div class="col"><div class="blk"><div class="label"><div class="num">1</div><h2>What the model saw</h2></div><table class="t"><tr><th>Type</th><th>Strategy</th><th>Becomes</th></tr><tr><td>email</td><td>redact</td><td>[REDACTED_EMAIL]</td></tr><tr><td>credit_card</td><td>mask</td><td><b>** </b><b> </b>** 1111</td></tr><tr><td>phone (own regex)</td><td>redact</td><td>[REDACTED_PHONE]</td></tr><tr><td>credit_card</td><td>block</td><td>PIIDetectionError: run stopped</td></tr></table></div><div class="takeaways"><h3>Key takeaways</h3><div class="tk">Built-in types: email, credit_card, ...</div><div class="tk">Add your own regex as a detector.</div><div class="tk">redact, mask, hash or block.</div><div class="tk">Runs before the model call.</div></div></div><div class="col"><div class="blk"><div class="label"><div class="num">2</div><h2>p127_pii.py (the block example left out)</h2></div><div class="col" style="gap:12px"><pre class="code">agent = create_agent(
+    <span class="st">&quot;anthropic:claude-haiku-5-5&quot;</span>, tools=[],
+    middleware=[
+        <span class="ty">PIIMiddleware</span>(<span class="st">&quot;email&quot;</span>, strategy=<span class="st">&quot;redact&quot;</span>),
+        <span class="ty">PIIMiddleware</span>(<span class="st">&quot;credit_card&quot;</span>, strategy=<span class="st">&quot;mask&quot;</span>),
+        <span class="ty">PIIMiddleware</span>(<span class="st">&quot;phone&quot;</span>, detector=<span class="st">r&quot;\+\d{2}( ?\d){9}&quot;</span>,
+                      strategy=<span class="st">&quot;redact&quot;</span>),  <span class="cm"># your own regex</span>
+    ],
+)
+message = (<span class="st">&quot;I&#x27;m ana.ruiz@example.com, card 4111 1111 1111 1111. &quot;</span>
+           <span class="st">&quot;Phone +34 600 123 456. Is my order on its way?&quot;</span>)
+result = agent.invoke({<span class="st">&quot;messages&quot;</span>: [(<span class="st">&quot;user&quot;</span>, message)]})
+print(<span class="st">&quot;model saw:&quot;</span>, result[<span class="st">&quot;messages&quot;</span>][0].text)</pre><pre class="out"><span class="p">&gt;</span> python p127_pii.py
+model saw: I&#x27;m [REDACTED_EMAIL], card ****
+  **** **** 1111. Phone [REDACTED_PHONE].
+  Is my order on its way?
+answer:    I can&#x27;t look up orders or access
+  your account, so I can&#x27;t see whether your
+  order has shipped. ...</pre></div></div><div class="callout warn"><div class="ct">Not a full privacy solution</div>Patterns miss things. It reduces what leaks; it doesn&#x27;t replace a privacy review.</div></div></div></div></div>
+<div class="foot"><span class="try"><b>Try it:</b> add an IBAN detector with your own regex.</span>
+  <span class="brand"><img class="flogo" src="../../brand/logo-light.svg" alt="LangChain">The 250-Prompt Method</span></div>
+<div class="legal">LangChain and the LangChain logo are trademarks of LangChain, Inc. This course is independent and not endorsed by LangChain, Inc.</div>
+</div></body></html>

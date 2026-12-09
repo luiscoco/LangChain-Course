@@ -1,0 +1,44 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><title>Lecture 118 Infographic</title>
+<link rel="stylesheet" href="infographic.css">
+<script>addEventListener('load',()=>{document.body.dataset.h=Math.ceil(document.querySelector('.page').getBoundingClientRect().height)})</script>
+</head><body><div class="page">
+<header class="hero">
+  <img class="logo" src="brand/logo-dark.svg" alt="LangChain">
+  <div class="kicker">LangChain Masterclass · Section 15 · Lecture 118</div>
+  <h1>Migrating old LangChain code</h1>
+  <div class="hook">Old 0.x code lives on in <b>langchain-classic</b>. Migrate one piece at a time: chains become <b>LCEL</b>, agents become <b>create_agent</b>.</div>
+  <div class="badges"><span class="badge">Prompt #242 · Legacy chains</span><span class="badge">Prompt #243 · Old agents</span><span class="badge">API key needed</span></div>
+</header>
+<section><div class="label"><div class="num">1</div><h2>LLMChain, then LCEL</h2><span class="ptag">PROMPT #242</span></div><div class="grid2" style="grid-template-columns: 1.45fr 1fr;"><div><pre class="code"><span class="cm"># BEFORE: pip install langchain-classic</span>
+<span class="kw">from</span> langchain_classic.chains <span class="kw">import</span> <span class="ty">LLMChain</span>
+old_chain = <span class="ty">LLMChain</span>(llm=model, prompt=prompt)
+old_chain.invoke({<span class="st">&quot;text&quot;</span>: <span class="st">&quot;Good morning&quot;</span>})[<span class="st">&quot;text&quot;</span>]
+
+<span class="cm"># AFTER: LCEL</span>
+new_chain = prompt | model | <span class="ty">StrOutputParser</span>()
+new_chain.invoke({<span class="st">&quot;text&quot;</span>: <span class="st">&quot;Good morning&quot;</span>})</pre></div><pre class="out"><span class="p">&gt;</span> output
+old: Bonjour
+<span class="err">warning: The class `LLMChain`</span>
+<span class="err">  was deprecated in</span>
+<span class="err">  LangChain 0.1.17 ...</span>
+<span class="ok">new: Bonjour</span></pre></div></section>
+<section><div class="label"><div class="num">2</div><h2>AgentExecutor, then create_agent</h2><span class="ptag">PROMPT #243</span></div><div class="grid2" style="grid-template-columns: 1.45fr 1fr;"><div><pre class="code"><span class="cm"># BEFORE (0.x): scratchpad + agent + executor</span>
+prompt = <span class="ty">ChatPromptTemplate</span>.from_messages([
+    (<span class="st">&quot;system&quot;</span>, <span class="st">&quot;You are a bookshop assistant.&quot;</span>), (<span class="st">&quot;human&quot;</span>, <span class="st">&quot;{input}&quot;</span>),
+    (<span class="st">&quot;placeholder&quot;</span>, <span class="st">&quot;{agent_scratchpad}&quot;</span>)])
+old_agent = create_tool_calling_agent(model, [check_stock], prompt)
+executor = <span class="ty">AgentExecutor</span>(agent=old_agent, tools=[check_stock])
+
+<span class="cm"># AFTER (1.x): one function, a LangGraph graph inside</span>
+agent = create_agent(model, tools=[check_stock],
+                     system_prompt=<span class="st">&quot;You are a bookshop assistant.&quot;</span>)</pre></div><pre class="out"><span class="p">&gt;</span> output
+old: Yes, we have Kindred:
+  5 copies at 14.00 EUR.
+<span class="ok">new: Yes, we have Kindred:</span>
+<span class="ok">  5 copies at 14.00 EUR.</span></pre></div><table class="t mt"><tr><th>Old (langchain-classic)</th><th>New (1.x)</th></tr><tr><td><code class="i">LLMChain</code></td><td><code class="i">prompt | model | parser</code></td></tr><tr><td><code class="i">AgentExecutor</code></td><td><code class="i">create_agent</code></td></tr><tr><td><code class="i">ConversationBufferMemory</code></td><td>checkpointer + <code class="i">thread_id</code></td></tr><tr><td><code class="i">RetrievalQA</code></td><td>RAG chain or retriever tool</td></tr></table></section>
+<section><div class="takeaways"><h3>Key takeaways</h3><div class="tk">Change imports: old code runs.</div><div class="tk">Then rewrite, piece by piece.</div><div class="tk">Chains -&gt; LCEL.</div><div class="tk">Agents -&gt; create_agent.</div></div></section>
+<div class="run"><h3>Run it<small>pip install langchain-classic</small></h3><ol><li><b>Prompt #242</b><code>python course_code\s15_production\<br>p242_classic_chains.py</code></li><li><b>Prompt #243</b><code>python course_code\s15_production\<br>p243_old_agents.py</code></li></ol></div>
+<div class="foot"><span>Try it: run an <b>old tutorial&#x27;s code</b> with langchain-classic, then migrate it.</span><span>LangChain Masterclass · The 250-Prompt Method</span></div>
+<div class="legal">LangChain and the LangChain logo are trademarks of LangChain, Inc. This course is independent and not endorsed by LangChain, Inc.</div>
+</div></body></html>

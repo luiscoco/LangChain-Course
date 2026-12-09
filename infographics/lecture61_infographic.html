@@ -1,0 +1,55 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><title>Lecture 61 Infographic</title>
+<link rel="stylesheet" href="infographic.css">
+<script>addEventListener('load',()=>{document.body.dataset.h=Math.ceil(document.querySelector('.page').getBoundingClientRect().height)})</script>
+</head><body><div class="page">
+<header class="hero">
+  <img class="logo" src="brand/logo-dark.svg" alt="LangChain">
+  <div class="kicker">LangChain Masterclass · Section 8 · Lecture 61</div>
+  <h1>Wrapping tool calls</h1>
+  <div class="hook"><code class="i">@wrap_tool_call</code> runs <b>around every tool call</b>: one place to time, log, check and catch errors for all your tools.</div>
+  <div class="badges"><span class="badge">Prompt #122 · @wrap_tool_call</span><span class="badge">Prompt #123 · Counting tool calls</span><span class="badge">API key needed</span></div>
+</header>
+<section><div class="label"><div class="num">1</div><h2>Time every call, catch every crash</h2><span class="ptag">PROMPT #122</span></div><div class="grid2" style="grid-template-columns: 1.4fr 1fr;"><div><pre class="code"><span class="fn">@wrap_tool_call</span>
+<span class="kw">def</span> safe_and_timed(request, handler):
+    call = request.tool_call
+    start = time.perf_counter()
+    <span class="kw">try</span>:
+        result = handler(request)        <span class="cm"># this runs the tool</span>
+    <span class="kw">except</span> <span class="ty">Exception</span> <span class="kw">as</span> error:
+        result = <span class="ty">ToolMessage</span>(<span class="st">f&quot;Tool failed: {error!r}&quot;</span>,
+                             tool_call_id=call[<span class="st">&quot;id&quot;</span>], status=<span class="st">&quot;error&quot;</span>)
+    ms = (time.perf_counter() - start) * 1000
+    print(<span class="st">f&quot;  {call[&#x27;name&#x27;]}({call[&#x27;args&#x27;]}) -&gt; {result.content}&quot;</span>)
+    <span class="kw">return</span> result</pre></div><pre class="out"><span class="p">&gt;</span> output
+  check_stock(Cosmos) -&gt; 4
+<span class="err">  check_stock(Dune) -&gt; Tool</span>
+<span class="err">  failed: KeyError(&#x27;Dune&#x27;)</span>
+<span class="ok">We have 4 copies of Cosmos.</span>
+<span class="ok">I couldn&#x27;t check Dune: our</span>
+<span class="ok">stock system doesn&#x27;t know it.</span></pre></div></section>
+<section><div class="label"><div class="num">2</div><h2>A class keeps data between hooks</h2><span class="ptag">PROMPT #123</span></div><div class="grid2" style="grid-template-columns: 1.4fr 1fr;"><div><pre class="code"><span class="kw">class</span> <span class="ty">ToolStats</span>(<span class="ty">AgentMiddleware</span>):
+    <span class="kw">def</span> __init__(self):
+        super().__init__()
+        self.counts = <span class="ty">Counter</span>()
+
+    <span class="kw">def</span> wrap_tool_call(self, request, handler):
+        call = request.tool_call
+        self.counts[call[<span class="st">&quot;name&quot;</span>]] += 1
+        log.info(<span class="st">&quot;tool %s %s&quot;</span>, call[<span class="st">&quot;name&quot;</span>], call[<span class="st">&quot;args&quot;</span>])
+        <span class="kw">return</span> handler(request)
+
+    <span class="kw">def</span> after_agent(self, state, runtime):
+        log.info(<span class="st">&quot;run finished, tool calls: %s&quot;</span>, <span class="ty">dict</span>(self.counts))</pre></div><pre class="out"><span class="p">&gt;</span> output
+INFO tool add {&#x27;a&#x27;: 2, &#x27;b&#x27;: 3}
+INFO tool add {&#x27;a&#x27;: 4, &#x27;b&#x27;: 5}
+INFO tool multiply {&#x27;a&#x27;: 5,
+  &#x27;b&#x27;: 9}
+INFO run finished: {&#x27;add&#x27;: 2,
+  &#x27;multiply&#x27;: 1}
+<span class="ok">(2 + 3) x (4 + 5) = 45.</span></pre></div><div class="compare mt neutral"><div class="col left"><h3>A decorator</h3><ul><li>One hook</li><li>No data to keep</li><li><code class="i">@before_model</code>, <code class="i">@wrap_tool_call</code></li></ul></div><div class="col right"><h3>A class</h3><ul><li>Several hooks</li><li>Settings in <code class="i">__init__</code></li><li>Counters and other data</li></ul></div></div></section>
+<section><div class="takeaways"><h3>Key takeaways</h3><div class="tk"><code class="i">@wrap_tool_call</code> wraps every tool call.</div><div class="tk"><code class="i">handler(request)</code> runs the tool.</div><div class="tk">Crashes become error ToolMessages.</div><div class="tk">A class can keep counters between hooks.</div></div></section>
+<div class="run"><h3>Run it<small>Set ANTHROPIC_API_KEY first</small></h3><ol><li><b>Prompt #122</b><code>python course_code\s08_middleware\<br>p122_wrap_tool_call.py</code></li><li><b>Prompt #123</b><code>python course_code\s08_middleware\<br>p123_count_tool_calls.py</code></li></ol></div>
+<div class="foot"><span>Try it: print a <b>warning</b> when a tool call takes more than 500 ms.</span><span>LangChain Masterclass · The 250-Prompt Method</span></div>
+<div class="legal">LangChain and the LangChain logo are trademarks of LangChain, Inc. This course is independent and not endorsed by LangChain, Inc.</div>
+</div></body></html>

@@ -1,0 +1,50 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><title>Prompt 40 Infographic</title>
+<link rel="stylesheet" href="../prompt.css">
+<script>
+// Scale the body so it fills the 16:9 canvas without overflowing (widening it as it shrinks).
+addEventListener('load', () => {
+  const main = document.querySelector('.main'), fit = document.querySelector('.fit');
+  const W = 1488, avail = main.clientHeight - 24;
+  let s = 1;
+  for (let i = 0; i < 8; i++) {
+    fit.style.width = (W / s) + 'px';
+    const next = Math.max(0.55, Math.min(1.18, avail / fit.offsetHeight));
+    if (Math.abs(next - s) < 0.003) break;
+    s = next;
+  }
+  fit.style.width = (W / s) + 'px';
+  while (fit.offsetHeight * s > avail && s > 0.55) { s -= 0.01; fit.style.width = (W / s) + 'px'; }
+  fit.style.transform = `scale(${s})`;
+  document.body.dataset.s = s.toFixed(3);
+  document.body.dataset.over = fit.offsetHeight * s > avail + 2 ? '1' : '0';
+});
+</script>
+</head><body><div class="page">
+<header class="hero">
+  <div>
+    <div class="kicker">LangChain Masterclass · Section 3 · <b>Prompt 40</b></div>
+    <h1>timeout and max_retries</h1>
+    <div class="hook"><code class="i">timeout</code> is <b>how many seconds to wait</b> for an answer. <code class="i">max_retries</code> is <b>how many more times to try</b> after an error. Set both in every real app.</div>
+    <div class="badges"><span class="badge kind">Concept</span><span class="badge">Section 3 · Chat Models and Messages</span><span class="badge">Lecture 22</span></div>
+  </div>
+  <div class="ask"><div class="k"><span class="who">💬</span>Prompt #40 · send this to Claude</div>
+    <p>Explain the timeout and max_retries settings of a chat model. Show me what happens when the timeout is too short, and good values for a real app.</p></div>
+</header>
+<div class="main"><div class="fit"><div class="cols two"><div class="col"><div class="blk"><div class="label"><div class="num">1</div><h2>Too impatient vs. sensible</h2></div><div class="compare"><div class="col left"><h3>timeout=60, max_retries=3</h3><ul><li>waits for long answers</li><li>retries short network errors</li><li>good values for a real app</li></ul></div><div class="col right"><h3>timeout=0.01, max_retries=0</h3><ul><li>gives up after 10 ms</li><li>never tries again</li><li><code class="i">AnthropicTimeoutError</code></li></ul></div></div></div><div class="takeaways"><h3>Key takeaways</h3><div class="tk"><code class="i">timeout</code> = seconds to wait.</div><div class="tk"><code class="i">max_retries</code> = extra attempts.</div><div class="tk">Too short a timeout always fails.</div><div class="tk">Try 30–60 s and 2–3 retries.</div></div></div><div class="col"><div class="blk"><div class="label"><div class="num">2</div><h2>p040_timeout_retries.py (import left out)</h2></div><div class="col" style="gap:12px"><pre class="code"><span class="cm"># timeout: seconds to wait. max_retries: extra attempts.</span>
+impatient = init_chat_model(<span class="st">&quot;anthropic:claude-haiku-5-5&quot;</span>,
+                            timeout=0.01, max_retries=0)
+<span class="kw">try</span>:
+    impatient.invoke(<span class="st">&quot;Write a long story about a dragon.&quot;</span>)
+<span class="kw">except</span> <span class="ty">Exception</span> <span class="kw">as</span> error:
+    print(<span class="st">&quot;Failed:&quot;</span>, type(error).__name__)
+
+patient = init_chat_model(<span class="st">&quot;anthropic:claude-haiku-5-5&quot;</span>,
+                          timeout=60, max_retries=3)
+print(<span class="st">&quot;Answer:&quot;</span>, patient.invoke(<span class="st">&quot;Say OK.&quot;</span>).text)</pre><pre class="out"><span class="p">&gt;</span> python p040_timeout_retries.py
+<span class="err">Failed: AnthropicTimeoutError</span>
+Answer: OK</pre></div></div><div class="callout tip"><div class="ct">Retries wait longer each time</div>The SDK waits a little longer before each retry, so a short network hiccup or a rate limit often fixes itself.</div></div></div></div></div>
+<div class="foot"><span class="try"><b>Try it:</b> set <code class="i">timeout=2</code> and ask for a long story: does it finish in time?</span>
+  <span class="brand"><img class="flogo" src="../../brand/logo-light.svg" alt="LangChain">The 250-Prompt Method</span></div>
+<div class="legal">LangChain and the LangChain logo are trademarks of LangChain, Inc. This course is independent and not endorsed by LangChain, Inc.</div>
+</div></body></html>

@@ -1,0 +1,8 @@
+now: {'status': 'shipped'} next: ()
+history, newest first:
+  step  3: {'status': 'shipped'}, next ()
+  step  2: {'status': 'packed'}, next ('ship',)
+  step  1: {'status': 'paid'}, next ('pack',)
+  step  0: {'status': 'new'}, next ('pay',)
+  step -1: {}, next ('__start__',)
+replay from 'pack': {'status': 'shipped'}

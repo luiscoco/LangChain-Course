@@ -1,0 +1,39 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><title>Lecture 99 Infographic</title>
+<link rel="stylesheet" href="infographic.css">
+<script>addEventListener('load',()=>{document.body.dataset.h=Math.ceil(document.querySelector('.page').getBoundingClientRect().height)})</script>
+</head><body><div class="page">
+<header class="hero">
+  <img class="logo" src="brand/logo-dark.svg" alt="LangChain">
+  <div class="kicker">LangChain Masterclass · Section 13 · Lecture 99</div>
+  <h1>When one agent is not enough</h1>
+  <div class="hook">Start with <b>one</b> agent. Split only for <b>many tools</b>, <b>separate areas</b>, <b>parallel work</b> or <b>different access</b>: every extra agent costs calls.</div>
+  <div class="badges"><span class="badge">Prompt #202 · The checklist</span><span class="badge">Prompt #203 · Patterns compared</span><span class="badge">API key for #202</span></div>
+</header>
+<section><div class="label"><div class="num">1</div><h2>Four questions decide</h2><span class="ptag">PROMPT #202</span></div><div class="grid2" style="grid-template-columns: 1.4fr 1fr;"><div><pre class="code"><span class="kw">class</span> <span class="ty">Checklist</span>(<span class="ty">BaseModel</span>):
+    many_tools: <span class="ty">bool</span>         <span class="cm"># more than ~10 tools?</span>
+    separate_areas: <span class="ty">bool</span>     <span class="cm"># areas with their own rules?</span>
+    parallel_work: <span class="ty">bool</span>      <span class="cm"># parts that can run at the same time?</span>
+    different_access: <span class="ty">bool</span>   <span class="cm"># data some parts must not see?</span>
+    reason: <span class="ty">str</span>
+
+yes = sum([checklist.many_tools, checklist.separate_areas,
+           checklist.parallel_work, checklist.different_access])
+verdict = <span class="st">&quot;several agents&quot;</span> <span class="kw">if</span> yes &gt;= 2 <span class="kw">else</span> <span class="st">&quot;one agent&quot;</span>   <span class="cm"># YOUR rule</span></pre></div><pre class="out"><span class="p">&gt;</span> output
+&gt; Hours and shipping bot
+<span class="ok">  0/4 yes -&gt; one agent</span>
+&gt; Orders, returns, catalogue,
+  events and staff rotas
+<span class="err">  4/4 yes -&gt; several agents</span></pre></div></section>
+<section><div class="label"><div class="num">2</div><h2>Every call sends every tool schema</h2><span class="ptag">PROMPT #203</span></div><div class="grid2" style="grid-template-columns: 1.4fr 1fr;"><div><pre class="code"><span class="kw">def</span> tokens(tools: <span class="ty">list</span>[<span class="ty">StructuredTool</span>]) -&gt; <span class="ty">int</span>:
+    <span class="st">&quot;&quot;&quot;About 4 characters per token: what the schemas add to EVERY call.&quot;&quot;&quot;</span>
+    schemas = [convert_to_openai_tool(tool) <span class="kw">for</span> tool <span class="kw">in</span> tools]
+    <span class="kw">return</span> len(json.dumps(schemas)) // 4</pre></div><pre class="out"><span class="p">&gt;</span> output
+<span class="err">one agent:   12 tools, ~854</span>
+<span class="ok">supervisor:   3 tools, ~213</span>
+<span class="ok">specialist:   4 tools, ~284</span></pre></div><table class="t mt"><tr><th>Pattern</th><th>How it works</th><th>Choose it when</th></tr><tr><td>Subagents</td><td>A supervisor calls agents as tools</td><td>Several specialists per request</td></tr><tr><td>Handoffs</td><td>The active team changes</td><td>One team at a time</td></tr><tr><td>Router</td><td>One cheap call routes</td><td>The route is easy to decide</td></tr><tr><td>Custom graph</td><td>You draw every step</td><td>A fixed workflow</td></tr></table></section>
+<section><div class="takeaways"><h3>Key takeaways</h3><div class="tk">Start with one agent.</div><div class="tk">Two or more yes: consider a split.</div><div class="tk">Tool schemas cost tokens on every call.</div><div class="tk">Specialists choose better.</div></div></section>
+<div class="run"><h3>Run it<small>#203 needs no key</small></h3><ol><li><b>Prompt #202</b><code>python course_code\s13_multi_agent\<br>p202_one_or_many.py</code></li><li><b>Prompt #203</b><code>python course_code\s13_multi_agent\<br>p203_patterns_compared.py</code></li></ol></div>
+<div class="foot"><span>Try it: run the checklist on a project <b>from your own work</b>.</span><span>LangChain Masterclass · The 250-Prompt Method</span></div>
+<div class="legal">LangChain and the LangChain logo are trademarks of LangChain, Inc. This course is independent and not endorsed by LangChain, Inc.</div>
+</div></body></html>

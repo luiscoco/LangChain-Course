@@ -1,0 +1,10 @@
+--- values
+{'topic': 'winter reading'}
+{'topic': 'winter reading', 'text': 'Snuggle up with books.'}
+{'topic': 'winter reading', 'text': 'Snuggle up with books. - Lumen Books'}
+--- updates
+{'write': {'text': 'Cozy up with books.'}}
+{'sign': {'text': 'Cozy up with books. - Lumen Books'}}
+--- messages
+|Sn|u|ggle up| with| books.||
+(from the node 'write')

@@ -1,0 +1,57 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><title>Prompt 223 Infographic</title>
+<link rel="stylesheet" href="../prompt.css">
+<script>
+// Scale the body so it fills the 16:9 canvas without overflowing (widening it as it shrinks).
+addEventListener('load', () => {
+  const main = document.querySelector('.main'), fit = document.querySelector('.fit');
+  const W = 1488, avail = main.clientHeight - 24;
+  let s = 1;
+  for (let i = 0; i < 8; i++) {
+    fit.style.width = (W / s) + 'px';
+    const next = Math.max(0.55, Math.min(1.18, avail / fit.offsetHeight));
+    if (Math.abs(next - s) < 0.003) break;
+    s = next;
+  }
+  fit.style.width = (W / s) + 'px';
+  while (fit.offsetHeight * s > avail && s > 0.55) { s -= 0.01; fit.style.width = (W / s) + 'px'; }
+  fit.style.transform = `scale(${s})`;
+  document.body.dataset.s = s.toFixed(3);
+  document.body.dataset.over = fit.offsetHeight * s > avail + 2 ? '1' : '0';
+});
+</script>
+</head><body><div class="page">
+<header class="hero">
+  <div>
+    <div class="kicker">LangChain Masterclass · Section 14 · <b>Prompt 223</b></div>
+    <h1>A guard that blocks paid API calls</h1>
+    <div class="hook">A <code class="i">conftest.py</code> <b>guard</b> blocks the network and hides your real key, so no test can call Claude by accident. A <code class="i">live</code> marker opts in on purpose.</div>
+    <div class="badges"><span class="badge kind">Concept</span><span class="badge">Section 14 · Testing, Evals and LangSmith</span><span class="badge">Lecture 109</span><span class="badge free">No API key needed</span></div>
+  </div>
+  <div class="ask"><div class="k"><span class="who">💬</span>Prompt #223 · send this to Claude</div>
+    <p>Write a conftest.py guard that blocks every network call in my tests and hides my real API key, with a live marker for the few tests that may call Claude on purpose.</p></div>
+</header>
+<div class="main"><div class="fit"><div class="cols two"><div class="col"><div class="blk"><div class="label"><div class="num">1</div><h2>What the guard does</h2></div><div class="grid3"><div class="card"><div class="icon">1</div><div class="tag">key</div><h3>Hides the real key</h3><p>ANTHROPIC_API_KEY = &quot;blocked-in-tests&quot;</p></div><div class="card"><div class="icon">2</div><div class="tag">network</div><h3>Blocks sockets</h3><p>a real call fails fast</p></div><div class="card"><div class="icon">3</div><div class="tag">live</div><h3>Opt in on purpose</h3><p><code class="i">@pytest.mark.live</code> + RUN_LIVE=1</p></div></div></div><div class="takeaways"><h3>Key takeaways</h3><div class="tk">Hide the key in tests.</div><div class="tk">Block the network.</div><div class="tk">Mark live tests.</div><div class="tk">Skip them by default.</div></div></div><div class="col"><div class="blk"><div class="label"><div class="num">2</div><h2>p223_guard_test.py (shortened)</h2></div><div class="col" style="gap:12px"><pre class="code"><span class="kw">def</span> test_the_real_key_is_hidden():
+    <span class="kw">assert</span> os.environ[<span class="st">&quot;ANTHROPIC_API_KEY&quot;</span>] == <span class="st">&quot;blocked-in-tests&quot;</span>
+
+<span class="kw">def</span> test_a_real_model_call_fails_fast():
+    model = init_chat_model(<span class="st">&quot;anthropic:claude-haiku-5-5&quot;</span>,
+                            max_retries=0)
+    <span class="kw">with</span> pytest.raises(<span class="ty">Exception</span>, match=<span class="st">&quot;Connection error&quot;</span>):
+        model.invoke(<span class="st">&quot;Hi&quot;</span>)
+
+<span class="fn">@pytest.mark.live</span>  <span class="cm"># runs only with RUN_LIVE=1, and costs money</span>
+<span class="kw">def</span> test_claude_answers_for_real():
+    model = init_chat_model(<span class="st">&quot;anthropic:claude-haiku-5-5&quot;</span>)
+    answer = model.invoke(<span class="st">&quot;Capital of France? One word.&quot;</span>)
+    <span class="kw">assert</span> <span class="st">&quot;Paris&quot;</span> <span class="kw">in</span> answer.text</pre><pre class="out"><span class="p">&gt;</span> pytest p223_guard_test.py -v -rs
+...::test_the_real_key_is_hidden PASSED
+...::test_a_real_model_call_fails_fast PASSED
+...::test_claude_answers_for_real SKIPPED
+SKIPPED [1] p223_guard_test.py:21: live test:
+set RUN_LIVE=1 to run it
+2 passed, 1 skipped in 0.21s</pre></div></div><div class="callout warn"><div class="ct">A forgotten fake costs money</div>Without the guard, one test that builds a real model calls Claude on every run, in CI too. The guard turns that into a failing test.</div></div></div></div></div>
+<div class="foot"><span class="try"><b>Try it:</b> run <code class="i">RUN_LIVE=1 pytest -m live</code> once.</span>
+  <span class="brand"><img class="flogo" src="../../brand/logo-light.svg" alt="LangChain">The 250-Prompt Method</span></div>
+<div class="legal">LangChain and the LangChain logo are trademarks of LangChain, Inc. This course is independent and not endorsed by LangChain, Inc.</div>
+</div></body></html>

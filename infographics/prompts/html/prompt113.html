@@ -1,0 +1,60 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><title>Prompt 113 Infographic</title>
+<link rel="stylesheet" href="../prompt.css">
+<script>
+// Scale the body so it fills the 16:9 canvas without overflowing (widening it as it shrinks).
+addEventListener('load', () => {
+  const main = document.querySelector('.main'), fit = document.querySelector('.fit');
+  const W = 1488, avail = main.clientHeight - 24;
+  let s = 1;
+  for (let i = 0; i < 8; i++) {
+    fit.style.width = (W / s) + 'px';
+    const next = Math.max(0.55, Math.min(1.18, avail / fit.offsetHeight));
+    if (Math.abs(next - s) < 0.003) break;
+    s = next;
+  }
+  fit.style.width = (W / s) + 'px';
+  while (fit.offsetHeight * s > avail && s > 0.55) { s -= 0.01; fit.style.width = (W / s) + 'px'; }
+  fit.style.transform = `scale(${s})`;
+  document.body.dataset.s = s.toFixed(3);
+  document.body.dataset.over = fit.offsetHeight * s > avail + 2 ? '1' : '0';
+});
+</script>
+</head><body><div class="page">
+<header class="hero">
+  <div>
+    <div class="kicker">LangChain Masterclass · Section 7 · <b>Prompt 113</b></div>
+    <h1>Parallel tool calls</h1>
+    <div class="hook">One question can need the same tool <b>several times</b>. The model sends all the calls in <b>one</b> message, and the agent runs them <b>in parallel</b>.</div>
+    <div class="badges"><span class="badge kind">Concept</span><span class="badge">Section 7 · Agents with create_agent</span><span class="badge">Lecture 57</span></div>
+  </div>
+  <div class="ask"><div class="k"><span class="who">💬</span>Prompt #113 · send this to Claude</div>
+    <p>Show me parallel tool calls in an agent: one question that needs the same tool three times, and how long it takes.</p></div>
+</header>
+<div class="main"><div class="fit"><div class="cols two"><div class="col"><div class="blk"><div class="label"><div class="num">1</div><h2>One message, three calls</h2></div><div class="grid3"><div class="card"><div class="icon">1</div><div class="tag">call</div><h3>Lisbon</h3><p>4 days</p></div><div class="card"><div class="icon">2</div><div class="tag">call</div><h3>Oslo</h3><p>2 days</p></div><div class="card"><div class="icon">3</div><div class="tag">call</div><h3>Athens</h3><p>4 days</p></div></div></div><div class="takeaways"><h3>Key takeaways</h3><div class="tk">Several calls can come in one message.</div><div class="tk">The agent runs them in parallel.</div><div class="tk">Plain <code class="i">def</code> tools work too.</div><div class="tk">Fewer rounds = faster and cheaper.</div></div></div><div class="col"><div class="blk"><div class="label"><div class="num">2</div><h2>p113_parallel_calls.py (imports left out)</h2></div><div class="col" style="gap:12px"><pre class="code"><span class="fn">@tool</span>
+<span class="kw">def</span> delivery_days(city: <span class="ty">str</span>) -&gt; <span class="ty">str</span>:
+    <span class="st">&quot;&quot;&quot;Get the delivery time in days to one city.&quot;&quot;&quot;</span>
+    time.sleep(1)  <span class="cm"># a slow API</span>
+    <span class="kw">return</span> <span class="st">f&quot;{city}: {len(city) % 4 + 2} days&quot;</span>
+
+agent = create_agent(<span class="st">&quot;anthropic:claude-haiku-5-5&quot;</span>,
+                     tools=[delivery_days])
+start = time.perf_counter()
+result = agent.invoke({<span class="st">&quot;messages&quot;</span>: [(<span class="st">&quot;user&quot;</span>,
+    <span class="st">&quot;Compare the delivery time to Lisbon, Oslo and Athens.&quot;</span>)]})
+seconds = time.perf_counter() - start
+
+first = result[<span class="st">&quot;messages&quot;</span>][1]  <span class="cm"># the model&#x27;s first answer</span>
+print(<span class="st">&quot;tool calls in one message:&quot;</span>, len(first.tool_calls))
+print(<span class="st">f&quot;tools ran in parallel: whole run {seconds:.1f} s&quot;</span>)</pre><pre class="out"><span class="p">&gt;</span> python p113_parallel_calls.py
+tool calls in one message: 3
+tools ran in parallel: whole run 3.8 s
+Delivery times:
+
+- **Oslo:** 2 days (fastest)
+- **Lisbon:** 4 days
+- **Athens:** 4 days</pre></div></div><div class="callout idea"><div class="ct">3.8 s, not 5+</div>Two model calls plus three 1-second tools: run one by one, it would take over 5 s.</div></div></div></div></div>
+<div class="foot"><span class="try"><b>Try it:</b> add a fourth city and check the time barely changes.</span>
+  <span class="brand"><img class="flogo" src="../../brand/logo-light.svg" alt="LangChain">The 250-Prompt Method</span></div>
+<div class="legal">LangChain and the LangChain logo are trademarks of LangChain, Inc. This course is independent and not endorsed by LangChain, Inc.</div>
+</div></body></html>

@@ -1,0 +1,4 @@
+Leo (beginner):
+  A vector store is like a giant digital filing cabinet that organizes information by meaning, so similar ideas sit close together. For example, when you search for "pet dog," it can find pictures and stories about puppies too, even if they don't use those exact words.
+Ana (expert):
+  A vector store is a database optimized for storing high-dimensional embedding vectors and retrieving the nearest neighbors to a query vector, typically using similarity metrics such as cosine similarity or Euclidean distance. It relies on indexing structures (e.g., HNSW, IVF, or product quantization) to perform approximate nearest-neighbor search efficiently at scale.

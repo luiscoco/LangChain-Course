@@ -1,0 +1,50 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><title>Lecture 25 Infographic</title>
+<link rel="stylesheet" href="infographic.css">
+<script>addEventListener('load',()=>{document.body.dataset.h=Math.ceil(document.querySelector('.page').getBoundingClientRect().height)})</script>
+</head><body><div class="page">
+<header class="hero">
+  <img class="logo" src="brand/logo-dark.svg" alt="LangChain">
+  <div class="kicker">LangChain Masterclass · Section 3 · Lecture 25</div>
+  <h1>Rate limits, caching and images</h1>
+  <div class="hook">A <b>rate limiter</b> spaces out calls, a <b>cache</b> answers repeats for free, and <b>content blocks</b> send an image with your question.</div>
+  <div class="badges"><span class="badge">Prompt #47 · Rate limiter and cache</span><span class="badge">Prompt #48 · Image input</span><span class="badge">API key needed</span></div>
+</header>
+<section><div class="label"><div class="num">1</div><h2>Space out calls, remember answers</h2><span class="ptag">PROMPT #47</span></div><div class="grid2" style="grid-template-columns: 1.4fr 1fr;"><div><pre class="code">limiter = <span class="ty">InMemoryRateLimiter</span>(requests_per_second=0.5)
+model = init_chat_model(<span class="st">&quot;anthropic:claude-sonnet-5-5&quot;</span>,
+                        rate_limiter=limiter)
+start = time.perf_counter()
+<span class="kw">for</span> n <span class="kw">in</span> range(1, 4):
+    model.invoke(<span class="st">f&quot;Fun fact number {n} about octopuses.&quot;</span>)
+    print(<span class="st">f&quot;call {n} done at {time.perf_counter() - start:.1f} s&quot;</span>)
+
+set_llm_cache(<span class="ty">InMemoryCache</span>())
+fast = init_chat_model(<span class="st">&quot;anthropic:claude-sonnet-5-5&quot;</span>)
+<span class="kw">for</span> attempt <span class="kw">in</span> (<span class="st">&quot;first&quot;</span>, <span class="st">&quot;second&quot;</span>):
+    start = time.perf_counter()
+    fast.invoke(<span class="st">&quot;What is the capital of Australia?&quot;</span>)
+    print(<span class="st">f&quot;{attempt} call: {time.perf_counter() - start:.2f} s&quot;</span>)</pre></div><pre class="out"><span class="p">&gt;</span> output
+call 1 done at 2.8 s
+call 2 done at 4.8 s
+call 3 done at 6.9 s
+first call: 0.84 s
+<span class="ok">second call: 0.00 s</span></pre></div><div class="callout warn"><div class="ct">When not to cache</div>A cache returns the <b>same</b> answer every time: not for creative work or fresh data. The in-memory cache is lost when the program ends.</div></section>
+<section><div class="label"><div class="num">2</div><h2>Text and an image in one message</h2><span class="ptag">PROMPT #48</span></div><div class="grid2" style="grid-template-columns: 1.35fr 1fr;"><div><pre class="code">image_data = base64.b64encode(
+    <span class="ty">Path</span>(<span class="st">&quot;shop_sign.png&quot;</span>).read_bytes()).decode()
+
+message = <span class="ty">HumanMessage</span>(content=[
+    {<span class="st">&quot;type&quot;</span>: <span class="st">&quot;text&quot;</span>, <span class="st">&quot;text&quot;</span>: <span class="st">&quot;What does this sign say? &quot;</span>
+        <span class="st">&quot;At what time does the shop close on Saturday?&quot;</span>},
+    {<span class="st">&quot;type&quot;</span>: <span class="st">&quot;image&quot;</span>, <span class="st">&quot;base64&quot;</span>: image_data,
+     <span class="st">&quot;mime_type&quot;</span>: <span class="st">&quot;image/png&quot;</span>},
+    <span class="cm"># from the web: {&quot;type&quot;: &quot;image&quot;, &quot;url&quot;: &quot;https://...&quot;}</span>
+])
+print(model.invoke([message]).text)</pre></div><pre class="out"><span class="p">&gt;</span> output
+The sign says &quot;Lumen Books&quot; and lists
+the opening hours.
+<span class="ok">On Saturday the shop closes at 14:00.</span></pre></div><table class="t mt"><tr><th>Section 3: you can now...</th><th>With</th></tr><tr><td>Create and call any chat model</td><td><code class="i">init_chat_model</code>, <code class="i">invoke()</code></td></tr><tr><td>Send a conversation</td><td><code class="i">SystemMessage</code>, <code class="i">HumanMessage</code>, tuples, dicts</td></tr><tr><td>Read the answer and its cost</td><td><code class="i">.text</code>, <code class="i">content_blocks</code>, <code class="i">usage_metadata</code></td></tr><tr><td>Control the model</td><td><code class="i">temperature</code>, <code class="i">max_tokens</code>, <code class="i">timeout</code>, <code class="i">max_retries</code></td></tr><tr><td>Go faster</td><td><code class="i">stream()</code>, <code class="i">batch()</code>, <code class="i">ainvoke()</code>, rate limiter, cache</td></tr><tr><td>Work for free or offline</td><td><code class="i">GenericFakeChatModel</code>, <code class="i">ChatOllama</code></td></tr></table></section>
+<section><div class="takeaways"><h3>Key takeaways</h3><div class="tk">A rate limiter keeps you under provider limits.</div><div class="tk">A cache answers repeated questions for free.</div><div class="tk">Content blocks put text and images in one message.</div><div class="tk">LangChain converts blocks to each provider&#x27;s format.</div></div></section>
+<div class="run"><h3>Run it<small>Set ANTHROPIC_API_KEY first</small></h3><ol><li><b>Prompt #47</b><code>python course_code\s03_chat_models\<br>p047_rate_limit_cache.py</code></li><li><b>Prompt #48</b><code>python course_code\s03_chat_models\<br>p048_image_input.py</code></li></ol></div>
+<div class="foot"><span>Try it: send a photo of <b>your own</b> receipt or menu and ask a question about it.</span><span>LangChain Masterclass · The 250-Prompt Method</span></div>
+<div class="legal">LangChain and the LangChain logo are trademarks of LangChain, Inc. This course is independent and not endorsed by LangChain, Inc.</div>
+</div></body></html>

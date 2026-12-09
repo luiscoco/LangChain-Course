@@ -1,0 +1,903 @@
+[
+ {
+  "n": 181,
+  "title": "When a graph beats an agent or a chain",
+  "hook": "A chain always runs the same steps. An agent lets the model decide everything. A **graph** runs **your** steps and **your** rules, and calls the model only where it helps.",
+  "kind": "concept",
+  "visual": {
+   "title": "Three ways to build it",
+   "type": "cards",
+   "items": [
+    {
+     "icon": "1",
+     "tag": "chain",
+     "h": "Fixed steps",
+     "p": "same path for every message: no branching"
+    },
+    {
+     "icon": "2",
+     "tag": "agent",
+     "h": "The model decides",
+     "p": "flexible, but it could \"refund\" by itself"
+    },
+    {
+     "icon": "3",
+     "tag": "graph",
+     "h": "Your rules",
+     "p": "the model classifies; code routes; refunds need no model"
+    }
+   ]
+  },
+  "code": "def classify(ticket: Ticket) -> dict:\n    prompt = (\"Is this message a REFUND request or a QUESTION? \"\n              f\"Reply with one word.\\n\\n{ticket['message']}\")\n    return {\"kind\": model.invoke(prompt).text.strip().lower()}\n\ndef route(ticket: Ticket) -> Literal[\"refund\", \"answer\"]:\n    return \"refund\" if ticket[\"kind\"] == \"refund\" else \"answer\"\n\ndef refund(ticket: Ticket) -> dict:  # no model at all\n    return {\"reply\": \"Refund request sent to the shop manager.\"}\n\nbuilder = StateGraph(Ticket)\nfor node in [classify, refund, answer]:\n    builder.add_node(node)\nbuilder.add_edge(START, \"classify\")\nbuilder.add_conditional_edges(\"classify\", route)  # YOUR rule",
+  "codeLabel": "p181_why_langgraph.py (shortened)",
+  "output": "> python p181_why_langgraph.py\n> I want my money back for order 1042.\n  refund: Refund request sent to the shop\n  manager.\n> Do you sell gift cards?\n  question: Yes: gift cards from 10 to 100\n  EUR, in the shop or online.",
+  "takeaways": [
+   "A graph = state + nodes + edges.",
+   "Routing rules live in your code.",
+   "Nodes without a model are fine.",
+   "Use it when the steps matter."
+  ],
+  "tryit": "add a \"complaint\" kind and a node that answers it."
+ },
+ {
+  "n": 182,
+  "title": "State, nodes and edges",
+  "hook": "The **state** is the data every step can read. A **node** is a function that returns an update. **Edges** set the order.",
+  "kind": "concept",
+  "visual": {
+   "title": "START → count_words → summarize → END",
+   "type": "flow",
+   "steps": [
+    {
+     "k": "state in",
+     "v": "text",
+     "p": "the first state"
+    },
+    {
+     "k": "count_words",
+     "v": "words: 24",
+     "p": "plain Python"
+    },
+    {
+     "k": "summarize",
+     "v": "summary",
+     "p": "Claude"
+    },
+    {
+     "k": "state out",
+     "v": "text, words, summary",
+     "p": "all three keys"
+    }
+   ]
+  },
+  "code": "def count_words(state: State) -> dict:  # a node\n    return {\"words\": len(state[\"text\"].split())}  # an update\n\ndef summarize(state: State) -> dict:\n    prompt = f\"Summarize in one short sentence:\\n{state['text']}\"\n    return {\"summary\": model.invoke(prompt).text}\n\nbuilder = StateGraph(State)  # State: text, words, summary\nbuilder.add_node(\"count_words\", count_words)\nbuilder.add_node(\"summarize\", summarize)\nbuilder.add_edge(START, \"count_words\")  # the order of the steps\nbuilder.add_edge(\"count_words\", \"summarize\")\nbuilder.add_edge(\"summarize\", END)\ngraph = builder.compile()\n\nresult = graph.invoke({\"text\": text})  # the first state",
+  "codeLabel": "p182_state_nodes_edges.py (shortened)",
+  "output": "> python p182_state_nodes_edges.py\n24 words\nLumen Books is opening a second shop in\nValencia in March, featuring a café, a\nchildren's corner, and weekly readings by\nlocal authors.",
+  "callout": {
+   "type": "tip",
+   "title": "Return only what changed",
+   "text": "A node returns a dict with the keys it updates. LangGraph merges it into the state; the other keys stay as they were."
+  },
+  "takeaways": [
+   "State: a TypedDict.",
+   "Node: state in, update out.",
+   "Edges: the order of the steps.",
+   "`compile()`, then `invoke()`."
+  ],
+  "tryit": "add a node that counts the sentences."
+ },
+ {
+  "n": 183,
+  "title": "START, END and compile",
+  "hook": "`START` is where every run begins, `END` is where it stops, and `compile()` **checks** the graph before it runs: a typo in an edge fails right away.",
+  "kind": "concept",
+  "visual": {
+   "title": "Three things every graph needs",
+   "type": "cards",
+   "items": [
+    {
+     "icon": "1",
+     "tag": "START",
+     "h": "The entry",
+     "p": "`add_edge(START, \"clean\")`"
+    },
+    {
+     "icon": "2",
+     "tag": "END",
+     "h": "The exit",
+     "p": "`add_edge(\"shout\", END)`"
+    },
+    {
+     "icon": "3",
+     "tag": "compile()",
+     "h": "The check",
+     "p": "unknown nodes fail before any run"
+    }
+   ]
+  },
+  "code": "builder = StateGraph(State)\nbuilder.add_node(clean)  # the function name is the node name\nbuilder.add_node(shout)  # this one calls the model\nbuilder.add_edge(START, \"clean\")  # START: where runs begin\nbuilder.add_edge(\"clean\", \"shout\")\nbuilder.add_edge(\"shout\", END)    # END: where they stop\ngraph = builder.compile()  # checks it, makes it runnable\n\ngraph.get_graph().print_ascii()\nprint(graph.invoke({\"text\": \"  welcome   to lumen books \"}))\n\n# broken: the same graph, with \"shoot\" instead of \"shout\"\ntry:\n    broken.compile()\nexcept ValueError as error:\n    print(\"compile error:\", error)",
+  "codeLabel": "p183_start_end_compile.py (shortened)",
+  "output": "> python p183_start_end_compile.py\n+-----------+\n| __start__ |\n+-----------+\n# ... then the clean, shout and __end__ boxes\n{'text': 'Welcome to Lumen Books: Step In and\nLight Up Your World!'}\ncompile error: Found edge ending at unknown\nnode `shoot`",
+  "takeaways": [
+   "`START` and `END` are built in.",
+   "Function name = node name.",
+   "`compile()` catches bad edges.",
+   "`print_ascii()` draws the graph."
+  ],
+  "tryit": "remove the edge to END and read the compile error."
+ },
+ {
+  "n": 184,
+  "title": "Reducers with Annotated",
+  "hook": "A **reducer** decides how an update joins the state. With none, the value is **replaced**; `operator.add` **joins** lists; your own function can do anything.",
+  "kind": "concept",
+  "nokey": true,
+  "visual": {
+   "title": "Three keys, three rules",
+   "type": "table",
+   "head": [
+    "Key",
+    "Reducer",
+    "After pack and ship"
+   ],
+   "rows": [
+    [
+     "`status`",
+     "none: replace",
+     "shipped"
+    ],
+    [
+     "`log`",
+     "`operator.add`",
+     "ordered, packed, shipped"
+    ],
+    [
+     "`recent`",
+     "`keep_last_3`",
+     "ordered, packed, shipped (2 dropped)"
+    ]
+   ]
+  },
+  "code": "def keep_last_3(old: list[str], new: list[str]) -> list[str]:\n    return (old + new)[-3:]  # your own reducer\n\nclass State(TypedDict):\n    status: str  # no reducer: each update REPLACES it\n    log: Annotated[list[str], operator.add]  # lists are joined\n    recent: Annotated[list[str], keep_last_3]  # your own rule\n\ndef pack(state: State) -> dict:\n    return {\"status\": \"packed\", \"log\": [\"packed\"],\n            \"recent\": [\"packed\"]}\n\nresult = graph.invoke({\n    \"status\": \"ordered\", \"log\": [\"ordered\"],\n    \"recent\": [\"viewed\", \"in cart\", \"ordered\"]})\nfor key, value in result.items():\n    print(f\"{key:7} {value}\")",
+  "codeLabel": "p184_reducers.py (shortened)",
+  "output": "> python p184_reducers.py\nstatus  shipped\nlog     ['ordered', 'packed', 'shipped']\nrecent  ['ordered', 'packed', 'shipped']",
+  "callout": {
+   "type": "idea",
+   "title": "Why reducers matter",
+   "text": "When two nodes run in parallel and write the same key, the reducer decides how both updates are kept (prompt 197)."
+  },
+  "takeaways": [
+   "No reducer: replace.",
+   "`operator.add`: join lists.",
+   "A reducer: (old, new) -> value.",
+   "Declared with `Annotated`."
+  ],
+  "tryit": "change `keep_last_3` to keep the 2 newest items."
+ },
+ {
+  "n": 185,
+  "title": "add_messages and MessagesState",
+  "hook": "`MessagesState` is a ready-made state with one key, `messages`, and the `add_messages` reducer: new messages are **appended**, a known id is **replaced**.",
+  "kind": "concept",
+  "visual": {
+   "title": "add_messages(old, new)",
+   "type": "table",
+   "head": [
+    "id",
+    "old",
+    "new",
+    "result"
+   ],
+   "rows": [
+    [
+     "1",
+     "Hello",
+     "",
+     "Hello"
+    ],
+    [
+     "2",
+     "Hi there!",
+     "Hi Ana!",
+     "Hi Ana! (replaced)"
+    ],
+    [
+     "3",
+     "",
+     "Bye",
+     "Bye (appended)"
+    ]
+   ]
+  },
+  "code": "def chatbot(state: MessagesState) -> dict:\n    return {\"messages\": [model.invoke(state[\"messages\"])]}\n\nbuilder = StateGraph(MessagesState)  # \"messages\" + add_messages\nbuilder.add_node(chatbot)\nbuilder.add_edge(START, \"chatbot\")\nbuilder.add_edge(\"chatbot\", END)\ngraph = builder.compile()\n\nhi = HumanMessage(\"Hi! I'm Ana.\")\nresult = graph.invoke({\"messages\": [hi]})\nfor message in result[\"messages\"]:\n    print(f\"{message.type:5} {message.text}\")\nold = [HumanMessage(\"Hello\", id=\"1\"),\n       AIMessage(\"Hi there!\", id=\"2\")]\nnew = [AIMessage(\"Hi Ana!\", id=\"2\"), HumanMessage(\"Bye\", id=\"3\")]\nprint([message.text for message in add_messages(old, new)])",
+  "codeLabel": "p185_messages_state.py (shortened)",
+  "output": "> python p185_messages_state.py\nhuman Hi! I'm Ana.\nai    Hi Ana! It's nice to meet you. How can I\n      help you today?\n['Hello', 'Hi Ana!', 'Bye']",
+  "takeaways": [
+   "The node returns only the new message.",
+   "`add_messages` appends it.",
+   "Same id: the message is replaced.",
+   "The base of every chat graph."
+  ],
+  "tryit": "add a second human message to the first invoke."
+ },
+ {
+  "n": 186,
+  "title": "add_conditional_edges",
+  "hook": "A **router** function looks at the state and returns the **name** of the next node. Here Haiku picks the team; the edge sends the message there.",
+  "kind": "concept",
+  "visual": {
+   "title": "One message, one team",
+   "type": "flow",
+   "steps": [
+    {
+     "k": "message",
+     "v": "\"torn cover\"",
+     "p": "the state"
+    },
+    {
+     "k": "classify",
+     "v": "Haiku",
+     "p": "structured: `Category`"
+    },
+    {
+     "k": "route",
+     "v": "\"returns\"",
+     "p": "a node name"
+    },
+    {
+     "k": "node",
+     "v": "returns",
+     "p": "free return label"
+    }
+   ]
+  },
+  "code": "Team = Literal[\"orders\", \"returns\", \"other\"]\nclass Category(BaseModel):\n    team: Team\nclassifier = init_chat_model(\"anthropic:claude-haiku-5-5\")\nclassifier = classifier.with_structured_output(Category)\n\ndef classify(state: State) -> dict:\n    category = classifier.invoke(\n        \"Which team should handle this message?\\n\"\n        + state[\"message\"])\n    return {\"team\": category.team}\n\ndef route(state: State) -> Team:  # the NAME of the next node\n    return state[\"team\"]\n\nbuilder.add_conditional_edges(\"classify\", route)  # see Team",
+  "codeLabel": "p186_conditional_edges.py (shortened)",
+  "output": "> python p186_conditional_edges.py\n> My parcel hasn't arrived yet.\n  [orders] Orders team: we're checking where\n  your parcel is.\n> The book I got has a torn cover.\n  [returns] Returns team: here is your free\n  return label.\n> Can I host my book club in your shop?\n  [other] Thanks! A person will answer...",
+  "callout": {
+   "type": "tip",
+   "title": "Type the router",
+   "text": "Returning a `Literal` lets LangGraph read the possible targets, so it can draw the graph and check the names when it compiles."
+  },
+  "takeaways": [
+   "The router returns a node name.",
+   "The model classifies, code routes.",
+   "Structured output keeps names valid.",
+   "`Literal` lists the targets."
+  ],
+  "tryit": "add a \"events\" team for the book club message."
+ },
+ {
+  "n": 187,
+  "title": "A loop with a stop condition",
+  "hook": "An edge can point **back**: write, check, write again with the feedback. Every loop needs a **stop condition**, or it runs until the recursion limit.",
+  "kind": "concept",
+  "visual": {
+   "title": "Write, check, repeat",
+   "type": "steps",
+   "items": [
+    {
+     "h": "write",
+     "p": "Haiku writes a tagline (+ the feedback)"
+    },
+    {
+     "h": "check",
+     "p": "plain Python: more than 40 characters?"
+    },
+    {
+     "h": "next_step",
+     "p": "too long and tries < 3: back to write"
+    },
+    {
+     "h": "END",
+     "p": "it passes, or it's out of tries"
+    }
+   ]
+  },
+  "code": "# write(): Haiku writes a tagline (+ feedback), counts tries\n\ndef check(state: State) -> dict:  # a check in plain Python\n    n = len(state[\"tagline\"])\n    if n > MAX_LENGTH:\n        return {\"feedback\": f\"it has {n} characters, \"\n                            f\"the limit is {MAX_LENGTH}.\"}\n    return {\"feedback\": \"\"}\n\ndef next_step(state: State) -> str:\n    if state[\"feedback\"] and state[\"tries\"] < MAX_TRIES:\n        return \"write\"  # loop back\n    return END          # good enough, or out of tries\n\nbuilder.add_edge(\"write\", \"check\")\nbuilder.add_conditional_edges(\"check\", next_step, [\"write\", END])",
+  "codeLabel": "p187_loop.py (shortened)",
+  "output": "> python p187_loop.py\ntry 1: Lumen Books: where every page feels\nlike coming home (52 characters)\ntry 2: Lumen Books: pages that feel like home\n(38 characters)\nfinal: Lumen Books: pages that feel like home",
+  "callout": {
+   "type": "warn",
+   "title": "Always cap the loop",
+   "text": "If the check can never pass, the graph keeps looping. `MAX_TRIES` is your stop; the recursion limit is only the last safety net."
+  },
+  "takeaways": [
+   "Edges can loop back.",
+   "Checks in code are cheap and exact.",
+   "Feed the reason back to the model.",
+   "Count the tries in the state."
+  ],
+  "tryit": "set `MAX_LENGTH = 20` and watch it run out of tries."
+ },
+ {
+  "n": 188,
+  "title": "ToolNode and tools_condition",
+  "hook": "An agent is a small graph: a **model** node, a **tools** node, and a loop between them. `ToolNode` runs the calls; `tools_condition` decides: tools, or END.",
+  "kind": "concept",
+  "visual": {
+   "title": "The agent loop, by hand",
+   "type": "steps",
+   "items": [
+    {
+     "h": "agent",
+     "p": "the model, with the tools bound"
+    },
+    {
+     "h": "tools_condition",
+     "p": "tool calls? go to tools; none? END"
+    },
+    {
+     "h": "tools",
+     "p": "`ToolNode` runs both calls"
+    },
+    {
+     "h": "back to agent",
+     "p": "it reads the results and answers"
+    }
+   ]
+  },
+  "code": "# order_status and opening_hours: two @tool functions\ntools = [order_status, opening_hours]\nmodel = init_chat_model(\"anthropic:claude-haiku-5-5\")\nmodel = model.bind_tools(tools)\n\ndef agent(state: MessagesState) -> dict:\n    return {\"messages\": [model.invoke(state[\"messages\"])]}\n\nbuilder = StateGraph(MessagesState)\nbuilder.add_node(agent)\nbuilder.add_node(\"tools\", ToolNode(tools))  # runs the tool calls\nbuilder.add_edge(START, \"agent\")\nbuilder.add_conditional_edges(\"agent\", tools_condition)  # or END\nbuilder.add_edge(\"tools\", \"agent\")  # the loop\ngraph = builder.compile()",
+  "codeLabel": "p188_agent_from_scratch.py (shortened)",
+  "output": "> python p188_agent_from_scratch.py\nhuman Where is order 1042, and when do you\n      open on Sunday?\nai    order_status({'order_id': '1042'}),\n      opening_hours({'day': 'Sunday'})\ntool  shipped on 2 December, arrives on Friday\ntool  10:00 to 14:00\nai    Order 1042 shipped on 2 December and...",
+  "takeaways": [
+   "Bind the tools to the model.",
+   "`ToolNode` runs the calls.",
+   "`tools_condition` routes.",
+   "The edge back makes the loop."
+  ],
+  "tryit": "add a third tool and ask a three-part question."
+ },
+ {
+  "n": 189,
+  "title": "Comparing with create_agent",
+  "hook": "`create_agent` builds the **same** loop for you: a model node and a tools node. Same tools, same question, same 5 messages.",
+  "kind": "concept",
+  "visual": {
+   "title": "Hand-built vs create_agent",
+   "type": "table",
+   "head": [
+    "",
+    "From scratch",
+    "create_agent"
+   ],
+   "rows": [
+    [
+     "Nodes",
+     "agent, tools",
+     "model, tools"
+    ],
+    [
+     "Messages",
+     "5",
+     "5"
+    ],
+    [
+     "Your code",
+     "a graph of 7 lines",
+     "1 call"
+    ],
+    [
+     "Middleware",
+     "build it yourself",
+     "built in"
+    ]
+   ]
+  },
+  "code": "from langchain.agents import create_agent\n\nfrom p188_agent_from_scratch import QUESTION, graph, tools\n\nagent = create_agent(\"anthropic:claude-haiku-5-5\", tools=tools)\n\napps = [(\"from scratch\", graph), (\"create_agent\", agent)]\nfor name, app in apps:\n    nodes = [n for n in app.get_graph().nodes if n[0] != \"_\"]\n    result = app.invoke({\"messages\": [(\"user\", QUESTION)]})\n    count = len(result[\"messages\"])\n    print(f\"{name}: nodes {nodes}, {count} messages\")\n    print(f\"  {result['messages'][-1].text}\")",
+  "codeLabel": "p189_vs_create_agent.py (shortened)",
+  "output": "> python p189_vs_create_agent.py\nfrom scratch: nodes ['agent', 'tools'], 5 messages\n  Order 1042 shipped on 2 December and is due\n  to arrive on Friday.\n# ... and the Sunday hours\ncreate_agent: nodes ['model', 'tools'], 5 messages\n  Order 1042 shipped on 2 December and is due\n  to arrive on Friday.\n# ... and the Sunday hours",
+  "callout": {
+   "type": "tip",
+   "title": "Which one?",
+   "text": "Start with `create_agent`. Build the graph by hand when you need steps the agent loop doesn't have."
+  },
+  "takeaways": [
+   "Same loop under the hood.",
+   "`create_agent`: less code.",
+   "A graph: full control.",
+   "Both are LangGraph graphs."
+  ],
+  "tryit": "print `agent.get_graph().print_ascii()`."
+ },
+ {
+  "n": 190,
+  "title": "A checkpointer in a graph",
+  "hook": "Compile with a **checkpointer** and the graph saves its state after every step. Each **thread_id** is a separate conversation.",
+  "kind": "concept",
+  "visual": {
+   "title": "Same question, two threads",
+   "type": "compare",
+   "mode": "neutral",
+   "left": {
+    "h": "thread \"ana\"",
+    "items": [
+     "turn 1: \"I love poetry\"",
+     "turn 2: \"What do I love?\"",
+     "\"You said you love poetry.\""
+    ]
+   },
+   "right": {
+    "h": "thread \"ben\"",
+    "items": [
+     "only: \"What do I love?\"",
+     "no history in this thread",
+     "\"I don't know you well enough to say.\""
+    ]
+   }
+  },
+  "code": "builder = StateGraph(MessagesState)\nbuilder.add_node(chatbot)\nbuilder.add_edge(START, \"chatbot\")\nbuilder.add_edge(\"chatbot\", END)\ngraph = builder.compile(checkpointer=InMemorySaver())  # saves\n\ndef chat(thread: str, text: str) -> None:\n    config = {\"configurable\": {\"thread_id\": thread}}\n    result = graph.invoke({\"messages\": [(\"user\", text)]}, config)\n    print(f\"[{thread}] {text}\\n  {result['messages'][-1].text}\")\n\nchat(\"ana\", \"Hi, I'm Ana. I love poetry.\")\nchat(\"ana\", \"What do I love?\")\nchat(\"ben\", \"What do I love?\")",
+  "codeLabel": "p190_checkpointer.py (shortened)",
+  "output": "> python p190_checkpointer.py\n[ana] Hi, I'm Ana. I love poetry.\n  Hi Ana, it's nice to meet you! ...\n[ana] What do I love?\n  You said you love poetry. I may have buried\n  that under my questions, ...\n[ben] What do I love?\n  I don't know you well enough to say. ...",
+  "takeaways": [
+   "`compile(checkpointer=...)`.",
+   "The state is saved after each step.",
+   "One thread_id per conversation.",
+   "Send only the new message."
+  ],
+  "tryit": "ask \"What's my name?\" in thread \"ana\"."
+ },
+ {
+  "n": 191,
+  "title": "get_state and get_state_history",
+  "hook": "With a checkpointer you can **look back**: `get_state` shows the latest checkpoint, `get_state_history` every step, and any checkpoint can be **replayed**.",
+  "kind": "concept",
+  "nokey": true,
+  "visual": {
+   "title": "Look back and replay",
+   "type": "steps",
+   "items": [
+    {
+     "h": "invoke",
+     "p": "pay → pack → ship, saved at every step"
+    },
+    {
+     "h": "get_state",
+     "p": "the latest values, and what runs next"
+    },
+    {
+     "h": "get_state_history",
+     "p": "every checkpoint, newest first"
+    },
+    {
+     "h": "invoke(None, old config)",
+     "p": "replay from that checkpoint"
+    }
+   ]
+  },
+  "code": "# pay, pack and ship: each node sets \"status\"\ngraph = builder.compile(checkpointer=InMemorySaver())\nconfig = {\"configurable\": {\"thread_id\": \"order-1042\"}}\ngraph.invoke({\"status\": \"new\"}, config)\n\nstate = graph.get_state(config)  # the latest checkpoint\nprint(\"now:\", state.values, \"next:\", state.next)\n\nprint(\"history, newest first:\")\nhistory = list(graph.get_state_history(config))\nfor snap in history:\n    print(f\"  step {snap.metadata['step']:2}: {snap.values}, \"\n          f\"next {snap.next}\")\n\nafter_pay = next(s for s in history if s.next == (\"pack\",))\nprint(\"replay from 'pack':\", graph.invoke(None, after_pay.config))",
+  "codeLabel": "p191_state_history.py (shortened)",
+  "output": "> python p191_state_history.py\nnow: {'status': 'shipped'} next: ()\nhistory, newest first:\n  step  3: {'status': 'shipped'}, next ()\n  step  2: {'status': 'packed'}, next ('ship',)\n  step  1: {'status': 'paid'}, next ('pack',)\n  step  0: {'status': 'new'}, next ('pay',)\n  step -1: {}, next ('__start__',)\nreplay from 'pack': {'status': 'shipped'}",
+  "takeaways": [
+   "`next` = what runs next.",
+   "History is newest first.",
+   "Each snapshot has a config.",
+   "`invoke(None, config)` replays."
+  ],
+  "tryit": "replay from the checkpoint before `ship`."
+ },
+ {
+  "n": 192,
+  "title": "interrupt()",
+  "hook": "`interrupt()` **pauses** the graph inside a node and hands a value to a person. The checkpointer keeps the run waiting until someone resumes it.",
+  "kind": "concept",
+  "visual": {
+   "title": "Draft, then pause",
+   "type": "steps",
+   "items": [
+    {
+     "h": "draft",
+     "p": "Haiku writes a 2-sentence reply"
+    },
+    {
+     "h": "review",
+     "p": "`interrupt({\"draft\": ...})`: pause"
+    },
+    {
+     "h": "invoke returns",
+     "p": "with `__interrupt__` and the draft"
+    },
+    {
+     "h": "waiting",
+     "p": "next node: ('review',)"
+    }
+   ]
+  },
+  "code": "def draft(state: State) -> dict:\n    prompt = (\"Reply in 2 sentences to this customer:\\n\"\n              f\"{state['question']}\")\n    return {\"draft\": model.invoke(prompt).text}\n\ndef review(state: State) -> dict:\n    decision = interrupt({\"draft\": state[\"draft\"]})  # pause here\n    return {\"decision\": decision}  # runs only after a resume\n\n# START -> draft -> review -> END\ngraph = builder.compile(checkpointer=InMemorySaver())  # to pause\nconfig = {\"configurable\": {\"thread_id\": \"ticket-7\"}}\nquestion = \"Can I return a book I got as a gift?\"\nresult = graph.invoke({\"question\": question}, config)\nprint(\"paused with:\", result[\"__interrupt__\"][0].value)\nprint(\"next node:\", graph.get_state(config).next)",
+  "codeLabel": "p192_interrupt.py (shortened)",
+  "output": "> python p192_interrupt.py\npaused with: {'draft': \"Yes, you can return a\n  gift book, but you'll typically need a gift\n  receipt or the order number, ...\"}\nnext node: ('review',)",
+  "callout": {
+   "type": "warn",
+   "title": "Needs a checkpointer",
+   "text": "A paused run must be saved somewhere. Without a checkpointer, `interrupt()` fails."
+  },
+  "takeaways": [
+   "`interrupt()` pauses inside a node.",
+   "The value goes to the caller.",
+   "The run waits at that node.",
+   "Resume it in the next prompt."
+  ],
+  "tryit": "print `graph.get_state(config).values` while it waits."
+ },
+ {
+  "n": 193,
+  "title": "Resuming with Command(resume=...)",
+  "hook": "`Command(resume=answer)` continues a paused run. The node runs **again** from the top, and this time `interrupt()` **returns** the person's answer.",
+  "kind": "concept",
+  "visual": {
+   "title": "A person in the loop",
+   "type": "flow",
+   "steps": [
+    {
+     "k": "pause",
+     "v": "the draft",
+     "p": "`interrupt()`"
+    },
+    {
+     "k": "person",
+     "v": "\"ok\" or a reply",
+     "p": "`input()`"
+    },
+    {
+     "k": "resume",
+     "v": "`Command(resume=...)`",
+     "p": "same thread_id"
+    },
+    {
+     "k": "send",
+     "v": "SENT",
+     "p": "the draft or the edit"
+    }
+   ]
+  },
+  "code": "def review(state: State) -> dict:\n    # Runs AGAIN on resume; interrupt() returns the answer.\n    answer = interrupt({\"draft\": state[\"draft\"]})\n    return {\"reply\": state[\"draft\"] if answer == \"ok\" else answer}\n\ntickets = [(\"t-7\", \"Can I return a book I got as a gift?\"),\n           (\"t-8\", \"Do you deliver to Andorra?\")]\nfor ticket, question in tickets:\n    config = {\"configurable\": {\"thread_id\": ticket}}\n    paused = graph.invoke({\"question\": question}, config)\n    print(f\"[{ticket}] {question}\\n  draft: \"\n          f\"{paused['__interrupt__'][0].value['draft']}\")\n    answer = input(\"  ok, or your own reply: \")\n    graph.invoke(Command(resume=answer), config)  # continue",
+  "codeLabel": "p193_resume.py (shortened)",
+  "output": "> python p193_resume.py\n[t-7] Can I return a book I got as a gift?\n  draft: I'm sorry, but I don't have the...\n  ok, or your own reply: ok\n  SENT: I'm sorry, but I don't have the...\n[t-8] Do you deliver to Andorra?\n  draft: Thanks for reaching out! I'm not...\n  ok, or your own reply: Yes! Andorra is...\n  SENT: Yes! Andorra is 9.90 EUR, 5 to 7...",
+  "callout": {
+   "type": "warn",
+   "title": "The node runs twice",
+   "text": "Everything before `interrupt()` runs again on resume. Keep side effects (emails, payments) after it, or in the next node."
+  },
+  "takeaways": [
+   "Resume with the same thread_id.",
+   "`interrupt()` returns the answer.",
+   "The node restarts from the top.",
+   "Approve or edit, then send."
+  ],
+  "tryit": "add a \"no\" answer that skips the send node."
+ },
+ {
+  "n": 194,
+  "title": "The three stream modes",
+  "hook": "`stream()` shows a graph **while it runs**. The mode decides what you get: whole states, only the changes, or the model's **tokens**.",
+  "kind": "concept",
+  "visual": {
+   "title": "One graph, three modes",
+   "type": "table",
+   "head": [
+    "Mode",
+    "Each chunk is",
+    "Example"
+   ],
+   "rows": [
+    [
+     "`values`",
+     "the full state after each step",
+     "{'topic': ..., 'text': ...}"
+    ],
+    [
+     "`updates`",
+     "what each node returned",
+     "{'write': {'text': ...}}"
+    ],
+    [
+     "`messages`",
+     "model tokens + metadata",
+     "Sn|u|ggle up| with"
+    ]
+   ]
+  },
+  "code": "# write: Haiku writes a slogan. sign: adds \" - Lumen Books\"\ngraph = builder.compile()\ninputs = {\"topic\": \"winter reading\"}\n\nfor mode in [\"values\", \"updates\"]:\n    print(f\"--- {mode}\")\n    for chunk in graph.stream(inputs, stream_mode=mode):\n        print(chunk)\n\nprint(\"--- messages\")\nstream = graph.stream(inputs, stream_mode=\"messages\")\nfor token, metadata in stream:\n    print(f\"{token.text}|\", end=\"\")  # tokens, as they're written\nprint(f\"\\n(from the node '{metadata['langgraph_node']}')\")",
+  "codeLabel": "p194_stream_modes.py (shortened)",
+  "output": "> python p194_stream_modes.py\n--- values\n{'topic': 'winter reading'}\n# + the full state after write, and after sign\n--- updates\n{'write': {'text': 'Cozy up with books.'}}\n{'sign': {'text': 'Cozy up with books. - Lumen Books'}}\n--- messages\n|Sn|u|ggle up| with| books.||",
+  "takeaways": [
+   "`values`: the whole state.",
+   "`updates`: only the changes.",
+   "`messages`: tokens, live.",
+   "metadata names the node."
+  ],
+  "tryit": "stream with `stream_mode=[\"updates\", \"messages\"]`."
+ },
+ {
+  "n": 195,
+  "title": "Custom stream events",
+  "hook": "A slow node can report its **progress**. `get_stream_writer()` sends anything you like to `stream_mode=\"custom\"`, next to the normal updates.",
+  "kind": "concept",
+  "visual": {
+   "title": "Progress from inside a node",
+   "type": "steps",
+   "items": [
+    {
+     "h": "checking 1/3 ... 3/3",
+     "p": "one event per title"
+    },
+    {
+     "h": "writing a pitch for Dune",
+     "p": "before each model call"
+    },
+    {
+     "h": "writing a pitch for Kindred",
+     "p": "Emma is out of stock"
+    },
+    {
+     "h": "updates",
+     "p": "the node's result, at the end"
+    }
+   ]
+  },
+  "code": "def check_stock(state: State) -> dict:\n    write = get_stream_writer()  # sends to stream_mode=\"custom\"\n    titles, found, pitches = state[\"titles\"], [], []\n    for number, title in enumerate(titles, start=1):\n        write(f\"checking {number}/{len(titles)}: {title}\")\n        if STOCK.get(title, 0) > 0:\n            found.append(title)\n    for title in found:  # each model call takes a second or two\n        write(f\"writing a pitch for {title}\")\n        prompt = f\"A 10-word pitch for the book {title}.\"\n        pitches.append(model.invoke(prompt).text)\n    return {\"in_stock\": found, \"pitches\": pitches}\n\ninputs = {\"titles\": [\"Dune\", \"Emma\", \"Kindred\"]}\nmodes = [\"custom\", \"updates\"]\nfor mode, chunk in graph.stream(inputs, stream_mode=modes):\n    print(f\"{mode:8} {chunk}\")",
+  "codeLabel": "p195_custom_events.py (shortened)",
+  "output": "> python p195_custom_events.py\ncustom   checking 1/3: Dune\ncustom   checking 2/3: Emma\ncustom   checking 3/3: Kindred\ncustom   writing a pitch for Dune\ncustom   writing a pitch for Kindred\nupdates  {'check_stock': {'in_stock': ['Dune',\n  'Kindred'], 'pitches': ['Desert prince, ...",
+  "takeaways": [
+   "`get_stream_writer()` in the node.",
+   "Stream several modes at once.",
+   "Each chunk is (mode, data).",
+   "Show progress in your UI."
+  ],
+  "tryit": "send a dict like `{\"done\": 2, \"total\": 3}` instead of text."
+ },
+ {
+  "n": 196,
+  "title": "Subgraphs",
+  "hook": "A compiled graph can be a **node** in another graph. Build a small review graph once, then drop it into any workflow that shares its keys.",
+  "kind": "concept",
+  "visual": {
+   "title": "A graph inside a graph",
+   "type": "flow",
+   "steps": [
+    {
+     "k": "parent",
+     "v": "write",
+     "p": "Haiku writes one line"
+    },
+    {
+     "k": "review",
+     "v": "spelling",
+     "p": "inside the subgraph"
+    },
+    {
+     "k": "review",
+     "v": "tone",
+     "p": "inside the subgraph"
+    },
+    {
+     "k": "parent",
+     "v": "END",
+     "p": "the reviewed text"
+    }
+   ]
+  },
+  "code": "# The subgraph: spelling -> tone, built and compiled as usual\nreview = review_builder.compile()\n\nbuilder = StateGraph(State)  # the parent: shares the key \"text\"\nbuilder.add_node(write)\nbuilder.add_node(\"review\", review)  # a compiled graph is a node\nbuilder.add_edge(START, \"write\")\nbuilder.add_edge(\"write\", \"review\")\nbuilder.add_edge(\"review\", END)\ngraph = builder.compile()\ninputs = {\"request\": \"tell a customer their order ships today\"}\nstream = graph.stream(inputs, stream_mode=\"updates\",\n                      subgraphs=True)  # show the inner steps\nfor namespace, update in stream:\n    where = \"inside review\" if namespace else \"parent\"\n    print(f\"{where:13} {update}\")",
+  "codeLabel": "p196_subgraphs.py (shortened)",
+  "output": "> python p196_subgraphs.py\nparent        {'write': {'text': 'Good news:\n  your order is on its way out the door...\ninside review {'spelling': {'text': 'Good...\ninside review {'tone': {'text': 'Good news...\nparent        {'review': {'request': 'tell a\n  customer their order ships today', ...",
+  "takeaways": [
+   "A compiled graph is a node.",
+   "Shared keys pass through.",
+   "`subgraphs=True` shows inner steps.",
+   "Reuse a graph in many workflows."
+  ],
+  "tryit": "put the review subgraph into a second parent graph."
+ },
+ {
+  "n": 197,
+  "title": "Fan-out and fan-in",
+  "hook": "Several edges from one node run their targets **in parallel** (fan-out). One node with several incoming edges **waits for all** of them (fan-in).",
+  "kind": "concept",
+  "visual": {
+   "title": "Three 0.5 s checks, about 1 s in total",
+   "type": "steps",
+   "items": [
+    {
+     "h": "fan-out",
+     "p": "START → stock, price, reviews"
+    },
+    {
+     "h": "in parallel",
+     "p": "each check sleeps 0.5 s"
+    },
+    {
+     "h": "fan-in",
+     "p": "combine waits for all three"
+    },
+    {
+     "h": "combine",
+     "p": "Haiku writes one sentence"
+    }
+   ]
+  },
+  "code": "class State(TypedDict):\n    isbn: str\n    checks: Annotated[list[str], operator.add]  # joined\n    summary: str\n\ndef stock(state: State) -> dict:\n    time.sleep(0.5)  # each check is a slow API call\n    return {\"checks\": [\"stock: 3 copies\"]}\n# price() and reviews() look the same\n\nbuilder = StateGraph(State)\nfor check in [stock, price, reviews]:\n    builder.add_node(check)\n    builder.add_edge(START, check.__name__)  # fan-out\nbuilder.add_node(combine)\nbuilder.add_edge([\"stock\", \"price\", \"reviews\"], \"combine\")",
+  "codeLabel": "p197_fan_out_in.py (shortened)",
+  "output": "> python p197_fan_out_in.py\nchecks done after 1.0 s, not 1.5\nprice: 18.90 EUR; reviews: 4.6 / 5; stock: 3\ncopies\nThe item costs €18.90, has a 4.6/5 rating\nfrom reviews, and there are 3 copies in\nstock.",
+  "callout": {
+   "type": "warn",
+   "title": "Parallel writes need a reducer",
+   "text": "Three nodes write `checks` in the same step. Without `operator.add`, LangGraph raises an error instead of guessing."
+  },
+  "takeaways": [
+   "Several edges out: parallel.",
+   "A list of sources: wait for all.",
+   "A reducer joins the writes.",
+   "Slow I/O runs at the same time."
+  ],
+  "tryit": "add a fourth check and time it again."
+ },
+ {
+  "n": 198,
+  "title": "Map-reduce with Send",
+  "hook": "When you don't know **how many** parallel runs you need, return a list of `Send` objects: one run of a node for **each item**.",
+  "kind": "concept",
+  "visual": {
+   "title": "Map, then reduce",
+   "type": "flow",
+   "steps": [
+    {
+     "k": "reviews",
+     "v": "3 texts",
+     "p": "any number"
+    },
+    {
+     "k": "fan_out",
+     "v": "3 × `Send`",
+     "p": "one per review"
+    },
+    {
+     "k": "summarize",
+     "v": "3 words each",
+     "p": "in parallel"
+    },
+    {
+     "k": "verdict",
+     "v": "one line",
+     "p": "reads all summaries"
+    }
+   ]
+  },
+  "code": "def fan_out(state: State) -> list[Send]:  # map: 1 Send each\n    return [Send(\"summarize\", {\"review\": text})\n            for text in state[\"reviews\"]]\n\ndef summarize(state: OneReview) -> dict:  # one review\n    prompt = (\"Summarize this book review in 3 words:\\n\"\n              f\"{state['review']}\")\n    return {\"summaries\": [haiku.invoke(prompt).text]}\n\ndef verdict(state: State) -> dict:  # reduce: all the results\n    prompt = (\"Readers said: \" + \"; \".join(state[\"summaries\"])\n              + \"\\nGive a one-line verdict on the book.\")\n    return {\"verdict\": haiku.invoke(prompt).text}\n\nbuilder.add_conditional_edges(START, fan_out, [\"summarize\"])\nbuilder.add_edge(\"summarize\", \"verdict\")",
+  "codeLabel": "p198_send.py (shortened)",
+  "output": "> python p198_send.py\nsummaries: ['Gripping, richly built world.',\n  'Slow start, brilliant finish.', 'Lengthy\n  but charming.']\nverdict: A immersive, beautifully built world\n  that rewards patience: slow to start and\n  long, but its brilliant ending makes the\n  journey worthwhile.",
+  "takeaways": [
+   "`Send(node, state)` per item.",
+   "Each run gets its own small state.",
+   "`operator.add` joins the results.",
+   "One node reduces them."
+  ],
+  "tryit": "pass 6 reviews: the code doesn't change."
+ },
+ {
+  "n": 199,
+  "title": "@entrypoint and @task",
+  "hook": "The **Functional API** writes a workflow as plain Python: `@task` for the steps, `@entrypoint` for the whole run, with checkpoints and parallel tasks.",
+  "kind": "concept",
+  "visual": {
+   "title": "Graph API or Functional API?",
+   "type": "compare",
+   "mode": "neutral",
+   "left": {
+    "h": "Graph API",
+    "items": [
+     "nodes and edges",
+     "state as a TypedDict",
+     "you can draw it"
+    ]
+   },
+   "right": {
+    "h": "Functional API",
+    "items": [
+     "normal functions and loops",
+     "a task returns a future",
+     "same checkpoints and interrupts"
+    ]
+   }
+  },
+  "code": "@task\ndef outline(topic: str) -> list[str]:\n    return model.invoke(\"Give 3 short section titles for a blog \"\n                        f\"post about {topic}. One per line, \"\n                        \"nothing else.\").text.splitlines()\n@task\ndef write_section(title: str) -> str:\n    return model.invoke(f\"Write one sentence for the section \"\n                        f\"'{title}' of a bookshop blog.\").text\n\n@entrypoint(checkpointer=InMemorySaver())  # saves task results\ndef blog_post(topic: str) -> str:\n    titles = outline(topic).result()  # a task returns a future\n    futures = [write_section(t) for t in titles]  # in parallel\n    return \"\\n\".join(f\"## {title}\\n{future.result()}\"\n                     for title, future in zip(titles, futures))",
+  "codeLabel": "p199_functional_api.py (shortened)",
+  "output": "> python p199_functional_api.py\n## Curling Up with a Good Book\nNothing beats a rainy afternoon, a warm\nblanket, and a page-turner that makes you...\n## Long Nights, Longer Stories\nOnce the sun dips early and the kettle stays\nwarm, there's no better season than...\n## Finding Warmth Between the Pages\nSome of the coziest moments in life happen...",
+  "takeaways": [
+   "`@task`: one step.",
+   "`.result()` waits for a task.",
+   "Start tasks first, then wait.",
+   "`@entrypoint` saves checkpoints."
+  ],
+  "tryit": "ask for 5 section titles and time the run."
+ },
+ {
+  "n": 200,
+  "title": "Durable execution and retry policies",
+  "hook": "A **RetryPolicy** retries a flaky node by itself. After a **crash**, `invoke(None, config)` resumes from the last checkpoint: finished steps don't run (or pay) again.",
+  "kind": "concept",
+  "visual": {
+   "title": "What runs, and how often",
+   "type": "table",
+   "head": [
+    "Node",
+    "First run",
+    "After the resume"
+   ],
+   "rows": [
+    [
+     "download",
+     "done (10 minutes)",
+     "not run again"
+    ],
+    [
+     "fetch_prices",
+     "attempts 1, 2, 3 (RetryPolicy)",
+     "not run again"
+    ],
+    [
+     "report",
+     "crash: lost power",
+     "runs once: the model call"
+    ]
+   ]
+  },
+  "code": "builder.add_node(download)\nbuilder.add_node(fetch_prices, retry_policy=RetryPolicy(\n    max_attempts=3, initial_interval=0.5,\n    retry_on=ConnectionError))  # fails twice, then works\nbuilder.add_node(report)  # crashes the first time\ngraph = builder.compile(checkpointer=InMemorySaver())\n\nconfig = {\"configurable\": {\"thread_id\": \"nightly-job\"}}\ntry:\n    graph.invoke({}, config)\nexcept RuntimeError as error:\n    next_step = graph.get_state(config).next\n    print(f\"CRASH: {error}. Next step: {next_step}\")\n\nresult = graph.invoke(None, config)  # None = resume\nprint(result[\"report\"])",
+  "codeLabel": "p200_durable_retry.py (shortened)",
+  "output": "> python p200_durable_retry.py\ndownload: done (slow, 10 minutes)\nfetch_prices: attempt 1\nfetch_prices: attempt 2\nfetch_prices: attempt 3\nCRASH: the computer lost power. Next step:\n('report',)\nreport: done\nLoaded catalogue.csv: 1,240 prices.",
+  "callout": {
+   "type": "tip",
+   "title": "On disk for real jobs",
+   "text": "`InMemorySaver` dies with the process. Use `SqliteSaver` or a Postgres checkpointer so a restarted machine can resume."
+  },
+  "takeaways": [
+   "`RetryPolicy` per node.",
+   "Retry only the errors you expect.",
+   "Checkpoints make runs resumable.",
+   "`invoke(None, config)` resumes."
+  ],
+  "tryit": "set `max_attempts=2` and read the error."
+ },
+ {
+  "n": 201,
+  "title": "LangGraph Studio with langgraph dev",
+  "hook": "`langgraph dev` serves your graph locally and opens **LangGraph Studio**: draw the graph, send messages, and step through every node.",
+  "kind": "concept",
+  "visual": {
+   "title": "From graph to Studio",
+   "type": "steps",
+   "items": [
+    {
+     "h": "langgraph.json",
+     "p": "\"shop_agent\": \"./p201_studio.py:graph\""
+    },
+    {
+     "h": "p201_studio.py",
+     "p": "exposes the compiled graph"
+    },
+    {
+     "h": "pip install",
+     "p": "\"langgraph-cli[inmem]\""
+    },
+    {
+     "h": "langgraph dev",
+     "p": "a local API + Studio in the browser"
+    }
+   ]
+  },
+  "code": "# p201_studio.py\nfrom p188_agent_from_scratch import builder\n\ngraph = builder.compile()  # no checkpointer: the server adds one\n\nif __name__ == \"__main__\":\n    graph.get_graph().print_ascii()  # the same graph Studio draws\n\n# langgraph.json, in the same folder\n{\n  \"dependencies\": [\".\"],\n  \"graphs\": {\n    \"shop_agent\": \"./p201_studio.py:graph\"\n  }\n}",
+  "codeLabel": "p201_studio.py + langgraph.json",
+  "output": "> langgraph dev\nWelcome to LangGraph\n- API: http://127.0.0.1:2024\n- Studio UI: https://smith.langchain.com/\n  studio/?baseUrl=http://127.0.0.1:2024\n- API Docs: http://127.0.0.1:2024/docs",
+  "callout": {
+   "type": "tip",
+   "title": "No checkpointer here",
+   "text": "The dev server adds its own persistence. Compiling with your own checkpointer would clash with it."
+  },
+  "takeaways": [
+   "`langgraph.json` names the graph.",
+   "`langgraph dev` starts the server.",
+   "Studio draws and runs it.",
+   "Step through each node."
+  ],
+  "tryit": "add the p190 chatbot as a second graph in langgraph.json."
+ }
+]

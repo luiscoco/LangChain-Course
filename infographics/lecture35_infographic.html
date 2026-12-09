@@ -1,0 +1,42 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><title>Lecture 35 Infographic</title>
+<link rel="stylesheet" href="infographic.css">
+<script>addEventListener('load',()=>{document.body.dataset.h=Math.ceil(document.querySelector('.page').getBoundingClientRect().height)})</script>
+</head><body><div class="page">
+<header class="hero">
+  <img class="logo" src="brand/logo-dark.svg" alt="LangChain">
+  <div class="kicker">LangChain Masterclass · Section 5 · Lecture 35</div>
+  <h1>Why structured output matters</h1>
+  <div class="hook">People read text; <b>code needs data</b>. Structured output gives you a <b>checked object</b> with the fields you chose.</div>
+  <div class="badges"><span class="badge">Prompt #68 · Text vs structured</span><span class="badge">API key needed</span></div>
+</header>
+<section><div class="label"><div class="num">1</div><h2>The same question, twice</h2><span class="ptag">PROMPT #68</span></div><div class="grid2" style="grid-template-columns: 1.3fr 1fr;"><div><pre class="code"><span class="cm"># 1. Plain text: easy for a person, hard for code.</span>
+text = model.invoke(question).text
+print(text)
+
+<span class="cm"># 2. Structured output: an object with your fields.</span>
+<span class="kw">class</span> <span class="ty">Contact</span>(<span class="ty">BaseModel</span>):
+    name: <span class="ty">str</span>
+    email: <span class="ty">str</span>
+    phone: <span class="ty">str</span>
+
+contact = model.with_structured_output(<span class="ty">Contact</span>).invoke(question)
+print(<span class="st">&quot;Name: &quot;</span>, contact.name)
+print(<span class="st">&quot;Email:&quot;</span>, contact.email)</pre></div><pre class="out"><span class="p">&gt;</span> output
+Here are the details from the
+signature:
+
+- **Name:** Marta Ruiz
+- **Email:** marta.ruiz@nortefoods...
+- **Phone:** +34 600 123 456
+<span class="err">Where is the email? Code would have</span>
+<span class="err">to search the text for it.</span>
+
+<span class="ok">Name:  Marta Ruiz</span>
+<span class="ok">Email: marta.ruiz@nortefoods.example</span></pre></div><div class="compare mt"><div class="col left"><h3>Plain text</h3><ul><li>A string, in a new format each run</li><li>Bullets today, a sentence tomorrow</li><li>Nobody checks the values</li></ul></div><div class="col right"><h3>Structured output</h3><ul><li>An object with <b>your</b> fields</li><li>Always the same schema</li><li>Checked by <b>Pydantic</b></li></ul></div></div></section>
+<section><div class="label"><div class="num">2</div><h2>When to use which</h2></div><table class="t mt"><tr><th>Use</th><th>When</th></tr><tr><td>Plain text</td><td>Chat, writing, explaining: a <b>person</b> reads the answer.</td></tr><tr><td><b>Structured output</b></td><td>Extraction, classification, any value your <b>code</b> reads.</td></tr></table><div class="callout tip"><div class="ct">You have seen it already</div>Prompt #1 asked for a <code class="i">City</code>, and Lecture 13 showed the JSON Schema the model receives. This section covers <b>every option</b>.</div></section>
+<section><div class="takeaways"><h3>Key takeaways</h3><div class="tk">Text answers are for people.</div><div class="tk">Structured answers are for code.</div><div class="tk">You get a checked object with fixed fields.</div><div class="tk">Section project: an invoice extractor.</div></div></section>
+<div class="run"><h3>Run it<small>Set ANTHROPIC_API_KEY first</small></h3><ol><li><b>Prompt #68</b><code>python course_code\<br>s05_structured_output\<br>p068_text_vs_structured.py</code></li></ol></div>
+<div class="foot"><span>Try it: run Prompt #68 <b>three times</b>. Does the text look the same each time? Does the object?</span><span>LangChain Masterclass · The 250-Prompt Method</span></div>
+<div class="legal">LangChain and the LangChain logo are trademarks of LangChain, Inc. This course is independent and not endorsed by LangChain, Inc.</div>
+</div></body></html>

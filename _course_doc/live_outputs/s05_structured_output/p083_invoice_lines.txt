@@ -1,0 +1,5 @@
+INV-2026-0142  2026-11-28  (3 lines)
+Notebook A5      10 x   3.20    32.00
+Desk lamp         2 x  24.90    49.80
+Delivery          1 x   5.00     5.00
+Total                           105.03 EUR

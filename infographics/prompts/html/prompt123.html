@@ -1,0 +1,60 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><title>Prompt 123 Infographic</title>
+<link rel="stylesheet" href="../prompt.css">
+<script>
+// Scale the body so it fills the 16:9 canvas without overflowing (widening it as it shrinks).
+addEventListener('load', () => {
+  const main = document.querySelector('.main'), fit = document.querySelector('.fit');
+  const W = 1488, avail = main.clientHeight - 24;
+  let s = 1;
+  for (let i = 0; i < 8; i++) {
+    fit.style.width = (W / s) + 'px';
+    const next = Math.max(0.55, Math.min(1.18, avail / fit.offsetHeight));
+    if (Math.abs(next - s) < 0.003) break;
+    s = next;
+  }
+  fit.style.width = (W / s) + 'px';
+  while (fit.offsetHeight * s > avail && s > 0.55) { s -= 0.01; fit.style.width = (W / s) + 'px'; }
+  fit.style.transform = `scale(${s})`;
+  document.body.dataset.s = s.toFixed(3);
+  document.body.dataset.over = fit.offsetHeight * s > avail + 2 ? '1' : '0';
+});
+</script>
+</head><body><div class="page">
+<header class="hero">
+  <div>
+    <div class="kicker">LangChain Masterclass · Section 8 · <b>Prompt 123</b></div>
+    <h1>Counting and logging tool calls</h1>
+    <div class="hook">A <b>class</b> middleware can keep data between calls, such as counters. Count each tool, log every call, and print a summary when the run ends.</div>
+    <div class="badges"><span class="badge kind">Concept</span><span class="badge">Section 8 · Middleware and Human in the Loop</span><span class="badge">Lecture 61</span></div>
+  </div>
+  <div class="ask"><div class="k"><span class="who">💬</span>Prompt #123 · send this to Claude</div>
+    <p>Write a class middleware that counts how many times each tool is called and logs every call with the logging module, with a summary at the end of the run.</p></div>
+</header>
+<div class="main"><div class="fit"><div class="cols two"><div class="col"><div class="blk"><div class="label"><div class="num">1</div><h2>One class, two hooks</h2></div><div class="grid3"><div class="card"><div class="icon">⚙</div><div class="tag">wrap_tool_call</div><h3>Every call</h3><p>count it, log name and args</p></div><div class="card"><div class="icon">∑</div><div class="tag">after_agent</div><h3>At the end</h3><p>log the totals</p></div><div class="card"><div class="icon">▤</div><div class="tag">self.counts</div><h3>Kept between calls</h3><p>a <code class="i">Counter</code> on the object</p></div></div></div><div class="takeaways"><h3>Key takeaways</h3><div class="tk">Classes can hold state.</div><div class="tk">Mix several hooks in one class.</div><div class="tk">Use <code class="i">logging</code>, not print, in real apps.</div><div class="tk">Keep the object to read its data.</div></div></div><div class="col"><div class="blk"><div class="label"><div class="num">2</div><h2>p123_count_tool_calls.py (the middleware)</h2></div><div class="col" style="gap:12px"><pre class="code"><span class="kw">class</span> <span class="ty">ToolStats</span>(<span class="ty">AgentMiddleware</span>):
+    <span class="st">&quot;&quot;&quot;A class middleware can keep data, such as counters.&quot;&quot;&quot;</span>
+
+    <span class="kw">def</span> __init__(self):
+        super().__init__()
+        self.counts = <span class="ty">Counter</span>()
+
+    <span class="kw">def</span> wrap_tool_call(self, request, handler):
+        call = request.tool_call
+        self.counts[call[<span class="st">&quot;name&quot;</span>]] += 1
+        log.info(<span class="st">&quot;tool %s %s&quot;</span>, call[<span class="st">&quot;name&quot;</span>], call[<span class="st">&quot;args&quot;</span>])
+        <span class="kw">return</span> handler(request)
+
+    <span class="kw">def</span> after_agent(self, state, runtime):
+        log.info(<span class="st">&quot;run finished, tool calls: %s&quot;</span>,
+                 <span class="ty">dict</span>(self.counts))</pre><pre class="out"><span class="p">&gt;</span> python p123_count_tool_calls.py
+INFO tool add {&#x27;a&#x27;: 2, &#x27;b&#x27;: 3}
+INFO tool add {&#x27;a&#x27;: 4, &#x27;b&#x27;: 5}
+INFO tool multiply {&#x27;a&#x27;: 5, &#x27;b&#x27;: 9}
+INFO run finished, tool calls: {&#x27;add&#x27;: 2,
+  &#x27;multiply&#x27;: 1}
+(2 + 3) x (4 + 5) = 45.
+total tool calls: 3</pre></div></div><div class="callout warn"><div class="ct">One object, many runs</div>The counter keeps growing across runs. Reset it in <code class="i">before_agent</code> if you need per-run counts.</div></div></div></div></div>
+<div class="foot"><span class="try"><b>Try it:</b> also count the model calls with <code class="i">after_model</code>.</span>
+  <span class="brand"><img class="flogo" src="../../brand/logo-light.svg" alt="LangChain">The 250-Prompt Method</span></div>
+<div class="legal">LangChain and the LangChain logo are trademarks of LangChain, Inc. This course is independent and not endorsed by LangChain, Inc.</div>
+</div></body></html>

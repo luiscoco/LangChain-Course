@@ -1,0 +1,2 @@
+'' 'S' 'unlight cont' 'ains all col' 'ors, and air' ' molecules scatter shor' 'ter bl' 'ue wavelengths much' ' more strongly than longer red' ' ones (' 'Rayleigh scatt' 'ering), so blue light' ' reaches our eyes from' ' every direction over' 'head.' '' 
+Full answer: Sunlight contains all colors, and air molecules scatter shorter blue wavelengths much more strongly than longer red ones (Rayleigh scattering), so blue light reaches our eyes from every direction overhead.

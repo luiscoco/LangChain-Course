@@ -1,0 +1,23 @@
++-----------+  
+| __start__ |  
++-----------+  
+      *        
+      *        
+      *        
+  +-------+    
+  | clean |    
+  +-------+    
+      *        
+      *        
+      *        
+  +-------+    
+  | shout |    
+  +-------+    
+      *        
+      *        
+      *        
+ +---------+   
+ | __end__ |   
+ +---------+   
+{'text': 'Welcome to Lumen Books: Step In and Light Up Your World!'}
+compile error: Found edge ending at unknown node `shoot`

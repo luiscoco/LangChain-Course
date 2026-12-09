@@ -1,0 +1,5 @@
+- The De Marque Annual Digital Book Report 2025 (formerly Libranda) puts digital's share of the Spanish publishing market at around 6%.
+- Spain's official 2025 trade report gives a similar figure: e-book revenue is 5.6% of total billing of the publishing sector in 2025.
+- Digital's share varies by release timing: for new releases it can reach 15% to 25% of sales, and about 40% for specific launches, per the De Marque report.
+- A different aggregator (WorldMetrics) reports e-books at 9% of total trade book sales in 2022; it covers trade books only, so it is not directly comparable to the 2025 figures.
+sources: ['https://www.infobae.com/espana/agencias/2026/04/22/la-facturacion-del-libro-digital-en-espanol-alcanzo-los-130-millones-de-euros-en-2025/', 'https://federacioneditores.org/wp-content/uploads/2026/07/Informe-Comercio-Interior-del-Libro-en-Espana-2025-100726_con-logos.pdf', 'https://worldmetrics.org/spain-publishing-industry-statistics/']

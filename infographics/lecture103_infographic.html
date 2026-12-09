@@ -1,0 +1,43 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><title>Lecture 103 Infographic</title>
+<link rel="stylesheet" href="infographic.css">
+<script>addEventListener('load',()=>{document.body.dataset.h=Math.ceil(document.querySelector('.page').getBoundingClientRect().height)})</script>
+</head><body><div class="page">
+<header class="hero">
+  <img class="logo" src="brand/logo-dark.svg" alt="LangChain">
+  <div class="kicker">LangChain Masterclass · Section 13 · Lecture 103</div>
+  <h1>Connecting agents to MCP servers</h1>
+  <div class="hook">One client, <b>many servers</b>: local ones over <b>stdio</b>, remote ones over <b>HTTP</b>. All tools arrive in <b>one list</b> for your agent.</div>
+  <div class="badges"><span class="badge">Prompt #209 · Two stdio servers</span><span class="badge">Prompt #210 · A remote server</span><span class="badge">API key needed</span></div>
+</header>
+<section><div class="label"><div class="num">1</div><h2>Two local servers, one agent</h2><span class="ptag">PROMPT #209</span></div><div class="grid2" style="grid-template-columns: 1.4fr 1fr;"><div><pre class="code"><span class="kw">def</span> local(script: <span class="ty">str</span>) -&gt; <span class="ty">dict</span>:
+    <span class="kw">return</span> {<span class="st">&quot;transport&quot;</span>: <span class="st">&quot;stdio&quot;</span>, <span class="st">&quot;command&quot;</span>: sys.executable,
+            <span class="st">&quot;args&quot;</span>: [<span class="ty">str</span>(SERVERS / script)]}
+
+client = <span class="ty">MultiServerMCPClient</span>({<span class="st">&quot;math&quot;</span>: local(<span class="st">&quot;math_server.py&quot;</span>),
+                               <span class="st">&quot;clock&quot;</span>: local(<span class="st">&quot;clock_server.py&quot;</span>)})
+tools = <span class="kw">await</span> client.get_tools()         <span class="cm"># the tools of BOTH servers</span>
+agent = create_agent(<span class="st">&quot;anthropic:claude-sonnet-5-5&quot;</span>, tools=tools)
+result = <span class="kw">await</span> agent.ainvoke(...)</pre></div><pre class="out"><span class="p">&gt;</span> output
+tools: [&#x27;add&#x27;, &#x27;multiply&#x27;,
+  &#x27;current_time&#x27;]
+  current_time({&#x27;city&#x27;: &#x27;Tokyo&#x27;})
+  multiply({&#x27;a&#x27;: 3, &#x27;b&#x27;: 18.9})
+<span class="ok">In Tokyo it&#x27;s Friday 20:30.</span>
+<span class="ok">Three books cost 56.70 EUR.</span></pre></div></section>
+<section><div class="label"><div class="num">2</div><h2>A server on the internet</h2><span class="ptag">PROMPT #210</span></div><div class="grid2" style="grid-template-columns: 1.4fr 1fr;"><div><pre class="code">client = <span class="ty">MultiServerMCPClient</span>({
+    <span class="st">&quot;deepwiki&quot;</span>: {<span class="st">&quot;transport&quot;</span>: <span class="st">&quot;streamable_http&quot;</span>,
+                 <span class="st">&quot;url&quot;</span>: <span class="st">&quot;https://mcp.deepwiki.com/mcp&quot;</span>},
+    <span class="cm"># Private servers:  &quot;headers&quot;: {&quot;Authorization&quot;: &quot;Bearer ...&quot;}</span>
+})</pre></div><pre class="out"><span class="p">&gt;</span> output
+tools: [&#x27;ask_wiki_question&#x27;,
+  &#x27;read_wiki_contents&#x27;,
+  &#x27;read_wiki_structure&#x27;]
+<span class="ok">A checkpointer saves the</span>
+<span class="ok">graph&#x27;s state after every</span>
+<span class="ok">step, per thread.</span></pre></div><div class="callout idea"><div class="ct">Nothing to install</div>Remote tools run on the provider&#x27;s servers. Most need a key: pass it in <code class="i">headers</code>, read from an environment variable.</div></section>
+<section><div class="takeaways"><h3>Key takeaways</h3><div class="tk">One client, many servers.</div><div class="tk">stdio: local. HTTP: remote.</div><div class="tk">The agent doesn&#x27;t care where tools run.</div><div class="tk">Keys in headers, from the environment.</div></div></section>
+<div class="run"><h3>Run it<small>ANTHROPIC_API_KEY</small></h3><ol><li><b>Prompt #209</b><code>python course_code\s13_multi_agent\<br>p209_stdio_agent.py</code></li><li><b>Prompt #210</b><code>python course_code\s13_multi_agent\<br>p210_remote_http.py</code></li></ol></div>
+<div class="foot"><span>Try it: set <b>tool_name_prefix=True</b> and look at the tool names.</span><span>LangChain Masterclass · The 250-Prompt Method</span></div>
+<div class="legal">LangChain and the LangChain logo are trademarks of LangChain, Inc. This course is independent and not endorsed by LangChain, Inc.</div>
+</div></body></html>

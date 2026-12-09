@@ -1,0 +1,56 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><title>Prompt 162 Infographic</title>
+<link rel="stylesheet" href="../prompt.css">
+<script>
+// Scale the body so it fills the 16:9 canvas without overflowing (widening it as it shrinks).
+addEventListener('load', () => {
+  const main = document.querySelector('.main'), fit = document.querySelector('.fit');
+  const W = 1488, avail = main.clientHeight - 24;
+  let s = 1;
+  for (let i = 0; i < 8; i++) {
+    fit.style.width = (W / s) + 'px';
+    const next = Math.max(0.55, Math.min(1.18, avail / fit.offsetHeight));
+    if (Math.abs(next - s) < 0.003) break;
+    s = next;
+  }
+  fit.style.width = (W / s) + 'px';
+  while (fit.offsetHeight * s > avail && s > 0.55) { s -= 0.01; fit.style.width = (W / s) + 'px'; }
+  fit.style.transform = `scale(${s})`;
+  document.body.dataset.s = s.toFixed(3);
+  document.body.dataset.over = fit.offsetHeight * s > avail + 2 ? '1' : '0';
+});
+</script>
+</head><body><div class="page">
+<header class="hero">
+  <div>
+    <div class="kicker">LangChain Masterclass · Section 10 · <b>Prompt 162</b></div>
+    <h1>as_retriever and k</h1>
+    <div class="hook">A <b>retriever</b> is the search turned into a Runnable: a question in, Documents out. It works with <code class="i">invoke</code>, <code class="i">batch</code> and chains.</div>
+    <div class="badges"><span class="badge kind">Concept</span><span class="badge">Section 10 · Documents, Embeddings and Vector Stores</span><span class="badge">Lecture 80</span><span class="badge free">No API key needed</span></div>
+  </div>
+  <div class="ask"><div class="k"><span class="who">💬</span>Prompt #162 · send this to Claude</div>
+    <p>Turn my vector store into a retriever with k=2, call it with invoke, then run two questions at once with batch.</p></div>
+</header>
+<div class="main"><div class="fit"><div class="cols two"><div class="col"><div class="blk"><div class="label"><div class="num">1</div><h2>Store vs retriever</h2></div><div class="compare neutral"><div class="col left"><h3>Vector store</h3><ul><li>stores and searches</li><li><code class="i">similarity_search(q, k=2)</code></li><li>many methods</li></ul></div><div class="col right"><h3>Retriever</h3><ul><li>only retrieves</li><li><code class="i">retriever.invoke(q)</code></li><li>a Runnable: batch, chains</li></ul></div></div></div><div class="takeaways"><h3>Key takeaways</h3><div class="tk"><code class="i">as_retriever()</code> wraps the store.</div><div class="tk"><code class="i">search_kwargs</code> sets k.</div><div class="tk">A retriever is a Runnable.</div><div class="tk">Chains use retrievers (Section 11).</div></div></div><div class="col"><div class="blk"><div class="label"><div class="num">2</div><h2>p162_retriever.py (imports left out)</h2></div><div class="col" style="gap:12px"><pre class="code">store = <span class="ty">InMemoryVectorStore</span>.from_documents(
+    load_chunks(), init_embeddings(EMBEDDINGS))
+
+retriever = store.as_retriever(search_kwargs={<span class="st">&quot;k&quot;</span>: 2})
+
+docs = retriever.invoke(<span class="st">&quot;Can I send a book back?&quot;</span>)
+<span class="kw">for</span> doc <span class="kw">in</span> docs:
+    print(<span class="st">&quot;-&quot;</span>, preview(doc, 55))
+
+questions = [<span class="st">&quot;Is the shop open on Sunday?&quot;</span>,
+             <span class="st">&quot;How much is shipping to Portugal?&quot;</span>]
+<span class="kw">for</span> question, found <span class="kw">in</span> zip(questions, retriever.batch(questions)):
+    print(<span class="st">f&quot;{question} -&gt; {[d.metadata[&#x27;source&#x27;] for d in found]}&quot;</span>)</pre><pre class="out"><span class="p">&gt;</span> python p162_retriever.py
+- [returns.txt] Returns and refunds at ...
+- [returns.txt] If a book arrives damaged ...
+Is the shop open on Sunday? -&gt; [&#x27;hours.txt&#x27;,
+  &#x27;hours.txt&#x27;]
+How much is shipping to Portugal? -&gt;
+  [&#x27;shipping.txt&#x27;, &#x27;shipping.txt&#x27;]</pre></div></div></div></div></div></div>
+<div class="foot"><span class="try"><b>Try it:</b> set k=4 and compare the sources.</span>
+  <span class="brand"><img class="flogo" src="../../brand/logo-light.svg" alt="LangChain">The 250-Prompt Method</span></div>
+<div class="legal">LangChain and the LangChain logo are trademarks of LangChain, Inc. This course is independent and not endorsed by LangChain, Inc.</div>
+</div></body></html>

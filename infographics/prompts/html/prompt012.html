@@ -1,0 +1,60 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><title>Prompt 12 Infographic</title>
+<link rel="stylesheet" href="../prompt.css">
+<script>
+// Scale the body so it fills the 16:9 canvas without overflowing (widening it as it shrinks).
+addEventListener('load', () => {
+  const main = document.querySelector('.main'), fit = document.querySelector('.fit');
+  const W = 1488, avail = main.clientHeight - 24;
+  let s = 1;
+  for (let i = 0; i < 8; i++) {
+    fit.style.width = (W / s) + 'px';
+    const next = Math.max(0.55, Math.min(1.18, avail / fit.offsetHeight));
+    if (Math.abs(next - s) < 0.003) break;
+    s = next;
+  }
+  fit.style.width = (W / s) + 'px';
+  while (fit.offsetHeight * s > avail && s > 0.55) { s -= 0.01; fit.style.width = (W / s) + 'px'; }
+  fit.style.transform = `scale(${s})`;
+  document.body.dataset.s = s.toFixed(3);
+  document.body.dataset.over = fit.offsetHeight * s > avail + 2 ? '1' : '0';
+});
+</script>
+</head><body><div class="page">
+<header class="hero">
+  <div>
+    <div class="kicker">LangChain Masterclass · Section 1 · <b>Prompt 12</b></div>
+    <h1>Project: a LangChain code explainer</h1>
+    <div class="hook">Your first useful script: it <b>reads a code file</b> and asks Claude to explain it like a patient tutor. Use it on any lesson you find hard.</div>
+    <div class="badges"><span class="badge kind">Project</span><span class="badge">Section 1 · Welcome and Setup</span><span class="badge">Lecture 8</span></div>
+  </div>
+  <div class="ask"><div class="k"><span class="who">💬</span>Prompt #12 · send this to Claude</div>
+    <p>Write a short Python script with LangChain that reads a code file and asks Claude to explain it to a beginner, step by step.</p></div>
+</header>
+<div class="main"><div class="fit"><div class="cols two"><div class="col"><div class="blk"><div class="label"><div class="num">1</div><h2>How the explainer works</h2></div><div class="flow"><div class="fbox c-slate"><div class="k">Read</div><div class="v">Path.read_text</div><p>the file named in <code class="i">sys.argv[1]</code></p></div><div class="sep">→</div><div class="fbox c-blue"><div class="k">Prompt</div><div class="v">system + human</div><p>the tutor role + the code</p></div><div class="sep">→</div><div class="fbox c-purple"><div class="k">Model</div><div class="v">Haiku 5.5</div><p>explains one block at a time</p></div><div class="sep">→</div><div class="fbox c-teal"><div class="k">Print</div><div class="v">response.text</div><p>ends with a question to check you</p></div></div></div><div class="takeaways"><h3>Key takeaways</h3><div class="tk">A list of tuples is a quick way to send messages.</div><div class="tk">The system message sets the model&#x27;s role.</div><div class="tk"><code class="i">sys.argv</code> makes the script reusable.</div><div class="tk">Real tools can be a dozen lines long.</div></div></div><div class="col"><div class="blk"><div class="label"><div class="num">2</div><h2>p012_code_explainer.py (shortened)</h2></div><div class="col" style="gap:12px"><pre class="code"><span class="kw">import</span> sys
+<span class="kw">from</span> pathlib <span class="kw">import</span> <span class="ty">Path</span>
+<span class="kw">from</span> langchain.chat_models <span class="kw">import</span> init_chat_model
+
+TUTOR = (<span class="st">&quot;You are a patient Python tutor. Explain &quot;</span>
+         <span class="st">&quot;LangChain code to a beginner, one block at &quot;</span>
+         <span class="st">&quot;a time. End with one question.&quot;</span>)
+
+model = init_chat_model(<span class="st">&quot;anthropic:claude-haiku-5-5&quot;</span>)
+code = <span class="ty">Path</span>(sys.argv[1]).read_text(encoding=<span class="st">&quot;utf-8&quot;</span>)
+response = model.invoke([
+    (<span class="st">&quot;system&quot;</span>, TUTOR),
+    (<span class="st">&quot;human&quot;</span>, <span class="st">f&quot;Explain this code:\n\n{code}&quot;</span>),
+])
+print(response.text)</pre><pre class="out"><span class="p">&gt;</span> python p012_code_explainer.py p005_agent_loop.py
+This program lets an AI model use a
+dice-rolling tool. Let&#x27;s go one block
+at a time.
+<span class="dim">## Block 1: Imports</span>
+...
+**Question:** In the loop output, which
+message type shows the model asking to
+use the roll_dice tool...?</pre></div></div><div class="callout idea"><div class="ct">Your study buddy</div>One explanation is about 2,000 tokens, under <b>$0.001</b> with Haiku 5.5. It is also your first <b>system prompt</b> (more in Section 4).</div></div></div></div></div>
+<div class="foot"><span class="try"><b>Try it:</b> make the tutor answer in Spanish, or end with a tiny exercise.</span>
+  <span class="brand"><img class="flogo" src="../../brand/logo-light.svg" alt="LangChain">The 250-Prompt Method</span></div>
+<div class="legal">LangChain and the LangChain logo are trademarks of LangChain, Inc. This course is independent and not endorsed by LangChain, Inc.</div>
+</div></body></html>

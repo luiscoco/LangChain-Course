@@ -1,0 +1,2 @@
+POST /chat/stream -> 200
+Yes, we have Dune in stock: 3 copies at 18.90 EUR. Order 1042 shipped on 2 December and arrives on Friday.

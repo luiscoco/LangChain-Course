@@ -1,0 +1,2 @@
+waiting for approval: cancel_order {'order_id': '1077'}
+Order 1077 has been cancelled and the customer has been refunded.

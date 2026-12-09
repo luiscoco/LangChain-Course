@@ -1,0 +1,59 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><title>Prompt 118 Infographic</title>
+<link rel="stylesheet" href="../prompt.css">
+<script>
+// Scale the body so it fills the 16:9 canvas without overflowing (widening it as it shrinks).
+addEventListener('load', () => {
+  const main = document.querySelector('.main'), fit = document.querySelector('.fit');
+  const W = 1488, avail = main.clientHeight - 24;
+  let s = 1;
+  for (let i = 0; i < 8; i++) {
+    fit.style.width = (W / s) + 'px';
+    const next = Math.max(0.55, Math.min(1.18, avail / fit.offsetHeight));
+    if (Math.abs(next - s) < 0.003) break;
+    s = next;
+  }
+  fit.style.width = (W / s) + 'px';
+  while (fit.offsetHeight * s > avail && s > 0.55) { s -= 0.01; fit.style.width = (W / s) + 'px'; }
+  fit.style.transform = `scale(${s})`;
+  document.body.dataset.s = s.toFixed(3);
+  document.body.dataset.over = fit.offsetHeight * s > avail + 2 ? '1' : '0';
+});
+</script>
+</head><body><div class="page">
+<header class="hero">
+  <div>
+    <div class="kicker">LangChain Masterclass · Section 8 · <b>Prompt 118</b></div>
+    <h1>The agent hooks around the model</h1>
+    <div class="hook"><b>Middleware</b> is code that runs at fixed points of the agent loop. The four basic hooks run before and after the <b>whole run</b> and before and after <b>each model call</b>.</div>
+    <div class="badges"><span class="badge kind">Concept</span><span class="badge">Section 8 · Middleware and Human in the Loop</span><span class="badge">Lecture 59</span></div>
+  </div>
+  <div class="ask"><div class="k"><span class="who">💬</span>Prompt #118 · send this to Claude</div>
+    <p>Explain agent middleware: show me a class that prints when before_agent, before_model, after_model and after_agent run, for one agent with one tool.</p></div>
+</header>
+<div class="main"><div class="fit"><div class="cols two"><div class="col"><div class="blk"><div class="label"><div class="num">1</div><h2>Where each hook runs</h2></div><div class="flow"><div class="fbox c-slate"><div class="k">once</div><div class="v">before_agent</div><p>at the start</p></div><div class="sep">→</div><div class="fbox c-blue"><div class="k">each call</div><div class="v">before_model</div><p>1, then 3 messages</p></div><div class="sep">→</div><div class="fbox c-purple"><div class="k">each call</div><div class="v">after_model</div><p>tool calls: 1, then 0</p></div><div class="sep">→</div><div class="fbox c-teal"><div class="k">once</div><div class="v">after_agent</div><p>at the end</p></div></div></div><div class="takeaways"><h3>Key takeaways</h3><div class="tk">Middleware = code at loop points.</div><div class="tk">Subclass <code class="i">AgentMiddleware</code>.</div><div class="tk"><code class="i">*_agent</code> hooks run once per run.</div><div class="tk"><code class="i">*_model</code> hooks run on every call.</div></div></div><div class="col"><div class="blk"><div class="label"><div class="num">2</div><h2>p118_agent_hooks.py (the middleware)</h2></div><div class="col" style="gap:12px"><pre class="code"><span class="kw">class</span> <span class="ty">ShowHooks</span>(<span class="ty">AgentMiddleware</span>):
+    <span class="st">&quot;&quot;&quot;A middleware that only prints when each hook runs.&quot;&quot;&quot;</span>
+    <span class="kw">def</span> before_agent(self, state, runtime):
+        print(<span class="st">&quot;before_agent  (once, at the start)&quot;</span>)
+
+    <span class="kw">def</span> before_model(self, state, runtime):
+        n = len(state[<span class="st">&quot;messages&quot;</span>])
+        print(<span class="st">f&quot;before_model  ({n} messages so far)&quot;</span>)
+
+    <span class="kw">def</span> after_model(self, state, runtime):
+        calls = state[<span class="st">&quot;messages&quot;</span>][-1].tool_calls
+        print(<span class="st">f&quot;after_model   (tool calls: {len(calls)})&quot;</span>)
+
+    <span class="kw">def</span> after_agent(self, state, runtime):
+        print(<span class="st">&quot;after_agent   (once, at the end)&quot;</span>)</pre><pre class="out"><span class="p">&gt;</span> python p118_agent_hooks.py
+before_agent  (once, at the start)
+before_model  (1 messages so far)
+after_model   (tool calls: 1)
+before_model  (3 messages so far)
+after_model   (tool calls: 0)
+after_agent   (once, at the end)
+answer: 6 x 7 = 42.</pre></div></div><div class="callout tip"><div class="ct">Add it with middleware=[...]</div><code class="i">create_agent(..., middleware=[ShowHooks()])</code>. Several middleware run in list order.</div></div></div></div></div>
+<div class="foot"><span class="try"><b>Try it:</b> ask a question that needs two tool rounds and count the hooks.</span>
+  <span class="brand"><img class="flogo" src="../../brand/logo-light.svg" alt="LangChain">The 250-Prompt Method</span></div>
+<div class="legal">LangChain and the LangChain logo are trademarks of LangChain, Inc. This course is independent and not endorsed by LangChain, Inc.</div>
+</div></body></html>

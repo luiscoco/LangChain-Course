@@ -1,0 +1,4 @@
+Customer: Ana
+2 x Coffee     3.00
+1 x Croissant  2.20
+Total: 5.20

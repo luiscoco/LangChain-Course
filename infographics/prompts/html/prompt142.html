@@ -1,0 +1,60 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><title>Prompt 142 Infographic</title>
+<link rel="stylesheet" href="../prompt.css">
+<script>
+// Scale the body so it fills the 16:9 canvas without overflowing (widening it as it shrinks).
+addEventListener('load', () => {
+  const main = document.querySelector('.main'), fit = document.querySelector('.fit');
+  const W = 1488, avail = main.clientHeight - 24;
+  let s = 1;
+  for (let i = 0; i < 8; i++) {
+    fit.style.width = (W / s) + 'px';
+    const next = Math.max(0.55, Math.min(1.18, avail / fit.offsetHeight));
+    if (Math.abs(next - s) < 0.003) break;
+    s = next;
+  }
+  fit.style.width = (W / s) + 'px';
+  while (fit.offsetHeight * s > avail && s > 0.55) { s -= 0.01; fit.style.width = (W / s) + 'px'; }
+  fit.style.transform = `scale(${s})`;
+  document.body.dataset.s = s.toFixed(3);
+  document.body.dataset.over = fit.offsetHeight * s > avail + 2 ? '1' : '0';
+});
+</script>
+</head><body><div class="page">
+<header class="hero">
+  <div>
+    <div class="kicker">LangChain Masterclass · Section 9 · <b>Prompt 142</b></div>
+    <h1>context_schema</h1>
+    <div class="hook"><b>Runtime context</b> is data from your app for one run: user id, language, plan. Tools and middleware read it; the model can&#x27;t change it, and it is <b>not saved</b>.</div>
+    <div class="badges"><span class="badge kind">Concept</span><span class="badge">Section 9 · Memory and Context</span><span class="badge">Lecture 71</span></div>
+  </div>
+  <div class="ask"><div class="k"><span class="who">💬</span>Prompt #142 · send this to Claude</div>
+    <p>Show me context_schema with a dataclass of user id, language and plan, used by both a tool and a dynamic prompt. Run it for two users.</p></div>
+</header>
+<div class="main"><div class="fit"><div class="cols two"><div class="col"><div class="blk"><div class="label"><div class="num">1</div><h2>Two users, one agent</h2></div><table class="t"><tr><th>Context</th><th>Tool reads</th><th>Prompt reads</th><th>Answer</th></tr><tr><td>ana, Spanish, pro</td><td>plan = pro</td><td>language</td><td>Tu plan actual es <b>Pro</b> ...</td></tr><tr><td>leo (defaults)</td><td>plan = free</td><td>English</td><td>...the free plan, 3 orders...</td></tr></table></div><div class="takeaways"><h3>Key takeaways</h3><div class="tk">A dataclass describes the context.</div><div class="tk">Pass <code class="i">context=</code> on each invoke.</div><div class="tk">Tools and middleware can read it.</div><div class="tk">It is not in the saved state.</div></div></div><div class="col"><div class="blk"><div class="label"><div class="num">2</div><h2>p142_context_schema.py (simplified)</h2></div><div class="col" style="gap:12px"><pre class="code"><span class="fn">@dataclass</span>
+<span class="kw">class</span> <span class="ty">AppContext</span>:
+    user_id: <span class="ty">str</span>
+    language: <span class="ty">str</span> = <span class="st">&quot;English&quot;</span>
+    plan: <span class="ty">str</span> = <span class="st">&quot;free&quot;</span>
+
+<span class="fn">@tool</span>
+<span class="kw">def</span> my_plan(runtime: <span class="ty">ToolRuntime</span>[<span class="ty">AppContext</span>]) -&gt; <span class="ty">str</span>:
+    <span class="st">&quot;&quot;&quot;Get the current user&#x27;s plan and what it includes.&quot;&quot;&quot;</span>
+    plan = runtime.context.plan
+    <span class="kw">return</span> <span class="st">f&quot;{runtime.context.user_id}: {plan}, {LIMITS[plan]}.&quot;</span>
+
+<span class="fn">@dynamic_prompt</span>
+<span class="kw">def</span> their_language(request: <span class="ty">ModelRequest</span>) -&gt; <span class="ty">str</span>:
+    language = request.runtime.context.language
+    <span class="kw">return</span> <span class="st">f&quot;You are a support agent. Answer in {language}.&quot;</span></pre><pre class="out"><span class="p">&gt;</span> python p142_context_schema.py
+ana: Tu plan actual es **Pro**, que incluye:
+- **Pedidos ilimitados**
+- **Envío gratuito**
+...
+leo: Your account is on the free plan, which
+includes up to 3 orders per month.
+keys in the state: [&#x27;messages&#x27;]</pre></div></div></div></div></div></div>
+<div class="foot"><span class="try"><b>Try it:</b> add <code class="i">country: str</code> and make the tool mention delivery times.</span>
+  <span class="brand"><img class="flogo" src="../../brand/logo-light.svg" alt="LangChain">The 250-Prompt Method</span></div>
+<div class="legal">LangChain and the LangChain logo are trademarks of LangChain, Inc. This course is independent and not endorsed by LangChain, Inc.</div>
+</div></body></html>

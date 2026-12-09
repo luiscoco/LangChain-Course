@@ -1,0 +1,8 @@
+[x] API key comes from the environment
+[x] The API key works (one tiny call)
+[x] No .env file copied into the image
+[x] Every package version is pinned
+[ ] Tracing is on (LANGSMITH_TRACING)
+[ ] Conversations survive a restart (DATABASE_URL)
+[x] A /health endpoint exists
+2 item(s) to fix first.

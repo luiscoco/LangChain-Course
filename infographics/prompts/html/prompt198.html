@@ -1,0 +1,60 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><title>Prompt 198 Infographic</title>
+<link rel="stylesheet" href="../prompt.css">
+<script>
+// Scale the body so it fills the 16:9 canvas without overflowing (widening it as it shrinks).
+addEventListener('load', () => {
+  const main = document.querySelector('.main'), fit = document.querySelector('.fit');
+  const W = 1488, avail = main.clientHeight - 24;
+  let s = 1;
+  for (let i = 0; i < 8; i++) {
+    fit.style.width = (W / s) + 'px';
+    const next = Math.max(0.55, Math.min(1.18, avail / fit.offsetHeight));
+    if (Math.abs(next - s) < 0.003) break;
+    s = next;
+  }
+  fit.style.width = (W / s) + 'px';
+  while (fit.offsetHeight * s > avail && s > 0.55) { s -= 0.01; fit.style.width = (W / s) + 'px'; }
+  fit.style.transform = `scale(${s})`;
+  document.body.dataset.s = s.toFixed(3);
+  document.body.dataset.over = fit.offsetHeight * s > avail + 2 ? '1' : '0';
+});
+</script>
+</head><body><div class="page">
+<header class="hero">
+  <div>
+    <div class="kicker">LangChain Masterclass · Section 12 · <b>Prompt 198</b></div>
+    <h1>Map-reduce with Send</h1>
+    <div class="hook">When you don&#x27;t know <b>how many</b> parallel runs you need, return a list of <code class="i">Send</code> objects: one run of a node for <b>each item</b>.</div>
+    <div class="badges"><span class="badge kind">Concept</span><span class="badge">Section 12 · LangGraph: Stateful Workflows</span><span class="badge">Lecture 97</span></div>
+  </div>
+  <div class="ask"><div class="k"><span class="who">💬</span>Prompt #198 · send this to Claude</div>
+    <p>Summarize any number of book reviews in parallel with Send: one summarize run per review, then a verdict node that reads all the summaries.</p></div>
+</header>
+<div class="main"><div class="fit"><div class="cols two"><div class="col"><div class="blk"><div class="label"><div class="num">1</div><h2>Map, then reduce</h2></div><div class="flow"><div class="fbox c-slate"><div class="k">reviews</div><div class="v">3 texts</div><p>any number</p></div><div class="sep">→</div><div class="fbox c-blue"><div class="k">fan_out</div><div class="v">3 × `Send`</div><p>one per review</p></div><div class="sep">→</div><div class="fbox c-purple"><div class="k">summarize</div><div class="v">3 words each</div><p>in parallel</p></div><div class="sep">→</div><div class="fbox c-teal"><div class="k">verdict</div><div class="v">one line</div><p>reads all summaries</p></div></div></div><div class="takeaways"><h3>Key takeaways</h3><div class="tk"><code class="i">Send(node, state)</code> per item.</div><div class="tk">Each run gets its own small state.</div><div class="tk"><code class="i">operator.add</code> joins the results.</div><div class="tk">One node reduces them.</div></div></div><div class="col"><div class="blk"><div class="label"><div class="num">2</div><h2>p198_send.py (shortened)</h2></div><div class="col" style="gap:12px"><pre class="code"><span class="kw">def</span> fan_out(state: <span class="ty">State</span>) -&gt; <span class="ty">list</span>[<span class="ty">Send</span>]:  <span class="cm"># map: 1 Send each</span>
+    <span class="kw">return</span> [<span class="ty">Send</span>(<span class="st">&quot;summarize&quot;</span>, {<span class="st">&quot;review&quot;</span>: text})
+            <span class="kw">for</span> text <span class="kw">in</span> state[<span class="st">&quot;reviews&quot;</span>]]
+
+<span class="kw">def</span> summarize(state: <span class="ty">OneReview</span>) -&gt; <span class="ty">dict</span>:  <span class="cm"># one review</span>
+    prompt = (<span class="st">&quot;Summarize this book review in 3 words:\n&quot;</span>
+              <span class="st">f&quot;{state[&#x27;review&#x27;]}&quot;</span>)
+    <span class="kw">return</span> {<span class="st">&quot;summaries&quot;</span>: [haiku.invoke(prompt).text]}
+
+<span class="kw">def</span> verdict(state: <span class="ty">State</span>) -&gt; <span class="ty">dict</span>:  <span class="cm"># reduce: all the results</span>
+    prompt = (<span class="st">&quot;Readers said: &quot;</span> + <span class="st">&quot;; &quot;</span>.join(state[<span class="st">&quot;summaries&quot;</span>])
+              + <span class="st">&quot;\nGive a one-line verdict on the book.&quot;</span>)
+    <span class="kw">return</span> {<span class="st">&quot;verdict&quot;</span>: haiku.invoke(prompt).text}
+
+builder.add_conditional_edges(START, fan_out, [<span class="st">&quot;summarize&quot;</span>])
+builder.add_edge(<span class="st">&quot;summarize&quot;</span>, <span class="st">&quot;verdict&quot;</span>)</pre><pre class="out"><span class="p">&gt;</span> python p198_send.py
+summaries: [&#x27;Gripping, richly built world.&#x27;,
+  &#x27;Slow start, brilliant finish.&#x27;, &#x27;Lengthy
+  but charming.&#x27;]
+verdict: A immersive, beautifully built world
+  that rewards patience: slow to start and
+  long, but its brilliant ending makes the
+  journey worthwhile.</pre></div></div></div></div></div></div>
+<div class="foot"><span class="try"><b>Try it:</b> pass 6 reviews: the code doesn&#x27;t change.</span>
+  <span class="brand"><img class="flogo" src="../../brand/logo-light.svg" alt="LangChain">The 250-Prompt Method</span></div>
+<div class="legal">LangChain and the LangChain logo are trademarks of LangChain, Inc. This course is independent and not endorsed by LangChain, Inc.</div>
+</div></body></html>

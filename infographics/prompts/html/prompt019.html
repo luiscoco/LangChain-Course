@@ -1,0 +1,55 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><title>Prompt 19 Infographic</title>
+<link rel="stylesheet" href="../prompt.css">
+<script>
+// Scale the body so it fills the 16:9 canvas without overflowing (widening it as it shrinks).
+addEventListener('load', () => {
+  const main = document.querySelector('.main'), fit = document.querySelector('.fit');
+  const W = 1488, avail = main.clientHeight - 24;
+  let s = 1;
+  for (let i = 0; i < 8; i++) {
+    fit.style.width = (W / s) + 'px';
+    const next = Math.max(0.55, Math.min(1.18, avail / fit.offsetHeight));
+    if (Math.abs(next - s) < 0.003) break;
+    s = next;
+  }
+  fit.style.width = (W / s) + 'px';
+  while (fit.offsetHeight * s > avail && s > 0.55) { s -= 0.01; fit.style.width = (W / s) + 'px'; }
+  fit.style.transform = `scale(${s})`;
+  document.body.dataset.s = s.toFixed(3);
+  document.body.dataset.over = fit.offsetHeight * s > avail + 2 ? '1' : '0';
+});
+</script>
+</head><body><div class="page">
+<header class="hero">
+  <div>
+    <div class="kicker">LangChain Masterclass · Section 2 · <b>Prompt 19</b></div>
+    <h1>Field(): defaults and limits</h1>
+    <div class="hook"><code class="i">Field()</code> adds <b>rules</b> to a field (a range, a maximum length), and a default value makes a field <b>optional</b>.</div>
+    <div class="badges"><span class="badge kind">Concept</span><span class="badge">Section 2 · Python Foundations for LangChain</span><span class="badge">Lecture 12</span></div>
+  </div>
+  <div class="ask"><div class="k"><span class="who">💬</span>Prompt #19 · send this to Claude</div>
+    <p>How do I give Pydantic fields default values and limits like minimum, maximum and max_length with Field()? Show me a short example and the error when a limit is broken. Then let a real model fill the Review within those limits.</p></div>
+</header>
+<div class="main"><div class="fit"><div class="cols two"><div class="col"><div class="blk"><div class="label"><div class="num">1</div><h2>Common rules</h2></div><table class="t"><tr><th>Rule</th><th>Write</th><th>Means</th></tr><tr><td>max length</td><td><code class="i">Field(max_length=30)</code></td><td>at most 30 characters</td></tr><tr><td>range</td><td><code class="i">Field(ge=1, le=5)</code></td><td>from 1 to 5</td></tr><tr><td>greater than</td><td><code class="i">Field(gt=0)</code></td><td>more than 0</td></tr><tr><td>default</td><td><code class="i">tags: list[str] = []</code></td><td>optional: empty if not given</td></tr></table></div><div class="takeaways"><h3>Key takeaways</h3><div class="tk"><code class="i">Field()</code> adds limits to a field.</div><div class="tk">A default makes a field optional.</div><div class="tk">A broken limit raises <code class="i">ValidationError</code>.</div><div class="tk">Limits are part of the schema the model sees.</div></div></div><div class="col"><div class="blk"><div class="label"><div class="num">2</div><h2>p019_field_constraints.py (shortened)</h2></div><div class="col" style="gap:12px"><pre class="code"><span class="kw">class</span> <span class="ty">Review</span>(<span class="ty">BaseModel</span>):
+    product: <span class="ty">str</span> = <span class="ty">Field</span>(max_length=30)
+    rating: <span class="ty">int</span> = <span class="ty">Field</span>(ge=1, le=5)
+    tags: <span class="ty">list</span>[<span class="ty">str</span>] = []
+
+<span class="kw">try</span>:
+    <span class="ty">Review</span>(product=<span class="st">&quot;Keyboard&quot;</span>, rating=9)
+<span class="kw">except</span> <span class="ty">ValidationError</span> <span class="kw">as</span> error:
+    print(error.errors()[0][<span class="st">&quot;msg&quot;</span>])
+
+model = init_chat_model(<span class="st">&quot;anthropic:claude-haiku-5-5&quot;</span>)
+reader = model.with_structured_output(<span class="ty">Review</span>)
+print(reader.invoke(
+    <span class="st">&quot;Review: great keyboard, keys feel nice, but a bit loud.&quot;</span>))</pre><pre class="out"><span class="p">&gt;</span> python p019_field_constraints.py
+Input should be less than or equal to 5
+product=&#x27;keyboard&#x27; rating=4
+  tags=[&#x27;great keyboard&#x27;, &#x27;keys feel nice&#x27;,
+  &#x27;loud&#x27;]</pre></div></div><div class="callout idea"><div class="ct">Limits reach the model</div><code class="i">ge</code> and <code class="i">le</code> go into the JSON schema, so the model sees &quot;1 to 5&quot; <b>before</b> it answers.</div></div></div></div></div>
+<div class="foot"><span class="try"><b>Try it:</b> add <code class="i">summary: str = Field(max_length=40)</code> and read the answer.</span>
+  <span class="brand"><img class="flogo" src="../../brand/logo-light.svg" alt="LangChain">The 250-Prompt Method</span></div>
+<div class="legal">LangChain and the LangChain logo are trademarks of LangChain, Inc. This course is independent and not endorsed by LangChain, Inc.</div>
+</div></body></html>

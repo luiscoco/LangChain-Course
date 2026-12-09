@@ -1,0 +1,56 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><title>Lecture 47 Infographic</title>
+<link rel="stylesheet" href="infographic.css">
+<script>addEventListener('load',()=>{document.body.dataset.h=Math.ceil(document.querySelector('.page').getBoundingClientRect().height)})</script>
+</head><body><div class="page">
+<header class="hero">
+  <img class="logo" src="brand/logo-dark.svg" alt="LangChain">
+  <div class="kicker">LangChain Masterclass · Section 6 · Lecture 47</div>
+  <h1>Good tool descriptions</h1>
+  <div class="hook">The model picks tools from <b>names and descriptions only</b>. Say <b>what</b> the tool does, <b>when</b> to use it, and <b>what to put in</b> each parameter.</div>
+  <div class="badges"><span class="badge">Prompt #92 · Names and docstrings</span><span class="badge">Prompt #93 · Parameter descriptions</span><span class="badge">API key needed</span></div>
+</header>
+<section><div class="label"><div class="num">1</div><h2>Vague tools vs clear tools</h2><span class="ptag">PROMPT #92</span></div><div class="grid2" style="grid-template-columns: 1.4fr 1fr;"><div><pre class="code"><span class="fn">@tool</span>
+<span class="kw">def</span> lookup_a(query: <span class="ty">str</span>) -&gt; <span class="ty">str</span>:
+    <span class="st">&quot;&quot;&quot;Looks things up.&quot;&quot;&quot;</span>
+
+<span class="fn">@tool</span>
+<span class="kw">def</span> find_order(order_id: <span class="ty">str</span>) -&gt; <span class="ty">str</span>:
+    <span class="st">&quot;&quot;&quot;Get the status and delivery date of a customer&#x27;s order.
+
+    Use it when the user asks where an order is
+    or when it will arrive.
+    &quot;&quot;&quot;</span>
+
+<span class="fn">@tool</span>
+<span class="kw">def</span> search_products(keywords: <span class="ty">str</span>) -&gt; <span class="ty">str</span>:
+    <span class="st">&quot;&quot;&quot;Search the product catalogue by keywords. Use it for
+    products, prices or availability, never for orders.&quot;&quot;&quot;</span></pre></div><pre class="out"><span class="p">&gt;</span> output
+lookup_a / lookup_b
+<span class="err">  -&gt; lookup_a({&#x27;query&#x27;:</span>
+<span class="err">       &#x27;order 1042&#x27;})   (a guess)</span>
+
+find_order / search_products
+<span class="ok">  -&gt; find_order({&#x27;order_id&#x27;:</span>
+<span class="ok">       &#x27;1042&#x27;})</span></pre></div></section>
+<section><div class="label"><div class="num">2</div><h2>A description that prevents a mistake</h2><span class="ptag">PROMPT #93</span></div><div class="grid2" style="grid-template-columns: 1.4fr 1fr;"><div><pre class="code"><span class="fn">@tool</span>
+<span class="kw">def</span> convert_temperature(
+    value: <span class="ty">Annotated</span>[<span class="ty">float</span>, <span class="st">&quot;The temperature to convert&quot;</span>],
+    from_unit: <span class="ty">Annotated</span>[<span class="ty">Literal</span>[<span class="st">&quot;C&quot;</span>, <span class="st">&quot;F&quot;</span>],
+                         <span class="st">&quot;The unit of value, NOT the target&quot;</span>],
+) -&gt; <span class="ty">float</span>:
+    <span class="st">&quot;&quot;&quot;Convert a temperature between Celsius and Fahrenheit.&quot;&quot;&quot;</span>
+
+model.bind_tools([convert_temperature]).invoke(
+    <span class="st">&quot;It&#x27;s 72 degrees in Miami. What is that in Celsius?&quot;</span>)</pre></div><pre class="out"><span class="p">&gt;</span> output
+value      number  The temperature
+from_unit  string  The unit of value,
+  NOT the target [&#x27;C&#x27;, &#x27;F&#x27;]
+<span class="ok">args:   {&#x27;value&#x27;: 72,</span>
+<span class="ok">         &#x27;from_unit&#x27;: &#x27;F&#x27;}</span>
+<span class="ok">result: 22.2</span></pre></div><div class="grid4 mt"><div class="card"><div class="sn">1</div><h3>Name</h3><p>A verb and an object: <code class="i">find_order</code>.</p></div><div class="card"><div class="sn">2</div><h3>Docstring</h3><p>What it does, <b>when</b> to use it, when not.</p></div><div class="card"><div class="sn">3</div><h3>Parameters</h3><p>Clear names, <code class="i">Literal</code>, format or unit.</p></div><div class="card tint"><div class="sn">4</div><h3>Few tools</h3><p>Few and different: similar tools confuse.</p></div></div></section>
+<section><div class="takeaways"><h3>Key takeaways</h3><div class="tk">The model never sees your code.</div><div class="tk">Names say what; docstrings say when.</div><div class="tk">Describe each parameter: format, unit, choices.</div><div class="tk">Keep the tool list short and distinct.</div></div></section>
+<div class="run"><h3>Run it<small>Set ANTHROPIC_API_KEY first</small></h3><ol><li><b>Prompt #92</b><code>python course_code\s06_tools\<br>p092_tool_names_docstrings.py</code></li><li><b>Prompt #93</b><code>python course_code\s06_tools\<br>p093_parameter_descriptions.py</code></li></ol></div>
+<div class="foot"><span>Try it: ask <b>&quot;Do you sell red mugs?&quot;</b> in Prompt #92. Which tool does each set pick?</span><span>LangChain Masterclass · The 250-Prompt Method</span></div>
+<div class="legal">LangChain and the LangChain logo are trademarks of LangChain, Inc. This course is independent and not endorsed by LangChain, Inc.</div>
+</div></body></html>

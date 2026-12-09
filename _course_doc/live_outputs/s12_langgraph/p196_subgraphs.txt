@@ -1,0 +1,4 @@
+parent        {'write': {'text': 'Good news: your order is on its way out the door today and will ship shortly.'}}
+inside review {'spelling': {'text': 'Good news: your order is on its way out the door today and will ship shortly.'}}
+inside review {'tone': {'text': 'Good news: your order is on its way out the door today and will ship shortly.'}}
+parent        {'review': {'request': 'tell a customer their order ships today', 'text': 'Good news: your order is on its way out the door today and will ship shortly.'}}

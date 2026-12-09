@@ -1,0 +1,2 @@
+Use descriptive names in `snake_case` that say what the value represents, such as `customer_age` instead of `x` or `ca`.
+ChatAnthropic -> claude-haiku-5-5

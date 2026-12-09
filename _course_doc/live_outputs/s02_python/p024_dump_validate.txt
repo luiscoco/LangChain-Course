@@ -1,0 +1,5 @@
+{'name': 'Madrid', 'country': 'Spain', 'population': 3400000}
+{"name":"Madrid","country":"Spain","population":3400000}
+name='Lisbon' country='Portugal' population=545000
+name='Rome' country='Italy' population=2800000
+{"name":"Valencia","country":"Spain","population":800000}

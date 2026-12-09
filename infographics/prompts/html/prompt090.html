@@ -1,0 +1,55 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><title>Prompt 90 Infographic</title>
+<link rel="stylesheet" href="../prompt.css">
+<script>
+// Scale the body so it fills the 16:9 canvas without overflowing (widening it as it shrinks).
+addEventListener('load', () => {
+  const main = document.querySelector('.main'), fit = document.querySelector('.fit');
+  const W = 1488, avail = main.clientHeight - 24;
+  let s = 1;
+  for (let i = 0; i < 8; i++) {
+    fit.style.width = (W / s) + 'px';
+    const next = Math.max(0.55, Math.min(1.18, avail / fit.offsetHeight));
+    if (Math.abs(next - s) < 0.003) break;
+    s = next;
+  }
+  fit.style.width = (W / s) + 'px';
+  while (fit.offsetHeight * s > avail && s > 0.55) { s -= 0.01; fit.style.width = (W / s) + 'px'; }
+  fit.style.transform = `scale(${s})`;
+  document.body.dataset.s = s.toFixed(3);
+  document.body.dataset.over = fit.offsetHeight * s > avail + 2 ? '1' : '0';
+});
+</script>
+</head><body><div class="page">
+<header class="hero">
+  <div>
+    <div class="kicker">LangChain Masterclass · Section 6 · <b>Prompt 90</b></div>
+    <h1>Typed parameters</h1>
+    <div class="hook">Tools can take <b>several parameters</b>: required ones, ones with <b>defaults</b>, and <code class="i">Literal</code> <b>choices</b>. The model fills in what the question gives.</div>
+    <div class="badges"><span class="badge kind">Concept</span><span class="badge">Section 6 · Tools</span><span class="badge">Lecture 46</span></div>
+  </div>
+  <div class="ask"><div class="k"><span class="who">💬</span>Prompt #90 · send this to Claude</div>
+    <p>Show me a tool with several typed parameters: required ones, defaults and a Literal choice. Print the schema and the arguments the model sends.</p></div>
+</header>
+<div class="main"><div class="fit"><div class="cols two"><div class="col"><div class="blk"><div class="label"><div class="num">1</div><h2>book_table&#x27;s parameters</h2></div><table class="t"><tr><th>Parameter</th><th>Type</th><th>Default</th><th>Model sent</th></tr><tr><td>restaurant</td><td>string</td><td>required</td><td>&#x27;Casa Lola&#x27;</td></tr><tr><td>people</td><td>integer</td><td>required</td><td>4</td></tr><tr><td>date</td><td>string</td><td>required</td><td>&#x27;2026-12-12&#x27;</td></tr><tr><td>time</td><td>string</td><td>20:00</td><td>(not given)</td></tr><tr><td>area</td><td>inside | outside</td><td>inside</td><td>&#x27;outside&#x27;</td></tr></table></div><div class="takeaways"><h3>Key takeaways</h3><div class="tk">Required = no default.</div><div class="tk">Defaults fill what the user didn&#x27;t say.</div><div class="tk"><code class="i">Literal</code> limits the choices.</div><div class="tk">Types are converted: <code class="i">people</code> is an int.</div></div></div><div class="col"><div class="blk"><div class="label"><div class="num">2</div><h2>p090_typed_parameters.py (shortened)</h2></div><div class="col" style="gap:12px"><pre class="code"><span class="fn">@tool</span>
+<span class="kw">def</span> book_table(restaurant: <span class="ty">str</span>, people: <span class="ty">int</span>, date: <span class="ty">str</span>,
+               time: <span class="ty">str</span> = <span class="st">&quot;20:00&quot;</span>,
+               area: <span class="ty">Literal</span>[<span class="st">&quot;inside&quot;</span>, <span class="st">&quot;outside&quot;</span>] = <span class="st">&quot;inside&quot;</span>,
+               ) -&gt; <span class="ty">str</span>:
+    <span class="st">&quot;&quot;&quot;Book a restaurant table. date is YYYY-MM-DD,
+    time is HH:MM.&quot;&quot;&quot;</span>
+    <span class="kw">return</span> (<span class="st">f&quot;Booked {restaurant}: {people} people, &quot;</span>
+            <span class="st">f&quot;{date} {time}, {area}.&quot;</span>)
+
+model = init_chat_model(<span class="st">&quot;anthropic:claude-haiku-5-5&quot;</span>)
+response = model.bind_tools([book_table]).invoke(
+    <span class="st">&quot;Book a table at Casa Lola for 4 people on 2026-12-12, &quot;</span>
+    <span class="st">&quot;outside.&quot;</span>)
+call = response.tool_calls[0]
+print(book_table.invoke(call[<span class="st">&quot;args&quot;</span>]))</pre><pre class="out"><span class="p">&gt;</span> python p090_typed_parameters.py
+Booked Casa Lola: 4 people, 2026-12-12
+20:00, outside.</pre></div></div></div></div></div></div>
+<div class="foot"><span class="try"><b>Try it:</b> ask for &quot;a table for two at 21:30, inside&quot; and check the args.</span>
+  <span class="brand"><img class="flogo" src="../../brand/logo-light.svg" alt="LangChain">The 250-Prompt Method</span></div>
+<div class="legal">LangChain and the LangChain logo are trademarks of LangChain, Inc. This course is independent and not endorsed by LangChain, Inc.</div>
+</div></body></html>

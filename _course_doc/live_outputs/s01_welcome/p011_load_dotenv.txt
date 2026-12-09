@@ -1,0 +1,2 @@
+Key loaded: True
+Claude says: .env works.

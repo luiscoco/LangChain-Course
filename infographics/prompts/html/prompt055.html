@@ -1,0 +1,55 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><title>Prompt 55 Infographic</title>
+<link rel="stylesheet" href="../prompt.css">
+<script>
+// Scale the body so it fills the 16:9 canvas without overflowing (widening it as it shrinks).
+addEventListener('load', () => {
+  const main = document.querySelector('.main'), fit = document.querySelector('.fit');
+  const W = 1488, avail = main.clientHeight - 24;
+  let s = 1;
+  for (let i = 0; i < 8; i++) {
+    fit.style.width = (W / s) + 'px';
+    const next = Math.max(0.55, Math.min(1.18, avail / fit.offsetHeight));
+    if (Math.abs(next - s) < 0.003) break;
+    s = next;
+  }
+  fit.style.width = (W / s) + 'px';
+  while (fit.offsetHeight * s > avail && s > 0.55) { s -= 0.01; fit.style.width = (W / s) + 'px'; }
+  fit.style.transform = `scale(${s})`;
+  document.body.dataset.s = s.toFixed(3);
+  document.body.dataset.over = fit.offsetHeight * s > avail + 2 ? '1' : '0';
+});
+</script>
+</head><body><div class="page">
+<header class="hero">
+  <div>
+    <div class="kicker">LangChain Masterclass · Section 4 · <b>Prompt 55</b></div>
+    <h1>prompt | model | parser</h1>
+    <div class="hook"><b>LCEL</b> joins steps with <code class="i">|</code>: the output of each step is the input of the next. Run the three steps by hand once, and the chain holds no secrets.</div>
+    <div class="badges"><span class="badge kind">Concept</span><span class="badge">Section 4 · Prompt Templates and LCEL</span><span class="badge">Lecture 29</span></div>
+  </div>
+  <div class="ask"><div class="k"><span class="who">💬</span>Prompt #55 · send this to Claude</div>
+    <p>Teach me LCEL from zero: prompt | model | StrOutputParser(). Run each step by hand first and show what it passes to the next one.</p></div>
+</header>
+<div class="main"><div class="fit"><div class="cols two"><div class="col"><div class="blk"><div class="label"><div class="num">1</div><h2>What each step passes on</h2></div><div class="flow"><div class="fbox c-slate"><div class="k">input</div><div class="v">dict</div><p><code class="i">{&quot;animal&quot;: &quot;otters&quot;}</code></p></div><div class="sep">→</div><div class="fbox c-blue"><div class="k">prompt</div><div class="v">PromptValue</div><p>the filled messages</p></div><div class="sep">→</div><div class="fbox c-purple"><div class="k">model</div><div class="v">AIMessage</div><p>text + metadata</p></div><div class="sep">→</div><div class="fbox c-teal"><div class="k">parser</div><div class="v">str</div><p>just the text</p></div></div></div><div class="takeaways"><h3>Key takeaways</h3><div class="tk"><code class="i">|</code> joins steps into a chain.</div><div class="tk">Each step&#x27;s output feeds the next.</div><div class="tk"><code class="i">StrOutputParser</code> keeps only the text.</div><div class="tk">The chain is invoked like one step.</div></div></div><div class="col"><div class="blk"><div class="label"><div class="num">2</div><h2>p055_lcel_pipe.py (imports left out)</h2></div><div class="col" style="gap:12px"><pre class="code">prompt = <span class="ty">ChatPromptTemplate</span>.from_template(
+    <span class="st">&quot;Tell me one fun fact about {animal}. One sentence.&quot;</span>)
+model = init_chat_model(<span class="st">&quot;anthropic:claude-haiku-5-5&quot;</span>)
+parser = <span class="ty">StrOutputParser</span>()
+
+<span class="cm"># Step by step: each output is the next input.</span>
+prompt_value = prompt.invoke({<span class="st">&quot;animal&quot;</span>: <span class="st">&quot;otters&quot;</span>})
+message = model.invoke(prompt_value)
+text = parser.invoke(message)
+print(type(prompt_value).__name__, <span class="st">&quot;-&gt;&quot;</span>,
+      type(message).__name__, <span class="st">&quot;-&gt; str:&quot;</span>, isinstance(text, <span class="ty">str</span>))
+
+<span class="cm"># The same three steps as one chain:</span>
+chain = prompt | model | parser
+print(chain.invoke({<span class="st">&quot;animal&quot;</span>: <span class="st">&quot;otters&quot;</span>}))</pre><pre class="out"><span class="p">&gt;</span> python p055_lcel_pipe.py
+ChatPromptValue -&gt; AIMessage -&gt; str: True
+Sea otters hold hands while they sleep so
+they don&#x27;t drift apart from each other.</pre></div></div></div></div></div></div>
+<div class="foot"><span class="try"><b>Try it:</b> leave the parser out and print what the chain returns.</span>
+  <span class="brand"><img class="flogo" src="../../brand/logo-light.svg" alt="LangChain">The 250-Prompt Method</span></div>
+<div class="legal">LangChain and the LangChain logo are trademarks of LangChain, Inc. This course is independent and not endorsed by LangChain, Inc.</div>
+</div></body></html>

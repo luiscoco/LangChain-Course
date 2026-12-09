@@ -1,0 +1,19 @@
+# Python
+.venv/
+__pycache__/
+*.pyc
+.env
+.pytest_cache/
+
+# Office temp files
+~$*
+
+# Files over GitHub's 50 MB recommended limit (the Part 1 / Part 2 files are committed instead)
+LangChain - Course.docx
+Learn LangChain in 250 Prompts - Illustrated.docx
+Learn LangChain in 250 Prompts - Infographics.pptx
+
+# Made by the lessons when you run them
+course_code/s09_memory/chats.db
+course_code/s10_documents/chroma_db/
+course_code/s11_rag/project_db/

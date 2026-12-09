@@ -1,0 +1,59 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><title>Prompt 81 Infographic</title>
+<link rel="stylesheet" href="../prompt.css">
+<script>
+// Scale the body so it fills the 16:9 canvas without overflowing (widening it as it shrinks).
+addEventListener('load', () => {
+  const main = document.querySelector('.main'), fit = document.querySelector('.fit');
+  const W = 1488, avail = main.clientHeight - 24;
+  let s = 1;
+  for (let i = 0; i < 8; i++) {
+    fit.style.width = (W / s) + 'px';
+    const next = Math.max(0.55, Math.min(1.18, avail / fit.offsetHeight));
+    if (Math.abs(next - s) < 0.003) break;
+    s = next;
+  }
+  fit.style.width = (W / s) + 'px';
+  while (fit.offsetHeight * s > avail && s > 0.55) { s -= 0.01; fit.style.width = (W / s) + 'px'; }
+  fit.style.transform = `scale(${s})`;
+  document.body.dataset.s = s.toFixed(3);
+  document.body.dataset.over = fit.offsetHeight * s > avail + 2 ? '1' : '0';
+});
+</script>
+</head><body><div class="page">
+<header class="hero">
+  <div>
+    <div class="kicker">LangChain Masterclass · Section 5 · <b>Prompt 81</b></div>
+    <h1>Retrying with the error message</h1>
+    <div class="hook">A failed answer can <b>teach the model</b>: send the validation error back, ask again, and stop after a few attempts.</div>
+    <div class="badges"><span class="badge kind">Concept</span><span class="badge">Section 5 · Structured Output</span><span class="badge">Lecture 41</span></div>
+  </div>
+  <div class="ask"><div class="k"><span class="who">💬</span>Prompt #81 · send this to Claude</div>
+    <p>Show me how to send a validation error back to the model so it can fix its answer, with a limit on the number of attempts.</p></div>
+</header>
+<div class="main"><div class="fit"><div class="cols two"><div class="col"><div class="blk"><div class="label"><div class="num">1</div><h2>The retry loop</h2></div><div class="steps n4"><div class="step"><div class="sn">1</div><h3>Ask</h3><p>Write 3 slogans for a bike shop.</p></div><div class="step"><div class="sn">2</div><h3>Check</h3><p><code class="i">include_raw=True</code> returns the <code class="i">parsing_error</code></p></div><div class="step"><div class="sn">3</div><h3>Send the error back</h3><p>&quot;Your answer failed validation: over 5 words&quot;</p></div><div class="step"><div class="sn">4</div><h3>Stop</h3><p>valid, or 3 attempts used</p></div></div></div><div class="takeaways"><h3>Key takeaways</h3><div class="tk">The error message is useful feedback.</div><div class="tk">Add it to the conversation.</div><div class="tk">Retry a few times, no more.</div><div class="tk"><code class="i">for ... else</code> handles &quot;never worked&quot;.</div></div></div><div class="col"><div class="blk"><div class="label"><div class="num">2</div><h2>p081_retry_with_error.py (Slogans and model left out)</h2></div><div class="col" style="gap:12px"><pre class="code">structured = model.with_structured_output(<span class="ty">Slogans</span>,
+                                          include_raw=<span class="kw">True</span>)
+messages = [(<span class="st">&quot;human&quot;</span>, <span class="st">&quot;Write 3 slogans for a bike shop.&quot;</span>)]
+<span class="kw">for</span> attempt <span class="kw">in</span> range(1, 4):
+    result = structured.invoke(messages)
+    error = result[<span class="st">&quot;parsing_error&quot;</span>]
+    <span class="kw">if</span> error <span class="kw">is</span> <span class="kw">None</span>:
+        <span class="kw">break</span>
+    reason = error.errors()[0][<span class="st">&quot;msg&quot;</span>]
+    print(<span class="st">f&quot;attempt {attempt} failed: {reason}&quot;</span>)
+    messages.append((<span class="st">&quot;human&quot;</span>, <span class="st">&quot;Your answer failed &quot;</span>
+                     <span class="st">f&quot;validation: {reason}. Try again.&quot;</span>))
+<span class="kw">else</span>:
+    <span class="kw">raise</span> <span class="ty">RuntimeError</span>(<span class="st">&quot;still invalid after 3 attempts&quot;</span>)
+<span class="kw">for</span> slogan <span class="kw">in</span> result[<span class="st">&quot;parsed&quot;</span>].slogans:
+    print(<span class="st">&quot;-&quot;</span>, slogan)</pre><pre class="out"><span class="p">&gt;</span> python p081_retry_with_error.py
+<span class="err">attempt 1 failed: Value error, over 5</span>
+  words: &#x27;Your Journey Starts with Two
+  Wheels&#x27;
+- Ride Your Way Today
+- Pedal Into Adventure
+- Two Wheels, Endless Miles</pre></div></div><div class="callout tip"><div class="ct">Always set a limit</div>Each attempt is a paid call. Three tries, then fail loudly.</div></div></div></div></div>
+<div class="foot"><span class="try"><b>Try it:</b> make the rule stricter (3 words) and count the attempts.</span>
+  <span class="brand"><img class="flogo" src="../../brand/logo-light.svg" alt="LangChain">The 250-Prompt Method</span></div>
+<div class="legal">LangChain and the LangChain logo are trademarks of LangChain, Inc. This course is independent and not endorsed by LangChain, Inc.</div>
+</div></body></html>

@@ -1,0 +1,58 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><title>Prompt 190 Infographic</title>
+<link rel="stylesheet" href="../prompt.css">
+<script>
+// Scale the body so it fills the 16:9 canvas without overflowing (widening it as it shrinks).
+addEventListener('load', () => {
+  const main = document.querySelector('.main'), fit = document.querySelector('.fit');
+  const W = 1488, avail = main.clientHeight - 24;
+  let s = 1;
+  for (let i = 0; i < 8; i++) {
+    fit.style.width = (W / s) + 'px';
+    const next = Math.max(0.55, Math.min(1.18, avail / fit.offsetHeight));
+    if (Math.abs(next - s) < 0.003) break;
+    s = next;
+  }
+  fit.style.width = (W / s) + 'px';
+  while (fit.offsetHeight * s > avail && s > 0.55) { s -= 0.01; fit.style.width = (W / s) + 'px'; }
+  fit.style.transform = `scale(${s})`;
+  document.body.dataset.s = s.toFixed(3);
+  document.body.dataset.over = fit.offsetHeight * s > avail + 2 ? '1' : '0';
+});
+</script>
+</head><body><div class="page">
+<header class="hero">
+  <div>
+    <div class="kicker">LangChain Masterclass · Section 12 · <b>Prompt 190</b></div>
+    <h1>A checkpointer in a graph</h1>
+    <div class="hook">Compile with a <b>checkpointer</b> and the graph saves its state after every step. Each <b>thread_id</b> is a separate conversation.</div>
+    <div class="badges"><span class="badge kind">Concept</span><span class="badge">Section 12 · LangGraph: Stateful Workflows</span><span class="badge">Lecture 94</span></div>
+  </div>
+  <div class="ask"><div class="k"><span class="who">💬</span>Prompt #190 · send this to Claude</div>
+    <p>Add a checkpointer to a MessagesState chatbot graph, and show that the thread &quot;ana&quot; remembers and the thread &quot;ben&quot; does not.</p></div>
+</header>
+<div class="main"><div class="fit"><div class="cols two"><div class="col"><div class="blk"><div class="label"><div class="num">1</div><h2>Same question, two threads</h2></div><div class="compare neutral"><div class="col left"><h3>thread &quot;ana&quot;</h3><ul><li>turn 1: &quot;I love poetry&quot;</li><li>turn 2: &quot;What do I love?&quot;</li><li>&quot;You said you love poetry.&quot;</li></ul></div><div class="col right"><h3>thread &quot;ben&quot;</h3><ul><li>only: &quot;What do I love?&quot;</li><li>no history in this thread</li><li>&quot;I don&#x27;t know you well enough to say.&quot;</li></ul></div></div></div><div class="takeaways"><h3>Key takeaways</h3><div class="tk"><code class="i">compile(checkpointer=...)</code>.</div><div class="tk">The state is saved after each step.</div><div class="tk">One thread_id per conversation.</div><div class="tk">Send only the new message.</div></div></div><div class="col"><div class="blk"><div class="label"><div class="num">2</div><h2>p190_checkpointer.py (shortened)</h2></div><div class="col" style="gap:12px"><pre class="code">builder = <span class="ty">StateGraph</span>(<span class="ty">MessagesState</span>)
+builder.add_node(chatbot)
+builder.add_edge(START, <span class="st">&quot;chatbot&quot;</span>)
+builder.add_edge(<span class="st">&quot;chatbot&quot;</span>, END)
+graph = builder.compile(checkpointer=<span class="ty">InMemorySaver</span>())  <span class="cm"># saves</span>
+
+<span class="kw">def</span> chat(thread: <span class="ty">str</span>, text: <span class="ty">str</span>) -&gt; <span class="kw">None</span>:
+    config = {<span class="st">&quot;configurable&quot;</span>: {<span class="st">&quot;thread_id&quot;</span>: thread}}
+    result = graph.invoke({<span class="st">&quot;messages&quot;</span>: [(<span class="st">&quot;user&quot;</span>, text)]}, config)
+    print(<span class="st">f&quot;[{thread}] {text}\n  {result[&#x27;messages&#x27;][-1].text}&quot;</span>)
+
+chat(<span class="st">&quot;ana&quot;</span>, <span class="st">&quot;Hi, I&#x27;m Ana. I love poetry.&quot;</span>)
+chat(<span class="st">&quot;ana&quot;</span>, <span class="st">&quot;What do I love?&quot;</span>)
+chat(<span class="st">&quot;ben&quot;</span>, <span class="st">&quot;What do I love?&quot;</span>)</pre><pre class="out"><span class="p">&gt;</span> python p190_checkpointer.py
+[ana] Hi, I&#x27;m Ana. I love poetry.
+  Hi Ana, it&#x27;s nice to meet you! ...
+[ana] What do I love?
+  You said you love poetry. I may have buried
+  that under my questions, ...
+[ben] What do I love?
+  I don&#x27;t know you well enough to say. ...</pre></div></div></div></div></div></div>
+<div class="foot"><span class="try"><b>Try it:</b> ask &quot;What&#x27;s my name?&quot; in thread &quot;ana&quot;.</span>
+  <span class="brand"><img class="flogo" src="../../brand/logo-light.svg" alt="LangChain">The 250-Prompt Method</span></div>
+<div class="legal">LangChain and the LangChain logo are trademarks of LangChain, Inc. This course is independent and not endorsed by LangChain, Inc.</div>
+</div></body></html>

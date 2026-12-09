@@ -1,0 +1,3 @@
+24 tokens in, 210 tokens out
+This call:        $0.000107
+1,000 like it:    $0.11

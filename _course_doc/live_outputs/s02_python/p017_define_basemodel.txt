@@ -1,0 +1,4 @@
+title='Don Quixote' author='Miguel de Cervantes' year=1605
+Don Quixote - 1605
+<class 'int'>
+Book -> title='Don Quixote' author='Miguel de Cervantes' year=1605

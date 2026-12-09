@@ -1,0 +1,56 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><title>Prompt 125 Infographic</title>
+<link rel="stylesheet" href="../prompt.css">
+<script>
+// Scale the body so it fills the 16:9 canvas without overflowing (widening it as it shrinks).
+addEventListener('load', () => {
+  const main = document.querySelector('.main'), fit = document.querySelector('.fit');
+  const W = 1488, avail = main.clientHeight - 24;
+  let s = 1;
+  for (let i = 0; i < 8; i++) {
+    fit.style.width = (W / s) + 'px';
+    const next = Math.max(0.55, Math.min(1.18, avail / fit.offsetHeight));
+    if (Math.abs(next - s) < 0.003) break;
+    s = next;
+  }
+  fit.style.width = (W / s) + 'px';
+  while (fit.offsetHeight * s > avail && s > 0.55) { s -= 0.01; fit.style.width = (W / s) + 'px'; }
+  fit.style.transform = `scale(${s})`;
+  document.body.dataset.s = s.toFixed(3);
+  document.body.dataset.over = fit.offsetHeight * s > avail + 2 ? '1' : '0';
+});
+</script>
+</head><body><div class="page">
+<header class="hero">
+  <div>
+    <div class="kicker">LangChain Masterclass · Section 8 · <b>Prompt 125</b></div>
+    <h1>ToolCallLimitMiddleware</h1>
+    <div class="hook"><code class="i">ToolCallLimitMiddleware</code> caps the calls to <b>one tool</b>. Extra calls get an error message instead of running, and the model works with what it has.</div>
+    <div class="badges"><span class="badge kind">Concept</span><span class="badge">Section 8 · Middleware and Human in the Loop</span><span class="badge">Lecture 62</span></div>
+  </div>
+  <div class="ask"><div class="k"><span class="who">💬</span>Prompt #125 · send this to Claude</div>
+    <p>Show me ToolCallLimitMiddleware: a flight search tool that costs money per call, limited to 2 calls per run, with 4 cities to compare.</p></div>
+</header>
+<div class="main"><div class="fit"><div class="cols two"><div class="col"><div class="blk"><div class="label"><div class="num">1</div><h2>4 cities, 2 searches allowed</h2></div><table class="t"><tr><th>Search</th><th>Result</th></tr><tr><td>Paris</td><td>from 89 EUR</td></tr><tr><td>Rome</td><td>from 64 EUR</td></tr><tr><td>Berlin</td><td>limit exceeded: not run</td></tr><tr><td>Oslo</td><td>limit exceeded: not run</td></tr></table></div><div class="takeaways"><h3>Key takeaways</h3><div class="tk">Cap calls to one tool, or all.</div><div class="tk">Extra calls get an error message.</div><div class="tk">The agent still answers.</div><div class="tk">Protects paid APIs.</div></div></div><div class="col"><div class="blk"><div class="label"><div class="num">2</div><h2>p125_tool_call_limit.py (simplified)</h2></div><div class="col" style="gap:12px"><pre class="code"><span class="fn">@tool</span>
+<span class="kw">def</span> search_flights(destination: <span class="ty">str</span>) -&gt; <span class="ty">str</span>:
+    <span class="st">&quot;&quot;&quot;Search flights from Madrid to one city (a paid API).&quot;&quot;&quot;</span>
+    price = PRICES[destination]
+    <span class="kw">return</span> <span class="st">f&quot;Madrid -&gt; {destination}: from {price} EUR&quot;</span>
+
+agent = create_agent(
+    <span class="st">&quot;anthropic:claude-haiku-5-5&quot;</span>, tools=[search_flights],
+    <span class="cm"># At most 2 searches per run; then the model is told to stop.</span>
+    middleware=[<span class="ty">ToolCallLimitMiddleware</span>(
+        tool_name=<span class="st">&quot;search_flights&quot;</span>, run_limit=2)],
+)</pre><pre class="out"><span class="p">&gt;</span> python p125_tool_call_limit.py
+tool: Tool call limit exceeded. Do not ...
+tool: Tool call limit exceeded. Do not ...
+tool: Madrid -&gt; Paris: from 89 EUR
+tool: Madrid -&gt; Rome: from 64 EUR
+The cheapest flight I could find is to
+**Rome, from 64 EUR**. ...
+I couldn&#x27;t get prices for Berlin or Oslo.</pre></div></div><div class="callout tip"><div class="ct">Limit what costs money</div>Leave <code class="i">tool_name</code> out to cap all tools together.</div></div></div></div></div>
+<div class="foot"><span class="try"><b>Try it:</b> raise the limit to 4 and compare the answer.</span>
+  <span class="brand"><img class="flogo" src="../../brand/logo-light.svg" alt="LangChain">The 250-Prompt Method</span></div>
+<div class="legal">LangChain and the LangChain logo are trademarks of LangChain, Inc. This course is independent and not endorsed by LangChain, Inc.</div>
+</div></body></html>

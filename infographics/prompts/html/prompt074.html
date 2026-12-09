@@ -1,0 +1,57 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><title>Prompt 74 Infographic</title>
+<link rel="stylesheet" href="../prompt.css">
+<script>
+// Scale the body so it fills the 16:9 canvas without overflowing (widening it as it shrinks).
+addEventListener('load', () => {
+  const main = document.querySelector('.main'), fit = document.querySelector('.fit');
+  const W = 1488, avail = main.clientHeight - 24;
+  let s = 1;
+  for (let i = 0; i < 8; i++) {
+    fit.style.width = (W / s) + 'px';
+    const next = Math.max(0.55, Math.min(1.18, avail / fit.offsetHeight));
+    if (Math.abs(next - s) < 0.003) break;
+    s = next;
+  }
+  fit.style.width = (W / s) + 'px';
+  while (fit.offsetHeight * s > avail && s > 0.55) { s -= 0.01; fit.style.width = (W / s) + 'px'; }
+  fit.style.transform = `scale(${s})`;
+  document.body.dataset.s = s.toFixed(3);
+  document.body.dataset.over = fit.offsetHeight * s > avail + 2 ? '1' : '0';
+});
+</script>
+</head><body><div class="page">
+<header class="hero">
+  <div>
+    <div class="kicker">LangChain Masterclass · Section 5 · <b>Prompt 74</b></div>
+    <h1>Literal labels for classification</h1>
+    <div class="hook">A <code class="i">Literal</code> field allows only the labels you list. Add a <b>confidence</b> score and send the unsure cases to a person.</div>
+    <div class="badges"><span class="badge kind">Concept</span><span class="badge">Section 5 · Structured Output</span><span class="badge">Lecture 38</span></div>
+  </div>
+  <div class="ask"><div class="k"><span class="who">💬</span>Prompt #74 · send this to Claude</div>
+    <p>Show me Literal fields for classification: a category and an urgency label, plus a confidence score from 0 to 1.</p></div>
+</header>
+<div class="main"><div class="fit"><div class="cols two"><div class="col"><div class="blk"><div class="label"><div class="num">1</div><h2>Four messages, one batch</h2></div><table class="t"><tr><th>Message</th><th>category</th><th>urgency</th><th>confidence</th></tr><tr><td>I was charged twice this month!</td><td>billing</td><td>high</td><td>0.95</td></tr><tr><td>The export button does nothing...</td><td>bug</td><td>medium</td><td>0.90</td></tr><tr><td>Could you add a dark mode?</td><td>feature_request</td><td>low</td><td>0.90</td></tr><tr><td>Hi, quick question about my account.</td><td>other</td><td>low</td><td><b>0.40</b> → check</td></tr></table></div><div class="takeaways"><h3>Key takeaways</h3><div class="tk"><code class="i">Literal</code> = a fixed list of labels.</div><div class="tk">No made-up categories.</div><div class="tk">Always keep an &quot;other&quot; label.</div><div class="tk">Low confidence → a person checks.</div></div></div><div class="col"><div class="blk"><div class="label"><div class="num">2</div><h2>p074_classification.py (shortened)</h2></div><div class="col" style="gap:12px"><pre class="code"><span class="kw">class</span> <span class="ty">Triage</span>(<span class="ty">BaseModel</span>):
+    <span class="st">&quot;&quot;&quot;How to handle one customer message.&quot;&quot;&quot;</span>
+
+    category: <span class="ty">Literal</span>[<span class="st">&quot;billing&quot;</span>, <span class="st">&quot;bug&quot;</span>, <span class="st">&quot;feature_request&quot;</span>,
+                      <span class="st">&quot;other&quot;</span>]
+    urgency: <span class="ty">Literal</span>[<span class="st">&quot;low&quot;</span>, <span class="st">&quot;medium&quot;</span>, <span class="st">&quot;high&quot;</span>]
+    confidence: <span class="ty">float</span> = <span class="ty">Field</span>(ge=0, le=1,
+                              description=<span class="st">&quot;How sure, 0 to 1&quot;</span>)
+
+model = init_chat_model(<span class="st">&quot;anthropic:claude-haiku-5-5&quot;</span>)
+triage = model.with_structured_output(<span class="ty">Triage</span>)
+
+<span class="kw">for</span> text, result <span class="kw">in</span> zip(messages, triage.batch(messages)):
+    flag = <span class="st">&quot; &lt;- check&quot;</span> <span class="kw">if</span> result.confidence &lt; 0.7 <span class="kw">else</span> <span class="st">&quot;&quot;</span>
+    print(<span class="st">f&quot;{result.category:&lt;16}{result.urgency:&lt;7}&quot;</span>
+          <span class="st">f&quot;{result.confidence:.2f}{flag}&quot;</span>)</pre><pre class="out"><span class="p">&gt;</span> python p074_classification.py
+billing         high   0.95
+bug             medium 0.90
+feature_request low    0.90
+other           low    0.40 &lt;- check</pre></div></div><div class="callout warn"><div class="ct">Confidence is a guess</div>The model&#x27;s own score is rough. Use it to sort cases, not as a promise.</div></div></div></div></div>
+<div class="foot"><span class="try"><b>Try it:</b> add a &quot;refund&quot; category and a message that asks for one.</span>
+  <span class="brand"><img class="flogo" src="../../brand/logo-light.svg" alt="LangChain">The 250-Prompt Method</span></div>
+<div class="legal">LangChain and the LangChain logo are trademarks of LangChain, Inc. This course is independent and not endorsed by LangChain, Inc.</div>
+</div></body></html>

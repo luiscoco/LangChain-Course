@@ -1,0 +1,60 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><title>Prompt 210 Infographic</title>
+<link rel="stylesheet" href="../prompt.css">
+<script>
+// Scale the body so it fills the 16:9 canvas without overflowing (widening it as it shrinks).
+addEventListener('load', () => {
+  const main = document.querySelector('.main'), fit = document.querySelector('.fit');
+  const W = 1488, avail = main.clientHeight - 24;
+  let s = 1;
+  for (let i = 0; i < 8; i++) {
+    fit.style.width = (W / s) + 'px';
+    const next = Math.max(0.55, Math.min(1.18, avail / fit.offsetHeight));
+    if (Math.abs(next - s) < 0.003) break;
+    s = next;
+  }
+  fit.style.width = (W / s) + 'px';
+  while (fit.offsetHeight * s > avail && s > 0.55) { s -= 0.01; fit.style.width = (W / s) + 'px'; }
+  fit.style.transform = `scale(${s})`;
+  document.body.dataset.s = s.toFixed(3);
+  document.body.dataset.over = fit.offsetHeight * s > avail + 2 ? '1' : '0';
+});
+</script>
+</head><body><div class="page">
+<header class="hero">
+  <div>
+    <div class="kicker">LangChain Masterclass · Section 13 · <b>Prompt 210</b></div>
+    <h1>Remote MCP servers over HTTP</h1>
+    <div class="hook">A server can live <b>on the internet</b>. With <code class="i">streamable_http</code> you only need its URL, plus a key in the headers if it&#x27;s private.</div>
+    <div class="badges"><span class="badge kind">Concept</span><span class="badge">Section 13 · Multi-Agent Systems and MCP</span><span class="badge">Lecture 103</span></div>
+  </div>
+  <div class="ask"><div class="k"><span class="who">💬</span>Prompt #210 · send this to Claude</div>
+    <p>Connect an agent to a remote MCP server over streamable HTTP: the free public DeepWiki server, and ask it about the LangGraph repository.</p></div>
+</header>
+<div class="main"><div class="fit"><div class="cols two"><div class="col"><div class="blk"><div class="label"><div class="num">1</div><h2>Local or remote?</h2></div><div class="compare neutral"><div class="col left"><h3>stdio</h3><ul><li>the client starts the server</li><li>runs on your computer</li><li>a command + args</li></ul></div><div class="col right"><h3>streamable_http</h3><ul><li>the server is already running</li><li>anywhere on the internet</li><li>a URL (+ headers for a key)</li></ul></div></div></div><div class="takeaways"><h3>Key takeaways</h3><div class="tk"><code class="i">streamable_http</code> + a URL.</div><div class="tk">DeepWiki is free and public.</div><div class="tk">Same tools API as stdio.</div><div class="tk">Keys go in headers.</div></div></div><div class="col"><div class="blk"><div class="label"><div class="num">2</div><h2>p210_remote_http.py (shortened)</h2></div><div class="col" style="gap:12px"><pre class="code">client = <span class="ty">MultiServerMCPClient</span>({
+    <span class="st">&quot;deepwiki&quot;</span>: {<span class="st">&quot;transport&quot;</span>: <span class="st">&quot;streamable_http&quot;</span>,  <span class="cm"># on the internet</span>
+                 <span class="st">&quot;url&quot;</span>: <span class="st">&quot;https://mcp.deepwiki.com/mcp&quot;</span>},
+})
+<span class="kw">async</span> <span class="kw">def</span> main() -&gt; <span class="kw">None</span>:
+    tools = <span class="kw">await</span> client.get_tools()
+    print(<span class="st">&quot;tools:&quot;</span>, [tool.name <span class="kw">for</span> tool <span class="kw">in</span> tools])
+    agent = create_agent(
+        <span class="st">&quot;anthropic:claude-haiku-5-5&quot;</span>, tools=tools,
+        system_prompt=<span class="st">&quot;Answer questions about GitHub &quot;</span>
+                      <span class="st">&quot;repositories with the DeepWiki tools. &quot;</span>
+                      <span class="st">&quot;Answer in 2-3 sentences.&quot;</span>)
+    question = (<span class="st">&quot;In langchain-ai/langgraph, &quot;</span>
+                <span class="st">&quot;what does a checkpointer do?&quot;</span>)
+    result = <span class="kw">await</span> agent.ainvoke({<span class="st">&quot;messages&quot;</span>: [(<span class="st">&quot;user&quot;</span>, question)]})
+    print(result[<span class="st">&quot;messages&quot;</span>][-1].text)</pre><pre class="out"><span class="p">&gt;</span> python p210_remote_http.py
+tools: [&#x27;ask_wiki_question&#x27;,
+&#x27;read_wiki_contents&#x27;, &#x27;read_wiki_structure&#x27;]
+A checkpointer in LangGraph (via the
+`BaseCheckpointSaver` interface) saves
+snapshots of graph state at each superstep,
+keyed by `thread_id`. This lets state
+persist across invocations, ...</pre></div></div><div class="callout warn"><div class="ct">Private servers need a key</div>Add <code class="i">&quot;headers&quot;: {&quot;Authorization&quot;: &quot;Bearer ...&quot;}</code> to the server entry, and keep the key in <code class="i">.env</code>, never in the code.</div></div></div></div></div>
+<div class="foot"><span class="try"><b>Try it:</b> ask DeepWiki about another GitHub repository.</span>
+  <span class="brand"><img class="flogo" src="../../brand/logo-light.svg" alt="LangChain">The 250-Prompt Method</span></div>
+<div class="legal">LangChain and the LangChain logo are trademarks of LangChain, Inc. This course is independent and not endorsed by LangChain, Inc.</div>
+</div></body></html>

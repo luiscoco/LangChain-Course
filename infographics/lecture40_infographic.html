@@ -1,0 +1,68 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><title>Lecture 40 Infographic</title>
+<link rel="stylesheet" href="infographic.css">
+<script>addEventListener('load',()=>{document.body.dataset.h=Math.ceil(document.querySelector('.page').getBoundingClientRect().height)})</script>
+</head><body><div class="page">
+<header class="hero">
+  <img class="logo" src="brand/logo-dark.svg" alt="LangChain">
+  <div class="kicker">LangChain Masterclass · Section 5 · Lecture 40</div>
+  <h1>Output methods and output parsers</h1>
+  <div class="hook"><code class="i">method</code> picks <b>how</b> the schema reaches the model. <b>Output parsers</b> read plain text instead: any model, and they <b>stream</b> partial JSON.</div>
+  <div class="badges"><span class="badge">Prompt #77 · Output methods</span><span class="badge">Prompt #78 · Output parsers</span><span class="badge">Prompt #79 · Streaming JSON</span><span class="badge">API key needed</span></div>
+</header>
+<section><div class="label"><div class="num">1</div><h2>function_calling or json_schema</h2><span class="ptag">PROMPT #77</span></div><div class="grid2" style="grid-template-columns: 1.3fr 1fr;"><div><pre class="code"><span class="kw">for</span> method <span class="kw">in</span> [<span class="st">&quot;function_calling&quot;</span>, <span class="st">&quot;json_schema&quot;</span>]:
+    structured = model.with_structured_output(
+        <span class="ty">Painting</span>, method=method, include_raw=<span class="kw">True</span>)
+    result = structured.invoke(
+        <span class="st">&quot;Name a famous painting by Frida Kahlo.&quot;</span>)
+    raw = result[<span class="st">&quot;raw&quot;</span>]
+    print(method, <span class="st">&quot;-&gt;&quot;</span>, result[<span class="st">&quot;parsed&quot;</span>])
+    print(<span class="st">&quot;  tool calls:&quot;</span>, len(raw.tool_calls),
+          <span class="st">&quot;| text:&quot;</span>, raw.text[:40])</pre></div><pre class="out"><span class="p">&gt;</span> output
+function_calling -&gt;
+<span class="ok">  title=&#x27;The Two Fridas&#x27; year=1939</span>
+  tool calls: 1 | text:
+json_schema -&gt;
+<span class="ok">  title=&#x27;The Two Fridas&#x27; year=1939</span>
+  tool calls: 0 | text: {&quot;title&quot;:
+  &quot;The Two Fridas&quot;,&quot;year&quot;:1939}</pre></div><div class="grid3 mt"><div class="card"><div class="tag">function_calling</div><p>The schema is a <b>tool</b>. The default; works with every tool-calling model.</p></div><div class="card good"><div class="tag">json_schema</div><p>The provider&#x27;s <b>native</b> structured output. The strictest.</p></div><div class="card"><div class="tag">json_mode</div><p>Valid JSON, shape from the prompt. Older providers; on Claude it becomes json_schema.</p></div></div></section>
+<section><div class="label"><div class="num">2</div><h2>Parsers read the text</h2><span class="ptag">PROMPT #78</span></div><div class="grid2" style="grid-template-columns: 1.35fr 1fr;"><div><pre class="code">parser = <span class="ty">PydanticOutputParser</span>(pydantic_object=<span class="ty">Book</span>)
+instructions = parser.get_format_instructions()
+
+prompt = <span class="ty">ChatPromptTemplate</span>.from_template(
+    <span class="st">&quot;{question}\n\n{format_instructions}&quot;</span>)
+chain = (prompt.partial(format_instructions=instructions)
+         | model | parser)
+book = chain.invoke(
+    {<span class="st">&quot;question&quot;</span>: <span class="st">&quot;Recommend one science-fiction book.&quot;</span>})
+
+<span class="cm"># JsonOutputParser: a dict, even inside ``` fences</span>
+json_chain = prompt.partial(...) | model | <span class="ty">JsonOutputParser</span>()</pre></div><pre class="out"><span class="p">&gt;</span> output
+The output should be formatted as
+a JSON instance that conforms ...
+<span class="ok">Book(title=&#x27;Dune&#x27;,</span>
+<span class="ok">  author=&#x27;Frank Herbert&#x27;, year=1965)</span>
+<span class="ok">{&#x27;title&#x27;: &#x27;The Hobbit&#x27;,</span>
+<span class="ok">  &#x27;author&#x27;: &#x27;J.R.R. Tolkien&#x27;,</span>
+<span class="ok">  &#x27;year&#x27;: 1937}</span></pre></div><div class="callout tip"><div class="ct">When to use a parser</div>A model <b>without tool calling</b> (some local models), or when you want to <b>stream</b>. Otherwise <code class="i">with_structured_output</code> is simpler.</div></section>
+<section><div class="label"><div class="num">3</div><h2>Watch the JSON grow</h2><span class="ptag">PROMPT #79</span></div><div class="grid2" style="grid-template-columns: 1.3fr 1fr;"><div><pre class="code">prompt = <span class="ty">ChatPromptTemplate</span>.from_template(
+    <span class="st">&quot;Invent a {kind}. Answer only with JSON with the &quot;</span>
+    <span class="st">&quot;keys name (2 words) and menu (a list of 3 items).&quot;</span>)
+chain = prompt | model | <span class="ty">JsonOutputParser</span>()
+
+<span class="cm"># Each chunk is the WHOLE object so far.</span>
+<span class="kw">for</span> partial <span class="kw">in</span> chain.stream({<span class="st">&quot;kind&quot;</span>: <span class="st">&quot;coffee shop&quot;</span>}):
+    print(partial)</pre></div><pre class="out"><span class="p">&gt;</span> output
+{}
+{&#x27;name&#x27;: &#x27;Night&#x27;}
+{&#x27;name&#x27;: &#x27;Night Owl&#x27;, &#x27;menu&#x27;: []}
+{&#x27;name&#x27;: &#x27;Night Owl&#x27;,
+  &#x27;menu&#x27;: [&#x27;Mocha&#x27;, &#x27;Oat&#x27;]}
+<span class="ok">{&#x27;name&#x27;: &#x27;Night Owl&#x27;,</span>
+<span class="ok">  &#x27;menu&#x27;: [&#x27;Mocha&#x27;, &#x27;Oat latte&#x27;,</span>
+<span class="ok">           &#x27;Cold brew&#x27;]}</span></pre></div></section>
+<section><div class="takeaways"><h3>Key takeaways</h3><div class="tk"><code class="i">method</code> chooses how the schema is sent.</div><div class="tk"><code class="i">json_schema</code> is the strictest with Claude.</div><div class="tk">Parsers read text: any model, partial streaming.</div><div class="tk">Prefer <code class="i">with_structured_output</code>; parsers when needed.</div></div></section>
+<div class="run"><h3>Run it<small>Set ANTHROPIC_API_KEY first</small></h3><ol><li><b>Prompt #77</b><code>python course_code\<br>s05_structured_output\<br>p077_output_methods.py</code></li><li><b>Prompt #78</b><code>python course_code\<br>s05_structured_output\<br>p078_output_parsers.py</code></li><li><b>Prompt #79</b><code>python course_code\<br>s05_structured_output\<br>p079_stream_json.py</code></li></ol></div>
+<div class="foot"><span>Try it: run Prompt #78 with <b>ChatOllama</b>. Does the parser still work?</span><span>LangChain Masterclass · The 250-Prompt Method</span></div>
+<div class="legal">LangChain and the LangChain logo are trademarks of LangChain, Inc. This course is independent and not endorsed by LangChain, Inc.</div>
+</div></body></html>

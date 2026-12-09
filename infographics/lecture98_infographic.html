@@ -1,0 +1,62 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><title>Lecture 98 Infographic</title>
+<link rel="stylesheet" href="infographic.css">
+<script>addEventListener('load',()=>{document.body.dataset.h=Math.ceil(document.querySelector('.page').getBoundingClientRect().height)})</script>
+</head><body><div class="page">
+<header class="hero">
+  <img class="logo" src="brand/logo-dark.svg" alt="LangChain">
+  <div class="kicker">LangChain Masterclass · Section 12 · Lecture 98</div>
+  <h1>Functional API, durable execution and Studio</h1>
+  <div class="hook">Workflows as plain functions with <code class="i">@entrypoint</code> and <code class="i">@task</code>. <b>Retries</b> and <b>checkpoints</b> that survive crashes. <b>Studio</b> to see it all.</div>
+  <div class="badges"><span class="badge">Prompt #199 · @entrypoint, @task</span><span class="badge">Prompt #200 · Retries, durability</span><span class="badge">Prompt #201 · Studio</span><span class="badge">API key for #199</span></div>
+</header>
+<section><div class="label"><div class="num">1</div><h2>A workflow without nodes or edges</h2><span class="ptag">PROMPT #199</span></div><div class="grid2" style="grid-template-columns: 1.4fr 1fr;"><div><pre class="code"><span class="fn">@task</span>
+<span class="kw">def</span> write_section(title: <span class="ty">str</span>) -&gt; <span class="ty">str</span>:
+    <span class="kw">return</span> model.invoke(<span class="st">f&quot;Write one sentence for &#x27;{title}&#x27;.&quot;</span>).text
+
+<span class="fn">@entrypoint</span>(checkpointer=<span class="ty">InMemorySaver</span>())   <span class="cm"># saves each task&#x27;s result</span>
+<span class="kw">def</span> blog_post(topic: <span class="ty">str</span>) -&gt; <span class="ty">str</span>:
+    titles = outline(topic).result()         <span class="cm"># a task returns a future</span>
+    futures = [write_section(t) <span class="kw">for</span> t <span class="kw">in</span> titles]   <span class="cm"># in parallel</span>
+    <span class="kw">return</span> <span class="st">&quot;\n&quot;</span>.join(<span class="st">f&quot;## {t}\n{f.result()}&quot;</span>
+                     <span class="kw">for</span> t, f <span class="kw">in</span> zip(titles, futures))</pre></div><pre class="out"><span class="p">&gt;</span> output
+<span class="ok">## Why winter is for books</span>
+Short days and long nights...
+<span class="ok">## Five cosy picks</span>
+Here are five novels...
+<span class="ok">## Our reading corner</span>
+Tea, armchairs and no wifi.</pre></div></section>
+<section><div class="label"><div class="num">2</div><h2>Retry, crash, resume</h2><span class="ptag">PROMPT #200</span></div><div class="grid2" style="grid-template-columns: 1.4fr 1fr;"><div><pre class="code">builder.add_node(fetch_prices, retry_policy=<span class="ty">RetryPolicy</span>(
+    max_attempts=3, initial_interval=0.5, retry_on=<span class="ty">ConnectionError</span>))
+graph = builder.compile(checkpointer=<span class="ty">InMemorySaver</span>())  <span class="cm"># SqliteSaver</span>
+
+<span class="kw">try</span>:
+    graph.invoke({}, config)
+<span class="kw">except</span> <span class="ty">RuntimeError</span> <span class="kw">as</span> error:              <span class="cm"># report crashed once</span>
+    print(<span class="st">f&quot;CRASH: {error}&quot;</span>)
+graph.invoke(<span class="kw">None</span>, config)                 <span class="cm"># resume from the checkpoint</span></pre></div><pre class="out"><span class="p">&gt;</span> output
+download: done (10 minutes)
+<span class="err">fetch_prices: attempt 1</span>
+<span class="err">fetch_prices: attempt 2</span>
+<span class="ok">fetch_prices: attempt 3</span>
+<span class="err">CRASH: the computer lost power</span>
+<span class="ok">report: done</span>
+<span class="ok">catalogue.csv: 1,240 prices</span></pre></div><div class="callout idea"><div class="ct">Durable execution</div>After the crash the download did <b>not</b> run again: its result was in a checkpoint. Retry <b>temporary</b> errors only; a bug fails three times.</div></section>
+<section><div class="label"><div class="num">3</div><h2>See and run your graph in Studio</h2><span class="ptag">PROMPT #201</span></div><div class="grid2" style="grid-template-columns: 1.4fr 1fr;"><div><pre class="code"><span class="cm"># langgraph.json</span>
+{<span class="st">&quot;dependencies&quot;</span>: [<span class="st">&quot;.&quot;</span>],
+ <span class="st">&quot;graphs&quot;</span>: {<span class="st">&quot;shop_agent&quot;</span>: <span class="st">&quot;./p201_studio.py:graph&quot;</span>}}
+
+<span class="cm"># p201_studio.py</span>
+<span class="kw">from</span> p188_agent_from_scratch <span class="kw">import</span> builder
+graph = builder.compile()   <span class="cm"># the server adds its own checkpointer</span></pre></div><pre class="out"><span class="p">&gt;</span> output
+&gt; pip install -U
+  &quot;langgraph-cli[inmem]&quot;
+&gt; langgraph dev
+<span class="ok">- API: http://127.0.0.1:2024</span>
+<span class="ok">- Studio UI: https://smith.</span>
+<span class="ok">  langchain.com/studio/...</span></pre></div></section>
+<section><div class="takeaways"><h3>Key takeaways</h3><div class="tk">@task returns a future.</div><div class="tk">RetryPolicy for flaky APIs.</div><div class="tk">Resume skips finished steps.</div><div class="tk">langgraph dev opens Studio.</div></div></section>
+<div class="run"><h3>Run it<small>#200 needs no key</small></h3><ol><li><b>Prompt #199</b><code>python course_code\s12_langgraph\<br>p199_functional_api.py</code></li><li><b>Prompt #200</b><code>python course_code\s12_langgraph\<br>p200_durable_retry.py</code></li><li><b>Prompt #201</b><code>cd course_code\s12_langgraph\<br>langgraph dev</code></li></ol></div>
+<div class="foot"><span>Try it: set <b>max_attempts=2</b>: what happens to the run?</span><span>LangChain Masterclass · The 250-Prompt Method</span></div>
+<div class="legal">LangChain and the LangChain logo are trademarks of LangChain, Inc. This course is independent and not endorsed by LangChain, Inc.</div>
+</div></body></html>

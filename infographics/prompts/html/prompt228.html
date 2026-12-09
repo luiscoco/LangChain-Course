@@ -1,0 +1,60 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><title>Prompt 228 Infographic</title>
+<link rel="stylesheet" href="../prompt.css">
+<script>
+// Scale the body so it fills the 16:9 canvas without overflowing (widening it as it shrinks).
+addEventListener('load', () => {
+  const main = document.querySelector('.main'), fit = document.querySelector('.fit');
+  const W = 1488, avail = main.clientHeight - 24;
+  let s = 1;
+  for (let i = 0; i < 8; i++) {
+    fit.style.width = (W / s) + 'px';
+    const next = Math.max(0.55, Math.min(1.18, avail / fit.offsetHeight));
+    if (Math.abs(next - s) < 0.003) break;
+    s = next;
+  }
+  fit.style.width = (W / s) + 'px';
+  while (fit.offsetHeight * s > avail && s > 0.55) { s -= 0.01; fit.style.width = (W / s) + 'px'; }
+  fit.style.transform = `scale(${s})`;
+  document.body.dataset.s = s.toFixed(3);
+  document.body.dataset.over = fit.offsetHeight * s > avail + 2 ? '1' : '0';
+});
+</script>
+</head><body><div class="page">
+<header class="hero">
+  <div>
+    <div class="kicker">LangChain Masterclass · Section 14 · <b>Prompt 228</b></div>
+    <h1>Tags and metadata on runs</h1>
+    <div class="hook"><b>Tags</b> and <b>metadata</b> label a run: the channel, the prompt version, the user. Every child run inherits them, so you can filter traces later.</div>
+    <div class="badges"><span class="badge kind">Concept</span><span class="badge">Section 14 · Testing, Evals and LangSmith</span><span class="badge">Lecture 111</span></div>
+  </div>
+  <div class="ask"><div class="k"><span class="who">💬</span>Prompt #228 · send this to Claude</div>
+    <p>Add tags and metadata to my agent runs (a channel, a prompt version, the user id and the shop), and show that every child run gets them too.</p></div>
+</header>
+<div class="main"><div class="fit"><div class="cols two"><div class="col"><div class="blk"><div class="label"><div class="num">1</div><h2>Labels in the config</h2></div><table class="t"><tr><th>Key</th><th>Example</th><th>Use it to</th></tr><tr><td><code class="i">run_name</code></td><td>shop-chat</td><td>find the run</td></tr><tr><td><code class="i">tags</code></td><td>web-chat, prompt-v2</td><td>compare versions</td></tr><tr><td><code class="i">metadata</code></td><td>user_id, shop</td><td>filter by user or shop</td></tr></table></div><div class="takeaways"><h3>Key takeaways</h3><div class="tk">Tags: short labels.</div><div class="tk">Metadata: key-value pairs.</div><div class="tk">Children inherit both.</div><div class="tk">Filter traces in LangSmith.</div></div></div><div class="col"><div class="blk"><div class="label"><div class="num">2</div><h2>p228_tags_metadata.py (shortened)</h2></div><div class="col" style="gap:12px"><pre class="code">agent = build_agent(<span class="st">&quot;anthropic:claude-haiku-5-5&quot;</span>)
+
+<span class="kw">for</span> user, question <span class="kw">in</span> [(<span class="st">&quot;ana&quot;</span>, <span class="st">&quot;Do you have Emma?&quot;</span>),
+                       (<span class="st">&quot;leo&quot;</span>, <span class="st">&quot;Where is order 1043?&quot;</span>)]:
+    tree = <span class="ty">TraceTree</span>()
+    agent.invoke(
+        {<span class="st">&quot;messages&quot;</span>: [(<span class="st">&quot;user&quot;</span>, question)]},
+        config={<span class="st">&quot;run_name&quot;</span>: <span class="st">&quot;shop-chat&quot;</span>,
+                <span class="st">&quot;tags&quot;</span>: [<span class="st">&quot;web-chat&quot;</span>, <span class="st">&quot;prompt-v2&quot;</span>],
+                <span class="st">&quot;metadata&quot;</span>: {<span class="st">&quot;user_id&quot;</span>: user, <span class="st">&quot;shop&quot;</span>: <span class="st">&quot;madrid&quot;</span>},
+                <span class="st">&quot;callbacks&quot;</span>: [tree]})
+    root = tree.root
+    model_run = root.child_runs[0].child_runs[0]  <span class="cm"># a child run</span>
+    print(<span class="st">f&quot;{root.name} | tags {root.tags} | &quot;</span>
+          <span class="st">f&quot;user {root.metadata[&#x27;user_id&#x27;]}&quot;</span>)
+    print(<span class="st">f&quot;  {model_run.name} also has &#x27;prompt-v2&#x27;:&quot;</span>,
+          <span class="st">&quot;prompt-v2&quot;</span> <span class="kw">in</span> model_run.tags)</pre><pre class="out"><span class="p">&gt;</span> python p228_tags_metadata.py
+shop-chat | tags [&#x27;web-chat&#x27;, &#x27;prompt-v2&#x27;] |
+user ana
+  ChatAnthropic also has &#x27;prompt-v2&#x27;: True
+shop-chat | tags [&#x27;web-chat&#x27;, &#x27;prompt-v2&#x27;] |
+user leo
+  ChatAnthropic also has &#x27;prompt-v2&#x27;: True</pre></div></div></div></div></div></div>
+<div class="foot"><span class="try"><b>Try it:</b> add the tag &quot;prompt-v3&quot; and filter on it.</span>
+  <span class="brand"><img class="flogo" src="../../brand/logo-light.svg" alt="LangChain">The 250-Prompt Method</span></div>
+<div class="legal">LangChain and the LangChain logo are trademarks of LangChain, Inc. This course is independent and not endorsed by LangChain, Inc.</div>
+</div></body></html>
