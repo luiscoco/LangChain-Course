@@ -892,7 +892,7 @@ class FakeAnthropic:
 
     def __init__(self, *args, **kwargs):
         text = json.dumps({"name": "Lisbon", "country": "Portugal", "population": 545000})
-        self.messages = SimpleNamespace(create=lambda **kw: SimpleNamespace(content=[SimpleNamespace(text=text)]))
+        self.messages = SimpleNamespace(create=lambda **kw: SimpleNamespace(content=[SimpleNamespace(type="text", text=text)]))
 
 
 class FakeLangSmith:
