@@ -101,18 +101,20 @@ $env:ANTHROPIC_API_KEY = "sk-ant-...your key..."
         @{ t = 'code'; label = 'hello_langchain.py'; x = @'
 from langchain.chat_models import init_chat_model
 
-model = init_chat_model("anthropic:claude-sonnet-5-5")
+model = init_chat_model("anthropic:claude-haiku-5-5")
 
 response = model.invoke("Say hello to a new LangChain student in one sentence.")
 print(response.text)
 '@ }
+        @{ t = 'p'; x = 'The course uses **Claude Haiku 5.5**, the cheapest Claude model: running every example in the course costs only a few cents.' }
         @{ t = 'p'; x = 'Run it:' }
         @{ t = 'code'; label = 'Terminal (PowerShell)'; x = @'
 python hello_langchain.py
 '@ }
         @{ t = 'p'; x = '**Check:** you see a one-sentence greeting, for example:' }
         @{ t = 'code'; label = 'Output (example)'; x = @'
-Welcome to LangChain! You are about to build your first AI applications in Python.
+Welcome to LangChain, and congratulations on taking your first steps toward
+building powerful LLM applications!
 '@ }
         @{ t = 'callout'; kind = 'tip'; title = 'You are ready'; lines = @(
             'If you see the greeting, your setup is complete. Download the course code from the lecture resources and try the Lecture 1 demo:'
