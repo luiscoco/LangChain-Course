@@ -55,7 +55,7 @@ $env:ANTHROPIC_API_KEY = "sk-ant-...your key..."
 python hello_langchain.py
 ```
 
-On macOS or Linux, activate with `source .venv/bin/activate` and set the key with `export ANTHROPIC_API_KEY="sk-ant-..."`. The key lasts until you close the terminal. Never commit it: `.env.example` shows the names of all the keys the course uses, and `.env` is in `.gitignore`.
+On macOS or Linux, activate with `source .venv/bin/activate` and set the key with `export ANTHROPIC_API_KEY="sk-ant-..."`. The key lasts until you close the terminal; to keep it for good, run `setx ANTHROPIC_API_KEY "sk-ant-..."` once and reopen the terminal (on macOS or Linux, add the `export` line to `~/.zshrc` or `~/.bashrc`). The lesson files read the key from the environment, not from `.env`. Never commit it: `.env.example` shows the names of all the keys the course uses, and `.env` is in `.gitignore`.
 
 Then run any lesson from the repository folder, for example:
 

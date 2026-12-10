@@ -8,25 +8,34 @@
   <div class="kicker">LangChain Masterclass · Section 1 · Lecture 7</div>
   <h1>API keys and keeping them safe</h1>
   <div class="hook">The model needs your <b>API key</b>. Keep it in the environment or a <b>.env</b> file, never in your code.</div>
-  <div class="badges"><span class="badge">Prompt #10 · Key as an environment variable</span><span class="badge">Prompt #11 · Loading a .env file</span></div>
+  <div class="badges"><span class="badge">Prompt #10 · Key as an environment variable</span><span class="badge">Prompt #11 · Loading a .env file</span><span class="badge">Set ANTHROPIC_API_KEY first</span></div>
 </header>
 <section><div class="label"><div class="num">1</div><h2>An API key as an environment variable</h2><span class="ptag">PROMPT #10</span></div><p class="lead">In PowerShell: <code class="i">$env:ANTHROPIC_API_KEY = &quot;sk-ant-...&quot;</code></p><div class="grid2" style="grid-template-columns: 1.3fr 1fr;"><div><pre class="code">key = os.environ.get(<span class="st">&quot;ANTHROPIC_API_KEY&quot;</span>)
+<span class="kw">if</span> <span class="kw">not</span> key:
+    <span class="kw">raise</span> <span class="ty">SystemExit</span>(<span class="st">&quot;ANTHROPIC_API_KEY is NOT set.&quot;</span>)
+print(<span class="st">&quot;ANTHROPIC_API_KEY is set:&quot;</span>,
+      key[:7] + <span class="st">&quot;...&quot;</span> + key[-4:])  <span class="cm"># never all of it</span>
 
-<span class="kw">if</span> key:
-    <span class="cm"># Never print the whole key.</span>
-    print(<span class="st">&quot;ANTHROPIC_API_KEY is set:&quot;</span>,
-          key[:7] + <span class="st">&quot;...&quot;</span> + key[-4:])
-<span class="kw">else</span>:
-    print(<span class="st">&quot;ANTHROPIC_API_KEY is NOT set.&quot;</span>)</pre></div><pre class="out"><span class="p">&gt;</span> output
-<span class="ok">ANTHROPIC_API_KEY is set: sk-ant-...x7Qa</span></pre></div><div class="flow mt"><div class="fbox c-slate"><div class="k">1 · You</div><div class="v">ANTHROPIC_API_KEY</div><p>set once in the terminal or in .env</p></div><div class="sep">→</div><div class="fbox c-purple"><div class="k">2 · LangChain</div><div class="v">ChatAnthropic</div><p>reads the variable by itself</p></div><div class="sep">→</div><div class="fbox c-teal"><div class="k">3 · Claude</div><div class="v">api.anthropic.com</div><p>checks the key and answers</p></div></div></section>
+<span class="cm"># The real test: one tiny call (max 20 tokens).</span>
+model = init_chat_model(<span class="st">&quot;anthropic:claude-haiku-5-5&quot;</span>,
+                        max_tokens=20)
+print(<span class="st">&quot;Claude says:&quot;</span>, model.invoke(
+    <span class="st">&quot;Reply with exactly: Key accepted.&quot;</span>).text)</pre></div><pre class="out"><span class="p">&gt;</span> output
+ANTHROPIC_API_KEY is set: sk-ant-...WXYZ
+<span class="ok">Claude says: Key accepted.</span></pre></div><div class="flow mt"><div class="fbox c-slate"><div class="k">1 · You</div><div class="v">ANTHROPIC_API_KEY</div><p>set once for good with setx</p></div><div class="sep">→</div><div class="fbox c-purple"><div class="k">2 · LangChain</div><div class="v">ChatAnthropic</div><p>reads the variable by itself</p></div><div class="sep">→</div><div class="fbox c-teal"><div class="k">3 · Claude</div><div class="v">api.anthropic.com</div><p>checks the key and answers</p></div></div></section>
 <section><div class="label"><div class="num">2</div><h2>Keep keys in a .env file</h2><span class="ptag">PROMPT #11</span></div><div class="grid2" style="grid-template-columns: 1.2fr 1fr;"><div><div class="filelabel">p011_load_dotenv.py</div><pre class="code"><span class="kw">import</span> os
 
 <span class="kw">from</span> dotenv <span class="kw">import</span> load_dotenv
 
 load_dotenv()  <span class="cm"># loads .env into the environment</span>
-
 print(<span class="st">&quot;Key loaded:&quot;</span>,
-      os.getenv(<span class="st">&quot;ANTHROPIC_API_KEY&quot;</span>) <span class="kw">is</span> <span class="kw">not</span> <span class="kw">None</span>)</pre></div><div><div class="filelabel">.env  +  .gitignore</div><pre class="code"><span class="cm"># .env (in your course folder)</span>
+      os.getenv(<span class="st">&quot;ANTHROPIC_API_KEY&quot;</span>) <span class="kw">is</span> <span class="kw">not</span> <span class="kw">None</span>)
+
+<span class="cm"># LangChain finds the key by itself:</span>
+model = init_chat_model(<span class="st">&quot;anthropic:claude-haiku-5-5&quot;</span>)
+print(model.invoke(<span class="st">&quot;Reply with exactly: .env works.&quot;</span>).text)
+<span class="cm"># Key loaded: True</span>
+<span class="cm"># .env works.</span></pre></div><div><div class="filelabel">.env  +  .gitignore</div><pre class="code"><span class="cm"># .env (in your course folder)</span>
 ANTHROPIC_API_KEY=sk-ant-...your key...
 
 <span class="cm"># .gitignore</span>

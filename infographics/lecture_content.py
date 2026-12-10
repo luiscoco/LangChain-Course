@@ -317,7 +317,7 @@ print("Claude says:", model.invoke(
                        {"out": "ANTHROPIC_API_KEY is set: sk-ant-...WXYZ\n+Claude says: Key accepted."}],
              "ratio": "1.3fr 1fr",
              "visual": {"type": "flow", "steps": [
-                 {"k": "1 · You", "v": "ANTHROPIC_API_KEY", "p": "set once in the terminal or in .env", "color": "c-slate"},
+                 {"k": "1 · You", "v": "ANTHROPIC_API_KEY", "p": "set once for good with setx", "color": "c-slate"},
                  {"k": "2 · LangChain", "v": "ChatAnthropic", "p": "reads the variable by itself", "color": "c-purple"},
                  {"k": "3 · Claude", "v": "api.anthropic.com", "p": "checks the key and answers", "color": "c-teal"}]}},
             {"title": "Keep keys in a .env file", "prompt": 11,

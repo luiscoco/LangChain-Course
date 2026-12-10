@@ -280,7 +280,7 @@ python course_code\s01_welcome\p001_structured_demo.py
                     ,@('`Python was not found`', 'See the Student Setup Guide, Step 1.')
                 ) }
                 @{ t = 'callout'; kind = 'tip'; title = 'Next time'; lines = @(
-                    'Every new terminal needs steps 1 and 2 again. In Lecture 7 you will store the key in a `.env` file so step 2 is no longer needed.'
+                    'Every new terminal needs steps 1 and 2 again. In Lecture 7 you will set the key once for good, so step 2 is no longer needed.'
                 ) }
 
                 @{ t = 'h2'; x = 'Why this demo matters' }
@@ -635,6 +635,9 @@ $env:ANTHROPIC_API_KEY = "sk-ant-...your key..."
 python course_code\s01_welcome\p010_api_key_env.py
 '@ }
                 @{ t = 'p'; x = '`ChatAnthropic` reads `ANTHROPIC_API_KEY` from the environment by itself; you never pass the key in code. Other providers use their own variable, such as `OPENAI_API_KEY` or `GOOGLE_API_KEY`.' }
+                @{ t = 'callout'; kind = 'tip'; title = 'Set the key once for good'; lines = @(
+                    '`$env:` lasts only until you close the terminal. To keep the key for every new terminal, run `setx ANTHROPIC_API_KEY "sk-ant-...your key..."` once, then close VS Code and open it again. On macOS or Linux, add the `export` line to `~/.zshrc` or `~/.bashrc`. This is how you run all the course files from now on.'
+                ) }
 
                 @{ t = 'prompt'; k = 2
                    learn = 'How do I keep my API keys in a .env file and load them with python-dotenv? How do I make sure the file never ends up on GitHub? Then make one tiny model call that uses the loaded key.'
@@ -652,6 +655,9 @@ ANTHROPIC_API_KEY=sk-ant-...your key...
 .env
 .venv/
 '@ }
+                @{ t = 'callout'; kind = 'warn'; title = 'Only load_dotenv() reads .env'; lines = @(
+                    'LangChain does not read `.env` by itself: only code that calls `load_dotenv()` does, like this file and the apps you build. The other course files keep the lessons short and read the key from the environment, so set it with `setx` (Prompt #10).'
+                ) }
                 @{ t = 'h2'; x = 'Setup checklist' }
                 @{ t = 'bullets'; items = @(
                     '`python --version` shows 3.11 or newer.'
@@ -8446,7 +8452,7 @@ tracing: true | project: lumen-books
 Yes, Dune is in stock: 3 copies at 18.90 EUR. Order 1042 shipped on 2 December
 and arrives on Friday.
 '@ }
-                @{ t = 'p'; x = 'Open smith.langchain.com, then **Tracing Projects > lumen-books**: one row per run, with its time, tokens and cost. Traces are sent in the background, so they don''t slow your app down; `wait_for_all_tracers()` only matters in a short script that would end before they are sent. Put the three lines in your `.env` file (Lecture 7) to trace everything you run.' }
+                @{ t = 'p'; x = 'Open smith.langchain.com, then **Tracing Projects > lumen-books**: one row per run, with its time, tokens and cost. Traces are sent in the background, so they don''t slow your app down; `wait_for_all_tracers()` only matters in a short script that would end before they are sent. Set the three variables once with `setx` (Lecture 7) to trace everything you run.' }
 
                 @{ t = 'prompt'; k = 2
                    learn = 'Show me what a trace contains: collect the run tree of one agent call with a small tracer and print every step with its type, time and tokens, like LangSmith shows it.'

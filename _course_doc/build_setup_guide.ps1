@@ -90,7 +90,7 @@ pip install langchain langchain-anthropic python-dotenv
         @{ t = 'code'; label = 'Terminal (PowerShell)'; x = @'
 $env:ANTHROPIC_API_KEY = "sk-ant-...your key..."
 '@ }
-        @{ t = 'p'; x = 'This lasts until you close the terminal. In Lecture 7 you will learn how to store it in a `.env` file so you do not have to type it again.' }
+        @{ t = 'p'; x = 'This lasts until you close the terminal. To set it once for good, run `setx ANTHROPIC_API_KEY "sk-ant-...your key..."`, then close VS Code and open it again (Lecture 7).' }
         @{ t = 'callout'; kind = 'warn'; title = 'Keep your key secret'; lines = @(
             'Never put your key inside a .py file, never share it, and never post it in the Q&A. Anyone who has your key can spend your credit. If it leaks, delete it in the console and create a new one.'
         ) }
@@ -142,7 +142,7 @@ building powerful LLM applications!
         @{ t = 'steps'; items = @(
             'Open your course folder in VS Code and open a terminal.'
             'Activate the environment: `.venv\Scripts\Activate.ps1`'
-            'Set your API key (Step 4), unless you use a `.env` file.'
+            'Set your API key (Step 4), unless you saved it with `setx`.'
             'Run the lecture file: `python <file name>.py`'
         ) }
 
