@@ -416,9 +416,9 @@
     ]
    ]
   },
-  "code": "model = init_chat_model(\"anthropic:claude-haiku-5-5\")\nquestion = \"Do you have Kindred?\"\n# BEFORE (0.x): a scratchpad prompt, an agent, an executor\nprompt = ChatPromptTemplate.from_messages([\n    (\"system\", \"You are a bookshop assistant.\"),\n    (\"human\", \"{input}\"),\n    (\"placeholder\", \"{agent_scratchpad}\"),  # the tool calls\n])\nold_agent = create_tool_calling_agent(model, [check_stock], prompt)\nexecutor = AgentExecutor(agent=old_agent, tools=[check_stock])\nprint(\"old:\", executor.invoke({\"input\": question})[\"output\"])\n# AFTER (1.x): one function, a LangGraph graph inside\nagent = create_agent(model, tools=[check_stock],\n    system_prompt=\"You are a bookshop assistant.\")\nresult = agent.invoke({\"messages\": [(\"user\", question)]})\nprint(\"new:\", result[\"messages\"][-1].text)",
+  "code": "# BEFORE (0.x): a scratchpad prompt, an agent, an executor\nprompt = ChatPromptTemplate.from_messages([\n    (\"system\", \"You are a bookshop assistant.\"),\n    (\"human\", \"{input}\"),\n    (\"placeholder\", \"{agent_scratchpad}\"),  # the tool calls\n])\nold = create_tool_calling_agent(model, [check_stock], prompt)\nexecutor = AgentExecutor(agent=old, tools=[check_stock])\noutput = executor.invoke({\"input\": question})[\"output\"]\nif isinstance(output, list):  # Claude: a list of content blocks\n    output = \"\".join(b[\"text\"] for b in output if \"text\" in b)\nprint(\"old:\", output)\nagent = create_agent(model, tools=[check_stock],  # AFTER (1.x)\n    system_prompt=\"You are a bookshop assistant.\")\nresult = agent.invoke({\"messages\": [(\"user\", question)]})\nprint(\"new:\", result[\"messages\"][-1].text)",
   "codeLabel": "p243_old_agents.py (shortened)",
-  "output": "> python p243_old_agents.py\nold: Yes, we have Kindred: 5 copies at 14.00 EUR.\nnew: Yes, we have Kindred: 5 copies at 14.00 EUR.",
+  "output": "> python p243_old_agents.py\nold: Yes, we have Kindred in stock. We have\n5 copies at 14.00 EUR each.\nnew: Yes, we have Kindred in stock. We have\n5 copies at 14.00 EUR each.",
   "takeaways": [
    "No scratchpad prompt.",
    "No executor.",

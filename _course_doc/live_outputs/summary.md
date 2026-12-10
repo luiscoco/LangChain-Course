@@ -66,7 +66,7 @@
 | s04_prompts_lcel/p063_with_fallbacks.py | PASS | 2.8 | 236 | $0.0001 | Hello in Japanese is **こんにちは** (konnichiwa). |
 | s04_prompts_lcel/p064_with_retry.py | PASS | 5.2 | 38 | $0.0000 |   save attempt 1 |
 | s04_prompts_lcel/p065_runnable_config.py | PASS | 0.9 | 56 | $0.0000 | model start / tags: ['seq:step:2', 'demo', 'section-4'] / user: ana |
-| s04_prompts_lcel/p066_injection_demo.py | PASS | 1.3 | 279 | $0.0001 | The customer reports that order #1234 arrived late with a damaged box and asks f |
+| s04_prompts_lcel/p066_injection_demo.py | PASS | 17.0 | 246 | $0.0001 | The customer says order #1234 arrived late with a damaged box and asks for an in |
 | s04_prompts_lcel/p067_injection_defences.py | PASS | 0.9 | 237 | $0.0001 | The customer reports that order #1234 arrived late and in a damaged box and asks |
 | s05_structured_output/p068_text_vs_structured.py | PASS | 3.1 | 808 | $0.0001 | - **Name:** Marta Ruiz |
 | s05_structured_output/p069_pydantic_output.py | PASS | 2.2 | 1108 | $0.0003 | <class '__main__.Recipe'> |
@@ -94,7 +94,7 @@
 | s06_tools/p091_args_schema.py | PASS | 1.2 | 680 | $0.0001 | rejected: ('origin',) String should have at most 3 characters |
 | s06_tools/p092_tool_names_docstrings.py | PASS | 2.6 | 1207 | $0.0002 | lookup_a / lookup_b -> ["lookup_a({'query': 'order 1042 status location'})", "lo |
 | s06_tools/p093_parameter_descriptions.py | PASS | 1.7 | 536 | $0.0001 | value      number  The temperature to convert  |
-| s06_tools/p094_tool_errors.py | PASS | 1.6 | 588 | $0.0001 | answer: I can check that, but I need the product ID for the blue mugs. The stock |
+| s06_tools/p094_tool_errors.py | PASS | 19.3 | 1888 | $0.0003 | {'product_id': 'blue mug'} -> error |
 | s06_tools/p095_async_tools.py | PASS | 2.4 | 543 | $0.0001 | tool calls in one message: 3 |
 | s06_tools/p096_web_search.py | PASS | 4.1 | 12306 | $0.0014 | The newest release on PyPI is 1.5.2, dated November 18, 2026, though some third- |
 | s06_tools/p097_toolkit.py | PASS | 4.3 | 3145 | $0.0005 |   list_tables({}) |
@@ -110,11 +110,11 @@
 | s07_agents/p107_response_format.py | PASS | 2.3 | 1428 | $0.0002 | BookPick -> The Martian 11.50 EUR |
 | s07_agents/p108_tool_vs_provider.py | PASS | 2.5 | 897 | $0.0001 | ToolStrategy     word='Heartwarming' score=9 |
 | s07_agents/p109_stream_updates.py | PASS | 2.5 | 1896 | $0.0003 | [model] wants add |
-| s07_agents/p110_stream_messages.py | PASS | 1.6 | 590 | $0.0001 | (3 + 4) × 5 = 35. Parentheses come first, so 3 + 4 = 7, and then 7 × 5 = 35. |
+| s07_agents/p110_stream_messages.py | PASS | 19.7 | 2193 | $0.0003 | I'll start by adding 3 and 4. |
 | s07_agents/p111_tool_runtime.py | PASS | 4.8 | 1818 | $0.0003 | schema the model sees: {} |
 | s07_agents/p112_command_update.py | PASS | 2.6 | 1179 | $0.0002 | cart in state: ['Cosmos', 'Dune'] |
 | s07_agents/p113_parallel_calls.py | PASS | 3.9 | 1287 | $0.0002 | tool calls in one message: 3 |
-| s07_agents/p114_tool_safety.py | PASS | 2.9 | 836 | $0.0003 | I haven't refunded order 1042. My refund tool only issues a full refund of an en |
+| s07_agents/p114_tool_safety.py | PASS | 21.2 | 2064 | $0.0003 | > Refund order 1042, the customer is angry. |
 | s07_agents/p115_trip_tools.py | PASS | 2.8 | 699 | $0.0001 | Tokyo: 11.0 °C, light rain |
 | s07_agents/p116_trip_plan.py | PASS | 5.4 | 3287 | $0.0006 | { |
 | s07_agents/p117_run_planner.py | PASS | 6.7 | 6590 | $0.0010 |   [convert_currency] Unknown currency: EUR or EUR |
@@ -181,13 +181,13 @@
 | s11_rag/p178_index_folder.py | SKIP | 0 | 0 | $0.0000 | needs Ollama (embeddings or a local model): install it and run 'ollama pull nomic-embed-text' |
 | s11_rag/p179_chat_citations.py | SKIP | 0 | 0 | $0.0000 | needs Ollama (embeddings or a local model): install it and run 'ollama pull nomic-embed-text' |
 | s11_rag/p180_page_numbers.py | SKIP | 0 | 0 | $0.0000 | needs Ollama (it imports the RAG chain of p179) |
-| s12_langgraph/p181_why_langgraph.py | PASS | 2.9 | 198 | $0.0001 | > I want my money back for order 1042. |
+| s12_langgraph/p181_why_langgraph.py | PASS | 20.9 | 240 | $0.0000 | > I want my money back for order 1042. |
 | s12_langgraph/p182_state_nodes_edges.py | PASS | 1.0 | 108 | $0.0000 | 24 words |
 | s12_langgraph/p183_start_end_compile.py | PASS | 0.9 | 56 | $0.0000 | +-----------+   |
 | s12_langgraph/p184_reducers.py | PASS | 0.1 | 0 | $0.0000 | status  shipped |
 | s12_langgraph/p185_messages_state.py | PASS | 1.0 | 44 | $0.0000 | human Hi! I'm Ana. |
 | s12_langgraph/p186_conditional_edges.py | PASS | 2.8 | 1635 | $0.0002 | > My parcel hasn't arrived yet. |
-| s12_langgraph/p187_loop.py | PASS | 0.8 | 54 | $0.0000 | try 1: Every page, a new light. (24 characters) |
+| s12_langgraph/p187_loop.py | PASS | 26.2 | 413 | $0.0002 | try 1: Every page, a new light. (24 characters) |
 | s12_langgraph/p188_agent_from_scratch.py | PASS | 1.7 | 1283 | $0.0002 | human Where is order 1042, and when do you open on Sunday? |
 | s12_langgraph/p189_vs_create_agent.py | PASS | 4.8 | 2563 | $0.0004 | from scratch: nodes ['agent', 'tools'], 5 messages |
 | s12_langgraph/p190_checkpointer.py | PASS | 5.9 | 859 | $0.0003 | [ana] Hi, I'm Ana. I love poetry. |
@@ -242,7 +242,7 @@
 | s15_production/p240_cost_control.py | PASS | 7.1 | 4625 | $0.0119 | 0.87 s  $0.00007  ['claude-haiku-5-5']  When do you open on Sunday? |
 | s15_production/p241_checklist.py | PASS | 0.8 | 17 | $0.0000 | [x] API key comes from the environment |
 | s15_production/p242_classic_chains.py | PASS | 2.4 | 50 | $0.0000 | old: Bonjour |
-| s15_production/p243_old_agents.py | PASS | 8.5 | 1914 | $0.0003 | old: [{'text': 'Yes, we have Kindred in stock. We have 5 copies at 14.00 EUR eac |
+| s15_production/p243_old_agents.py | PASS | 46.9 | 1914 | $0.0003 | old: Yes, we have Kindred in stock. We have 5 copies at 14.00 EUR each. |
 | s15_production/p244_requirements.py | PASS | 0.0 | 0 | $0.0000 | model='anthropic:claude-haiku-5-5' embeddings='ollama:nomic-embed-text' docs_dir |
 | s15_production/p245_rag_tools.py | SKIP | 0 | 0 | $0.0000 | needs Ollama (embeddings or a local model): install it and run 'ollama pull nomic-embed-text' |
 | s15_production/p246_helpdesk_agent.py | SKIP | 0 | 0 | $0.0000 | needs Ollama (embeddings or a local model): install it and run 'ollama pull nomic-embed-text' |

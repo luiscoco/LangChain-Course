@@ -2,7 +2,7 @@
 # then writes "Learn LangChain in 250 Prompts - Illustrated.docx" with each picture under its prompt.
 # Needs "Learn LangChain in 250 Prompts.docx" first: .venv\Scripts\python.exe infographics\prompts\build_prompts_doc.py
 # Usage:  pwsh -File infographics\prompts\build_illustrated_doc.ps1 [extra build_docx.py options]
-#   e.g.  ... -- --first 1 --last 117 --out "Learn LangChain in 250 Prompts - Illustrated (Part 1).docx"
+#   e.g.  ... --first 1 --last 117 --out "Learn LangChain in 250 Prompts - Illustrated (Part 1).docx"
 $ErrorActionPreference = 'Stop'
 Add-Type -AssemblyName System.Drawing
 $root = Split-Path (Split-Path $PSScriptRoot)

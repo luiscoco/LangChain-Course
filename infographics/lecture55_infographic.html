@@ -31,12 +31,14 @@
         print(<span class="st">f&quot;\n[tool {token.name} -&gt; {token.content}]&quot;</span>)
     <span class="kw">elif</span> token.text:
         print(token.text, end=<span class="st">&quot;&quot;</span>, flush=<span class="kw">True</span>)</pre></div><pre class="out"><span class="p">&gt;</span> output
-I&#x27;ll first add 3 and 4.
+I&#x27;ll start by adding 3 and 4.
 [tool add -&gt; 7.0]
-Now I&#x27;ll multiply the result by 5.
+The sum of 3 and 4 is 7. Next,
+I&#x27;ll multiply that result by 5.
 [tool multiply -&gt; 35.0]
-<span class="ok">First, 3 + 4 = 7. Then 7 x 5 = 35,</span>
-<span class="ok">so the answer is **35**.</span></pre></div><table class="t mt"><tr><th>stream_mode</th><th>You get</th><th>Good for</th></tr><tr><td><code class="i">&quot;updates&quot;</code></td><td>What changed after each step</td><td>Progress: &quot;Searching...&quot;</td></tr><tr><td><code class="i">&quot;messages&quot;</code></td><td>Tokens + metadata</td><td>Chat apps: text that types itself</td></tr><tr><td><code class="i">&quot;values&quot;</code></td><td>The whole state each step</td><td>Debugging</td></tr><tr><td><code class="i">[&quot;updates&quot;, &quot;messages&quot;]</code></td><td>Both, as (mode, data) pairs</td><td>Rich user interfaces</td></tr></table></section>
+<span class="ok">(3 + 4) × 5 = 35. The</span>
+<span class="ok">parentheses make you add 3 and</span>
+<span class="ok">4 first to get 7, ...</span></pre></div><table class="t mt"><tr><th>stream_mode</th><th>You get</th><th>Good for</th></tr><tr><td><code class="i">&quot;updates&quot;</code></td><td>What changed after each step</td><td>Progress: &quot;Searching...&quot;</td></tr><tr><td><code class="i">&quot;messages&quot;</code></td><td>Tokens + metadata</td><td>Chat apps: text that types itself</td></tr><tr><td><code class="i">&quot;values&quot;</code></td><td>The whole state each step</td><td>Debugging</td></tr><tr><td><code class="i">[&quot;updates&quot;, &quot;messages&quot;]</code></td><td>Both, as (mode, data) pairs</td><td>Rich user interfaces</td></tr></table></section>
 <section><div class="takeaways"><h3>Key takeaways</h3><div class="tk"><code class="i">agent.stream()</code> shows the run as it happens.</div><div class="tk">&quot;updates&quot;: one chunk after each step.</div><div class="tk">&quot;messages&quot;: tokens with metadata.</div><div class="tk"><code class="i">langgraph_node</code> says where a token came from.</div></div></section>
 <div class="run"><h3>Run it<small>Set ANTHROPIC_API_KEY first</small></h3><ol><li><b>Prompt #109</b><code>python course_code\s07_agents\<br>p109_stream_updates.py</code></li><li><b>Prompt #110</b><code>python course_code\s07_agents\<br>p110_stream_messages.py</code></li></ol></div>
 <div class="foot"><span>Try it: use <code class="i">stream_mode=[&quot;updates&quot;, &quot;messages&quot;]</code> and print each mode.</span><span>LangChain Masterclass · The 250-Prompt Method</span></div>

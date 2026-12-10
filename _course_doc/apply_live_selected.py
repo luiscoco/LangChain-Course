@@ -25,15 +25,8 @@ KEEP = {
 }
 
 # The real model no longer shows what the lesson teaches: the lesson needs a decision first.
-HOLD = {
-    "p066_injection_demo.py",    # Haiku 5.5 resists the injection
-    "p094_tool_errors.py",       # the model asks for the id instead of calling with a bad one
-    "p110_stream_messages.py",   # no text between tool calls any more
-    "p114_tool_safety.py",       # the model refuses to call the refund tool at all
-    "p181_why_langgraph.py",     # the question branch answers "I'm an AI assistant..."
-    "p187_loop.py",              # passes on try 1, so the loop is not shown
-    "p243_old_agents.py",        # the old agent returns content blocks, not text
-}
+# Empty since 2026-12-10: the 7 former HOLD lessons were adjusted and re-run live.
+HOLD = set()
 
 
 # Structured output (an ASCII graph, a JSON object) is never cut: half a diagram is useless.

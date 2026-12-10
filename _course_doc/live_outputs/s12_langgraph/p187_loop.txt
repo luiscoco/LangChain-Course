@@ -1,2 +1,3 @@
 try 1: Every page, a new light. (24 characters)
-final: Every page, a new light.
+try 2: Read by lamplight (17 characters)
+final: Read by lamplight

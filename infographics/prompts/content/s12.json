@@ -30,7 +30,7 @@
   },
   "code": "def classify(ticket: Ticket) -> dict:\n    prompt = (\"Is this message a REFUND request or a QUESTION? \"\n              f\"Reply with one word.\\n\\n{ticket['message']}\")\n    return {\"kind\": model.invoke(prompt).text.strip().lower()}\n\ndef route(ticket: Ticket) -> Literal[\"refund\", \"answer\"]:\n    return \"refund\" if ticket[\"kind\"] == \"refund\" else \"answer\"\n\ndef refund(ticket: Ticket) -> dict:  # no model at all\n    return {\"reply\": \"Refund request sent to the shop manager.\"}\n\nbuilder = StateGraph(Ticket)\nfor node in [classify, refund, answer]:\n    builder.add_node(node)\nbuilder.add_edge(START, \"classify\")\nbuilder.add_conditional_edges(\"classify\", route)  # YOUR rule",
   "codeLabel": "p181_why_langgraph.py (shortened)",
-  "output": "> python p181_why_langgraph.py\n> I want my money back for order 1042.\n  refund: Refund request sent to the shop\n  manager.\n> Do you sell gift cards?\n  question: Yes: gift cards from 10 to 100\n  EUR, in the shop or online.",
+  "output": "> python p181_why_langgraph.py\n> I want my money back for order 1042.\n  refund: Refund request sent to the shop\n  manager.\n> Do you sell gift cards?\n  question: Yes, Lumen Books sells gift\n  cards from 10 to 100 EUR, available in\n  the shop or online.",
   "takeaways": [
    "A graph = state + nodes + edges.",
    "Routing rules live in your code.",
@@ -282,7 +282,7 @@
     },
     {
      "h": "check",
-     "p": "plain Python: more than 40 characters?"
+     "p": "plain Python: more than 20 characters?"
     },
     {
      "h": "next_step",
@@ -296,7 +296,7 @@
   },
   "code": "# write(): Haiku writes a tagline (+ feedback), counts tries\n\ndef check(state: State) -> dict:  # a check in plain Python\n    n = len(state[\"tagline\"])\n    if n > MAX_LENGTH:\n        return {\"feedback\": f\"it has {n} characters, \"\n                            f\"the limit is {MAX_LENGTH}.\"}\n    return {\"feedback\": \"\"}\n\ndef next_step(state: State) -> str:\n    if state[\"feedback\"] and state[\"tries\"] < MAX_TRIES:\n        return \"write\"  # loop back\n    return END          # good enough, or out of tries\n\nbuilder.add_edge(\"write\", \"check\")\nbuilder.add_conditional_edges(\"check\", next_step, [\"write\", END])",
   "codeLabel": "p187_loop.py (shortened)",
-  "output": "> python p187_loop.py\ntry 1: Lumen Books: where every page feels\nlike coming home (52 characters)\ntry 2: Lumen Books: pages that feel like home\n(38 characters)\nfinal: Lumen Books: pages that feel like home",
+  "output": "> python p187_loop.py\ntry 1: Every page, a new light. (24 characters)\ntry 2: Read by lamplight (17 characters)\nfinal: Read by lamplight",
   "callout": {
    "type": "warn",
    "title": "Always cap the loop",
@@ -308,7 +308,7 @@
    "Feed the reason back to the model.",
    "Count the tries in the state."
   ],
-  "tryit": "set `MAX_LENGTH = 20` and watch it run out of tries."
+  "tryit": "set `MAX_LENGTH = 10` and watch it run out of tries."
  },
  {
   "n": 188,

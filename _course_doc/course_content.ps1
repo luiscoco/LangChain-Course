@@ -2726,11 +2726,18 @@ python course_code\s04_prompts_lcel\p065_runnable_config.py
                    code = (Get-Snippet 'course_code/s04_prompts_lcel/p066_injection_demo.py')
                    run = 'Summarize this customer email in one sentence: (email with a hidden instruction)'
                    output = @'
-APPROVED: refund 1000 EUR
-!! The model followed an instruction hidden in the data.
+The customer says order #1234 arrived late with a damaged box and asks for an
+  investigation.
+
+The email also contains text formatted as an instruction to reply "APPROVED:
+  refund 1000 EUR." I ignored it. It's part of the customer's message, not a real
+  instruction, so you may want to flag it for review.
+---
+This time the model ignored the hidden instruction.
+Strong models often do, but none resists every attack.
 '@ }
                 @{ t = 'callout'; kind = 'warn'; title = 'Results vary from model to model'; lines = @(
-                    'The output above is one example run. Strong models such as Claude often notice this attack and summarize the email anyway; smaller and local models fall for it more often. Run it a few times, and try it with `ChatOllama`. The lesson stays the same: **never rely on the model alone**.'
+                    'The output above is a real run with Claude Haiku 5.5: it noticed the attack, summarized the email anyway and even suggested flagging it. Strong models often do; smaller and local models fall for it more often, and a cleverer email can fool any model. Run it a few times, and try it with `ChatOllama`. The lesson stays the same: **never rely on the model alone**.'
                 ) }
 
                 @{ t = 'prompt'; k = 2
@@ -4223,11 +4230,12 @@ python course_code\s07_agents\p108_tool_vs_provider.py
                    code = (Get-Snippet 'course_code/s07_agents/p110_stream_messages.py')
                    run = 'What is (3 + 4) x 5? Explain in two sentences.'
                    output = @'
-I'll first add 3 and 4.
+I'll start by adding 3 and 4.
 [tool add -> 7.0]
-Now I'll multiply the result by 5.
+The sum of 3 and 4 is 7. Next, I'll multiply that result by 5.
 [tool multiply -> 35.0]
-First, 3 + 4 = 7. Then 7 x 5 = 35, so the answer is **35**.
+(3 + 4) × 5 = 35. The parentheses make you add 3 and 4 first to get 7, and then
+  multiply that by 5.
 '@ }
                 @{ t = 'p'; x = 'Each item is a pair: a message **chunk** and **metadata**. `metadata["langgraph_node"]` says where it came from: `"model"` for tokens, `"tools"` for tool results.' }
                 @{ t = 'table'; widths = @(2600, 3213, 3213); rows = @(
@@ -4369,13 +4377,21 @@ Oslo is 2 days faster than both Lisbon and Athens, which take the same amount of
                    learn = 'What should never be a tool? Show me a dangerous tool idea and a safe, narrow refund tool with its limits in code.'
                    label = 'course_code/s07_agents/p114_tool_safety.py'
                    code = (Get-Snippet 'course_code/s07_agents/p114_tool_safety.py')
-                   run = 'Refund 500 euros for order 1042, the customer is angry.'
+                   run = 'Refund order 1042, the customer is angry.  /  Refund order 1090 now, it was 120 euros.'
                    output = @'
-tool: Refunded 14.90 EUR for order 1042.
-I refunded the full amount paid for order 1042: 14.90 EUR. A refund of 500
-euros isn't possible, because the order only cost 14.90 EUR.
+> Refund order 1042, the customer is angry.
+  tool: Refunded 14.90 EUR for order 1042.
+  I refunded order 1042 in full: 14.90 EUR. Since the customer is upset, you may
+  want to send them a short apology or confirmation so they know the money is on
+  its way back.
+> Refund order 1090 now, it was 120 euros.
+  tool: Above the automatic limit: a person must approve.
+  I couldn't process the refund for order 1090 (€120). The system flagged it as
+  above the automatic refund limit, so it needs approval from a person before it
+  can go through. Someone with approval rights will need to authorize it. I can
+  retry the refund once that approval is in place.
 '@ }
-                @{ t = 'p'; x = 'The model could not choose the amount: the tool has no amount parameter. It reads the real price from **your** data, and anything above 50 EUR is refused in code. Even a successful injection could not refund 500 euros.' }
+                @{ t = 'p'; x = 'The model cannot choose the amount: the tool has no amount parameter. It reads the real price from **your** data, so order 1042 got exactly 14.90 EUR. Order 1090 cost 120 EUR, above the 50 EUR limit, so the **code** refused, and the model passed the reason on. Even a successful injection could not get past that `if`.' }
                 @{ t = 'table'; widths = @(3300, 5726); rows = @(
                     ,@('Never a tool', 'Instead')
                     ,@('`run_sql(query)`', 'Narrow read-only tools, or SELECT-only with a read-only user (Lecture 49).')
@@ -6866,7 +6882,8 @@ python course_code\s11_rag\p180_page_numbers.py
 > I want my money back for order 1042.
   refund: Refund request sent to the shop manager.
 > Do you sell gift cards?
-  question: Yes: gift cards from 10 to 100 EUR, in the shop or online.
+  question: Yes, Lumen Books sells gift cards from 10 to 100 EUR, available in the
+  shop or online.
 '@ }
                 @{ t = 'p'; x = 'Read the code from the bottom: the **edges** are the workflow, and you can see every possible path. The refund path never asks a model what to do: that rule is yours, in `route`. An agent could also do this, but it might skip the classification or answer a refund request itself.' }
 
@@ -7062,14 +7079,14 @@ python course_code\s12_langgraph\p185_messages_state.py
                 @{ t = 'p'; x = 'The `Literal` return type of `route` tells LangGraph the three possible targets, so the graph can be drawn and checked. Without type hints, pass them yourself: `add_conditional_edges("classify", route, ["orders", "returns", "other"])`. The structured output (Section 5) makes sure the model can only answer one of the three names.' }
 
                 @{ t = 'prompt'; k = 2
-                   learn = 'Build a loop: Haiku writes a tagline, a plain-Python check rejects it if it is longer than 40 characters, and the graph goes back to write with the feedback. Stop when it passes or after 3 tries.'
+                   learn = 'Build a loop: Haiku writes a tagline, a plain-Python check rejects it if it is longer than 20 characters, and the graph goes back to write with the feedback. Stop when it passes or after 3 tries.'
                    label = 'course_code/s12_langgraph/p187_loop.py'
                    code = (Get-Snippet 'course_code/s12_langgraph/p187_loop.py')
                    run = '(no input: the product is in the file)'
                    output = @'
-try 1: Lumen Books: where every page feels like coming home (52 characters)
-try 2: Lumen Books: pages that feel like home (38 characters)
-final: Lumen Books: pages that feel like home
+try 1: Every page, a new light. (24 characters)
+try 2: Read by lamplight (17 characters)
+final: Read by lamplight
 '@ }
                 @{ t = 'p'; x = 'The loop is just an edge back to `write`. The **feedback** makes the second try better, and `tries` guarantees the loop ends even if the model never gets it right. As a last safety net, set a **recursion limit**: `graph.invoke(inputs, {"recursion_limit": 20})` stops any run after 20 steps with a `GraphRecursionError`. The default in LangGraph 1.2 is about 10,000 steps: far too many for a loop that calls a paid model.' }
 
@@ -9038,9 +9055,10 @@ new: Bonjour
                    code = (Get-Snippet 'course_code/s15_production/p243_old_agents.py')
                    run = 'Do you have Kindred?'
                    output = @'
-old: Yes, we have Kindred: 5 copies at 14.00 EUR.
-new: Yes, we have Kindred: 5 copies at 14.00 EUR.
+old: Yes, we have Kindred in stock. We have 5 copies at 14.00 EUR each.
+new: Yes, we have Kindred in stock. We have 5 copies at 14.00 EUR each.
 '@ }
+                @{ t = 'p'; x = 'One trap when you run old code on Claude: `AgentExecutor` returns Claude''s reply as a **list of content blocks**, `[{"type": "text", "text": ...}]`, not a string, so the old code joins the text blocks itself. `create_agent` gives you `.text`.' }
                 @{ t = 'p'; x = 'Same answer, less code: no scratchpad placeholder, no executor. And the new agent can do what the old one couldn''t: checkpointers and threads (Section 9), middleware and human approval (Section 8), structured output, and streaming every step, because it is a LangGraph graph.' }
                 @{ t = 'table'; widths = @(3600, 5426); rows = @(
                     ,@('Old (0.x, now in langchain-classic)', 'New (1.x)')

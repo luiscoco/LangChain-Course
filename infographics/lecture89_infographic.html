@@ -27,8 +27,10 @@ graph = builder.compile()</pre></div><pre class="out"><span class="p">&gt;</span
 <span class="ok">  refund: Refund request sent</span>
 <span class="ok">  to the shop manager.</span>
 &gt; Do you sell gift cards?
-<span class="ok">  question: Yes: gift cards</span>
-<span class="ok">  from 10 to 100 EUR.</span></pre></div><table class="t mt"><tr><th></th><th>Chain</th><th>Agent</th><th>Graph</th></tr><tr><td>Next step chosen by</td><td>Nobody</td><td>The model</td><td>You, in code</td></tr><tr><td>Loops and branches</td><td>No</td><td>Yes, hidden</td><td>Yes, visible</td></tr><tr><td>Pause for a person</td><td>No</td><td>Middleware</td><td><code class="i">interrupt()</code></td></tr><tr><td>Best for</td><td>Fixed pipelines</td><td>Open tasks</td><td>Known workflows</td></tr></table></section>
+<span class="ok">  question: Yes, Lumen Books</span>
+<span class="ok">  sells gift cards from 10 to</span>
+<span class="ok">  100 EUR, available in the</span>
+<span class="ok">  shop or online.</span></pre></div><table class="t mt"><tr><th></th><th>Chain</th><th>Agent</th><th>Graph</th></tr><tr><td>Next step chosen by</td><td>Nobody</td><td>The model</td><td>You, in code</td></tr><tr><td>Loops and branches</td><td>No</td><td>Yes, hidden</td><td>Yes, visible</td></tr><tr><td>Pause for a person</td><td>No</td><td>Middleware</td><td><code class="i">interrupt()</code></td></tr><tr><td>Best for</td><td>Fixed pipelines</td><td>Open tasks</td><td>Known workflows</td></tr></table></section>
 <section><div class="takeaways"><h3>Key takeaways</h3><div class="tk">Chain: fixed steps.</div><div class="tk">Agent: the model decides.</div><div class="tk">Graph: you decide, models do the work.</div><div class="tk">create_agent is a graph too.</div></div></section>
 <div class="run"><h3>Run it<small>ANTHROPIC_API_KEY</small></h3><ol><li><b>Prompt #181</b><code>python course_code\s12_langgraph\<br>p181_why_langgraph.py</code></li></ol></div>
 <div class="foot"><span>Try it: add a <b>COMPLAINT</b> kind with its own node.</span><span>LangChain Masterclass · The 250-Prompt Method</span></div>

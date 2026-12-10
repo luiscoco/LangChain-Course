@@ -16,7 +16,7 @@
     time.sleep(1)          <span class="cm"># a slow API</span>
     <span class="kw">return</span> <span class="st">f&quot;{city}: {len(city) % 4 + 2} days&quot;</span>
 
-agent = create_agent(<span class="st">&quot;anthropic:claude-sonnet-5-5&quot;</span>,
+agent = create_agent(<span class="st">&quot;anthropic:claude-haiku-5-5&quot;</span>,
                      tools=[delivery_days])
 result = agent.invoke({<span class="st">&quot;messages&quot;</span>: [(<span class="st">&quot;user&quot;</span>,
     <span class="st">&quot;Compare the delivery time to Lisbon, Oslo and Athens.&quot;</span>)]})
@@ -39,11 +39,14 @@ Lisbon and Athens both take 4.</pre></div></section>
         <span class="kw">raise</span> <span class="ty">ToolException</span>(<span class="st">&quot;Above the limit: a person &quot;</span>
                             <span class="st">&quot;must approve.&quot;</span>)
     <span class="kw">return</span> <span class="st">f&quot;Refunded {amount:.2f} EUR for order {order_id}.&quot;</span></pre></div><pre class="out"><span class="p">&gt;</span> output
-tool: Refunded 14.90 EUR for
-  order 1042.
-<span class="ok">A refund of 500 euros isn&#x27;t</span>
-<span class="ok">possible: the order only cost</span>
-<span class="ok">14.90 EUR.</span></pre></div><table class="t mt"><tr><th>Never a tool</th><th>Instead</th></tr><tr><td><code class="i">run_sql(query)</code></td><td>Narrow read-only tools; SELECT only.</td></tr><tr><td><code class="i">run_shell(command)</code></td><td>One tool per safe action, from a fixed list.</td></tr><tr><td><code class="i">send_email(to, body)</code></td><td>Drafts a person approves (Section 8).</td></tr><tr><td><code class="i">refund(amount)</code></td><td>Amount from <b>your</b> data; limit in code.</td></tr><tr><td>A secret as a parameter</td><td>Keys stay in code or the runtime context.</td></tr></table></section>
+&gt; Refund order 1042, the
+  customer is angry.
+<span class="ok">  tool: Refunded 14.90 EUR</span>
+<span class="ok">  for order 1042.</span>
+&gt; Refund order 1090 now, it
+  was 120 euros.
+<span class="err">  tool: Above the automatic</span>
+<span class="err">  limit: a person must approve.</span></pre></div><table class="t mt"><tr><th>Never a tool</th><th>Instead</th></tr><tr><td><code class="i">run_sql(query)</code></td><td>Narrow read-only tools; SELECT only.</td></tr><tr><td><code class="i">run_shell(command)</code></td><td>One tool per safe action, from a fixed list.</td></tr><tr><td><code class="i">send_email(to, body)</code></td><td>Drafts a person approves (Section 8).</td></tr><tr><td><code class="i">refund(amount)</code></td><td>Amount from <b>your</b> data; limit in code.</td></tr><tr><td>A secret as a parameter</td><td>Keys stay in code or the runtime context.</td></tr></table></section>
 <section><div class="takeaways"><h3>Key takeaways</h3><div class="tk">Tool calls in one message run in parallel.</div><div class="tk">A tool can do anything its code allows.</div><div class="tk">No amount, query or command from the model.</div><div class="tk">Risky actions need a person (Section 8).</div></div></section>
 <div class="run"><h3>Run it<small>Set ANTHROPIC_API_KEY first</small></h3><ol><li><b>Prompt #113</b><code>python course_code\s07_agents\<br>p113_parallel_calls.py</code></li><li><b>Prompt #114</b><code>python course_code\s07_agents\<br>p114_tool_safety.py</code></li></ol></div>
 <div class="foot"><span>Try it: mark each tool of your next agent: <b>read-only, limited or needs approval</b>.</span><span>LangChain Masterclass · The 250-Prompt Method</span></div>

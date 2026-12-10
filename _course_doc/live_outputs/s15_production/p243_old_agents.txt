@@ -1,2 +1,2 @@
-old: [{'text': 'Yes, we have Kindred in stock. We have 5 copies at 14.00 EUR each.', 'type': 'text', 'index': 0}]
+old: Yes, we have Kindred in stock. We have 5 copies at 14.00 EUR each.
 new: Yes, we have Kindred in stock. We have 5 copies at 14.00 EUR each.

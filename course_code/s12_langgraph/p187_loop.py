@@ -18,7 +18,7 @@ class State(TypedDict):
 
 
 def write(state: State) -> dict:
-    prompt = (f"Write a tagline for {state['product']}. "
+    prompt = (f"Write an English tagline for {state['product']}. "
               "Reply with the tagline only.")
     if state.get("feedback"):
         prompt += f"\nYour last try was rejected: {state['feedback']}"

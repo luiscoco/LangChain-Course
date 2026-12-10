@@ -19,7 +19,10 @@ prompt = ChatPromptTemplate.from_messages([
 ])
 old_agent = create_tool_calling_agent(model, [check_stock], prompt)
 executor = AgentExecutor(agent=old_agent, tools=[check_stock])
-print("old:", executor.invoke({"input": question})["output"])
+output = executor.invoke({"input": question})["output"]
+if isinstance(output, list):  # with Claude, the old executor returns content blocks
+    output = "".join(b["text"] for b in output if b["type"] == "text")
+print("old:", output)
 
 # AFTER (1.x): one function, a LangGraph graph inside
 agent = create_agent(model, tools=[check_stock],

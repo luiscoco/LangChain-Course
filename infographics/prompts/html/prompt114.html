@@ -31,7 +31,7 @@ addEventListener('load', () => {
   <div class="ask"><div class="k"><span class="who">💬</span>Prompt #114 · send this to Claude</div>
     <p>What should never be a tool? Show me a dangerous tool idea and a safe, narrow refund tool with its limits in code.</p></div>
 </header>
-<div class="main"><div class="fit"><div class="cols two"><div class="col"><div class="blk"><div class="label"><div class="num">1</div><h2>Dangerous vs narrow</h2></div><div class="compare"><div class="col left"><h3>Never</h3><ul><li><code class="i">run_sql(query)</code></li><li><code class="i">run_shell(command)</code></li><li><code class="i">send_email(to, body)</code></li><li><code class="i">pay(amount)</code></li></ul></div><div class="col right"><h3>Instead: <code class="i">refund_order(order_id)</code></h3><ul><li>the order must exist</li><li>the amount comes from YOUR data</li><li>above 50 € → a person approves</li><li>the model can&#x27;t choose 500 €</li></ul></div></div></div><div class="takeaways"><h3>Key takeaways</h3><div class="tk">Narrow tools, not open power.</div><div class="tk">Limits in code, not in the prompt.</div><div class="tk">Amounts come from your data.</div><div class="tk">Big actions → a person approves.</div></div></div><div class="col"><div class="blk"><div class="label"><div class="num">2</div><h2>p114_tool_safety.py (the safe tool)</h2></div><div class="col" style="gap:12px"><pre class="code">ORDERS = {<span class="st">&quot;1042&quot;</span>: 14.90, <span class="st">&quot;1077&quot;</span>: 16.00}  <span class="cm"># order id -&gt; amount paid</span>
+<div class="main"><div class="fit"><div class="cols two"><div class="col"><div class="blk"><div class="label"><div class="num">1</div><h2>Dangerous vs narrow</h2></div><div class="compare"><div class="col left"><h3>Never</h3><ul><li><code class="i">run_sql(query)</code></li><li><code class="i">run_shell(command)</code></li><li><code class="i">send_email(to, body)</code></li><li><code class="i">pay(amount)</code></li></ul></div><div class="col right"><h3>Instead: <code class="i">refund_order(order_id)</code></h3><ul><li>the order must exist</li><li>the amount comes from YOUR data</li><li>above 50 € → a person approves</li><li>the model can&#x27;t choose 500 €</li></ul></div></div></div><div class="takeaways"><h3>Key takeaways</h3><div class="tk">Narrow tools, not open power.</div><div class="tk">Limits in code, not in the prompt.</div><div class="tk">Amounts come from your data.</div><div class="tk">Big actions → a person approves.</div></div></div><div class="col"><div class="blk"><div class="label"><div class="num">2</div><h2>p114_tool_safety.py (the safe tool)</h2></div><div class="col" style="gap:12px"><pre class="code">ORDERS = {<span class="st">&quot;1042&quot;</span>: 14.90, <span class="st">&quot;1077&quot;</span>: 16.00, <span class="st">&quot;1090&quot;</span>: 120.00}
 MAX_AUTO_REFUND = 50.00
 
 <span class="fn">@tool</span>
@@ -44,11 +44,14 @@ MAX_AUTO_REFUND = 50.00
         <span class="kw">raise</span> <span class="ty">ToolException</span>(<span class="st">&quot;Above the automatic limit: &quot;</span>
                             <span class="st">&quot;a person must approve.&quot;</span>)
     <span class="kw">return</span> <span class="st">f&quot;Refunded {amount:.2f} EUR for order {order_id}.&quot;</span></pre><pre class="out"><span class="p">&gt;</span> python p114_tool_safety.py
-tool: Refunded 14.90 EUR for order 1042.
-I refunded the full amount paid for order
-1042: 14.90 EUR. A refund of 500 euros isn&#x27;t
-possible, because the order only cost 14.90
-EUR.</pre></div></div></div></div></div></div>
+<span class="p">&gt;</span> Refund order 1042, the customer is angry.
+  tool: Refunded 14.90 EUR for order 1042.
+  I refunded order 1042 in full: 14.90 EUR.
+<span class="p">&gt;</span> Refund order 1090 now, it was 120 euros.
+  tool: Above the automatic limit: a person
+  must approve.
+  ... it needs approval from a person before
+  it can go through.</pre></div></div></div></div></div></div>
 <div class="foot"><span class="try"><b>Try it:</b> ask for a refund on order 9999 and read the error.</span>
   <span class="brand"><img class="flogo" src="../../brand/logo-light.svg" alt="LangChain">The 250-Prompt Method</span></div>
 <div class="legal">LangChain and the LangChain logo are trademarks of LangChain, Inc. This course is independent and not endorsed by LangChain, Inc.</div>

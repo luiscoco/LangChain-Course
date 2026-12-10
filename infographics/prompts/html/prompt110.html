@@ -31,8 +31,10 @@ addEventListener('load', () => {
   <div class="ask"><div class="k"><span class="who">💬</span>Prompt #110 · send this to Claude</div>
     <p>Show me agent.stream with stream_mode=&quot;messages&quot; to print the answer token by token, and show tool results as they arrive.</p></div>
 </header>
-<div class="main"><div class="fit"><div class="cols two"><div class="col"><div class="blk"><div class="label"><div class="num">1</div><h2>updates or messages?</h2></div><div class="compare neutral"><div class="col left"><h3>&quot;updates&quot;</h3><ul><li>one chunk per finished step</li><li>whole messages</li><li>good for progress logs</li></ul></div><div class="col right"><h3>&quot;messages&quot;</h3><ul><li>one chunk per token</li><li>(token, metadata) pairs</li><li>good for chat UIs</li></ul></div></div></div><div class="takeaways"><h3>Key takeaways</h3><div class="tk">&quot;messages&quot; streams tokens.</div><div class="tk">Each chunk is (token, metadata).</div><div class="tk"><code class="i">langgraph_node</code> says the source.</div><div class="tk">Use <code class="i">flush=True</code> to print live.</div></div></div><div class="col"><div class="blk"><div class="label"><div class="num">2</div><h2>p110_stream_messages.py (tools left out)</h2></div><div class="col" style="gap:12px"><pre class="code">agent = create_agent(<span class="st">&quot;anthropic:claude-haiku-5-5&quot;</span>,
-                     tools=[add, multiply])
+<div class="main"><div class="fit"><div class="cols two"><div class="col"><div class="blk"><div class="label"><div class="num">1</div><h2>updates or messages?</h2></div><div class="compare neutral"><div class="col left"><h3>&quot;updates&quot;</h3><ul><li>one chunk per finished step</li><li>whole messages</li><li>good for progress logs</li></ul></div><div class="col right"><h3>&quot;messages&quot;</h3><ul><li>one chunk per token</li><li>(token, metadata) pairs</li><li>good for chat UIs</li></ul></div></div></div><div class="takeaways"><h3>Key takeaways</h3><div class="tk">&quot;messages&quot; streams tokens.</div><div class="tk">Each chunk is (token, metadata).</div><div class="tk"><code class="i">langgraph_node</code> says the source.</div><div class="tk">Use <code class="i">flush=True</code> to print live.</div></div></div><div class="col"><div class="blk"><div class="label"><div class="num">2</div><h2>p110_stream_messages.py (tools left out)</h2></div><div class="col" style="gap:12px"><pre class="code">agent = create_agent(
+    <span class="st">&quot;anthropic:claude-haiku-5-5&quot;</span>, tools=[add, multiply],
+    system_prompt=<span class="st">&quot;Use the tools for arithmetic. Before each &quot;</span>
+                  <span class="st">&quot;tool call, say what you are about to do.&quot;</span>)
 question = {<span class="st">&quot;messages&quot;</span>: [
     (<span class="st">&quot;user&quot;</span>, <span class="st">&quot;What is (3 + 4) x 5? Explain in two sentences.&quot;</span>)]}
 
@@ -43,12 +45,14 @@ question = {<span class="st">&quot;messages&quot;</span>: [
     <span class="kw">elif</span> token.text:
         print(token.text, end=<span class="st">&quot;&quot;</span>, flush=<span class="kw">True</span>)  <span class="cm"># word by word</span>
 print()</pre><pre class="out"><span class="p">&gt;</span> python p110_stream_messages.py
-I&#x27;ll first add 3 and 4.
+I&#x27;ll start by adding 3 and 4.
 [tool add -&gt; 7.0]
-Now I&#x27;ll multiply the result by 5.
+The sum of 3 and 4 is 7. Next, I&#x27;ll
+multiply that result by 5.
 [tool multiply -&gt; 35.0]
-First, 3 + 4 = 7. Then 7 x 5 = 35, so the
-answer is **35**.</pre></div></div></div></div></div></div>
+(3 + 4) × 5 = 35. The parentheses make you
+add 3 and 4 first to get 7, and then
+multiply that by 5.</pre></div></div></div></div></div></div>
 <div class="foot"><span class="try"><b>Try it:</b> stream with both modes at once: <code class="i">stream_mode=[&quot;updates&quot;, &quot;messages&quot;]</code>.</span>
   <span class="brand"><img class="flogo" src="../../brand/logo-light.svg" alt="LangChain">The 250-Prompt Method</span></div>
 <div class="legal">LangChain and the LangChain logo are trademarks of LangChain, Inc. This course is independent and not endorsed by LangChain, Inc.</div>

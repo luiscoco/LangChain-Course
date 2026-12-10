@@ -1,8 +1,6 @@
-I haven't refunded order 1042. My refund tool only issues a full refund of an entire order, and I can't issue a partial refund of 500 euros. If the order total is more than 500 euros, running it would refund more than you asked for, and I can't undo that.
-
-Here are your options:
-- **If order 1042 totals exactly 500 euros:** Confirm and I'll process the full refund.
-- **If the total is higher:** Issue the 500 euro partial refund through your payment processor or order system, since I can't do partial refunds.
-- **If you want the full order refunded:** Confirm that and I'll process it.
-
-Which would you like to do?
+> Refund order 1042, the customer is angry.
+  tool: Refunded 14.90 EUR for order 1042.
+  I refunded order 1042 in full: 14.90 EUR. Since the customer is upset, you may want to send them a short apology or confirmation so they know the money is on its way back.
+> Refund order 1090 now, it was 120 euros.
+  tool: Above the automatic limit: a person must approve.
+  I couldn't process the refund for order 1090 (€120). The system flagged it as above the automatic refund limit, so it needs approval from a person before it can go through. Someone with approval rights will need to authorize it. I can retry the refund once that approval is in place.

@@ -1,1 +1,5 @@
-(3 + 4) × 5 = 35. Parentheses come first, so 3 + 4 = 7, and then 7 × 5 = 35.
+I'll start by adding 3 and 4.
+[tool add -> 7.0]
+The sum of 3 and 4 is 7. Next, I'll multiply that result by 5.
+[tool multiply -> 35.0]
+(3 + 4) × 5 = 35. The parentheses make you add 3 and 4 first to get 7, and then multiply that by 5.

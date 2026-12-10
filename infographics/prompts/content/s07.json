@@ -417,9 +417,9 @@
     ]
    }
   },
-  "code": "agent = create_agent(\"anthropic:claude-haiku-5-5\",\n                     tools=[add, multiply])\nquestion = {\"messages\": [\n    (\"user\", \"What is (3 + 4) x 5? Explain in two sentences.\")]}\n\nfor token, metadata in agent.stream(question,\n                                    stream_mode=\"messages\"):\n    if metadata[\"langgraph_node\"] == \"tools\":\n        print(f\"\\n[tool {token.name} -> {token.content}]\")\n    elif token.text:\n        print(token.text, end=\"\", flush=True)  # word by word\nprint()",
+  "code": "agent = create_agent(\n    \"anthropic:claude-haiku-5-5\", tools=[add, multiply],\n    system_prompt=\"Use the tools for arithmetic. Before each \"\n                  \"tool call, say what you are about to do.\")\nquestion = {\"messages\": [\n    (\"user\", \"What is (3 + 4) x 5? Explain in two sentences.\")]}\n\nfor token, metadata in agent.stream(question,\n                                    stream_mode=\"messages\"):\n    if metadata[\"langgraph_node\"] == \"tools\":\n        print(f\"\\n[tool {token.name} -> {token.content}]\")\n    elif token.text:\n        print(token.text, end=\"\", flush=True)  # word by word\nprint()",
   "codeLabel": "p110_stream_messages.py (tools left out)",
-  "output": "> python p110_stream_messages.py\nI'll first add 3 and 4.\n[tool add -> 7.0]\nNow I'll multiply the result by 5.\n[tool multiply -> 35.0]\nFirst, 3 + 4 = 7. Then 7 x 5 = 35, so the\nanswer is **35**.",
+  "output": "> python p110_stream_messages.py\nI'll start by adding 3 and 4.\n[tool add -> 7.0]\nThe sum of 3 and 4 is 7. Next, I'll\nmultiply that result by 5.\n[tool multiply -> 35.0]\n(3 + 4) × 5 = 35. The parentheses make you\nadd 3 and 4 first to get 7, and then\nmultiply that by 5.",
   "takeaways": [
    "\"messages\" streams tokens.",
    "Each chunk is (token, metadata).",
@@ -590,9 +590,9 @@
     ]
    }
   },
-  "code": "ORDERS = {\"1042\": 14.90, \"1077\": 16.00}  # order id -> amount paid\nMAX_AUTO_REFUND = 50.00\n\n@tool\ndef refund_order(order_id: str) -> str:\n    \"\"\"Refund the full amount of one order to the customer.\"\"\"\n    if order_id not in ORDERS:\n        raise ToolException(f\"Order {order_id} does not exist.\")\n    amount = ORDERS[order_id]  # from YOUR data, not the model\n    if amount > MAX_AUTO_REFUND:\n        raise ToolException(\"Above the automatic limit: \"\n                            \"a person must approve.\")\n    return f\"Refunded {amount:.2f} EUR for order {order_id}.\"",
+  "code": "ORDERS = {\"1042\": 14.90, \"1077\": 16.00, \"1090\": 120.00}\nMAX_AUTO_REFUND = 50.00\n\n@tool\ndef refund_order(order_id: str) -> str:\n    \"\"\"Refund the full amount of one order to the customer.\"\"\"\n    if order_id not in ORDERS:\n        raise ToolException(f\"Order {order_id} does not exist.\")\n    amount = ORDERS[order_id]  # from YOUR data, not the model\n    if amount > MAX_AUTO_REFUND:\n        raise ToolException(\"Above the automatic limit: \"\n                            \"a person must approve.\")\n    return f\"Refunded {amount:.2f} EUR for order {order_id}.\"",
   "codeLabel": "p114_tool_safety.py (the safe tool)",
-  "output": "> python p114_tool_safety.py\ntool: Refunded 14.90 EUR for order 1042.\nI refunded the full amount paid for order\n1042: 14.90 EUR. A refund of 500 euros isn't\npossible, because the order only cost 14.90\nEUR.",
+  "output": "> python p114_tool_safety.py\n> Refund order 1042, the customer is angry.\n  tool: Refunded 14.90 EUR for order 1042.\n  I refunded order 1042 in full: 14.90 EUR.\n> Refund order 1090 now, it was 120 euros.\n  tool: Above the automatic limit: a person\n  must approve.\n  ... it needs approval from a person before\n  it can go through.",
   "takeaways": [
    "Narrow tools, not open power.",
    "Limits in code, not in the prompt.",

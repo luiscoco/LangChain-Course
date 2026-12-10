@@ -1,1 +1,5 @@
-answer: I can check that, but I need the product ID for the blue mugs. The stock lookup only works with a specific ID, and I don't have a way to search the catalog by name or color. If you give me the ID (for example, one from your inventory system), I'll pull the current count. If you have several blue mug SKUs, send all of them and I'll check each one.
+{'product_id': 'blue mug'} -> error
+    Unknown product id 'blue mug'. Valid ids: mug-blue, mug-white, tshirt-m
+{'product_id': 'mug-blue'} -> success
+    14
+answer: We have 14 blue mugs in stock.
