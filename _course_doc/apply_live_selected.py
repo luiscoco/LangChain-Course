@@ -1,6 +1,7 @@
 """Applies live outputs to every lesson whose output differs, except the files listed in KEEP and HOLD.
 
-Usage: .venv\\Scripts\\python.exe _course_doc\\apply_live_selected.py [--dry]
+Usage: .venv\\Scripts\\python.exe _course_doc\\apply_live_selected.py [--dry] [--only REGEX]
+--only: apply just the lessons whose file name matches REGEX (e.g. "p044_|p149_").
 Outputs longer than MAX_LINES are cut, with a visible "... (N more lines)" line, so lessons stay readable.
 """
 import re
@@ -22,10 +23,16 @@ KEEP = {
     "p227_traceable.py",         # the local trace tree is not printed without LangSmith
     "p234_fastapi_agent.py", "p235_threads.py", "p236_streaming.py", "p237_sse.py",  # client view
     "p244_requirements.py",      # prints this machine's folder path
+    # Hand-merged from the 2026-12-10 Ollama live run: the lesson shows more than one run gives.
+    "p160_chroma.py", "p178_index_folder.py",  # first run + second run (+ edit) in one block
+    "p169_two_step_vs_agentic.py",  # two-step greeting answer trimmed, all four cases kept
+    "p179_chat_citations.py",    # live stdin is not echoed: typed lines added back
+    "p246_helpdesk_agent.py", "p247_capstone_api.py",  # long answers trimmed with "..."
 }
 
 # The real model no longer shows what the lesson teaches: the lesson needs a decision first.
-# Empty since 2026-12-10: the 7 former HOLD lessons were adjusted and re-run live.
+# The 7 former HOLD lessons were resolved on 2026-12-10, and so were the 6 found by the first
+# live run with real Ollama embeddings (p171 p173 p176 p180 p246 p247: code or question changed).
 HOLD = set()
 
 
@@ -42,12 +49,15 @@ def cut(text: str, name: str = "") -> str:
 
 def main():
     dry = "--dry" in sys.argv
+    only = re.compile(sys.argv[sys.argv.index("--only") + 1]) if "--only" in sys.argv else None
     content = A.CONTENT.read_text(encoding="utf-8-sig")
     pattern = re.compile(r"(label = 'course_code/[^']*/(p\d{3}[^']*\.py)'.*?output = @'\r?\n)(.*?)(\r?\n'@)", re.S)
     changed, kept, held, cuts = [], [], [], []
     pieces, pos = [], 0
     for m in pattern.finditer(content):
         name, old = m.group(2), m.group(3)
+        if only and not only.search(name):
+            continue
         new = A.live_output(name)
         if new is None or new.strip() == old.replace("\r", "").strip():
             continue

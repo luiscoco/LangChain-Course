@@ -10,7 +10,7 @@
   <div class="hook"><code class="i">init_chat_model(&quot;provider:model&quot;)</code> creates it, <code class="i">invoke()</code> calls it. Those two lines start <b>every app</b> in this course.</div>
   <div class="badges"><span class="badge">Prompt #30 · init_chat_model and invoke</span><span class="badge">Prompt #31 · The provider string</span></div>
 </header>
-<section><div class="label"><div class="num">1</div><h2>Create, invoke, read .text</h2><span class="ptag">PROMPT #30</span></div><div class="grid2" style="grid-template-columns: 1.35fr 1fr;"><div><pre class="code">model = init_chat_model(<span class="st">&quot;anthropic:claude-sonnet-5-5&quot;</span>)
+<section><div class="label"><div class="num">1</div><h2>Create, invoke, read .text</h2><span class="ptag">PROMPT #30</span></div><div class="grid2" style="grid-template-columns: 1.35fr 1fr;"><div><pre class="code">model = init_chat_model(<span class="st">&quot;anthropic:claude-haiku-5-5&quot;</span>)
 
 response = model.invoke(
     <span class="st">&quot;My name is Ana. In one sentence, what is LangChain?&quot;</span>)
@@ -23,17 +23,17 @@ LangChain is a framework for building
 apps with large language models (LLMs).
 <span class="err">I don&#x27;t know your name: you haven&#x27;t</span>
 <span class="err">told me in this conversation.</span></pre></div><div class="callout warn"><div class="ct">A chat model has no memory</div>To continue a conversation, send the earlier messages again (Lecture 19). Agents do it for you (Section 9).</div></section>
-<section><div class="label"><div class="num">2</div><h2>The &quot;provider:model&quot; string</h2><span class="ptag">PROMPT #31</span></div><div class="grid2" style="grid-template-columns: 1.2fr 1fr;"><div><pre class="code">a = init_chat_model(<span class="st">&quot;anthropic:claude-sonnet-5-5&quot;</span>)
-b = init_chat_model(<span class="st">&quot;claude-sonnet-5-5&quot;</span>,
+<section><div class="label"><div class="num">2</div><h2>The &quot;provider:model&quot; string</h2><span class="ptag">PROMPT #31</span></div><div class="grid2" style="grid-template-columns: 1.2fr 1fr;"><div><pre class="code">a = init_chat_model(<span class="st">&quot;anthropic:claude-haiku-5-5&quot;</span>)
+b = init_chat_model(<span class="st">&quot;claude-haiku-5-5&quot;</span>,
                     model_provider=<span class="st">&quot;anthropic&quot;</span>)
-c = init_chat_model(<span class="st">&quot;claude-sonnet-5-5&quot;</span>)  <span class="cm"># inferred</span>
+c = init_chat_model(<span class="st">&quot;claude-haiku-5-5&quot;</span>)  <span class="cm"># inferred</span>
 
 <span class="cm"># Two mistakes you will make once:</span>
-init_chat_model(<span class="st">&quot;antropic:claude-sonnet-5-5&quot;</span>)  <span class="cm"># typo</span>
+init_chat_model(<span class="st">&quot;antropic:claude-haiku-5-5&quot;</span>)  <span class="cm"># typo</span>
 init_chat_model(<span class="st">&quot;openai:gpt-4.1-mini&quot;</span>)  <span class="cm"># no package</span></pre></div><pre class="out"><span class="p">&gt;</span> output
-<span class="ok">ChatAnthropic -&gt; claude-sonnet-5-5</span>
-<span class="ok">ChatAnthropic -&gt; claude-sonnet-5-5</span>
-<span class="ok">ChatAnthropic -&gt; claude-sonnet-5-5</span>
+<span class="ok">ChatAnthropic -&gt; claude-haiku-5-5</span>
+<span class="ok">ChatAnthropic -&gt; claude-haiku-5-5</span>
+<span class="ok">ChatAnthropic -&gt; claude-haiku-5-5</span>
 <span class="err">ValueError -&gt; Unable to infer model</span>
 <span class="err">  provider for model=&#x27;antropic:...&#x27;</span>
 <span class="err">ImportError -&gt; Initializing ChatOpenAI</span>

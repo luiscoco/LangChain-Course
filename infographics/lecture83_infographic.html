@@ -16,15 +16,15 @@
     queries about ONE topic; call it again for other topics.&quot;&quot;&quot;</span>
     <span class="kw">return</span> format_docs(retriever.invoke(query))
 
-agent = create_agent(<span class="st">&quot;anthropic:claude-sonnet-5-5&quot;</span>,
+agent = create_agent(<span class="st">&quot;anthropic:claude-haiku-5-5&quot;</span>,
     tools=[search_shop_docs],
     system_prompt=<span class="st">&quot;Search the shop documents before answering. &quot;</span>
                   <span class="st">&quot;If they don&#x27;t say, tell the user.&quot;</span>)</pre></div><pre class="out"><span class="p">&gt;</span> output
 search: shipping to Portugal
-search: return a book by post
-<span class="ok">5.90 EUR (3 working days).</span>
-<span class="ok">Yes, by post: free for damaged</span>
-<span class="ok">books, otherwise 3.90 EUR.</span></pre></div></section>
+search: returns by post
+<span class="ok">5.90 EUR, about 3 working days.</span>
+<span class="ok">Returns by post: 3.90 EUR, free</span>
+<span class="ok">if the book arrived damaged.</span></pre></div></section>
 <section><div class="label"><div class="num">2</div><h2>Two-step or agentic?</h2><span class="ptag">PROMPT #169</span></div><div class="grid2" style="grid-template-columns: 1.4fr 1fr;"><div><pre class="code"><span class="kw">def</span> two_step(question: <span class="ty">str</span>) -&gt; <span class="ty">str</span>:
     <span class="st">&quot;&quot;&quot;Always search, then answer: 1 search + 1 model call.&quot;&quot;&quot;</span>
     context = format_docs(retriever.invoke(question))

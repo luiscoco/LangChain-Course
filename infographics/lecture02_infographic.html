@@ -14,7 +14,7 @@
     (<span class="st">&quot;system&quot;</span>, <span class="st">&quot;Translate into {language}.&quot;</span>),
     (<span class="st">&quot;human&quot;</span>, <span class="st">&quot;{text}&quot;</span>),
 ])
-model = init_chat_model(<span class="st">&quot;anthropic:claude-sonnet-5-5&quot;</span>)
+model = init_chat_model(<span class="st">&quot;anthropic:claude-haiku-5-5&quot;</span>)
 parser = <span class="ty">StrOutputParser</span>()
 
 chain = prompt | model | parser

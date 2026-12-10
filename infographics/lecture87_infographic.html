@@ -16,16 +16,19 @@
     search does not see the conversation.&quot;&quot;&quot;</span>
     <span class="kw">return</span> format_docs(retriever.invoke(query))
 
-agent = create_agent(<span class="st">&quot;anthropic:claude-sonnet-5-5&quot;</span>,
+agent = create_agent(<span class="st">&quot;anthropic:claude-haiku-5-5&quot;</span>,
                      tools=[search_shop_docs],
+                     system_prompt=<span class="st">&quot;... Search before each answer.&quot;</span>,
                      checkpointer=<span class="ty">InMemorySaver</span>())   <span class="cm"># the history</span></pre></div><pre class="out"><span class="p">&gt;</span> output
 &gt; How much is shipping to
   Portugal?
-  search: &#x27;shipping cost Portugal&#x27;
-&gt; And to the Canary Islands?
-<span class="ok">  search: &#x27;shipping cost Canary</span>
-<span class="ok">  Islands&#x27;</span>
-<span class="ok">  6.90 EUR, 4 to 6 working days.</span></pre></div></section>
+  search: &#x27;shipping rates to
+  Portugal&#x27;
+&gt; And if the book arrives damaged?
+<span class="ok">  search: &#x27;damaged book on</span>
+<span class="ok">  arrival replacement policy&#x27;</span>
+<span class="ok">  Free replacement, even after</span>
+<span class="ok">  30 days: a photo is enough.</span></pre></div></section>
 <section><div class="label"><div class="num">2</div><h2>A chain needs a rewrite step</h2><span class="ptag">PROMPT #177</span></div><div class="grid2" style="grid-template-columns: 1.4fr 1fr;"><div><pre class="code"><span class="kw">def</span> standalone(question: <span class="ty">str</span>) -&gt; <span class="ty">str</span>:
     <span class="st">&quot;&quot;&quot;Turn a follow-up (&quot;And to the Canaries?&quot;) into a full question.&quot;&quot;&quot;</span>
     <span class="kw">if</span> <span class="kw">not</span> history:

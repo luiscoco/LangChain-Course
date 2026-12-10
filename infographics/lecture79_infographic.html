@@ -29,8 +29,8 @@ first run: embedded and saved
 (second run)
 <span class="ok">loaded 20 chunks from disk:</span>
 <span class="ok">  nothing to embed</span>
-  0.22 [returns.txt] Returns...
-  0.26 [returns.txt] If a book...</pre></div><div class="callout warn"><div class="ct">Lower is better here</div>InMemory returns a <b>similarity</b> (higher = closer); Chroma a <b>distance</b> (lower = closer). Check your store before setting thresholds.</div></section>
+  0.23 [handbook.pdf] and send...
+  0.29 [returns.txt] If a book...</pre></div><div class="callout warn"><div class="ct">Lower is better here</div>InMemory returns a <b>similarity</b> (higher = closer); Chroma a <b>distance</b> (lower = closer). Check your store before setting thresholds.</div></section>
 <section><div class="label"><div class="num">2</div><h2>The same code on PostgreSQL</h2><span class="ptag">PROMPT #161</span></div><div class="grid2" style="grid-template-columns: 1.4fr 1fr;"><div><pre class="code">PG_URL = os.getenv(<span class="st">&quot;PG_URL&quot;</span>)      <span class="cm"># never write passwords in code</span>
 
 engine = <span class="ty">PGEngine</span>.from_connection_string(url=PG_URL)

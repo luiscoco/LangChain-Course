@@ -14,7 +14,7 @@
 DB = <span class="ty">Path</span>(__file__).with_name(<span class="st">&quot;chats.db&quot;</span>)
 
 <span class="kw">with</span> <span class="ty">SqliteSaver</span>.from_conn_string(<span class="ty">str</span>(DB)) <span class="kw">as</span> saver:
-    agent = create_agent(<span class="st">&quot;anthropic:claude-sonnet-5-5&quot;</span>, tools=[],
+    agent = create_agent(<span class="st">&quot;anthropic:claude-haiku-5-5&quot;</span>, tools=[],
                          checkpointer=saver)
     config = {<span class="st">&quot;configurable&quot;</span>: {<span class="st">&quot;thread_id&quot;</span>: <span class="st">&quot;user-ana&quot;</span>}}
     saved = agent.get_state(config).values.get(<span class="st">&quot;messages&quot;</span>, [])

@@ -16,7 +16,7 @@
     <span class="kw">return</span> <span class="st">f&quot;Report {report_id} is still being generated.&quot;</span>
 
 agent = create_agent(
-    <span class="st">&quot;anthropic:claude-sonnet-5-5&quot;</span>, tools=[report_status],
+    <span class="st">&quot;anthropic:claude-haiku-5-5&quot;</span>, tools=[report_status],
     middleware=[<span class="ty">ModelCallLimitMiddleware</span>(run_limit=3,
                                          exit_behavior=<span class="st">&quot;end&quot;</span>)])</pre></div><pre class="out"><span class="p">&gt;</span> output
 messages: human &gt; ai &gt; tool &gt;
@@ -29,7 +29,7 @@ messages: human &gt; ai &gt; tool &gt;
     <span class="kw">return</span> <span class="st">f&quot;Madrid -&gt; {destination}: from {PRICES[destination]} EUR&quot;</span>
 
 agent = create_agent(
-    <span class="st">&quot;anthropic:claude-sonnet-5-5&quot;</span>, tools=[search_flights],
+    <span class="st">&quot;anthropic:claude-haiku-5-5&quot;</span>, tools=[search_flights],
     middleware=[<span class="ty">ToolCallLimitMiddleware</span>(tool_name=<span class="st">&quot;search_flights&quot;</span>,
                                         run_limit=2)])</pre></div><pre class="out"><span class="p">&gt;</span> output
 <span class="err">tool: Tool call limit exceeded.</span>

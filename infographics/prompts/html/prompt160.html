@@ -31,7 +31,7 @@ addEventListener('load', () => {
   <div class="ask"><div class="k"><span class="who">💬</span>Prompt #160 · send this to Claude</div>
     <p>Save the shop&#x27;s chunks in Chroma on disk. On the first run embed and save them; on the next runs only load and search.</p></div>
 </header>
-<div class="main"><div class="fit"><div class="cols two"><div class="col"><div class="blk"><div class="label"><div class="num">1</div><h2>Run the file twice</h2></div><div class="compare neutral"><div class="col left"><h3>First run</h3><ul><li>the folder is empty</li><li>embedded and saved 20 chunks</li><li>0.22, 0.26</li></ul></div><div class="col right"><h3>Second run</h3><ul><li>loaded 20 chunks from disk</li><li>nothing to embed</li><li>0.22, 0.26: same results</li></ul></div></div></div><div class="takeaways"><h3>Key takeaways</h3><div class="tk"><code class="i">persist_directory</code> = saved to disk.</div><div class="tk">Embed once, search many times.</div><div class="tk">Give chunks ids to update them.</div><div class="tk">Check which way the score goes.</div></div></div><div class="col"><div class="blk"><div class="label"><div class="num">2</div><h2>p160_chroma.py (the search left out)</h2></div><div class="col" style="gap:12px"><pre class="code">store = <span class="ty">Chroma</span>(
+<div class="main"><div class="fit"><div class="cols two"><div class="col"><div class="blk"><div class="label"><div class="num">1</div><h2>Run the file twice</h2></div><div class="compare neutral"><div class="col left"><h3>First run</h3><ul><li>the folder is empty</li><li>embedded and saved 20 chunks</li><li>0.23, 0.29</li></ul></div><div class="col right"><h3>Second run</h3><ul><li>loaded 20 chunks from disk</li><li>nothing to embed</li><li>0.23, 0.29: same results</li></ul></div></div></div><div class="takeaways"><h3>Key takeaways</h3><div class="tk"><code class="i">persist_directory</code> = saved to disk.</div><div class="tk">Embed once, search many times.</div><div class="tk">Give chunks ids to update them.</div><div class="tk">Check which way the score goes.</div></div></div><div class="col"><div class="blk"><div class="label"><div class="num">2</div><h2>p160_chroma.py (the search left out)</h2></div><div class="col" style="gap:12px"><pre class="code">store = <span class="ty">Chroma</span>(
     collection_name=<span class="st">&quot;lumen&quot;</span>,
     embedding_function=init_embeddings(EMBEDDINGS),
     persist_directory=<span class="ty">str</span>(<span class="ty">Path</span>(__file__).with_name(<span class="st">&quot;chroma_db&quot;</span>)),
@@ -46,12 +46,12 @@ saved = len(store.get()[<span class="st">&quot;ids&quot;</span>])
 <span class="kw">else</span>:
     print(<span class="st">f&quot;loaded {saved} chunks from disk: nothing to embed&quot;</span>)</pre><pre class="out"><span class="p">&gt;</span> python p160_chroma.py
 first run: embedded and saved 20 chunks
-  0.22 [returns.txt] Returns and refunds ...
-  0.26 [returns.txt] If a book arrives ...
+  0.23 [handbook.pdf] and send it to the ...
+  0.29 [returns.txt] If a book arrives ...
 <span class="p">&gt;</span> python p160_chroma.py
 loaded 20 chunks from disk: nothing to embed
-  0.22 [returns.txt] Returns and refunds ...
-  0.26 [returns.txt] If a book arrives ...</pre></div></div><div class="callout warn"><div class="ct">Chroma&#x27;s score is a distance</div>Lower = closer. InMemoryVectorStore gives similarity, where higher = closer.</div></div></div></div></div>
+  0.23 [handbook.pdf] and send it to the ...
+  0.29 [returns.txt] If a book arrives ...</pre></div></div><div class="callout warn"><div class="ct">Chroma&#x27;s score is a distance</div>Lower = closer. InMemoryVectorStore gives similarity, where higher = closer.</div></div></div></div></div>
 <div class="foot"><span class="try"><b>Try it:</b> delete the chroma_db folder and run it again.</span>
   <span class="brand"><img class="flogo" src="../../brand/logo-light.svg" alt="LangChain">The 250-Prompt Method</span></div>
 <div class="legal">LangChain and the LangChain logo are trademarks of LangChain, Inc. This course is independent and not endorsed by LangChain, Inc.</div>

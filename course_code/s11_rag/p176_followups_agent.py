@@ -1,6 +1,6 @@
 # Prompt #176 - Follow-up questions with history
 # Run prompts: "How much is shipping to Portugal?"
-#              then "And to the Canary Islands?"
+#              then "And if the book arrives damaged?"
 
 from langchain.agents import create_agent
 from langchain.tools import tool
@@ -20,12 +20,13 @@ def search_shop_docs(query: str) -> str:
 
 
 agent = create_agent("anthropic:claude-haiku-5-5", tools=[search_shop_docs],
-                     system_prompt="You help Lumen Books customers. Be brief.",
+                     system_prompt="You help Lumen Books customers. Search before "
+                                   "each answer. Be brief.",
                      checkpointer=InMemorySaver())  # the history (Section 9)
 config = {"configurable": {"thread_id": "customer-7"}}
 
 for question in ["How much is shipping to Portugal?",
-                 "And to the Canary Islands?"]:
+                 "And if the book arrives damaged?"]:
     print(f"> {question}")
     result = agent.invoke({"messages": [("user", question)]}, config)
     print(f"  {result['messages'][-1].text}")

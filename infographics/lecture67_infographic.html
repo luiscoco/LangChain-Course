@@ -10,7 +10,7 @@
   <div class="hook">A model remembers <b>nothing</b> between calls. It only knows the messages you send <b>this time</b>: memory means sending the right messages again.</div>
   <div class="badges"><span class="badge">Prompt #134 · No memory</span><span class="badge">Prompt #135 · History by hand</span><span class="badge">API key needed</span></div>
 </header>
-<section><div class="label"><div class="num">1</div><h2>Two calls, no memory</h2><span class="ptag">PROMPT #134</span></div><div class="grid2" style="grid-template-columns: 1.4fr 1fr;"><div><pre class="code">agent = create_agent(<span class="st">&quot;anthropic:claude-sonnet-5-5&quot;</span>, tools=[])
+<section><div class="label"><div class="num">1</div><h2>Two calls, no memory</h2><span class="ptag">PROMPT #134</span></div><div class="grid2" style="grid-template-columns: 1.4fr 1fr;"><div><pre class="code">agent = create_agent(<span class="st">&quot;anthropic:claude-haiku-5-5&quot;</span>, tools=[])
 
 first = agent.invoke({<span class="st">&quot;messages&quot;</span>: [(<span class="st">&quot;user&quot;</span>, <span class="st">&quot;Hi, I&#x27;m Ana.&quot;</span>)]})
 print(<span class="st">&quot;1:&quot;</span>, first[<span class="st">&quot;messages&quot;</span>][-1].text)

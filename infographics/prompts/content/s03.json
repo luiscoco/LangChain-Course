@@ -385,7 +385,7 @@
   },
   "code": "from langchain_ollama import ChatOllama\n\nlocal = ChatOllama(model=\"llama3.2\")  # free, private, offline\ncloud = init_chat_model(\"anthropic:claude-haiku-5-5\")\n# by string too:  init_chat_model(\"ollama:llama3.2\")\n\nquestion = \"What is a virtual environment? One sentence.\"\nfor name, model in [(\"local\", local), (\"cloud\", cloud)]:\n    print(f\"{name}: {model.invoke(question).text}\")",
   "codeLabel": "p044_chat_ollama.py",
-  "output": "> python p044_chat_ollama.py\nlocal: A virtual environment is an isolated\n       Python setup for one project.\ncloud: A virtual environment is a\n       self-contained folder with its own\n       Python and packages, so each project's\n       dependencies stay separate.",
+  "output": "> python p044_chat_ollama.py\nlocal: A virtual environment is a\n  self-contained, isolated environment for a\n  specific project or application...\ncloud: A virtual environment is an isolated\n  directory containing its own Python\n  interpreter and installed packages...",
   "callout": {"type": "tip", "title": "What to install", "text": "Ollama from ollama.com, then `ollama pull llama3.2` and `pip install langchain-ollama`."},
   "takeaways": [
    "`ChatOllama` talks to a local Ollama.",

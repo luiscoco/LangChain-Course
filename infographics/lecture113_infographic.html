@@ -14,7 +14,7 @@
     reasoning: <span class="ty">str</span> = <span class="ty">Field</span>(description=<span class="st">&quot;One sentence: why this grade.&quot;</span>)
     correct: <span class="ty">bool</span>  <span class="cm"># reasoning BEFORE the verdict</span>
 
-judge = init_chat_model(<span class="st">&quot;anthropic:claude-sonnet-5-5&quot;</span>, temperature=0)
+judge = init_chat_model(<span class="st">&quot;anthropic:claude-haiku-5-5&quot;</span>, temperature=0)
 judge = judge.with_structured_output(<span class="ty">Grade</span>)
 
 <span class="kw">def</span> correct(inputs, outputs, reference_outputs) -&gt; <span class="ty">dict</span>:

@@ -14,8 +14,9 @@ class Source(BaseModel):
 
 class Answer(BaseModel):
     text: str = Field(description="The answer, without the sources.")
-    sources: list[Source] = Field(description="Only sources you searched. "
-                                              "Empty if nothing was found.")
+    found: bool = Field(description="True only if the documents answer it.")
+    sources: list[Source] = Field(description="Only sources that support the "
+                                              "answer. Empty if they don't.")
 
 
 agent = create_agent("anthropic:claude-haiku-5-5", tools=[search_docs],
@@ -25,6 +26,9 @@ for question in ["Who must approve a refund of 80 euros?", "Do you sell DVDs?"]:
     answer = agent.invoke({"messages": [("user", question)]})[
         "structured_response"]
     print(f"> {question}\n  {answer.text}")
+    if not answer.found:  # a clear signal for the app: no sources to show
+        print("  (not in the documents)")
+        continue
     for source in answer.sources:
         page = f", page {source.page}" if source.page else ""
         print(f"  source: {source.file}{page}")

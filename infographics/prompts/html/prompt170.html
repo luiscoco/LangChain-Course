@@ -31,7 +31,7 @@ addEventListener('load', () => {
   <div class="ask"><div class="k"><span class="who">💬</span>Prompt #170 · send this to Claude</div>
     <p>Answer from retrieved documents with structured output: the answer plus the ids of the documents that support it. Print the sources with their file names.</p></div>
 </header>
-<div class="main"><div class="fit"><div class="cols two"><div class="col"><div class="blk"><div class="label"><div class="num">1</div><h2>CitedAnswer</h2></div><table class="t"><tr><th>Field</th><th>Type</th><th>Example</th></tr><tr><td><code class="i">answer</code></td><td>str</td><td>No. E-books can&#x27;t be returned once downloaded...</td></tr><tr><td><code class="i">source_ids</code></td><td>list[int]</td><td>[1]</td></tr><tr><td>doc 1 →</td><td>metadata</td><td>returns.txt</td></tr></table></div><div class="takeaways"><h3>Key takeaways</h3><div class="tk">The ids come as a typed list.</div><div class="tk">Your code looks up the sources.</div><div class="tk">ids start at 1, lists at 0.</div><div class="tk">Show the reader where it came from.</div></div></div><div class="col"><div class="blk"><div class="label"><div class="num">2</div><h2>p170_cited_answer.py (shortened)</h2></div><div class="col" style="gap:12px"><pre class="code"><span class="kw">class</span> <span class="ty">CitedAnswer</span>(<span class="ty">BaseModel</span>):
+<div class="main"><div class="fit"><div class="cols two"><div class="col"><div class="blk"><div class="label"><div class="num">1</div><h2>CitedAnswer</h2></div><table class="t"><tr><th>Field</th><th>Type</th><th>Example</th></tr><tr><td><code class="i">answer</code></td><td>str</td><td>No. E-books and audiobooks cannot be returned...</td></tr><tr><td><code class="i">source_ids</code></td><td>list[int]</td><td>[1]</td></tr><tr><td>doc 1 →</td><td>metadata</td><td>returns.txt</td></tr></table></div><div class="takeaways"><h3>Key takeaways</h3><div class="tk">The ids come as a typed list.</div><div class="tk">Your code looks up the sources.</div><div class="tk">ids start at 1, lists at 0.</div><div class="tk">Show the reader where it came from.</div></div></div><div class="col"><div class="blk"><div class="label"><div class="num">2</div><h2>p170_cited_answer.py (shortened)</h2></div><div class="col" style="gap:12px"><pre class="code"><span class="kw">class</span> <span class="ty">CitedAnswer</span>(<span class="ty">BaseModel</span>):
     <span class="st">&quot;&quot;&quot;An answer based only on the given documents.&quot;&quot;&quot;</span>
     answer: <span class="ty">str</span> = <span class="ty">Field</span>(description=<span class="st">&quot;One or two sentences.&quot;</span>)
     source_ids: <span class="ty">list</span>[<span class="ty">int</span>] = <span class="ty">Field</span>(
@@ -47,8 +47,10 @@ print(result.answer)
     doc = docs[source_id - 1]  <span class="cm"># ids start at 1</span>
     print(<span class="st">f&quot;  [{source_id}] {doc.metadata[&#x27;source&#x27;]}: &quot;</span>
           <span class="st">f&quot;{&#x27; &#x27;.join(doc.page_content.split())[:50]}...&quot;</span>)</pre><pre class="out"><span class="p">&gt;</span> python p170_cited_answer.py
-No. E-books can&#x27;t be returned once downloaded,
-but if the file doesn&#x27;t open, the shop sends a
+No. E-books and audiobooks cannot be returned
+once they have been downloaded. If a file does
+not open, you can write to
+help@lumenbooks.example and they will send a
 new link.
   [1] returns.txt: E-books and audiobooks...</pre></div></div></div></div></div></div>
 <div class="foot"><span class="try"><b>Try it:</b> ask about shipping and print the page for PDF sources.</span>

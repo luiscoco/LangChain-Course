@@ -13,12 +13,12 @@
 <section><div class="label"><div class="num">1</div><h2>temperature and max_tokens</h2><span class="ptag">PROMPT #39</span></div><div class="grid2" style="grid-template-columns: 1.35fr 1fr;"><div><pre class="code">question = <span class="st">&quot;Invent a name for a coffee shop. Name only.&quot;</span>
 
 <span class="kw">for</span> temperature <span class="kw">in</span> (0, 1):
-    model = init_chat_model(<span class="st">&quot;anthropic:claude-sonnet-5-5&quot;</span>,
+    model = init_chat_model(<span class="st">&quot;anthropic:claude-haiku-5-5&quot;</span>,
                             temperature=temperature)
     names = [model.invoke(question).text <span class="kw">for</span> _ <span class="kw">in</span> range(3)]
     print(<span class="st">f&quot;temperature={temperature}: {names}&quot;</span>)
 
-short = init_chat_model(<span class="st">&quot;anthropic:claude-sonnet-5-5&quot;</span>,
+short = init_chat_model(<span class="st">&quot;anthropic:claude-haiku-5-5&quot;</span>,
                         max_tokens=15)
 response = short.invoke(<span class="st">&quot;Explain photosynthesis.&quot;</span>)
 print(response.text)
@@ -30,20 +30,20 @@ temperature=1: [&#x27;Bean There&#x27;,
 Photosynthesis is the process plants
 use to turn light into
 <span class="err">stop_reason: max_tokens</span></pre></div></section>
-<section><div class="label"><div class="num">2</div><h2>timeout and max_retries</h2><span class="ptag">PROMPT #40</span></div><div class="grid2" style="grid-template-columns: 1.35fr 1fr;"><div><pre class="code">impatient = init_chat_model(<span class="st">&quot;anthropic:claude-sonnet-5-5&quot;</span>,
+<section><div class="label"><div class="num">2</div><h2>timeout and max_retries</h2><span class="ptag">PROMPT #40</span></div><div class="grid2" style="grid-template-columns: 1.35fr 1fr;"><div><pre class="code">impatient = init_chat_model(<span class="st">&quot;anthropic:claude-haiku-5-5&quot;</span>,
                             timeout=0.01, max_retries=0)
 <span class="kw">try</span>:
     impatient.invoke(<span class="st">&quot;Write a long story about a dragon.&quot;</span>)
 <span class="kw">except</span> <span class="ty">Exception</span> <span class="kw">as</span> error:
     print(<span class="st">&quot;Failed:&quot;</span>, type(error).__name__)
 
-patient = init_chat_model(<span class="st">&quot;anthropic:claude-sonnet-5-5&quot;</span>,
+patient = init_chat_model(<span class="st">&quot;anthropic:claude-haiku-5-5&quot;</span>,
                           timeout=60, max_retries=3)
 print(<span class="st">&quot;Answer:&quot;</span>, patient.invoke(<span class="st">&quot;Say OK.&quot;</span>).text)</pre></div><pre class="out"><span class="p">&gt;</span> output
 <span class="err">Failed: AnthropicTimeoutError</span>
 <span class="ok">Answer: OK</span></pre></div><table class="t mt"><tr><th>Setting</th><th>Good start</th><th>Change it when...</th></tr><tr><td><code class="i">temperature</code></td><td>0 to 0.3</td><td>Higher (0.7–1) for creative writing and brainstorming.</td></tr><tr><td><code class="i">max_tokens</code></td><td>Your longest answer</td><td>Lower to save money; check <code class="i">stop_reason</code>.</td></tr><tr><td><code class="i">timeout</code></td><td>30 to 60 s</td><td>Longer for long answers or reasoning models.</td></tr><tr><td><code class="i">max_retries</code></td><td>2 or 3</td><td>Retries fix network and overload errors, not a wrong key.</td></tr></table></section>
 <section><div class="takeaways"><h3>Key takeaways</h3><div class="tk"><code class="i">temperature</code>: low for facts and data, higher for creative work.</div><div class="tk"><code class="i">max_tokens</code> cuts answers off; <code class="i">stop_reason</code> tells you.</div><div class="tk"><code class="i">timeout</code> stops waiting; <code class="i">max_retries</code> tries again.</div><div class="tk">Retries of rate-limit and network errors are automatic.</div></div></section>
-<div class="run"><h3>Run it<small>Set ANTHROPIC_API_KEY first</small></h3><ol><li><b>Prompt #39</b><code>python course_code\s03_chat_models\<br>p039_temperature_max_tokens.py</code></li><li><b>Prompt #40</b><code>python course_code\s03_chat_models\<br>p040_timeout_retries.py</code></li></ol></div>
+<div class="run"><h3>Run it<small>Set ANTHROPIC_API_KEY first</small></h3><ol><li><b>Prompt #39</b><code>python course_code\s03_chat_models\<br>p039_effort_max_tokens.py</code></li><li><b>Prompt #40</b><code>python course_code\s03_chat_models\<br>p040_timeout_retries.py</code></li></ol></div>
 <div class="foot"><span>Try it: find the <b>smallest timeout</b> that still works for &quot;Say OK.&quot;</span><span>LangChain Masterclass · The 250-Prompt Method</span></div>
 <div class="legal">LangChain and the LangChain logo are trademarks of LangChain, Inc. This course is independent and not endorsed by LangChain, Inc.</div>
 </div></body></html>

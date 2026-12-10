@@ -37,13 +37,11 @@ builder.add_conditional_edges(<span class="st">&quot;classify&quot;</span>, rout
     <span class="kw">return</span> END                             <span class="cm"># done, or out of tries</span>
 
 builder.add_conditional_edges(<span class="st">&quot;check&quot;</span>, next_step, [<span class="st">&quot;write&quot;</span>, END])</pre></div><pre class="out"><span class="p">&gt;</span> output
-<span class="err">try 1: Lumen Books: where every</span>
-<span class="err">  page feels like coming home</span>
-<span class="err">  (52 characters)</span>
-<span class="ok">try 2: Lumen Books: pages that</span>
-<span class="ok">  feel like home (38)</span>
-final: Lumen Books: pages that
-  feel like home</pre></div><div class="callout warn"><div class="ct">Set a recursion limit</div>The default is about 10,000 steps. For loops that call a paid model, pass <code class="i">{&quot;recursion_limit&quot;: 20}</code>: the run stops with <code class="i">GraphRecursionError</code>.</div></section>
+<span class="err">try 1: Every page, a new light.</span>
+<span class="err">  (24 characters)</span>
+<span class="ok">try 2: Read by lamplight</span>
+<span class="ok">  (17 characters)</span>
+final: Read by lamplight</pre></div><div class="callout warn"><div class="ct">Set a recursion limit</div>The default is about 10,000 steps. For loops that call a paid model, pass <code class="i">{&quot;recursion_limit&quot;: 20}</code>: the run stops with <code class="i">GraphRecursionError</code>.</div></section>
 <section><div class="takeaways"><h3>Key takeaways</h3><div class="tk">Routing function = next node&#x27;s name.</div><div class="tk">Literal types list the targets.</div><div class="tk">A loop is an edge backwards.</div><div class="tk">Every loop needs a stop condition.</div></div></section>
 <div class="run"><h3>Run it<small>ANTHROPIC_API_KEY</small></h3><ol><li><b>Prompt #186</b><code>python course_code\s12_langgraph\<br>p186_conditional_edges.py</code></li><li><b>Prompt #187</b><code>python course_code\s12_langgraph\<br>p187_loop.py</code></li></ol></div>
 <div class="foot"><span>Try it: set <b>MAX_LENGTH = 10</b> and watch the loop run out of tries.</span><span>LangChain Masterclass · The 250-Prompt Method</span></div>

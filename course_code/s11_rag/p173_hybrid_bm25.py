@@ -1,5 +1,5 @@
 # Prompt #173 - Hybrid search with BM25
-# Run prompt: "Are you open on 24 December?"   (pip install rank-bm25)
+# Run prompt: "What is help@lumenbooks.example for?"   (pip install rank-bm25)
 
 import re
 
@@ -9,7 +9,7 @@ from shop import build_store, load_chunks, preview
 
 chunks = load_chunks()
 store = build_store()
-question = "Are you open on 24 December?"
+question = "What is help@lumenbooks.example for?"
 
 
 def tokens(text: str) -> list[str]:

@@ -8,7 +8,7 @@
   <div class="kicker">LangChain Masterclass · Section 10 · Lecture 75</div>
   <h1>Documents and loaders</h1>
   <div class="hook">Everything in RAG is a <b>Document</b>: text plus metadata. A <b>loader</b> turns files, PDFs and web pages into Documents, and keeps the metadata you need later.</div>
-  <div class="badges"><span class="badge">Prompt #151 · Document</span><span class="badge">Prompt #152 · Text, PDF, web</span><span class="badge">Prompt #153 · Your own loader</span><span class="badge">No API key needed</span></div>
+  <div class="badges"><span class="badge">Prompt #151 · Document</span><span class="badge">Prompt #152 · Text, PDF, web</span><span class="badge">Prompt #153 · Your own loader</span><span class="badge">Set ANTHROPIC_API_KEY first</span></div>
 </header>
 <section><div class="label"><div class="num">1</div><h2>Text, PDF and web pages</h2><span class="ptag">PROMPT #152</span></div><div class="grid2" style="grid-template-columns: 1.4fr 1fr;"><div><pre class="code">doc = <span class="ty">Document</span>(page_content=<span class="st">&quot;Returns are free within 30 days.&quot;</span>,
                metadata={<span class="st">&quot;source&quot;</span>: <span class="st">&quot;returns.txt&quot;</span>}, id=<span class="st">&quot;returns-1&quot;</span>)
@@ -52,7 +52,7 @@ A: Yes. Special orders arrive
 {&#x27;source&#x27;: &#x27;faq.csv&#x27;,
  &#x27;category&#x27;: &#x27;orders&#x27;}</pre></div><table class="t mt"><tr><th>Where loaders come from</th><th>Notes</th></tr><tr><td>Your own code</td><td>A few lines with pypdf, httpx, csv: you control the metadata.</td></tr><tr><td>Partner packages</td><td><code class="i">langchain-xxx</code>, one per service.</td></tr><tr><td><code class="i">langchain-community</code></td><td>Being retired: avoid it in new code.</td></tr></table></section>
 <section><div class="takeaways"><h3>Key takeaways</h3><div class="tk">A Document is text plus metadata.</div><div class="tk">One Document per PDF page keeps the page.</div><div class="tk"><code class="i">find(&quot;main&quot;)</code> skips menus and footers.</div><div class="tk">Write <code class="i">lazy_load</code>, get <code class="i">load()</code> for free.</div></div></section>
-<div class="run"><h3>Run it<small>pip install pypdf beautifulsoup4</small></h3><ol><li><b>Prompt #151</b><code>python course_code\s10_documents\<br>p151_document.py</code></li><li><b>Prompt #152</b><code>python course_code\s10_documents\<br>p152_loaders.py</code></li><li><b>Prompt #153</b><code>python course_code\s10_documents\<br>p153_custom_loader.py</code></li></ol></div>
+<div class="run"><h3>Run it<small>pip install pypdf beautifulsoup4 · key</small></h3><ol><li><b>Prompt #151</b><code>python course_code\s10_documents\<br>p151_document.py</code></li><li><b>Prompt #152</b><code>python course_code\s10_documents\<br>p152_loaders.py</code></li><li><b>Prompt #153</b><code>python course_code\s10_documents\<br>p153_custom_loader.py</code></li></ol></div>
 <div class="foot"><span>Try it: write a <b>FolderLoader</b> that loads every .txt file in a folder.</span><span>LangChain Masterclass · The 250-Prompt Method</span></div>
 <div class="legal">LangChain and the LangChain logo are trademarks of LangChain, Inc. This course is independent and not endorsed by LangChain, Inc.</div>
 </div></body></html>

@@ -1,0 +1,3 @@
+you: bot: Yes, online orders can be returned by post. Return postage is free for damaged books. For other returns it costs 3.90 EUR. [returns.txt]
+you: bot: The documents say return postage is free for damaged books and costs 3.90 EUR for other returns. They don't say explicitly who pays it. [returns.txt]
+you: 

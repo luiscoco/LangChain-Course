@@ -8,7 +8,7 @@
   <div class="kicker">LangChain Masterclass · Section 2 · Lecture 10</div>
   <h1>TypedDict and Annotated</h1>
   <div class="hook"><b>TypedDict</b> describes a dict with known keys. <b>Annotated</b> adds a note to a type, and LangChain passes that note <b>to the model</b>.</div>
-  <div class="badges"><span class="badge">Prompt #15 · TypedDict</span><span class="badge">Prompt #16 · Annotated</span><span class="badge">No API key needed</span></div>
+  <div class="badges"><span class="badge">Prompt #15 · TypedDict</span><span class="badge">Prompt #16 · Annotated</span><span class="badge">Set ANTHROPIC_API_KEY first</span></div>
 </header>
 <section><div class="label"><div class="num">1</div><h2>A dict with known keys</h2><span class="ptag">PROMPT #15</span></div><div class="grid2" style="grid-template-columns: 1.3fr 1fr;"><div><pre class="code"><span class="kw">class</span> <span class="ty">Movie</span>(<span class="ty">TypedDict</span>):
     title: <span class="ty">str</span>
@@ -46,8 +46,22 @@ get_weather -&gt; Get the weather
 <span class="ok">                 example Madrid</span>
   days: integer
 Sunny in Madrid for 2 day(s)</pre></div><table class="t mt"><tr><th>In your code</th><th>What the model receives</th></tr><tr><td>the function name</td><td>The tool name: <code class="i">get_weather</code>.</td></tr><tr><td>the docstring</td><td>The tool description: when to use it.</td></tr><tr><td><code class="i">Annotated[str, &quot;...&quot;]</code></td><td>A <code class="i">string</code> parameter <b>with</b> a description.</td></tr><tr><td><code class="i">days: int = 1</code></td><td>An optional <code class="i">integer</code> parameter.</td></tr></table></section>
+<section><div class="label"><div class="num">3</div><h2>With a real model</h2><span class="ptag">PROMPT #16</span></div><p class="lead">The model <b>fills</b> the TypedDict, and <b>reads</b> the Annotated note to fill both tool arguments.</p><div class="grid2" style="grid-template-columns: 1.35fr 1fr;"><div><pre class="code">model = init_chat_model(<span class="st">&quot;anthropic:claude-haiku-5-5&quot;</span>)
+
+<span class="cm"># Prompt #15: a TypedDict as the answer&#x27;s shape</span>
+print(model.with_structured_output(<span class="ty">Movie</span>)
+      .invoke(<span class="st">&quot;The first Matrix film&quot;</span>))
+
+<span class="cm"># Prompt #16: the notes guide the tool call</span>
+question = (<span class="st">&quot;What will the weather be in Seville&quot;</span>
+            <span class="st">&quot; for the next 3 days?&quot;</span>)
+reply = model.bind_tools([get_weather]).invoke(question)
+print(reply.tool_calls[0][<span class="st">&quot;args&quot;</span>])</pre></div><pre class="out"><span class="p">&gt;</span> output
+<span class="ok">{&#x27;title&#x27;: &#x27;The Matrix&#x27;, &#x27;year&#x27;: 1999}</span>
+
+<span class="ok">{&#x27;city&#x27;: &#x27;Seville&#x27;, &#x27;days&#x27;: 3}</span></pre></div></section>
 <section><div class="takeaways"><h3>Key takeaways</h3><div class="tk">A TypedDict describes keys and value types; it is still a dict.</div><div class="tk">Nothing checks a TypedDict at run time.</div><div class="tk"><code class="i">Annotated[type, &quot;note&quot;]</code> adds a note, not a check.</div><div class="tk">LangChain sends tool notes to the model as descriptions.</div></div></section>
-<div class="run"><h3>Run it<small>No API key needed</small></h3><ol><li><b>Prompt #15</b><code>python course_code\s02_python\<br>p015_typeddict.py</code></li><li><b>Prompt #16</b><code>python course_code\s02_python\<br>p016_annotated.py</code></li></ol></div>
+<div class="run"><h3>Run it<small>Set ANTHROPIC_API_KEY first</small></h3><ol><li><b>Prompt #15</b><code>python course_code\s02_python\<br>p015_typeddict.py</code></li><li><b>Prompt #16</b><code>python course_code\s02_python\<br>p016_annotated.py</code></li></ol></div>
 <div class="foot"><span>Try it: add <b>Annotated[int, &quot;Number of days, 1 to 7&quot;]</b> to <code class="i">days</code>.</span><span>LangChain Masterclass · The 250-Prompt Method</span></div>
 <div class="legal">LangChain and the LangChain logo are trademarks of LangChain, Inc. This course is independent and not endorsed by LangChain, Inc.</div>
 </div></body></html>

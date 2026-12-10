@@ -48,13 +48,12 @@ addEventListener('load', () => {
         <span class="ty">Command</span>(resume={<span class="st">&quot;decisions&quot;</span>: [answer]}), config)
     <span class="kw">return</span> to_reply(result)</pre><pre class="out"><span class="p">&gt;</span> python p246_helpdesk_agent.py
 waiting for: tool=&#x27;refund_order&#x27; args=
-{&#x27;order_id&#x27;: &#x27;1042&#x27;, &#x27;reason&#x27;: &#x27;arrived
-damaged&#x27;}
-I&#x27;m sorry your Dune arrived damaged! I&#x27;ve
-refunded 18.90 EUR to your original payment
-method; it arrives within 5 working days.
-[&#x27;returns.txt&#x27;]
-That was order 1042, your copy of Dune.</pre></div></div><div class="callout idea"><div class="ct">build_helpdesk()</div><code class="i">create_agent</code> with the four tools, <code class="i">HumanInTheLoopMiddleware</code> on refund_order, <code class="i">ModelCallLimitMiddleware</code> and a checkpointer. Tests pass their own model.</div></div></div></div></div>
+{&#x27;order_id&#x27;: &#x27;1042&#x27;, &#x27;reason&#x27;: &#x27;Customer
+returning unread printed book (Dune) ...&#x27;}
+Your refund of 18.90 EUR for Dune (order
+1042) has been processed... [&#x27;returns.txt&#x27;]
+That was order 1042, the Dune purchase for
+18.90 EUR. ...</pre></div></div><div class="callout idea"><div class="ct">build_helpdesk()</div><code class="i">create_agent</code> with the four tools, <code class="i">HumanInTheLoopMiddleware</code> on refund_order, <code class="i">ModelCallLimitMiddleware</code> and a checkpointer. Tests pass their own model.</div></div></div></div></div>
 <div class="foot"><span class="try"><b>Try it:</b> reject the refund with a note and read the answer.</span>
   <span class="brand"><img class="flogo" src="../../brand/logo-light.svg" alt="LangChain">The 250-Prompt Method</span></div>
 <div class="legal">LangChain and the LangChain logo are trademarks of LangChain, Inc. This course is independent and not endorsed by LangChain, Inc.</div>

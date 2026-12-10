@@ -1315,7 +1315,7 @@ cloud = init_chat_model("anthropic:claude-haiku-5-5")
 question = "What is a virtual environment? One sentence."
 for name, model in [("local", local), ("cloud", cloud)]:
     print(f"{name}: {model.invoke(question).text}")'''},
-                       {"out": "+local: A virtual environment is an\n+  isolated Python setup for one project.\ncloud: A virtual environment is a\n  self-contained folder with its own\n  Python and packages..."}],
+                       {"out": "+local: A virtual environment is a\n+  self-contained, isolated environment\n+  for a specific project...\ncloud: A virtual environment is an\n  isolated directory containing its own\n  Python interpreter and packages..."}],
              "ratio": "1.35fr 1fr"},
             {"title": "A fake model for free, repeatable runs", "prompt": 45,
              "panes": [{"code": '''
@@ -4085,7 +4085,7 @@ found = store.similarity_search(question, k=2)            # retrieve
 context = "\\n\\n".join(doc.page_content for doc in found)
 answer = model.invoke(f"Answer using only this text:\\n{context}"
                       f"\\n\\nQuestion: {question}")'''},
-                       {"out": "4 files -> 13 chunks -> 2 found\n+Delivery to Portugal takes 3\n+working days, and shipping\n+costs 5.90 EUR."}],
+                       {"out": "4 files -> 13 chunks -> 2 found\n+Delivery to Portugal takes 3\n+working days."}],
              "ratio": "1.4fr 1fr",
              "visual": {"type": "flow", "steps": [
                  {"k": "1 · load", "v": "files", "p": "text, PDF, web", "color": "c-slate"},
@@ -4238,7 +4238,7 @@ print("numbers in one vector:", len(vector))
 vectors = embeddings.embed_documents([      # many texts, one call
     "Returns are free within 30 days.",
     "Delivery to Portugal takes 3 working days."])'''},
-                       {"out": "numbers in one vector: 768\nthe first five: [0.412, 1.127,\n  -3.751, -0.86, 0.394]\ndocuments embedded: 2 x 768"}],
+                       {"out": "numbers in one vector: 768\nthe first five: [0.036, 0.042,\n  -0.149, -0.045, 0.014]\ndocuments embedded: 2 x 768"}],
              "ratio": "1.4fr 1fr",
              "visual": {"type": "table", "head": ["Provider", "In code"], "rows": [
                  ["Ollama", "`init_embeddings(\"ollama:nomic-embed-text\")` · free, local"],
@@ -4255,7 +4255,7 @@ def cosine(a, b) -> float:
     return float(a @ b / (np.linalg.norm(a) * np.linalg.norm(b)))
 
 scores = [cosine(query, vector) for vector in vectors]'''},
-                       {"out": "+0.84  How do I send a book back?\n0.71  Refunds take 5 working days.\n0.62  Can I return a cat to the\n      shelter?\n0.48  Is the shop open on Sunday?"}],
+                       {"out": "+0.85  How do I send a book back?\n0.64  Can I return a cat to the\n      shelter?\n0.48  Refunds take 5 working days.\n0.41  Is the shop open on Sunday?"}],
              "ratio": "1.4fr 1fr",
              "callout": {"type": "idea", "title": "Meaning beats words",
                          "text": "\"Send a book back\" wins without the word \"return\"; the cat sentence has it but means something else. The **order** matters, not the exact numbers."}},
@@ -4287,7 +4287,7 @@ print(f"stored {len(ids)} chunks")
 
 for doc in store.similarity_search("Can I send a book back?", k=3):
     print("-", preview(doc, 55))'''},
-                       {"out": "stored 20 chunks\n+- [returns.txt] Returns and\n+  refunds... You can return\n+- [returns.txt] If a book\n+  arrives damaged...\n- [handbook.pdf] Returns: what\n  staff must do..."}],
+                       {"out": "stored 20 chunks\n+- [handbook.pdf] and send it\n+  to the supplier channel...\n+- [returns.txt] If a book\n+  arrives damaged...\n- [returns.txt] E-books and\n  audiobooks cannot be..."}],
              "ratio": "1.4fr 1fr"},
             {"title": "Scores show when nothing fits", "prompt": 159,
              "panes": [{"code": '''
@@ -4297,7 +4297,7 @@ for question in ["Can I send a book back?",
     # cosine similarity: higher = closer
     for doc, score in store.similarity_search_with_score(question, k=2):
         print(f"  {score:.2f} {preview(doc, 44)}")'''},
-                       {"out": "> Can I send a book back?\n+  0.78 [returns.txt] Returns...\n+  0.74 [returns.txt] If a book...\n> Who won the 2022 World Cup?\n!  0.41 [loyalty.txt] Members...\n!  0.39 [hours.txt] Opening..."}],
+                       {"out": "> Can I send a book back?\n+  0.77 [handbook.pdf] and send...\n+  0.71 [returns.txt] If a book...\n> Who won the 2022 World Cup?\n!  0.43 [loyalty.txt] The Lumen...\n!  0.40 [handbook.pdf] click..."}],
              "ratio": "1.4fr 1fr",
              "callout": {"type": "warn", "title": "A vector store always answers",
                          "text": "It returns `k` chunks even when **none** is relevant. Low scores give it away: use a threshold (Lecture 80)."}},
@@ -4332,7 +4332,7 @@ if len(store.get()["ids"]) == 0:            # first run
 
 # Chroma's score is a DISTANCE: lower = closer.
 store.similarity_search_with_score("Can I send a book back?", k=2)'''},
-                       {"out": "first run: embedded and saved\n  20 chunks\n\n(second run)\n+loaded 20 chunks from disk:\n+  nothing to embed\n  0.22 [returns.txt] Returns...\n  0.26 [returns.txt] If a book..."}],
+                       {"out": "first run: embedded and saved\n  20 chunks\n\n(second run)\n+loaded 20 chunks from disk:\n+  nothing to embed\n  0.23 [handbook.pdf] and send...\n  0.29 [returns.txt] If a book..."}],
              "ratio": "1.4fr 1fr",
              "callout": {"type": "warn", "title": "Lower is better here",
                          "text": "InMemory returns a **similarity** (higher = closer); Chroma a **distance** (lower = closer). Check your store before setting thresholds."}},
@@ -4383,7 +4383,7 @@ questions = ["Is the shop open on Sunday?",
              "How much is shipping to Portugal?"]
 for question, found in zip(questions, retriever.batch(questions)):
     print(question, "->", [d.metadata["source"] for d in found])'''},
-                       {"out": "- [returns.txt] Returns and...\n- [returns.txt] If a book...\nSunday? -> ['hours.txt',\n  'hours.txt']\nPortugal? -> ['shipping.txt',\n  'shipping.txt']"}],
+                       {"out": "- [handbook.pdf] and send it...\n- [returns.txt] If a book...\nSunday? -> ['hours.txt',\n  'hours.txt']\nPortugal? -> ['shipping.txt',\n  'shipping.txt']"}],
              "ratio": "1.4fr 1fr"},
             {"title": "Variety with MMR, nothing with a threshold", "prompt": 163,
              "panes": [{"code": '''
@@ -4394,7 +4394,7 @@ diverse = store.as_retriever(search_type="mmr", search_kwargs={
 strict = chroma.as_retriever(
     search_type="similarity_score_threshold",
     search_kwargs={"score_threshold": 0.5, "k": 3})'''},
-                       {"out": "similarity: shipping x3\nmmr: shipping x2,\n+  returns (return postage)\n+threshold: shipping -> 3 chunks\n!threshold: World Cup -> 0 chunks"}],
+                       {"out": "similarity: shipping x3\nmmr: shipping x2,\n+  handbook (damaged books)\n+threshold: shipping -> 3 chunks\n!threshold: World Cup -> 0 chunks"}],
              "ratio": "1.4fr 1fr",
              "visual": {"type": "table", "head": ["search_type", "search_kwargs"], "rows": [
                  ["`\"similarity\"`", "`k`: how many chunks"],
@@ -4475,7 +4475,7 @@ rag_chain = (
     | StrOutputParser())
 
 rag_chain.invoke("How much is shipping to Portugal?")'''},
-                       {"out": "> How much is shipping to\n  Portugal?\n+  5.90 EUR, delivery in 3\n+  working days.\n> Do you sell DVDs?\n!  I don't know: the shop's\n!  pages don't mention DVDs."}],
+                       {"out": "> How much is shipping to\n  Portugal?\n+  5.90 EUR, with delivery in 3\n+  working days.\n> Do you sell DVDs?\n!  I don't know. ... it doesn't\n!  say whether DVDs are sold."}],
              "ratio": "1.4fr 1fr",
              "visual": {"type": "flow", "steps": [
                  {"k": "1 · retrieve", "v": "retriever", "p": "the 3 closest chunks", "color": "c-teal"},
@@ -4493,7 +4493,7 @@ prompt = ChatPromptTemplate.from_messages([
                "cite the document id in brackets, like [2]."),
     ("human", "<documents>\\n{context}\\n</documents>\\n\\n"
               "Question: {question}")])'''},
-                       {"out": "<doc id=\"1\" source=\"handbook.pdf,\n  page 2\"> ...\n+A refund above 50 EUR needs\n+approval from the shop\n+manager [1]."}],
+                       {"out": "<doc id=\"1\" source=\"handbook.pdf,\n  page 2\"> ...\n+A refund of 80 euros needs\n+approval from the shop\n+manager [1][2]."}],
              "ratio": "1.4fr 1fr",
              "callout": {"type": "idea", "title": "Format for the model and for citations",
                          "text": "Claude reads **XML tags** well. Ids keep citations short, and the source attribute uses the page number kept in Section 10."}},
@@ -4525,7 +4525,7 @@ agent = create_agent("anthropic:claude-haiku-5-5",
     tools=[search_shop_docs],
     system_prompt="Search the shop documents before answering. "
                   "If they don't say, tell the user.")'''},
-                       {"out": "search: shipping to Portugal\nsearch: return a book by post\n+5.90 EUR (3 working days).\n+Yes, by post: free for damaged\n+books, otherwise 3.90 EUR."}],
+                       {"out": "search: shipping to Portugal\nsearch: returns by post\n+5.90 EUR, about 3 working days.\n+Returns by post: 3.90 EUR, free\n+if the book arrived damaged."}],
              "ratio": "1.4fr 1fr"},
             {"title": "Two-step or agentic?", "prompt": 169,
              "panes": [{"code": '''
@@ -4576,7 +4576,7 @@ result = model.with_structured_output(CitedAnswer).invoke(
     f"Question: {question}")
 for source_id in result.source_ids:
     print(docs[source_id - 1].metadata["source"])'''},
-                       {"out": "+No. E-books can't be returned\n+once downloaded, but if the\n+file doesn't open, the shop\n+sends a new link.\n  [1] returns.txt: E-books and\n  audiobooks cannot be..."}],
+                       {"out": "+No. E-books and audiobooks\n+cannot be returned once\n+downloaded. If a file does not\n+open, they send a new link.\n  [1] returns.txt: E-books and\n  audiobooks cannot be..."}],
              "ratio": "1.4fr 1fr"},
             {"title": "Quotes, checked in code", "prompt": 171,
              "panes": [{"code": '''
@@ -4587,10 +4587,12 @@ class Quote(BaseModel):
 def normalize(text: str) -> str:
     return " ".join(text.lower().split())   # ignore case, line breaks
 
+result.quotes.append(Quote(source_id=1, quote="Staff must keep the "
+                           "damaged copy for the supplier."))  # made up
 for quote in result.quotes:                 # trust, but check
     found = (1 <= quote.source_id <= len(docs) and normalize(quote.quote)
              in normalize(docs[quote.source_id - 1].page_content))'''},
-                       {"out": "+OK  [2] 'Replace damaged books\n+  for free, even after 30 days.'\n!NOT FOUND [1] 'Staff must keep\n!  the damaged copy for the\n!  supplier.'"}],
+                       {"out": "+OK  [1] 'If a book arrives...'\n+OK  [3] 'Replace damaged books...'\n+OK  [2] 'and send it to the...'\n!NOT FOUND [1] 'Staff must keep\n!  the damaged copy for the\n!  supplier.' (the made-up one)"}],
              "ratio": "1.4fr 1fr",
              "callout": {"type": "warn", "title": "When a check fails",
                          "text": "Don't show the bad quote: drop it, retry once, or warn the user. **Log** every failure: it points to bad chunks or a weak prompt."}},
@@ -4623,7 +4625,7 @@ found = {}                      # the dict removes duplicate chunks
 for query in rewrite.queries:
     for doc in store.similarity_search(query, k=2):
         found[doc.id] = doc'''},
-                       {"out": "query: parcel not delivered\nquery: damaged book replacement\nquery: tracking number\n+5 different chunks: shipping,\n+returns, handbook..."}],
+                       {"out": "query: bookshop missing parcel\n  not delivered what to do\nquery: bookshop damaged or torn\n  book replacement or refund\nquery: how to report a lost or\n  undelivered order\n+5 different chunks: shipping,\n+returns, handbook..."}],
              "ratio": "1.4fr 1fr"},
             {"title": "Keywords + vectors, fused", "prompt": 173,
              "panes": [{"code": '''
@@ -4638,7 +4640,7 @@ def fuse(*rankings, k: int = 60) -> list:
         for rank, doc in enumerate(ranking):
             points[doc] = points.get(doc, 0) + 1 / (k + rank + 1)
     return sorted(points, key=points.get, reverse=True)'''},
-                       {"out": "+keyword: We are closed on 25\n+  December... On 24 December\n!vector:  Opening hours and\n!  visiting us...\n+hybrid:  We are closed on 25\n+  December..."}],
+                       {"out": "> What is help@lumenbooks.example\n  for?\n+keyword: [returns.txt] E-books\n+  and audiobooks cannot be...\n!vector:  [handbook.pdf] Lumen\n!  Books - Staff handbook...\n+hybrid:  [returns.txt] E-books\n+  and audiobooks cannot be..."}],
              "ratio": "1.4fr 1fr"},
             {"title": "Many candidates fast, then a careful look", "prompt": 174,
              "panes": [{"code": '''
@@ -4651,12 +4653,12 @@ ranking = haiku.with_structured_output(Ranking).invoke(  # 2. careful
     f"<documents>\\n{format_docs(candidates)}\\n</documents>\\n\\n"
     f"Which documents best answer: {question}")
 best = [candidates[i - 1] for i in ranking.ids[:3]]     # 3. top 3'''},
-                       {"out": "vector order: returns.txt,\n  handbook.pdf, returns.txt\nafter rerank:\n+  [returns.txt] If a book\n+  arrives damaged...\n+  [returns.txt] Refunds go\n+  back to the original..."}],
+                       {"out": "vector order: returns.txt,\n  handbook.pdf, handbook.pdf\nafter rerank:\n+  [returns.txt] If a book\n+  arrives damaged...\n+  [handbook.pdf] Refunds\n+  above 50 EUR..."}],
              "ratio": "1.4fr 1fr"},
         ],
         "takeaways": ["Bad answers start with bad retrieval.",
                       "Multi-query covers every topic.",
-                      "BM25 finds dates, codes and names.",
+                      "BM25 finds addresses, codes, names.",
                       "A reranker reads question and chunk together."],
         "run": {"note": "pip install rank-bm25", "items": [
             ("Prompt #172", "python course_code\\s11_rag\\\np172_multi_query.py"),
@@ -4719,8 +4721,9 @@ def search_shop_docs(query: str) -> str:
 
 agent = create_agent("anthropic:claude-haiku-5-5",
                      tools=[search_shop_docs],
+                     system_prompt="... Search before each answer.",
                      checkpointer=InMemorySaver())   # the history'''},
-                       {"out": "> How much is shipping to\n  Portugal?\n  search: 'shipping cost Portugal'\n> And to the Canary Islands?\n+  search: 'shipping cost Canary\n+  Islands'\n+  6.90 EUR, 4 to 6 working days."}],
+                       {"out": "> How much is shipping to\n  Portugal?\n  search: 'shipping rates to\n  Portugal'\n> And if the book arrives damaged?\n+  search: 'damaged book on\n+  arrival replacement policy'\n+  Free replacement, even after\n+  30 days: a photo is enough."}],
              "ratio": "1.4fr 1fr"},
             {"title": "A chain needs a rewrite step", "prompt": 177,
              "panes": [{"code": '''
@@ -4784,7 +4787,7 @@ don't say, answer "I couldn't find that in our documents." """
 agent = create_agent("anthropic:claude-haiku-5-5",
                      tools=[search_docs], system_prompt=SYSTEM,
                      checkpointer=InMemorySaver())'''},
-                       {"out": "you: Can I return a book by post?\n+bot: Yes: in the shop or by\n+  post [returns.txt].\nyou: Who pays the postage?\n+bot: You do: 3.90 EUR, unless\n+  it's damaged [returns.txt]."}],
+                       {"out": "you: Can I return a book by post?\n+bot: Yes, by post: 3.90 EUR,\n+  free if damaged [returns.txt].\nyou: Who pays the postage?\n+bot: ... They don't say\n+  explicitly who pays it."}],
              "ratio": "1.4fr 1fr"},
             {"title": "Sources as data, with pages", "prompt": 180,
              "panes": [{"code": '''
@@ -4794,11 +4797,12 @@ class Source(BaseModel):
 
 class Answer(BaseModel):
     text: str
-    sources: list[Source] = Field(description="Only sources you "
-                                  "searched. Empty if nothing was found.")
+    found: bool = Field(description="True only if the documents answer it.")
+    sources: list[Source] = Field(description="Only sources that "
+                                  "support the answer. Empty if they don't.")
 
 agent = create_agent(..., tools=[search_docs], response_format=Answer)'''},
-                       {"out": "> Who must approve a refund of\n  80 euros?\n+  The shop manager (above 50 EUR).\n+  source: handbook.pdf, page 2\n> Do you sell DVDs?\n!  I couldn't find that in our\n!  documents."}],
+                       {"out": "> Who must approve a refund of\n  80 euros?\n+  The shop manager (above 50 EUR).\n+  source: handbook.pdf, page 2\n> Do you sell DVDs?\n!  I couldn't find that in our\n!  documents.\n!  (not in the documents)"}],
              "ratio": "1.4fr 1fr"},
         ],
         "takeaways": ["Index once, update only what changed.",
@@ -6216,7 +6220,7 @@ create_agent(model, tools=build_tools(settings, store),
                     "allowed_decisions": ["approve", "reject"]}}),
                 ModelCallLimitMiddleware(run_limit=8, exit_behavior="end")],
     checkpointer=InMemorySaver())'''},
-                       {"out": "waiting for: refund_order\n  {'order_id': '1042'}\n> staff approves\n+I've refunded 18.90 EUR for\n+your Dune. ['returns.txt']\n+That was order 1042, your\n+copy of Dune."}],
+                       {"out": "waiting for: refund_order\n  {'order_id': '1042'}\n> staff approves\n+Your refund of 18.90 EUR for\n+Dune has been processed...\n+  ['returns.txt']\n+That was order 1042, the Dune\n+purchase for 18.90 EUR."}],
              "ratio": "1.45fr 1fr"},
             {"title": "The API: a factory, chat and approvals", "prompt": 247,
              "panes": [{"code": '''
@@ -6231,7 +6235,7 @@ def create_app(helpdesk=None) -> FastAPI:   # tests pass a fake
         snapshot = await state["helpdesk"].aget_state(config)
         if not snapshot.interrupts:
             raise HTTPException(404, "Nothing waits for approval")'''},
-                       {"out": "POST /chat -> 200\n  waiting_for: refund_order\nPOST /approvals/ana -> 200\n+  answer: I've refunded...\n!POST /approvals/leo -> 404"}],
+                       {"out": "POST /chat -> 200\n  waiting_for: refund_order\nPOST /approvals/ana -> 200\n+  answer: Your refund of...\n!POST /approvals/leo -> 404"}],
              "ratio": "1.45fr 1fr"},
         ],
         "takeaways": ["Contract first: Pydantic.",

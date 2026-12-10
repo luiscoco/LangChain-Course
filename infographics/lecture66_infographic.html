@@ -32,7 +32,7 @@ marta.ruiz@nortefoods.example
 <span class="ok">Email sent to</span>
 <span class="ok">  marta.ruiz@nortefoods.example</span></pre></div></section>
 <section><div class="label"><div class="num">2</div><h2>A person reviews every email</h2><span class="ptag">PROMPT #133</span></div><div class="grid2" style="grid-template-columns: 1.4fr 1fr;"><div><pre class="code">agent = create_agent(
-    <span class="st">&quot;anthropic:claude-sonnet-5-5&quot;</span>, tools=[find_contact, send_email],
+    <span class="st">&quot;anthropic:claude-haiku-5-5&quot;</span>, tools=[find_contact, send_email],
     system_prompt=SYSTEM,
     middleware=[<span class="ty">HumanInTheLoopMiddleware</span>(interrupt_on={
         <span class="st">&quot;send_email&quot;</span>: {<span class="st">&quot;allowed_decisions&quot;</span>: [<span class="st">&quot;approve&quot;</span>, <span class="st">&quot;edit&quot;</span>,
@@ -55,7 +55,7 @@ New subject: Correction for
   invoice INV-2026-0157
 <span class="ok">emails sent: 1</span></pre></div><div class="compare mt neutral"><div class="col left"><h3>Limits in code</h3><ul><li>Stop what must <b>never</b> happen</li><li>Only known contacts</li><li>Even an injection can&#x27;t pass</li></ul></div><div class="col right"><h3>A person approves</h3><ul><li>Stops what needs a <b>human</b> check</li><li>Wrong tone, wrong facts</li><li>Approve, edit or reject</li></ul></div></div></section>
 <section><div class="takeaways"><h3>Key takeaways</h3><div class="tk">Limits in code stop what must never happen.</div><div class="tk">A person approves what needs a check.</div><div class="tk">A <code class="i">while</code> loop handles every pause.</div><div class="tk">In a web app, <code class="i">review()</code> is three buttons.</div></div></section>
-<div class="run"><h3>Run it<small>#132 needs no key · #133 needs a key</small></h3><ol><li><b>Prompt #132</b><code>python course_code\s08_middleware\<br>p132_email_tools.py</code></li><li><b>Prompt #133</b><code>python course_code\s08_middleware\<br>p133_email_agent.py</code></li></ol></div>
+<div class="run"><h3>Run it<small>Set ANTHROPIC_API_KEY first</small></h3><ol><li><b>Prompt #132</b><code>python course_code\s08_middleware\<br>p132_email_tools.py</code></li><li><b>Prompt #133</b><code>python course_code\s08_middleware\<br>p133_email_agent.py</code></li></ol></div>
 <div class="foot"><span>Try it: ask the agent to email <b>Zoe</b>. What does it do?</span><span>LangChain Masterclass · The 250-Prompt Method</span></div>
 <div class="legal">LangChain and the LangChain logo are trademarks of LangChain, Inc. This course is independent and not endorsed by LangChain, Inc.</div>
 </div></body></html>

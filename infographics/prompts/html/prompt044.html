@@ -40,12 +40,12 @@ cloud = init_chat_model(<span class="st">&quot;anthropic:claude-haiku-5-5&quot;<
 question = <span class="st">&quot;What is a virtual environment? One sentence.&quot;</span>
 <span class="kw">for</span> name, model <span class="kw">in</span> [(<span class="st">&quot;local&quot;</span>, local), (<span class="st">&quot;cloud&quot;</span>, cloud)]:
     print(<span class="st">f&quot;{name}: {model.invoke(question).text}&quot;</span>)</pre><pre class="out"><span class="p">&gt;</span> python p044_chat_ollama.py
-local: A virtual environment is an isolated
-       Python setup for one project.
-cloud: A virtual environment is a
-       self-contained folder with its own
-       Python and packages, so each project&#x27;s
-       dependencies stay separate.</pre></div></div><div class="callout tip"><div class="ct">What to install</div>Ollama from ollama.com, then <code class="i">ollama pull llama3.2</code> and <code class="i">pip install langchain-ollama</code>.</div></div></div></div></div>
+local: A virtual environment is a
+  self-contained, isolated environment for a
+  specific project or application...
+cloud: A virtual environment is an isolated
+  directory containing its own Python
+  interpreter and installed packages...</pre></div></div><div class="callout tip"><div class="ct">What to install</div>Ollama from ollama.com, then <code class="i">ollama pull llama3.2</code> and <code class="i">pip install langchain-ollama</code>.</div></div></div></div></div>
 <div class="foot"><span class="try"><b>Try it:</b> run <code class="i">ollama list</code> to see which models you already have.</span>
   <span class="brand"><img class="flogo" src="../../brand/logo-light.svg" alt="LangChain">The 250-Prompt Method</span></div>
 <div class="legal">LangChain and the LangChain logo are trademarks of LangChain, Inc. This course is independent and not endorsed by LangChain, Inc.</div>

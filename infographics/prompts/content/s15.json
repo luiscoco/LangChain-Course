@@ -556,7 +556,7 @@
   },
   "code": "def to_reply(result: dict) -> ChatReply:\n    \"\"\"Turn the agent's result into the API's reply.\"\"\"\n    if \"__interrupt__\" in result:\n        request = result[\"__interrupt__\"][0].value[\n            \"action_requests\"][0]\n        return ChatReply(waiting_for=Approval(\n            tool=request[\"name\"], args=request[\"args\"]))\n    # ... else: the answer + the sources of this turn's searches\n\nasync def decide(helpdesk, user_id: str, decision: Decision):\n    config = {\"configurable\": {\"thread_id\": user_id}}\n    answer = ({\"type\": \"approve\"} if decision.approve\n              else {\"type\": \"reject\", \"message\": decision.note})\n    result = await helpdesk.ainvoke(\n        Command(resume={\"decisions\": [answer]}), config)\n    return to_reply(result)",
   "codeLabel": "p246_helpdesk_agent.py (shortened)",
-  "output": "> python p246_helpdesk_agent.py\nwaiting for: tool='refund_order' args=\n{'order_id': '1042', 'reason': 'arrived\ndamaged'}\nI'm sorry your Dune arrived damaged! I've\nrefunded 18.90 EUR to your original payment\nmethod; it arrives within 5 working days.\n['returns.txt']\nThat was order 1042, your copy of Dune.",
+  "output": "> python p246_helpdesk_agent.py\nwaiting for: tool='refund_order' args=\n{'order_id': '1042', 'reason': 'Customer\nreturning unread printed book (Dune) ...'}\nYour refund of 18.90 EUR for Dune (order\n1042) has been processed... ['returns.txt']\nThat was order 1042, the Dune purchase for\n18.90 EUR. ...",
   "callout": {
    "type": "idea",
    "title": "build_helpdesk()",
@@ -603,7 +603,7 @@
   },
   "code": "def create_app(helpdesk=None) -> FastAPI:  # tests pass a fake\n    state = {}\n    @asynccontextmanager\n    async def lifespan(app: FastAPI):  # once, at startup\n        state[\"helpdesk\"] = helpdesk or build_helpdesk(\n            Settings.from_env())\n        yield  # the server runs here\n    app = FastAPI(title=\"Lumen Books help desk\",\n                  lifespan=lifespan)\n    @app.post(\"/approvals/{user_id}\")  # staff only: add auth!\n    async def approve(user_id: str, decision: Decision):\n        config = {\"configurable\": {\"thread_id\": user_id}}\n        snapshot = await state[\"helpdesk\"].aget_state(config)\n        if not snapshot.interrupts:\n            raise HTTPException(\n                404, f\"Nothing waits for approval for {user_id}\")\n        return await decide(state[\"helpdesk\"], user_id, decision)",
   "codeLabel": "p247_capstone_api.py (shortened)",
-  "output": "POST /chat -> 200\n{\"answer\": null, \"sources\": [], \"waiting_for\":\n{\"tool\": \"refund_order\", ...}}\nPOST /approvals/ana -> 200\n{\"answer\": \"I'm sorry your Dune arrived\ndamaged! I've refunded 18.90 EUR...\", ...}\nPOST /approvals/leo -> 404\n{\"detail\": \"Nothing waits for approval for leo\"}",
+  "output": "POST /chat -> 200\n{\"answer\": null, \"sources\": [], \"waiting_for\":\n{\"tool\": \"refund_order\", ...}}\nPOST /approvals/ana -> 200\n{\"answer\": \"Your refund of 18.90 EUR for Dune\n(order 1042) has been processed...\", ...}\nPOST /approvals/leo -> 404\n{\"detail\": \"Nothing waits for approval for leo\"}",
   "takeaways": [
    "A factory: `create_app()`.",
    "Lifespan builds it once.",

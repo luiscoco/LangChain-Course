@@ -19,7 +19,7 @@
     <span class="st">&quot;&quot;&quot;List the orders of the current user.&quot;&quot;&quot;</span>
     <span class="kw">return</span> <span class="st">&quot;; &quot;</span>.join(ORDERS.get(runtime.context.user_id, []))
 
-agent = create_agent(<span class="st">&quot;anthropic:claude-sonnet-5-5&quot;</span>,
+agent = create_agent(<span class="st">&quot;anthropic:claude-haiku-5-5&quot;</span>,
                      tools=[my_orders],
                      context_schema=<span class="ty">UserContext</span>)
 agent.invoke({<span class="st">&quot;messages&quot;</span>: [(<span class="st">&quot;user&quot;</span>, <span class="st">&quot;Where are my orders?&quot;</span>)]},

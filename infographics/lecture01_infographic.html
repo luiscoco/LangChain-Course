@@ -16,7 +16,7 @@
     population: <span class="ty">int</span>
     famous_for: <span class="ty">list</span>[<span class="ty">str</span>]
 
-model = init_chat_model(<span class="st">&quot;anthropic:claude-sonnet-5-5&quot;</span>)
+model = init_chat_model(<span class="st">&quot;anthropic:claude-haiku-5-5&quot;</span>)
 structured_model = model.with_structured_output(<span class="ty">City</span>)
 
 city = structured_model.invoke(<span class="st">&quot;Tell me about Madrid.&quot;</span>)

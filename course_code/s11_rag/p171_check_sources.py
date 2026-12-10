@@ -32,6 +32,9 @@ result = model.with_structured_output(QuotedAnswer).invoke(
     "Quote the exact words that support your answer.")
 print(result.answer)
 
+# A made-up quote, as a model might write one, to see the check catch it:
+result.quotes.append(Quote(source_id=1, quote="Staff must keep the damaged "
+                                              "copy for the supplier."))
 for quote in result.quotes:  # trust, but check in code
     found = (1 <= quote.source_id <= len(docs) and normalize(quote.quote)
              in normalize(docs[quote.source_id - 1].page_content))

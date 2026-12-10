@@ -48,10 +48,12 @@ result = agent.invoke({<span class="st">&quot;messages&quot;</span>: [(<span cla
         print(<span class="st">&quot;search:&quot;</span>, call[<span class="st">&quot;args&quot;</span>][<span class="st">&quot;query&quot;</span>])
 print(result[<span class="st">&quot;messages&quot;</span>][-1].text)</pre><pre class="out"><span class="p">&gt;</span> python p168_retriever_tool.py
 search: shipping to Portugal
-search: return a book by post
-Shipping to Portugal costs 5.90 EUR (3 working
-days). Yes, you can return books by post: free
-for damaged books, otherwise 3.90 EUR.</pre></div></div><div class="callout idea"><div class="ct">The docstring steers the search</div>&quot;Short queries about ONE topic&quot; is why the agent splits the question into two focused searches instead of one long one.</div></div></div></div></div>
+search: returns by post
+**Shipping to Portugal:** It costs 5.90 EUR
+and takes about 3 working days.
+**Returns by post:** Yes, online orders can be
+returned by post. ... Return postage is 3.90
+EUR, but it&#x27;s free if the book arrived damaged.</pre></div></div><div class="callout idea"><div class="ct">The docstring steers the search</div>&quot;Short queries about ONE topic&quot; is why the agent splits the question into two focused searches instead of one long one.</div></div></div></div></div>
 <div class="foot"><span class="try"><b>Try it:</b> ask a three-topic question and count the searches.</span>
   <span class="brand"><img class="flogo" src="../../brand/logo-light.svg" alt="LangChain">The 250-Prompt Method</span></div>
 <div class="legal">LangChain and the LangChain logo are trademarks of LangChain, Inc. This course is independent and not endorsed by LangChain, Inc.</div>

@@ -22,10 +22,10 @@ result = model.with_structured_output(<span class="ty">CitedAnswer</span>).invok
     <span class="st">f&quot;Question: {question}&quot;</span>)
 <span class="kw">for</span> source_id <span class="kw">in</span> result.source_ids:
     print(docs[source_id - 1].metadata[<span class="st">&quot;source&quot;</span>])</pre></div><pre class="out"><span class="p">&gt;</span> output
-<span class="ok">No. E-books can&#x27;t be returned</span>
-<span class="ok">once downloaded, but if the</span>
-<span class="ok">file doesn&#x27;t open, the shop</span>
-<span class="ok">sends a new link.</span>
+<span class="ok">No. E-books and audiobooks</span>
+<span class="ok">cannot be returned once</span>
+<span class="ok">downloaded. If a file does not</span>
+<span class="ok">open, they send a new link.</span>
   [1] returns.txt: E-books and
   audiobooks cannot be...</pre></div></section>
 <section><div class="label"><div class="num">2</div><h2>Quotes, checked in code</h2><span class="ptag">PROMPT #171</span></div><div class="grid2" style="grid-template-columns: 1.4fr 1fr;"><div><pre class="code"><span class="kw">class</span> <span class="ty">Quote</span>(<span class="ty">BaseModel</span>):
@@ -35,14 +35,17 @@ result = model.with_structured_output(<span class="ty">CitedAnswer</span>).invok
 <span class="kw">def</span> normalize(text: <span class="ty">str</span>) -&gt; <span class="ty">str</span>:
     <span class="kw">return</span> <span class="st">&quot; &quot;</span>.join(text.lower().split())   <span class="cm"># ignore case, line breaks</span>
 
+result.quotes.append(<span class="ty">Quote</span>(source_id=1, quote=<span class="st">&quot;Staff must keep the &quot;</span>
+                           <span class="st">&quot;damaged copy for the supplier.&quot;</span>))  <span class="cm"># made up</span>
 <span class="kw">for</span> quote <span class="kw">in</span> result.quotes:                 <span class="cm"># trust, but check</span>
     found = (1 &lt;= quote.source_id &lt;= len(docs) <span class="kw">and</span> normalize(quote.quote)
              <span class="kw">in</span> normalize(docs[quote.source_id - 1].page_content))</pre></div><pre class="out"><span class="p">&gt;</span> output
-<span class="ok">OK  [2] &#x27;Replace damaged books</span>
-<span class="ok">  for free, even after 30 days.&#x27;</span>
+<span class="ok">OK  [1] &#x27;If a book arrives...&#x27;</span>
+<span class="ok">OK  [3] &#x27;Replace damaged books...&#x27;</span>
+<span class="ok">OK  [2] &#x27;and send it to the...&#x27;</span>
 <span class="err">NOT FOUND [1] &#x27;Staff must keep</span>
 <span class="err">  the damaged copy for the</span>
-<span class="err">  supplier.&#x27;</span></pre></div><div class="callout warn"><div class="ct">When a check fails</div>Don&#x27;t show the bad quote: drop it, retry once, or warn the user. <b>Log</b> every failure: it points to bad chunks or a weak prompt.</div></section>
+<span class="err">  supplier.&#x27; (the made-up one)</span></pre></div><div class="callout warn"><div class="ct">When a check fails</div>Don&#x27;t show the bad quote: drop it, retry once, or warn the user. <b>Log</b> every failure: it points to bad chunks or a weak prompt.</div></section>
 <section><div class="takeaways"><h3>Key takeaways</h3><div class="tk">Answer and sources in one schema.</div><div class="tk">Exact quotes can be checked in code.</div><div class="tk">The model invented a quote: caught.</div><div class="tk">Never show an unchecked citation.</div></div></section>
 <div class="run"><h3>Run it<small>Ollama + ANTHROPIC_API_KEY</small></h3><ol><li><b>Prompt #170</b><code>python course_code\s11_rag\<br>p170_cited_answer.py</code></li><li><b>Prompt #171</b><code>python course_code\s11_rag\<br>p171_check_sources.py</code></li></ol></div>
 <div class="foot"><span>Try it: <b>retry once</b> when a quote is NOT FOUND.</span><span>LangChain Masterclass · The 250-Prompt Method</span></div>

@@ -25,13 +25,13 @@ addEventListener('load', () => {
   <div>
     <div class="kicker">LangChain Masterclass · Section 11 · <b>Prompt 173</b></div>
     <h1>Hybrid search with BM25</h1>
-    <div class="hook"><b>Keyword search</b> (BM25) finds exact words like &quot;24 December&quot;. <b>Vector search</b> finds meaning. <b>Reciprocal rank fusion</b> gives you both.</div>
+    <div class="hook"><b>Keyword search</b> (BM25) finds exact words like an email address. <b>Vector search</b> finds meaning. <b>Reciprocal rank fusion</b> gives you both.</div>
     <div class="badges"><span class="badge kind">Concept</span><span class="badge">Section 11 · RAG: Chat with Your Documents</span><span class="badge">Lecture 85</span></div>
   </div>
   <div class="ask"><div class="k"><span class="who">💬</span>Prompt #173 · send this to Claude</div>
     <p>Show me hybrid search: BM25 keyword search with rank-bm25 plus vector search, combined with reciprocal rank fusion.</p></div>
 </header>
-<div class="main"><div class="fit"><div class="cols two"><div class="col"><div class="blk"><div class="label"><div class="num">1</div><h2>Are you open on 24 December?</h2></div><table class="t"><tr><th>Search</th><th>Top result</th><th>Why</th></tr><tr><td>keyword (BM25)</td><td>We are closed on 25 December...</td><td>shares &quot;December&quot;</td></tr><tr><td>vector</td><td>Opening hours and visiting us...</td><td>similar meaning</td></tr><tr><td>hybrid (RRF)</td><td>We are closed on 25 December...</td><td>high in both lists</td></tr></table></div><div class="takeaways"><h3>Key takeaways</h3><div class="tk">BM25: exact words, codes, dates.</div><div class="tk">Vectors: meaning and synonyms.</div><div class="tk">RRF: 1 / (60 + rank), summed.</div><div class="tk">Hybrid is a safe default.</div></div></div><div class="col"><div class="blk"><div class="label"><div class="num">2</div><h2>p173_hybrid_bm25.py (shortened)</h2></div><div class="col" style="gap:12px"><pre class="code">tokens = <span class="kw">lambda</span> text: re.findall(<span class="st">r&quot;\w+&quot;</span>, text.lower())
+<div class="main"><div class="fit"><div class="cols two"><div class="col"><div class="blk"><div class="label"><div class="num">1</div><h2>What is help@lumenbooks.example for?</h2></div><table class="t"><tr><th>Search</th><th>Top result</th><th>Why</th></tr><tr><td>keyword (BM25)</td><td>E-books and audiobooks cannot be returned...</td><td>shares &quot;lumenbooks&quot;, &quot;example&quot;</td></tr><tr><td>vector</td><td>Lumen Books - Staff handbook...</td><td>an address has little meaning</td></tr><tr><td>hybrid (RRF)</td><td>E-books and audiobooks cannot be returned...</td><td>high in both lists</td></tr></table></div><div class="takeaways"><h3>Key takeaways</h3><div class="tk">BM25: exact words, codes, dates.</div><div class="tk">Vectors: meaning and synonyms.</div><div class="tk">RRF: 1 / (60 + rank), summed.</div><div class="tk">Hybrid is a safe default.</div></div></div><div class="col"><div class="blk"><div class="label"><div class="num">2</div><h2>p173_hybrid_bm25.py (shortened)</h2></div><div class="col" style="gap:12px"><pre class="code">tokens = <span class="kw">lambda</span> text: re.findall(<span class="st">r&quot;\w+&quot;</span>, text.lower())
 bm25 = <span class="ty">BM25Okapi</span>([tokens(c.page_content) <span class="kw">for</span> c <span class="kw">in</span> chunks])
 scores = bm25.get_scores(tokens(question))
 keyword_hits = [chunks[i] <span class="kw">for</span> i <span class="kw">in</span> sorted(range(len(chunks)),
@@ -47,12 +47,12 @@ vector_hits = store.similarity_search(question, k=4)
             docs[key] = doc
     <span class="kw">return</span> [docs[key] <span class="kw">for</span> key <span class="kw">in</span> sorted(points, key=points.get,
                                         reverse=<span class="kw">True</span>)]</pre><pre class="out"><span class="p">&gt;</span> python p173_hybrid_bm25.py
-keyword  [hours.txt] We are closed on 25
-         December, 1 January and 6 Janu...
-vector   [hours.txt] Opening hours and
-         visiting us Lumen Books is at C...
-hybrid   [hours.txt] We are closed on 25
-         December, 1 January and 6 Janu...</pre></div></div><div class="callout tip"><div class="ct">Install it</div><code class="i">pip install rank-bm25</code>. BM25 needs no model and no API key: it only counts words.</div></div></div></div></div>
+keyword  [returns.txt] E-books and
+         audiobooks cannot be returned...
+vector   [handbook.pdf] Lumen Books - Staff
+         handbook Welcome to the team T...
+hybrid   [returns.txt] E-books and
+         audiobooks cannot be returned...</pre></div></div><div class="callout tip"><div class="ct">Install it</div><code class="i">pip install rank-bm25</code>. BM25 needs no model and no API key: it only counts words.</div></div></div></div></div>
 <div class="foot"><span class="try"><b>Try it:</b> search for an order code like <code class="i">LB-2041</code> with each method.</span>
   <span class="brand"><img class="flogo" src="../../brand/logo-light.svg" alt="LangChain">The 250-Prompt Method</span></div>
 <div class="legal">LangChain and the LangChain logo are trademarks of LangChain, Inc. This course is independent and not endorsed by LangChain, Inc.</div>

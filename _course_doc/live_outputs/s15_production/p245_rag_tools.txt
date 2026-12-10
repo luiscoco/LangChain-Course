@@ -1,0 +1,3 @@
+[returns.txt] Returns and refunds at Lumen Books
+Order 1050: Atlas of Rare Birds, 65.00 EUR, delivered on 1 December
+Not refunded: 65.00 EUR is above the 50 EUR limit. The shop manager will contact the customer.

@@ -41,7 +41,7 @@ SYSTEM = <span class="st">&quot;&quot;&quot;You are a trip planner. Before you p
 get_weather, local_time and convert_currency for the city.
 Use only numbers that the tools return.&quot;&quot;&quot;</span>
 
-planner = create_agent(<span class="st">&quot;anthropic:claude-sonnet-5-5&quot;</span>,
+planner = create_agent(<span class="st">&quot;anthropic:claude-haiku-5-5&quot;</span>,
     tools=TOOLS, system_prompt=SYSTEM, response_format=<span class="ty">TripPlan</span>)</pre></div><pre class="out"><span class="p">&gt;</span> output
 {
   &quot;city&quot;: &quot;Tokyo&quot;,

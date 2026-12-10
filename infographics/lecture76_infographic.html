@@ -40,7 +40,7 @@ size 1000:   7 chunks, avg 632
 overlap: &#x27;purchase. The book&#x27;
   ends chunk 1 and starts chunk 2</pre></div><div class="compare mt neutral"><div class="col left"><h3>Small chunks</h3><ul><li>Precise search: one idea each</li><li>Little context per chunk</li><li>Small prompts</li></ul></div><div class="col right"><h3>Big chunks</h3><ul><li>Vague: many ideas mixed</li><li>Plenty of context</li><li>More tokens per answer</li></ul></div></div></section>
 <section><div class="takeaways"><h3>Key takeaways</h3><div class="tk">Each chunk should say one thing.</div><div class="tk">The splitter cuts at paragraphs first.</div><div class="tk">Overlap keeps context at the borders.</div><div class="tk">Start at 500–1000, overlap 10–20%.</div></div></section>
-<div class="run"><h3>Run it<small>No key, no model</small></h3><ol><li><b>Prompt #154</b><code>python course_code\s10_documents\<br>p154_recursive_splitter.py</code></li><li><b>Prompt #155</b><code>python course_code\s10_documents\<br>p155_chunk_size.py</code></li></ol></div>
+<div class="run"><h3>Run it<small>Set ANTHROPIC_API_KEY first</small></h3><ol><li><b>Prompt #154</b><code>python course_code\s10_documents\<br>p154_recursive_splitter.py</code></li><li><b>Prompt #155</b><code>python course_code\s10_documents\<br>p155_chunk_size.py</code></li></ol></div>
 <div class="foot"><span>Try it: set <code class="i">chunk_size=80</code> in Prompt #154. Where does it cut now?</span><span>LangChain Masterclass · The 250-Prompt Method</span></div>
 <div class="legal">LangChain and the LangChain logo are trademarks of LangChain, Inc. This course is independent and not endorsed by LangChain, Inc.</div>
 </div></body></html>

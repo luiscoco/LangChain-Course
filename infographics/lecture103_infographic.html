@@ -17,7 +17,7 @@
 client = <span class="ty">MultiServerMCPClient</span>({<span class="st">&quot;math&quot;</span>: local(<span class="st">&quot;math_server.py&quot;</span>),
                                <span class="st">&quot;clock&quot;</span>: local(<span class="st">&quot;clock_server.py&quot;</span>)})
 tools = <span class="kw">await</span> client.get_tools()         <span class="cm"># the tools of BOTH servers</span>
-agent = create_agent(<span class="st">&quot;anthropic:claude-sonnet-5-5&quot;</span>, tools=tools)
+agent = create_agent(<span class="st">&quot;anthropic:claude-haiku-5-5&quot;</span>, tools=tools)
 result = <span class="kw">await</span> agent.ainvoke(...)</pre></div><pre class="out"><span class="p">&gt;</span> output
 tools: [&#x27;add&#x27;, &#x27;multiply&#x27;,
   &#x27;current_time&#x27;]

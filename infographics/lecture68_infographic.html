@@ -10,7 +10,7 @@
   <div class="hook">A <b>checkpointer</b> saves the state after every step under a <b>thread id</b>. Send only the new message: the agent loads the history itself.</div>
   <div class="badges"><span class="badge">Prompt #136 · InMemorySaver</span><span class="badge">Prompt #137 · One thread per user</span><span class="badge">API key needed</span></div>
 </header>
-<section><div class="label"><div class="num">1</div><h2>Only the new message</h2><span class="ptag">PROMPT #136</span></div><div class="grid2" style="grid-template-columns: 1.4fr 1fr;"><div><pre class="code">agent = create_agent(<span class="st">&quot;anthropic:claude-sonnet-5-5&quot;</span>, tools=[],
+<section><div class="label"><div class="num">1</div><h2>Only the new message</h2><span class="ptag">PROMPT #136</span></div><div class="grid2" style="grid-template-columns: 1.4fr 1fr;"><div><pre class="code">agent = create_agent(<span class="st">&quot;anthropic:claude-haiku-5-5&quot;</span>, tools=[],
                      checkpointer=<span class="ty">InMemorySaver</span>())   <span class="cm"># saves every step</span>
 config = {<span class="st">&quot;configurable&quot;</span>: {<span class="st">&quot;thread_id&quot;</span>: <span class="st">&quot;ana-1&quot;</span>}}  <span class="cm"># which chat</span>
 

@@ -36,23 +36,24 @@ Always search first. After each fact, cite its source in brackets,
 like [shipping.txt] or [handbook.pdf, page 2]. If the documents
 don&#x27;t say, answer &quot;I couldn&#x27;t find that in our documents.&quot; &quot;&quot;&quot;</span>
 
-agent = create_agent(<span class="st">&quot;anthropic:claude-sonnet-5-5&quot;</span>,
+agent = create_agent(<span class="st">&quot;anthropic:claude-haiku-5-5&quot;</span>,
                      tools=[search_docs], system_prompt=SYSTEM,
                      checkpointer=<span class="ty">InMemorySaver</span>())</pre></div><pre class="out"><span class="p">&gt;</span> output
 you: Can I return a book by post?
-<span class="ok">bot: Yes: in the shop or by</span>
-<span class="ok">  post [returns.txt].</span>
+<span class="ok">bot: Yes, by post: 3.90 EUR,</span>
+<span class="ok">  free if damaged [returns.txt].</span>
 you: Who pays the postage?
-<span class="ok">bot: You do: 3.90 EUR, unless</span>
-<span class="ok">  it&#x27;s damaged [returns.txt].</span></pre></div></section>
+<span class="ok">bot: ... They don&#x27;t say</span>
+<span class="ok">  explicitly who pays it.</span></pre></div></section>
 <section><div class="label"><div class="num">3</div><h2>Sources as data, with pages</h2><span class="ptag">PROMPT #180</span></div><div class="grid2" style="grid-template-columns: 1.4fr 1fr;"><div><pre class="code"><span class="kw">class</span> <span class="ty">Source</span>(<span class="ty">BaseModel</span>):
     file: <span class="ty">str</span> = <span class="ty">Field</span>(description=<span class="st">&quot;The file name, e.g. handbook.pdf&quot;</span>)
     page: <span class="ty">int</span> | <span class="kw">None</span> = <span class="ty">Field</span>(default=<span class="kw">None</span>, description=<span class="st">&quot;For PDFs&quot;</span>)
 
 <span class="kw">class</span> <span class="ty">Answer</span>(<span class="ty">BaseModel</span>):
     text: <span class="ty">str</span>
-    sources: <span class="ty">list</span>[<span class="ty">Source</span>] = <span class="ty">Field</span>(description=<span class="st">&quot;Only sources you &quot;</span>
-                                  <span class="st">&quot;searched. Empty if nothing was found.&quot;</span>)
+    found: <span class="ty">bool</span> = <span class="ty">Field</span>(description=<span class="st">&quot;True only if the documents answer it.&quot;</span>)
+    sources: <span class="ty">list</span>[<span class="ty">Source</span>] = <span class="ty">Field</span>(description=<span class="st">&quot;Only sources that &quot;</span>
+                                  <span class="st">&quot;support the answer. Empty if they don&#x27;t.&quot;</span>)
 
 agent = create_agent(..., tools=[search_docs], response_format=<span class="ty">Answer</span>)</pre></div><pre class="out"><span class="p">&gt;</span> output
 &gt; Who must approve a refund of
@@ -61,7 +62,8 @@ agent = create_agent(..., tools=[search_docs], response_format=<span class="ty">
 <span class="ok">  source: handbook.pdf, page 2</span>
 &gt; Do you sell DVDs?
 <span class="err">  I couldn&#x27;t find that in our</span>
-<span class="err">  documents.</span></pre></div></section>
+<span class="err">  documents.</span>
+<span class="err">  (not in the documents)</span></pre></div></section>
 <section><div class="takeaways"><h3>Key takeaways</h3><div class="tk">Index once, update only what changed.</div><div class="tk">Cite every fact in the answer.</div><div class="tk">Return sources as data, with pages.</div><div class="tk">&quot;I couldn&#x27;t find that&quot; is a good answer.</div></div></section>
 <div class="run"><h3>Run it<small>Run #178 first</small></h3><ol><li><b>Prompt #178</b><code>python course_code\s11_rag\<br>p178_index_folder.py</code></li><li><b>Prompt #179</b><code>python course_code\s11_rag\<br>p179_chat_citations.py</code></li><li><b>Prompt #180</b><code>python course_code\s11_rag\<br>p180_page_numbers.py</code></li></ol></div>
 <div class="foot"><span>Try it: put <b>your own PDF</b> in course_code/data/lumen and ask about it.</span><span>LangChain Masterclass · The 250-Prompt Method</span></div>

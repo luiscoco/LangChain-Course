@@ -29,7 +29,7 @@ answered by: claude-haiku-5-5</pre></div></section>
     ...                  <span class="cm"># fails twice with ConnectionError</span>
 
 agent = create_agent(
-    <span class="st">&quot;anthropic:claude-sonnet-5-5&quot;</span>, tools=[get_rate],
+    <span class="st">&quot;anthropic:claude-haiku-5-5&quot;</span>, tools=[get_rate],
     middleware=[
         <span class="ty">ModelRetryMiddleware</span>(max_retries=2),
         <span class="ty">ToolRetryMiddleware</span>(max_retries=3, tools=[<span class="st">&quot;get_rate&quot;</span>],

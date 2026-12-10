@@ -47,7 +47,7 @@ in the store: [&#x27;Vegetarian&#x27;,
 <span class="ok">How about a mushroom risotto?</span>
 <span class="ok">No meat, no coriander.</span></pre></div></section>
 <section><div class="label"><div class="num">3</div><h2>Three kinds of memory in one agent</h2><span class="ptag">PROMPT #148</span></div><div class="grid2" style="grid-template-columns: 1.4fr 1fr;"><div><pre class="code">agent = create_agent(
-    <span class="st">&quot;anthropic:claude-sonnet-5-5&quot;</span>, tools=[remember, recall],
+    <span class="st">&quot;anthropic:claude-haiku-5-5&quot;</span>, tools=[remember, recall],
     system_prompt=SYSTEM,          <span class="cm"># remember ONLY health and diet</span>
     context_schema=<span class="ty">User</span>,           <span class="cm"># who is asking, each run</span>
     checkpointer=<span class="ty">InMemorySaver</span>(),  <span class="cm"># short-term: one thread</span>

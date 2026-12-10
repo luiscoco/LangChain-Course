@@ -1,0 +1,6 @@
+size  100, overlap   0:  63 chunks, average  69 characters
+size  300, overlap   0:  20 chunks, average 220 characters
+size  300, overlap 100:  23 chunks, average 221 characters
+size 1000, overlap   0:   7 chunks, average 632 characters
+  'You can return any printed book within 30 days of purchase. The book'
+  'purchase. The book must be unread and in the same condition as when'

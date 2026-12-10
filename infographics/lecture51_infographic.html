@@ -20,7 +20,7 @@
 <span class="kw">def</span> get_price(title: <span class="ty">str</span>) -&gt; <span class="ty">str</span>:
     <span class="st">&quot;&quot;&quot;Get the price of one book, in euros.&quot;&quot;&quot;</span>
 
-agent = create_agent(<span class="st">&quot;anthropic:claude-sonnet-5-5&quot;</span>,
+agent = create_agent(<span class="st">&quot;anthropic:claude-haiku-5-5&quot;</span>,
                      tools=[search_books, get_price])
 
 question = <span class="st">&quot;Recommend a book about space and its price.&quot;</span>

@@ -10,7 +10,7 @@
   <div class="hook">A run is a <b>list of messages</b>: question, tool calls, results, answer. <code class="i">recursion_limit</code> puts a <b>hard stop</b> on the steps.</div>
   <div class="badges"><span class="badge">Prompt #103 · Following the messages</span><span class="badge">Prompt #104 · recursion_limit</span><span class="badge">API key needed</span></div>
 </header>
-<section><div class="label"><div class="num">1</div><h2>Read the run, message by message</h2><span class="ptag">PROMPT #103</span></div><div class="grid2" style="grid-template-columns: 1.3fr 1fr;"><div><pre class="code">agent = create_agent(<span class="st">&quot;anthropic:claude-sonnet-5-5&quot;</span>,
+<section><div class="label"><div class="num">1</div><h2>Read the run, message by message</h2><span class="ptag">PROMPT #103</span></div><div class="grid2" style="grid-template-columns: 1.3fr 1fr;"><div><pre class="code">agent = create_agent(<span class="st">&quot;anthropic:claude-haiku-5-5&quot;</span>,
                      tools=[add, multiply])
 result = agent.invoke(
     {<span class="st">&quot;messages&quot;</span>: [(<span class="st">&quot;user&quot;</span>, <span class="st">&quot;What is (3 + 4) x 5?&quot;</span>)]})

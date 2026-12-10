@@ -26,10 +26,11 @@ create_agent(model, tools=build_tools(settings, store),
 waiting for: refund_order
   {&#x27;order_id&#x27;: &#x27;1042&#x27;}
 &gt; staff approves
-<span class="ok">I&#x27;ve refunded 18.90 EUR for</span>
-<span class="ok">your Dune. [&#x27;returns.txt&#x27;]</span>
-<span class="ok">That was order 1042, your</span>
-<span class="ok">copy of Dune.</span></pre></div></section>
+<span class="ok">Your refund of 18.90 EUR for</span>
+<span class="ok">Dune has been processed...</span>
+<span class="ok">  [&#x27;returns.txt&#x27;]</span>
+<span class="ok">That was order 1042, the Dune</span>
+<span class="ok">purchase for 18.90 EUR.</span></pre></div></section>
 <section><div class="label"><div class="num">3</div><h2>The API: a factory, chat and approvals</h2><span class="ptag">PROMPT #247</span></div><div class="grid2" style="grid-template-columns: 1.45fr 1fr;"><div><pre class="code"><span class="kw">def</span> create_app(helpdesk=<span class="kw">None</span>) -&gt; <span class="ty">FastAPI</span>:   <span class="cm"># tests pass a fake</span>
     <span class="fn">@asynccontextmanager</span>
     <span class="kw">async</span> <span class="kw">def</span> lifespan(app):
@@ -44,7 +45,7 @@ waiting for: refund_order
 POST /chat -&gt; 200
   waiting_for: refund_order
 POST /approvals/ana -&gt; 200
-<span class="ok">  answer: I&#x27;ve refunded...</span>
+<span class="ok">  answer: Your refund of...</span>
 <span class="err">POST /approvals/leo -&gt; 404</span></pre></div></section>
 <section><div class="takeaways"><h3>Key takeaways</h3><div class="tk">Contract first: Pydantic.</div><div class="tk">Sources as a tool artifact.</div><div class="tk">Limits in code, not prompts.</div><div class="tk">A factory makes it testable.</div></div></section>
 <div class="run"><h3>Run it<small>ollama pull nomic-embed-text</small></h3><ol><li><b>Prompt #246</b><code>python course_code\s15_production\<br>p246_helpdesk_agent.py</code></li><li><b>Prompt #247</b><code>python course_code\s15_production\<br>p247_capstone_api.py</code></li></ol></div>

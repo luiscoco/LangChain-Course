@@ -11,7 +11,7 @@
   <div class="badges"><span class="badge">Prompt #130 · HumanInTheLoopMiddleware</span><span class="badge">Prompt #131 · Approve, edit, reject</span><span class="badge">API key needed</span></div>
 </header>
 <section><div class="label"><div class="num">1</div><h2>Pause before cancel_order</h2><span class="ptag">PROMPT #130</span></div><div class="grid2" style="grid-template-columns: 1.4fr 1fr;"><div><pre class="code">agent = create_agent(
-    <span class="st">&quot;anthropic:claude-sonnet-5-5&quot;</span>, tools=[get_order, cancel_order],
+    <span class="st">&quot;anthropic:claude-haiku-5-5&quot;</span>, tools=[get_order, cancel_order],
     middleware=[<span class="ty">HumanInTheLoopMiddleware</span>(
         interrupt_on={<span class="st">&quot;cancel_order&quot;</span>: <span class="kw">True</span>})],
     checkpointer=<span class="ty">InMemorySaver</span>())        <span class="cm"># saves the paused run</span>

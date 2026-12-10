@@ -33,11 +33,10 @@ load_dotenv(ROOT / ".env", override=True)  # the harness sets a fake key on impo
 
 # US dollars per million tokens (input, output), checked December 2026. Prices change: check them.
 PRICES = {"claude-haiku": (0.10, 0.50), "claude-sonnet": (2.00, 10.00), "claude-opus": (4.00, 20.00)}
-NEEDS_OLLAMA = re.compile(r"init_embeddings|ChatOllama|from lumen import|from shop import|p245_rag_tools|"
+NEEDS_OLLAMA = re.compile(r"init_embeddings|ChatOllama|from lumen import|from shop import|from p179|p245_rag_tools|"
                           r"p246_helpdesk|p247_capstone")
 NEEDS_LANGSMITH = re.compile(r"from langsmith import .*(Client|evaluate)")
 NEEDS_OTHER = {"p161_pgvector.py": "needs a PostgreSQL server with pgvector",
-               "p180_page_numbers.py": "needs Ollama (it imports the RAG chain of p179)",
                "p250_smoke_check.py": "needs the capstone API running (and Ollama)"}
 
 

@@ -48,9 +48,11 @@ answer = (prompt | model).invoke({<span class="st">&quot;context&quot;</span>: c
                                   <span class="st">&quot;question&quot;</span>: question})
 print(answer.text)</pre><pre class="out"><span class="p">&gt;</span> python p167_format_context.py
 &lt;doc id=&quot;1&quot; source=&quot;handbook.pdf, page 2&quot;&gt; ...
-A refund above 50 EUR needs approval from the
-shop manager [1]. If Carmen is not in the
-shop, call her before you refund [1].</pre></div></div></div></div></div></div>
+A refund of 80 euros needs approval from the
+shop manager, because any refund above 50 EUR
+requires it [1][2]. If Carmen is not in the
+shop, you must call her before refunding [1].
+...</pre></div></div></div></div></div></div>
 <div class="foot"><span class="try"><b>Try it:</b> ask about Sunday hours and check which doc id it cites.</span>
   <span class="brand"><img class="flogo" src="../../brand/logo-light.svg" alt="LangChain">The 250-Prompt Method</span></div>
 <div class="legal">LangChain and the LangChain logo are trademarks of LangChain, Inc. This course is independent and not endorsed by LangChain, Inc.</div>

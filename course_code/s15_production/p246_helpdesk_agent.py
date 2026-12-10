@@ -1,5 +1,6 @@
 # Prompt #246 - Capstone agent with memory and approval
-# Run prompt: "My copy of Dune (order 1042) arrived damaged. Refund please."
+# Run prompt: "I bought Dune last week (order 1042) and it's unread.
+#              I'd like to return it. Please refund it."
 
 import asyncio
 
@@ -64,8 +65,9 @@ async def decide(helpdesk, user_id: str, decision: Decision) -> ChatReply:
 
 async def main():
     helpdesk = build_helpdesk(Settings.from_env())
-    reply = await ask(helpdesk, "ana", "My copy of Dune (order 1042) arrived "
-                                       "damaged. Refund please.")
+    reply = await ask(helpdesk, "ana", "I bought Dune last week (order 1042) "
+                                       "and it's unread. I'd like to return "
+                                       "it. Please refund it.")
     print("waiting for:", reply.waiting_for)
     reply = await decide(helpdesk, "ana", Decision(approve=True))
     print(reply.answer, reply.sources)

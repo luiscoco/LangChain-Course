@@ -8,7 +8,7 @@
   <div class="kicker">LangChain Masterclass · Section 2 · Lecture 15</div>
   <h1>Decorators and generators</h1>
   <div class="hook"><b>Decorators</b> turn functions into tools. <b>Generators</b> give values one at a time, and that is how a model <b>streams</b>.</div>
-  <div class="badges"><span class="badge">Prompt #25 · Decorators</span><span class="badge">Prompt #26 · Generators</span><span class="badge">Prompt #27 · Streaming</span><span class="badge">No API key needed</span></div>
+  <div class="badges"><span class="badge">Prompt #25 · Decorators</span><span class="badge">Prompt #26 · Generators</span><span class="badge">Prompt #27 · Streaming</span><span class="badge">Set ANTHROPIC_API_KEY first</span></div>
 </header>
 <section><div class="label"><div class="num">1</div><h2>A decorator wraps a function</h2><span class="ptag">PROMPT #25</span></div><div class="grid2" style="grid-template-columns: 1.5fr 1fr;"><div><pre class="code"><span class="kw">def</span> shout(func):
     <span class="kw">def</span> wrapper(*args, **kwargs):
@@ -40,25 +40,43 @@ HELLO, ANA
     print(word, end=<span class="st">&quot; &quot;</span>, flush=<span class="kw">True</span>)
 
 gen = words(<span class="st">&quot;one two&quot;</span>)
-print(next(gen), next(gen))</pre></div><pre class="out"><span class="p">&gt;</span> output
+print(next(gen), next(gen))
+
+<span class="cm"># model.stream() is a generator too:</span>
+<span class="kw">for</span> chunk <span class="kw">in</span> model.stream(<span class="st">&quot;Say hello in five &quot;</span>
+                          <span class="st">&quot;languages, on one line.&quot;</span>):
+    print(chunk.text, end=<span class="st">&quot;|&quot;</span>, flush=<span class="kw">True</span>)</pre></div><pre class="out"><span class="p">&gt;</span> output
 Streaming shows the answer as it arrives
-one two</pre></div></section>
-<section><div class="label"><div class="num">3</div><h2>Streaming from a chat model</h2><span class="ptag">PROMPT #27</span></div><p class="lead">A <b>fake model</b> plays back a fixed answer: no API key, no cost.</p><div class="grid2" style="grid-template-columns: 1.35fr 1fr;"><div><pre class="code">answer = <span class="ty">AIMessage</span>(content=<span class="st">&quot;The sky is blue because ...&quot;</span>)
-model = <span class="ty">GenericFakeChatModel</span>(messages=iter([answer]))
+one two
+<span class="ok">|Hello,| Hola, Bonjour|, Hallo, |Ciao||</span></pre></div></section>
+<section><div class="label"><div class="num">3</div><h2>Streaming from a chat model</h2><span class="ptag">PROMPT #27</span></div><p class="lead">A real model sends its answer in <b>pieces</b>: each chunk is one piece.</p><div class="grid2" style="grid-template-columns: 1.35fr 1fr;"><div><pre class="code">model = init_chat_model(<span class="st">&quot;anthropic:claude-haiku-5-5&quot;</span>)
+question = <span class="st">&quot;In one short sentence: why is the sky blue?&quot;</span>
 
 full = <span class="kw">None</span>
-<span class="kw">for</span> chunk <span class="kw">in</span> model.stream(<span class="st">&quot;Why is the sky blue?&quot;</span>):
+<span class="kw">for</span> chunk <span class="kw">in</span> model.stream(question):
     print(repr(chunk.text), end=<span class="st">&quot; &quot;</span>)
     full = chunk <span class="kw">if</span> full <span class="kw">is</span> <span class="kw">None</span> <span class="kw">else</span> full + chunk
 
 print()
 print(<span class="st">&quot;Full answer:&quot;</span>, full.text)</pre></div><pre class="out"><span class="p">&gt;</span> output
-&#x27;The&#x27; &#x27; &#x27; &#x27;sky&#x27; &#x27; &#x27; &#x27;is&#x27; &#x27; &#x27; &#x27;blue&#x27;
-&#x27; &#x27; &#x27;because&#x27; &#x27; &#x27; &#x27;air&#x27; ...
-<span class="ok">Full answer: The sky is blue because</span>
-<span class="ok">air scatters blue light.</span></pre></div><div class="flow mt"><div class="fbox c-purple"><div class="k">stream()</div><div class="v">a generator</div><p>gives one <code class="i">AIMessageChunk</code> at a time</p></div><div class="sep">→</div><div class="fbox c-teal"><div class="k">chunk + chunk</div><div class="v">they add up</div><p><code class="i">full</code> grows with every chunk</p></div><div class="sep">→</div><div class="fbox c-green"><div class="k">the end</div><div class="v">full.text</div><p>the whole answer (Lecture 23)</p></div></div></section>
+&#x27;&#x27; &#x27;S&#x27; &#x27;unlight cont&#x27; &#x27;ains all col&#x27;
+&#x27;ors, and air&#x27; &#x27; molecules scatter sh&#x27;
+&#x27;orter bl&#x27; &#x27;ue wavelengths more str&#x27; ...
+<span class="ok">Full answer: Sunlight contains all</span>
+<span class="ok">colors, and air molecules scatter</span>
+<span class="ok">shorter blue wavelengths more strongly</span>
+<span class="ok">... so blue light reaches our eyes</span>
+<span class="ok">from every part of the sky.</span></pre></div><div class="flow mt"><div class="fbox c-purple"><div class="k">stream()</div><div class="v">a generator</div><p>gives one <code class="i">AIMessageChunk</code> at a time</p></div><div class="sep">→</div><div class="fbox c-teal"><div class="k">chunk + chunk</div><div class="v">they add up</div><p><code class="i">full</code> grows with every chunk</p></div><div class="sep">→</div><div class="fbox c-green"><div class="k">the end</div><div class="v">full.text</div><p>the whole answer (Lecture 23)</p></div></div></section>
+<section><div class="label"><div class="num">4</div><h2>A tool object a real model can ask for</h2><span class="ptag">PROMPT #25</span></div><div class="grid2" style="grid-template-columns: 1.35fr 1fr;"><div><pre class="code">model = init_chat_model(
+    <span class="st">&quot;anthropic:claude-haiku-5-5&quot;</span>).bind_tools([multiply])
+call = model.invoke(<span class="st">&quot;What is 17 times 23?&quot;</span>).tool_calls[0]
+print(<span class="st">&quot;Model asks:&quot;</span>, call[<span class="st">&quot;name&quot;</span>], call[<span class="st">&quot;args&quot;</span>])
+print(<span class="st">&quot;Tool result:&quot;</span>, multiply.invoke(call[<span class="st">&quot;args&quot;</span>]))</pre></div><pre class="out"><span class="p">&gt;</span> output
+Model asks: multiply
+  {&#x27;a&#x27;: 17, &#x27;b&#x27;: 23}
+<span class="ok">Tool result: 391</span></pre></div></section>
 <section><div class="takeaways"><h3>Key takeaways</h3><div class="tk">A decorator wraps a function and returns a new one.</div><div class="tk"><code class="i">@tool</code> turns a function into a <code class="i">StructuredTool</code>.</div><div class="tk">A generator gives values one at a time with <code class="i">yield</code>.</div><div class="tk"><code class="i">model.stream()</code> yields chunks that add up to the answer.</div></div></section>
-<div class="run"><h3>Run it<small>No API key needed</small></h3><ol><li><b>Prompt #25</b><code>python course_code\s02_python\<br>p025_decorators.py</code></li><li><b>Prompt #26</b><code>python course_code\s02_python\<br>p026_generators.py</code></li><li><b>Prompt #27</b><code>python course_code\s02_python\<br>p027_stream.py</code></li></ol></div>
+<div class="run"><h3>Run it<small>Set ANTHROPIC_API_KEY first</small></h3><ol><li><b>Prompt #25</b><code>python course_code\s02_python\<br>p025_decorators.py</code></li><li><b>Prompt #26</b><code>python course_code\s02_python\<br>p026_generators.py</code></li><li><b>Prompt #27</b><code>python course_code\s02_python\<br>p027_stream.py</code></li></ol></div>
 <div class="foot"><span>Try it: print <b>multiply.name</b>, <b>multiply.description</b> and <b>multiply.args</b>.</span><span>LangChain Masterclass · The 250-Prompt Method</span></div>
 <div class="legal">LangChain and the LangChain logo are trademarks of LangChain, Inc. This course is independent and not endorsed by LangChain, Inc.</div>
 </div></body></html>

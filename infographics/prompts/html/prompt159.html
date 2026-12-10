@@ -31,7 +31,7 @@ addEventListener('load', () => {
   <div class="ask"><div class="k"><span class="who">💬</span>Prompt #159 · send this to Claude</div>
     <p>Show me similarity_search_with_score for a question the documents answer and for one they do not.</p></div>
 </header>
-<div class="main"><div class="fit"><div class="cols two"><div class="col"><div class="blk"><div class="label"><div class="num">1</div><h2>A good question and an unrelated one</h2></div><table class="t"><tr><th>Question</th><th>Best score</th><th>Found</th></tr><tr><td>Can I send a book back?</td><td><b>0.78</b></td><td>returns.txt</td></tr><tr><td>Who won the 2022 World Cup?</td><td>0.41</td><td>loyalty.txt (unrelated)</td></tr></table></div><div class="takeaways"><h3>Key takeaways</h3><div class="tk">Scores show how close a match is.</div><div class="tk">Unrelated questions score low.</div><div class="tk">Search never returns &quot;nothing&quot;.</div><div class="tk">Thresholds come in Lecture 80.</div></div></div><div class="col"><div class="blk"><div class="label"><div class="num">2</div><h2>p159_search_with_scores.py (imports left out)</h2></div><div class="col" style="gap:12px"><pre class="code">store = <span class="ty">InMemoryVectorStore</span>.from_documents(
+<div class="main"><div class="fit"><div class="cols two"><div class="col"><div class="blk"><div class="label"><div class="num">1</div><h2>A good question and an unrelated one</h2></div><table class="t"><tr><th>Question</th><th>Best score</th><th>Found</th></tr><tr><td>Can I send a book back?</td><td><b>0.77</b></td><td>handbook.pdf (staff returns)</td></tr><tr><td>Who won the 2022 World Cup?</td><td>0.43</td><td>loyalty.txt (unrelated)</td></tr></table></div><div class="takeaways"><h3>Key takeaways</h3><div class="tk">Scores show how close a match is.</div><div class="tk">Unrelated questions score low.</div><div class="tk">Search never returns &quot;nothing&quot;.</div><div class="tk">Thresholds come in Lecture 80.</div></div></div><div class="col"><div class="blk"><div class="label"><div class="num">2</div><h2>p159_search_with_scores.py (imports left out)</h2></div><div class="col" style="gap:12px"><pre class="code">store = <span class="ty">InMemoryVectorStore</span>.from_documents(
     load_chunks(), init_embeddings(EMBEDDINGS))
 
 <span class="kw">for</span> question <span class="kw">in</span> [<span class="st">&quot;Can I send a book back?&quot;</span>,
@@ -42,11 +42,11 @@ addEventListener('load', () => {
                                                          k=2):
         print(<span class="st">f&quot;  {score:.2f} {preview(doc, 44)}&quot;</span>)</pre><pre class="out"><span class="p">&gt;</span> python p159_search_with_scores.py
 <span class="p">&gt;</span> Can I send a book back?
-  0.78 [returns.txt] Returns and refunds ...
-  0.74 [returns.txt] If a book arrives ...
+  0.77 [handbook.pdf] and send it to the ...
+  0.71 [returns.txt] If a book arrives ...
 <span class="p">&gt;</span> Who won the 2022 World Cup?
-  0.41 [loyalty.txt] Members also get ...
-  0.39 [hours.txt] Opening hours and ...</pre></div></div><div class="callout idea"><div class="ct">Search always returns something</div>k=2 means 2 results, even if both are useless. Scores let you notice.</div></div></div></div></div>
+  0.43 [loyalty.txt] The Lumen Club ...
+  0.40 [handbook.pdf] click and collect ...</pre></div></div><div class="callout idea"><div class="ct">Search always returns something</div>k=2 means 2 results, even if both are useless. Scores let you notice.</div></div></div></div></div>
 <div class="foot"><span class="try"><b>Try it:</b> ask &quot;Do you sell coffee?&quot; and read the scores.</span>
   <span class="brand"><img class="flogo" src="../../brand/logo-light.svg" alt="LangChain">The 250-Prompt Method</span></div>
 <div class="legal">LangChain and the LangChain logo are trademarks of LangChain, Inc. This course is independent and not endorsed by LangChain, Inc.</div>

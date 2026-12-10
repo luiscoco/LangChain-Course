@@ -11,7 +11,7 @@
   <div class="badges"><span class="badge">Prompt #47 · Rate limiter and cache</span><span class="badge">Prompt #48 · Image input</span><span class="badge">API key needed</span></div>
 </header>
 <section><div class="label"><div class="num">1</div><h2>Space out calls, remember answers</h2><span class="ptag">PROMPT #47</span></div><div class="grid2" style="grid-template-columns: 1.4fr 1fr;"><div><pre class="code">limiter = <span class="ty">InMemoryRateLimiter</span>(requests_per_second=0.5)
-model = init_chat_model(<span class="st">&quot;anthropic:claude-sonnet-5-5&quot;</span>,
+model = init_chat_model(<span class="st">&quot;anthropic:claude-haiku-5-5&quot;</span>,
                         rate_limiter=limiter)
 start = time.perf_counter()
 <span class="kw">for</span> n <span class="kw">in</span> range(1, 4):
@@ -19,7 +19,7 @@ start = time.perf_counter()
     print(<span class="st">f&quot;call {n} done at {time.perf_counter() - start:.1f} s&quot;</span>)
 
 set_llm_cache(<span class="ty">InMemoryCache</span>())
-fast = init_chat_model(<span class="st">&quot;anthropic:claude-sonnet-5-5&quot;</span>)
+fast = init_chat_model(<span class="st">&quot;anthropic:claude-haiku-5-5&quot;</span>)
 <span class="kw">for</span> attempt <span class="kw">in</span> (<span class="st">&quot;first&quot;</span>, <span class="st">&quot;second&quot;</span>):
     start = time.perf_counter()
     fast.invoke(<span class="st">&quot;What is the capital of Australia?&quot;</span>)

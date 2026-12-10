@@ -25,36 +25,36 @@ addEventListener('load', () => {
   <div>
     <div class="kicker">LangChain Masterclass · Section 11 · <b>Prompt 176</b></div>
     <h1>Follow-up questions with history</h1>
-    <div class="hook">A checkpointer gives the RAG agent <b>memory</b>. Because it sees the whole conversation, it turns &quot;And to the Canaries?&quot; into a <b>complete</b> search query.</div>
+    <div class="hook">A checkpointer gives the RAG agent <b>memory</b>. Because it sees the whole conversation, it turns &quot;And if the book arrives damaged?&quot; into a <b>complete</b> search query.</div>
     <div class="badges"><span class="badge kind">Concept</span><span class="badge">Section 11 · RAG: Chat with Your Documents</span><span class="badge">Lecture 87</span></div>
   </div>
   <div class="ask"><div class="k"><span class="who">💬</span>Prompt #176 · send this to Claude</div>
     <p>Give my agentic RAG memory with a checkpointer, ask a follow-up question, and show the search query the agent writes for it.</p></div>
 </header>
-<div class="main"><div class="fit"><div class="cols two"><div class="col"><div class="blk"><div class="label"><div class="num">1</div><h2>What the agent searches</h2></div><div class="compare neutral"><div class="col left"><h3>Turn 1</h3><ul><li>&quot;How much is shipping to Portugal?&quot;</li><li>search: &#x27;shipping cost Portugal&#x27;</li></ul></div><div class="col right"><h3>Turn 2</h3><ul><li>&quot;And to the Canary Islands?&quot;</li><li>search: &#x27;shipping cost Canary Islands&#x27;</li><li>&quot;shipping cost&quot; comes from the history</li></ul></div></div></div><div class="takeaways"><h3>Key takeaways</h3><div class="tk">The checkpointer keeps the history.</div><div class="tk">The agent fills in the missing words.</div><div class="tk">Say so in the tool&#x27;s docstring.</div><div class="tk">Same thread_id, same conversation.</div></div></div><div class="col"><div class="blk"><div class="label"><div class="num">2</div><h2>p176_followups_agent.py (shortened)</h2></div><div class="col" style="gap:12px"><pre class="code"><span class="fn">@tool</span>
+<div class="main"><div class="fit"><div class="cols two"><div class="col"><div class="blk"><div class="label"><div class="num">1</div><h2>What the agent searches</h2></div><div class="compare neutral"><div class="col left"><h3>Turn 1</h3><ul><li>&quot;How much is shipping to Portugal?&quot;</li><li>search: &#x27;shipping rates to Portugal&#x27;</li></ul></div><div class="col right"><h3>Turn 2</h3><ul><li>&quot;And if the book arrives damaged?&quot;</li><li>search: &#x27;damaged book on arrival replacement policy&#x27;</li><li>&quot;the book&quot; comes from the history</li></ul></div></div></div><div class="takeaways"><h3>Key takeaways</h3><div class="tk">The checkpointer keeps the history.</div><div class="tk">The agent fills in the missing words.</div><div class="tk">Say so in the tool&#x27;s docstring.</div><div class="tk">Same thread_id, same conversation.</div></div></div><div class="col"><div class="blk"><div class="label"><div class="num">2</div><h2>p176_followups_agent.py (shortened)</h2></div><div class="col" style="gap:12px"><pre class="code"><span class="fn">@tool</span>
 <span class="kw">def</span> search_shop_docs(query: <span class="ty">str</span>) -&gt; <span class="ty">str</span>:
     <span class="st">&quot;&quot;&quot;Search the shop pages. Write a complete query.&quot;&quot;&quot;</span>
     print(<span class="st">f&quot;  search: {query!r}&quot;</span>)
     <span class="kw">return</span> format_docs(retriever.invoke(query))
-
 agent = create_agent(
     <span class="st">&quot;anthropic:claude-haiku-5-5&quot;</span>, tools=[search_shop_docs],
-    system_prompt=<span class="st">&quot;You help Lumen Books customers.&quot;</span>,
+    system_prompt=<span class="st">&quot;You help Lumen Books customers. &quot;</span>
+                  <span class="st">&quot;Search before each answer.&quot;</span>,
     checkpointer=<span class="ty">InMemorySaver</span>())  <span class="cm"># the history (Section 9)</span>
 config = {<span class="st">&quot;configurable&quot;</span>: {<span class="st">&quot;thread_id&quot;</span>: <span class="st">&quot;customer-7&quot;</span>}}
 
 <span class="kw">for</span> question <span class="kw">in</span> [<span class="st">&quot;How much is shipping to Portugal?&quot;</span>,
-                 <span class="st">&quot;And to the Canary Islands?&quot;</span>]:
+                 <span class="st">&quot;And if the book arrives damaged?&quot;</span>]:
     new = {<span class="st">&quot;messages&quot;</span>: [(<span class="st">&quot;user&quot;</span>, question)]}
     result = agent.invoke(new, config)</pre><pre class="out"><span class="p">&gt;</span> python p176_followups_agent.py
 <span class="p">&gt;</span> How much is shipping to Portugal?
-  search: &#x27;shipping cost Portugal&#x27;
-  Shipping to Portugal costs 5.90 EUR and takes
-  3 working days.
-<span class="p">&gt;</span> And to the Canary Islands?
-  search: &#x27;shipping cost Canary Islands&#x27;
-  To the Canary Islands it&#x27;s 6.90 EUR, with
-  delivery in 4 to 6 working days.</pre></div></div></div></div></div></div>
+  search: &#x27;shipping rates to Portugal&#x27;
+  Shipping to Portugal costs **5.90 EUR** ...
+<span class="p">&gt;</span> And if the book arrives damaged?
+  search: &#x27;damaged book on arrival
+  replacement policy&#x27;
+  If a book arrives damaged or with missing
+  pages, we&#x27;ll replace it for free, ...</pre></div></div></div></div></div></div>
 <div class="foot"><span class="try"><b>Try it:</b> use a new thread_id for turn 2 and read the search.</span>
   <span class="brand"><img class="flogo" src="../../brand/logo-light.svg" alt="LangChain">The 250-Prompt Method</span></div>
 <div class="legal">LangChain and the LangChain logo are trademarks of LangChain, Inc. This course is independent and not endorsed by LangChain, Inc.</div>

@@ -31,7 +31,7 @@ addEventListener('load', () => {
   <div class="ask"><div class="k"><span class="who">💬</span>Prompt #156 · send this to Claude</div>
     <p>Show me how to create embeddings with init_embeddings and a free local Ollama model: one query, then several documents.</p></div>
 </header>
-<div class="main"><div class="fit"><div class="cols two"><div class="col"><div class="blk"><div class="label"><div class="num">1</div><h2>Text in, vector out</h2></div><div class="flow"><div class="fbox c-slate"><div class="k">text</div><div class="v">Can I return a book?</div><p></p></div><div class="sep">→</div><div class="fbox c-blue"><div class="k">model</div><div class="v">nomic-embed-text</div><p>free, local (Ollama)</p></div><div class="sep">→</div><div class="fbox c-purple"><div class="k">vector</div><div class="v">768 numbers</div><p>[0.412, 1.127, -3.751, ...]</p></div></div></div><div class="takeaways"><h3>Key takeaways</h3><div class="tk">Embedding = text → numbers.</div><div class="tk">Similar meaning = similar vectors.</div><div class="tk"><code class="i">embed_query</code> for one, <code class="i">embed_documents</code> for many.</div><div class="tk">Same model for questions and docs.</div></div></div><div class="col"><div class="blk"><div class="label"><div class="num">2</div><h2>p156_embeddings.py (import left out)</h2></div><div class="col" style="gap:12px"><pre class="code"><span class="cm"># Like init_chat_model, but for embedding models.</span>
+<div class="main"><div class="fit"><div class="cols two"><div class="col"><div class="blk"><div class="label"><div class="num">1</div><h2>Text in, vector out</h2></div><div class="flow"><div class="fbox c-slate"><div class="k">text</div><div class="v">Can I return a book?</div><p></p></div><div class="sep">→</div><div class="fbox c-blue"><div class="k">model</div><div class="v">nomic-embed-text</div><p>free, local (Ollama)</p></div><div class="sep">→</div><div class="fbox c-purple"><div class="k">vector</div><div class="v">768 numbers</div><p>[0.036, 0.042, -0.149, ...]</p></div></div></div><div class="takeaways"><h3>Key takeaways</h3><div class="tk">Embedding = text → numbers.</div><div class="tk">Similar meaning = similar vectors.</div><div class="tk"><code class="i">embed_query</code> for one, <code class="i">embed_documents</code> for many.</div><div class="tk">Same model for questions and docs.</div></div></div><div class="col"><div class="blk"><div class="label"><div class="num">2</div><h2>p156_embeddings.py (import left out)</h2></div><div class="col" style="gap:12px"><pre class="code"><span class="cm"># Like init_chat_model, but for embedding models.</span>
 embeddings = init_embeddings(<span class="st">&quot;ollama:nomic-embed-text&quot;</span>)  <span class="cm"># free</span>
 
 vector = embeddings.embed_query(<span class="st">&quot;Can I return a book?&quot;</span>)  <span class="cm"># one text</span>
@@ -44,8 +44,8 @@ vectors = embeddings.embed_documents([  <span class="cm"># many texts in one cal
 ])
 print(<span class="st">&quot;documents embedded:&quot;</span>, len(vectors), <span class="st">&quot;x&quot;</span>, len(vectors[0]))</pre><pre class="out"><span class="p">&gt;</span> python p156_embeddings.py
 numbers in one vector: 768
-the first five: [0.412, 1.127, -3.751, -0.86,
-  0.394]
+the first five: [0.036, 0.042, -0.149, -0.045,
+  0.014]
 documents embedded: 2 x 768 numbers</pre></div></div><div class="callout tip"><div class="ct">Install Ollama</div><code class="i">ollama pull nomic-embed-text</code> once. Then embeddings cost nothing and stay on your PC.</div></div></div></div></div>
 <div class="foot"><span class="try"><b>Try it:</b> embed your own name and print the vector length.</span>
   <span class="brand"><img class="flogo" src="../../brand/logo-light.svg" alt="LangChain">The 250-Prompt Method</span></div>

@@ -8,7 +8,7 @@
   <div class="kicker">LangChain Masterclass · Section 2 · Lecture 14</div>
   <h1>JSON Schema: how a model learns your data shape</h1>
   <div class="hook">Pydantic writes a <b>JSON Schema</b> from your model and LangChain sends it out. JSON comes back and is <b>validated</b> into your model.</div>
-  <div class="badges"><span class="badge">Prompt #23 · model_json_schema</span><span class="badge">Prompt #24 · dump and validate</span><span class="badge">No API key needed</span></div>
+  <div class="badges"><span class="badge">Prompt #23 · model_json_schema</span><span class="badge">Prompt #24 · dump and validate</span><span class="badge">Set ANTHROPIC_API_KEY first</span></div>
 </header>
 <section><div class="label"><div class="num">1</div><h2>Your model as JSON Schema</h2><span class="ptag">PROMPT #23</span></div><div class="grid2" style="grid-template-columns: 1.1fr 1fr;"><div><pre class="code"><span class="kw">class</span> <span class="ty">City</span>(<span class="ty">BaseModel</span>):
     name: <span class="ty">str</span>
@@ -49,8 +49,23 @@ print(<span class="ty">City</span>.model_validate_json(text))  <span class="cm">
 <span class="ok">name=&#x27;Rome&#x27; country=&#x27;Italy&#x27;</span>
 <span class="ok">population=2800000</span></pre></div></section>
 <section><div class="label"><div class="num">3</div><h2>The round trip of structured output</h2></div><div class="flow mt"><div class="fbox c-blue"><div class="k">1 · Schema out</div><div class="v">model_json_schema</div><p>your model becomes JSON Schema</p></div><div class="sep">→</div><div class="fbox c-purple"><div class="k">2 · LLM</div><div class="v">JSON answer</div><p>follows the schema</p></div><div class="sep">→</div><div class="fbox c-teal"><div class="k">3 · Back in</div><div class="v">model_validate</div><p>JSON becomes your model, <b>checked</b></p></div><div class="sep">→</div><div class="fbox c-green"><div class="k">4 · Your code</div><div class="v">typed object</div><p>save it with <code class="i">model_dump_json</code></p></div></div><div class="callout tip"><div class="ct">Coming in Section 5</div><code class="i">with_structured_output</code> does steps 1–3 for you. Now you know what happens inside.</div></section>
+<section><div class="label"><div class="num">4</div><h2>With a real model</h2><span class="ptag">PROMPT #23</span></div><p class="lead">The schema goes to the model; the answer comes back as a <code class="i">City</code> you can save as JSON.</p><div class="grid2" style="grid-template-columns: 1.35fr 1fr;"><div><pre class="code">model = init_chat_model(<span class="st">&quot;anthropic:claude-haiku-5-5&quot;</span>)
+
+<span class="cm"># Prompt #23: the answer follows the schema</span>
+print(model.with_structured_output(<span class="ty">City</span>)
+      .invoke(<span class="st">&quot;Tell me about Porto.&quot;</span>))
+
+<span class="cm"># Prompt #24: dump the model&#x27;s answer to JSON</span>
+answer = model.with_structured_output(<span class="ty">City</span>).invoke(
+    <span class="st">&quot;Tell me about Valencia.&quot;</span>)
+print(answer.model_dump_json())</pre></div><pre class="out"><span class="p">&gt;</span> output
+<span class="ok">name=&#x27;Porto&#x27; country=&#x27;Portugal&#x27;</span>
+<span class="ok">population=231962</span>
+
+{&quot;name&quot;:&quot;Valencia&quot;,&quot;country&quot;:&quot;Spain&quot;,
+ &quot;population&quot;:800000}</pre></div></section>
 <section><div class="takeaways"><h3>Key takeaways</h3><div class="tk">JSON Schema describes the shape of data.</div><div class="tk">Pydantic writes it from your model: <code class="i">model_json_schema()</code>.</div><div class="tk"><code class="i">model_dump</code> goes out; <code class="i">model_validate</code> comes back, checked.</div><div class="tk">Structured output = schema out, JSON back, validated model.</div></div></section>
-<div class="run"><h3>Run it<small>No API key needed</small></h3><ol><li><b>Prompt #23</b><code>python course_code\s02_python\<br>p023_model_json_schema.py</code></li><li><b>Prompt #24</b><code>python course_code\s02_python\<br>p024_dump_validate.py</code></li></ol></div>
+<div class="run"><h3>Run it<small>Set ANTHROPIC_API_KEY first</small></h3><ol><li><b>Prompt #23</b><code>python course_code\s02_python\<br>p023_model_json_schema.py</code></li><li><b>Prompt #24</b><code>python course_code\s02_python\<br>p024_dump_validate.py</code></li></ol></div>
 <div class="foot"><span>Try it: change <b>&quot;545000&quot;</b> to <b>&quot;many&quot;</b> in Prompt #24. Which error?</span><span>LangChain Masterclass · The 250-Prompt Method</span></div>
 <div class="legal">LangChain and the LangChain logo are trademarks of LangChain, Inc. This course is independent and not endorsed by LangChain, Inc.</div>
 </div></body></html>

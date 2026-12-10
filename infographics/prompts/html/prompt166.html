@@ -48,11 +48,12 @@ rag_chain = (
     | init_chat_model(<span class="st">&quot;anthropic:claude-haiku-5-5&quot;</span>)
     | <span class="ty">StrOutputParser</span>())                  <span class="cm"># 4. answer</span></pre><pre class="out"><span class="p">&gt;</span> python p166_rag_chain.py
 <span class="p">&gt;</span> How much is shipping to Portugal?
-  Shipping to Portugal costs 5.90 EUR, and
-  delivery takes 3 working days.
+  Shipping to Portugal costs 5.90 EUR, with
+  delivery in 3 working days.
 <span class="p">&gt;</span> Do you sell DVDs?
-  I don&#x27;t know: the shop&#x27;s pages don&#x27;t
-  mention DVDs.</pre></div></div><div class="callout tip"><div class="ct">Let it say &quot;I don&#x27;t know&quot;</div>Without that line in the system prompt, the model fills gaps from what it already knows. The DVD question proves the rule works.</div></div></div></div></div>
+  I don&#x27;t know. The information I have covers
+  books, e-books, and audiobooks, but it
+  doesn&#x27;t say whether DVDs are sold. ...</pre></div></div><div class="callout tip"><div class="ct">Let it say &quot;I don&#x27;t know&quot;</div>Without that line in the system prompt, the model fills gaps from what it already knows. The DVD question proves the rule works.</div></div></div></div></div>
 <div class="foot"><span class="try"><b>Try it:</b> ask &quot;Who wrote Don Quixote?&quot; and check that it refuses.</span>
   <span class="brand"><img class="flogo" src="../../brand/logo-light.svg" alt="LangChain">The 250-Prompt Method</span></div>
 <div class="legal">LangChain and the LangChain logo are trademarks of LangChain, Inc. This course is independent and not endorsed by LangChain, Inc.</div>

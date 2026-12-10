@@ -49,12 +49,13 @@ config = {<span class="st">&quot;configurable&quot;</span>: {<span class="st">&q
     result = agent.invoke(new, config)
     print(<span class="st">&quot;bot:&quot;</span>, result[<span class="st">&quot;messages&quot;</span>][-1].text)</pre><pre class="out"><span class="p">&gt;</span> python p179_chat_citations.py
 you: Can I return a book by post?
-bot: Yes: online orders can be returned in the
-shop or by post [returns.txt].
+bot: Yes, online orders can be returned by
+  post. ... For other returns it costs 3.90
+  EUR. [returns.txt]
 you: Who pays the postage?
-bot: You do: 3.90 EUR, unless the book is
-damaged, then it&#x27;s free [returns.txt].
-you: quit</pre></div></div></div></div></div></div>
+bot: ... free for damaged books and 3.90 EUR
+  for other returns. They don&#x27;t say
+  explicitly who pays it. [returns.txt]</pre></div></div></div></div></div></div>
 <div class="foot"><span class="try"><b>Try it:</b> ask something the documents don&#x27;t cover.</span>
   <span class="brand"><img class="flogo" src="../../brand/logo-light.svg" alt="LangChain">The 250-Prompt Method</span></div>
 <div class="legal">LangChain and the LangChain logo are trademarks of LangChain, Inc. This course is independent and not endorsed by LangChain, Inc.</div>

@@ -21,9 +21,12 @@ found = {}                      <span class="cm"># the dict removes duplicate ch
 <span class="kw">for</span> query <span class="kw">in</span> rewrite.queries:
     <span class="kw">for</span> doc <span class="kw">in</span> store.similarity_search(query, k=2):
         found[doc.id] = doc</pre></div><pre class="out"><span class="p">&gt;</span> output
-query: parcel not delivered
-query: damaged book replacement
-query: tracking number
+query: bookshop missing parcel
+  not delivered what to do
+query: bookshop damaged or torn
+  book replacement or refund
+query: how to report a lost or
+  undelivered order
 <span class="ok">5 different chunks: shipping,</span>
 <span class="ok">returns, handbook...</span></pre></div></section>
 <section><div class="label"><div class="num">2</div><h2>Keywords + vectors, fused</h2><span class="ptag">PROMPT #173</span></div><div class="grid2" style="grid-template-columns: 1.4fr 1fr;"><div><pre class="code">bm25 = <span class="ty">BM25Okapi</span>([tokens(c.page_content) <span class="kw">for</span> c <span class="kw">in</span> chunks])
@@ -37,12 +40,14 @@ vector_hits = store.similarity_search(question, k=4)
         <span class="kw">for</span> rank, doc <span class="kw">in</span> enumerate(ranking):
             points[doc] = points.get(doc, 0) + 1 / (k + rank + 1)
     <span class="kw">return</span> sorted(points, key=points.get, reverse=<span class="kw">True</span>)</pre></div><pre class="out"><span class="p">&gt;</span> output
-<span class="ok">keyword: We are closed on 25</span>
-<span class="ok">  December... On 24 December</span>
-<span class="err">vector:  Opening hours and</span>
-<span class="err">  visiting us...</span>
-<span class="ok">hybrid:  We are closed on 25</span>
-<span class="ok">  December...</span></pre></div></section>
+&gt; What is help@lumenbooks.example
+  for?
+<span class="ok">keyword: [returns.txt] E-books</span>
+<span class="ok">  and audiobooks cannot be...</span>
+<span class="err">vector:  [handbook.pdf] Lumen</span>
+<span class="err">  Books - Staff handbook...</span>
+<span class="ok">hybrid:  [returns.txt] E-books</span>
+<span class="ok">  and audiobooks cannot be...</span></pre></div></section>
 <section><div class="label"><div class="num">3</div><h2>Many candidates fast, then a careful look</h2><span class="ptag">PROMPT #174</span></div><div class="grid2" style="grid-template-columns: 1.4fr 1fr;"><div><pre class="code"><span class="kw">class</span> <span class="ty">Ranking</span>(<span class="ty">BaseModel</span>):
     ids: <span class="ty">list</span>[<span class="ty">int</span>] = <span class="ty">Field</span>(description=<span class="st">&quot;Document ids, most useful &quot;</span>
                            <span class="st">&quot;first. Leave out documents that don&#x27;t help.&quot;</span>)
@@ -53,13 +58,13 @@ ranking = haiku.with_structured_output(<span class="ty">Ranking</span>).invoke( 
     <span class="st">f&quot;Which documents best answer: {question}&quot;</span>)
 best = [candidates[i - 1] <span class="kw">for</span> i <span class="kw">in</span> ranking.ids[:3]]     <span class="cm"># 3. top 3</span></pre></div><pre class="out"><span class="p">&gt;</span> output
 vector order: returns.txt,
-  handbook.pdf, returns.txt
+  handbook.pdf, handbook.pdf
 after rerank:
 <span class="ok">  [returns.txt] If a book</span>
 <span class="ok">  arrives damaged...</span>
-<span class="ok">  [returns.txt] Refunds go</span>
-<span class="ok">  back to the original...</span></pre></div></section>
-<section><div class="takeaways"><h3>Key takeaways</h3><div class="tk">Bad answers start with bad retrieval.</div><div class="tk">Multi-query covers every topic.</div><div class="tk">BM25 finds dates, codes and names.</div><div class="tk">A reranker reads question and chunk together.</div></div></section>
+<span class="ok">  [handbook.pdf] Refunds</span>
+<span class="ok">  above 50 EUR...</span></pre></div></section>
+<section><div class="takeaways"><h3>Key takeaways</h3><div class="tk">Bad answers start with bad retrieval.</div><div class="tk">Multi-query covers every topic.</div><div class="tk">BM25 finds addresses, codes, names.</div><div class="tk">A reranker reads question and chunk together.</div></div></section>
 <div class="run"><h3>Run it<small>pip install rank-bm25</small></h3><ol><li><b>Prompt #172</b><code>python course_code\s11_rag\<br>p172_multi_query.py</code></li><li><b>Prompt #173</b><code>python course_code\s11_rag\<br>p173_hybrid_bm25.py</code></li><li><b>Prompt #174</b><code>python course_code\s11_rag\<br>p174_rerank.py</code></li></ol></div>
 <div class="foot"><span>Try it: search <b>&quot;Calle de las Letras&quot;</b>: which method finds it?</span><span>LangChain Masterclass · The 250-Prompt Method</span></div>
 <div class="legal">LangChain and the LangChain logo are trademarks of LangChain, Inc. This course is independent and not endorsed by LangChain, Inc.</div>

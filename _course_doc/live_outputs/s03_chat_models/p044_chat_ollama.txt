@@ -1,0 +1,2 @@
+local: A virtual environment is a self-contained, isolated environment for a specific project or application, allowing developers to manage dependencies, package managers, and other project-specific components in a predictable and reproducible manner.
+cloud: A virtual environment is an isolated directory containing its own Python interpreter and installed packages, so that a project's dependencies don't conflict with those of other projects or the system-wide installation.

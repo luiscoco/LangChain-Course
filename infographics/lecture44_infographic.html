@@ -8,7 +8,7 @@
   <div class="kicker">LangChain Masterclass · Section 6 · Lecture 44</div>
   <h1>Your first tool with @tool</h1>
   <div class="hook"><code class="i">@tool</code> turns a Python function into a tool. The <b>name</b>, <b>docstring</b> and <b>type hints</b> become what the model reads.</div>
-  <div class="badges"><span class="badge">Prompt #86 · @tool</span><span class="badge">Prompt #87 · The tool schema</span><span class="badge">No API key needed</span></div>
+  <div class="badges"><span class="badge">Prompt #86 · @tool</span><span class="badge">Prompt #87 · The tool schema</span><span class="badge">Set ANTHROPIC_API_KEY first</span></div>
 </header>
 <section><div class="label"><div class="num">1</div><h2>A function becomes a tool</h2><span class="ptag">PROMPT #86</span></div><div class="grid2" style="grid-template-columns: 1.3fr 1fr;"><div><pre class="code"><span class="kw">from</span> langchain.tools <span class="kw">import</span> tool
 
@@ -51,7 +51,7 @@ schema = shipping_cost.tool_call_schema.model_json_schema()</pre></div><pre clas
   &quot;type&quot;: &quot;boolean&quot; }
 <span class="ok">required: [&#x27;weight_kg&#x27;]</span></pre></div><table class="t mt"><tr><th>In your function</th><th>What the model receives</th></tr><tr><td>The function name</td><td>The tool name.</td></tr><tr><td>The docstring</td><td>The description: what it does, <b>when</b> to use it.</td></tr><tr><td><code class="i">weight_kg: float</code></td><td>A required <code class="i">number</code>.</td></tr><tr><td><code class="i">express: bool = False</code></td><td>An optional <code class="i">boolean</code> with a default.</td></tr><tr><td><code class="i">Args:</code> + <code class="i">parse_docstring=True</code></td><td>A description for <b>each parameter</b>.</td></tr></table></section>
 <section><div class="takeaways"><h3>Key takeaways</h3><div class="tk"><code class="i">@tool</code> turns a function into a tool.</div><div class="tk">Name, docstring and hints become the schema.</div><div class="tk">Test a tool with <code class="i">invoke</code> first: free and fast.</div><div class="tk">Return short, clear values: they become text.</div></div></section>
-<div class="run"><h3>Run it<small>No key needed: no model call</small></h3><ol><li><b>Prompt #86</b><code>python course_code\s06_tools\<br>p086_tool_decorator.py</code></li><li><b>Prompt #87</b><code>python course_code\s06_tools\<br>p087_tool_schema.py</code></li></ol></div>
+<div class="run"><h3>Run it<small>Set ANTHROPIC_API_KEY first</small></h3><ol><li><b>Prompt #86</b><code>python course_code\s06_tools\<br>p086_tool_decorator.py</code></li><li><b>Prompt #87</b><code>python course_code\s06_tools\<br>p087_tool_schema.py</code></li></ol></div>
 <div class="foot"><span>Try it: write a <code class="i">days_until(date)</code> tool and print its <b>schema</b>.</span><span>LangChain Masterclass · The 250-Prompt Method</span></div>
 <div class="legal">LangChain and the LangChain logo are trademarks of LangChain, Inc. This course is independent and not endorsed by LangChain, Inc.</div>
 </div></body></html>

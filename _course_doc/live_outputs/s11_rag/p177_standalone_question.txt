@@ -1,0 +1,6 @@
+> How much is shipping to Portugal?
+  search: 'How much is shipping to Portugal?'
+  Shipping to Portugal costs 5.90 EUR, with delivery in 3 working days.
+> And to the Canary Islands?
+  search: 'How much is shipping to the Canary Islands?'
+  Shipping to the Canary Islands costs 6.90 EUR, with delivery in 4 to 6 working days.

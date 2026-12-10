@@ -8,7 +8,7 @@
   <div class="kicker">LangChain Masterclass · Section 2 · Lecture 9</div>
   <h1>Type hints: why types matter for LangChain</h1>
   <div class="hook">A <b>type hint</b> says what a value should be. Python ignores it at run time, but <b>LangChain reads it</b> to tell the model what to send.</div>
-  <div class="badges"><span class="badge">Prompt #13 · Type hints</span><span class="badge">Prompt #14 · list, dict and X | None</span><span class="badge">No API key needed</span></div>
+  <div class="badges"><span class="badge">Prompt #13 · Type hints</span><span class="badge">Prompt #14 · list, dict and X | None</span><span class="badge">Set ANTHROPIC_API_KEY first</span></div>
 </header>
 <section><div class="label"><div class="num">1</div><h2>Hints on variables and functions</h2><span class="ptag">PROMPT #13</span></div><div class="grid2" style="grid-template-columns: 1.35fr 1fr;"><div><pre class="code">city: <span class="ty">str</span> = <span class="st">&quot;Madrid&quot;</span>
 population: <span class="ty">int</span> = 3_400_000
@@ -42,8 +42,23 @@ None
 system  You are a helpful assistant.
 user    Hello!</pre></div><table class="t mt"><tr><th>Hint</th><th>Meaning</th></tr><tr><td><code class="i">list[float]</code></td><td>A list where every item is a decimal number.</td></tr><tr><td><code class="i">dict[str, str]</code></td><td>Text keys and text values.</td></tr><tr><td><code class="i">str | None</code></td><td>Text <b>or</b> nothing. Same as <code class="i">Optional[str]</code>.</td></tr><tr><td><code class="i">list[dict[str, str]]</code></td><td>A list of dicts: the shape of a chat conversation.</td></tr></table></section>
 <section><div class="label"><div class="num">3</div><h2>One type hint, three users</h2></div><div class="grid3 mt"><div class="card"><div class="icon">✍️</div><h3>Your editor</h3><p>Autocompletes and underlines mistakes <b>before</b> you run.</p></div><div class="card"><div class="icon">🛡️</div><h3>Pydantic</h3><p>Checks and converts data <b>when</b> the code runs (Lectures 11–14).</p></div><div class="card tint"><div class="icon">🤖</div><h3>LangChain and the model</h3><p>Turns hints into a <b>JSON schema</b> the model receives.</p></div></div></section>
+<section><div class="label"><div class="num">4</div><h2>A real model reads the hints</h2><span class="ptag">PROMPT #13</span></div><p class="lead">LangChain turns <code class="i">a: int, b: int</code> into a schema. The model answers with <b>whole numbers</b>, ready for <code class="i">add()</code>.</p><div class="grid2" style="grid-template-columns: 1.3fr 1fr;"><div><pre class="code">model = init_chat_model(
+    <span class="st">&quot;anthropic:claude-haiku-5-5&quot;</span>).bind_tools([add])
+call = model.invoke(
+    <span class="st">&quot;What is 1234 plus 4321?&quot;</span>).tool_calls[0]
+print(<span class="st">&quot;The model asks for:&quot;</span>, call[<span class="st">&quot;name&quot;</span>],
+      call[<span class="st">&quot;args&quot;</span>])
+print(<span class="st">&quot;Result:&quot;</span>, add(**call[<span class="st">&quot;args&quot;</span>]))</pre></div><pre class="out"><span class="p">&gt;</span> output
+The model asks for: add
+  {&#x27;a&#x27;: 1234, &#x27;b&#x27;: 4321}
+<span class="ok">Result: 5555</span>
+
+Prompt #14, list[float]:
+The model sends:
+  {&#x27;scores&#x27;: [7.5, 9, 8]}
+<span class="ok">Average: 8.166666666666666</span></pre></div></section>
 <section><div class="takeaways"><h3>Key takeaways</h3><div class="tk">Hints describe data: <code class="i">str</code>, <code class="i">int</code>, <code class="i">list[float]</code>, <code class="i">str | None</code>.</div><div class="tk">Python does <b>not</b> check hints at run time.</div><div class="tk">Pydantic checks them; your editor warns about them.</div><div class="tk">LangChain turns hints into instructions for the model.</div></div></section>
-<div class="run"><h3>Run it<small>No API key needed</small></h3><ol><li><b>Prompt #13</b><code>python course_code\s02_python\<br>p013_type_hints.py</code></li><li><b>Prompt #14</b><code>python course_code\s02_python\<br>p014_collection_hints.py</code></li></ol></div>
+<div class="run"><h3>Run it<small>Set ANTHROPIC_API_KEY first</small></h3><ol><li><b>Prompt #13</b><code>python course_code\s02_python\<br>p013_type_hints.py</code></li><li><b>Prompt #14</b><code>python course_code\s02_python\<br>p014_collection_hints.py</code></li></ol></div>
 <div class="foot"><span>Try it: hover over <b>add(&quot;2&quot;, &quot;3&quot;)</b> in VS Code. What warning do you see?</span><span>LangChain Masterclass · The 250-Prompt Method</span></div>
 <div class="legal">LangChain and the LangChain logo are trademarks of LangChain, Inc. This course is independent and not endorsed by LangChain, Inc.</div>
 </div></body></html>

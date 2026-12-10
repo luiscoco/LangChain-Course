@@ -8,21 +8,29 @@
   <div class="kicker">LangChain Masterclass · Section 2 · Lecture 16</div>
   <h1>Async Python in a few minutes</h1>
   <div class="hook">A model call spends most of its time <b>waiting</b>. Async lets you send <b>three questions at once</b> instead of one after another.</div>
-  <div class="badges"><span class="badge">Prompt #28 · async and await</span><span class="badge">Prompt #29 · asyncio.gather</span><span class="badge">#29 needs an API key</span></div>
+  <div class="badges"><span class="badge">Prompt #28 · async and await</span><span class="badge">Prompt #29 · asyncio.gather</span><span class="badge">Set ANTHROPIC_API_KEY first</span></div>
 </header>
-<section><div class="label"><div class="num">1</div><h2>async def, await and asyncio.run</h2><span class="ptag">PROMPT #28</span></div><div class="grid2" style="grid-template-columns: 1.4fr 1fr;"><div><pre class="code"><span class="kw">async</span> <span class="kw">def</span> ask_model(question: <span class="ty">str</span>) -&gt; <span class="ty">str</span>:
-    <span class="kw">await</span> asyncio.sleep(1)   <span class="cm"># pretend the model is slow</span>
-    <span class="kw">return</span> <span class="st">f&quot;Answer to: {question}&quot;</span>
+<section><div class="label"><div class="num">1</div><h2>async def, await and asyncio.run</h2><span class="ptag">PROMPT #28</span></div><div class="grid2" style="grid-template-columns: 1.4fr 1fr;"><div><pre class="code">model = init_chat_model(<span class="st">&quot;anthropic:claude-haiku-5-5&quot;</span>)
+
+
+<span class="kw">async</span> <span class="kw">def</span> ask_model(question: <span class="ty">str</span>) -&gt; <span class="ty">str</span>:
+    reply = <span class="kw">await</span> model.ainvoke(question)  <span class="cm"># pause here</span>
+    <span class="kw">return</span> reply.text
 
 
 <span class="kw">async</span> <span class="kw">def</span> main():
-    answer = <span class="kw">await</span> ask_model(<span class="st">&quot;What is LangChain?&quot;</span>)
-    print(answer)
+    print(<span class="kw">await</span> ask_model(
+        <span class="st">&quot;What is LangChain? Answer in one sentence.&quot;</span>))
 
 
 asyncio.run(main())   <span class="cm"># starts the event loop</span></pre></div><pre class="out"><span class="p">&gt;</span> output
-<span class="ok">Answer to: What is LangChain?</span></pre></div><table class="t mt"><tr><th>Code</th><th>Meaning</th></tr><tr><td><code class="i">async def</code></td><td>Defines a coroutine: a function that can pause.</td></tr><tr><td><code class="i">await</code></td><td>Pause until the result is ready; other work can run meanwhile.</td></tr><tr><td><code class="i">asyncio.run(main())</code></td><td>Starts the event loop. Call it once, at the top level.</td></tr></table></section>
-<section><div class="label"><div class="num">2</div><h2>Three model calls at once</h2><span class="ptag">PROMPT #29</span></div><div class="grid2" style="grid-template-columns: 1.4fr 1fr;"><div><pre class="code">model = init_chat_model(<span class="st">&quot;anthropic:claude-sonnet-5-5&quot;</span>)
+<span class="ok">LangChain is an open-source framework</span>
+<span class="ok">that helps developers build</span>
+<span class="ok">applications powered by large language</span>
+<span class="ok">models by providing tools for chaining</span>
+<span class="ok">together prompts, models, data</span>
+<span class="ok">sources, and external tools.</span></pre></div><table class="t mt"><tr><th>Code</th><th>Meaning</th></tr><tr><td><code class="i">async def</code></td><td>Defines a coroutine: a function that can pause.</td></tr><tr><td><code class="i">await</code></td><td>Pause until the result is ready; other work can run meanwhile.</td></tr><tr><td><code class="i">asyncio.run(main())</code></td><td>Starts the event loop. Call it once, at the top level.</td></tr></table></section>
+<section><div class="label"><div class="num">2</div><h2>Three model calls at once</h2><span class="ptag">PROMPT #29</span></div><div class="grid2" style="grid-template-columns: 1.4fr 1fr;"><div><pre class="code">model = init_chat_model(<span class="st">&quot;anthropic:claude-haiku-5-5&quot;</span>)
 questions = [<span class="st">&quot;Capital of Spain?&quot;</span>, <span class="st">&quot;Capital of Italy?&quot;</span>,
              <span class="st">&quot;Capital of Japan?&quot;</span>]
 
@@ -41,7 +49,7 @@ Capital of Italy?  ... Rome.
 Capital of Japan?  ... Tokyo.
 <span class="ok">3 calls in 1.4 s</span></pre></div><div class="compare mt"><div class="col left"><h3>invoke in a for loop</h3><ul><li>Waits for each answer in turn</li><li>3 calls ≈ 3 × the time</li><li>Fine for scripts and learning</li></ul></div><div class="col right"><h3>gather + ainvoke</h3><ul><li>All three wait <b>at the same time</b></li><li>3 calls ≈ the time of 1</li><li>Answers come back in the same order</li></ul></div></div><div class="callout warn"><div class="ct">Mind the rate limits</div>3 calls at once is fine; 300 can hit your provider&#x27;s limit. Lecture 23 shows <code class="i">batch()</code> with <code class="i">max_concurrency</code>, Lecture 25 a rate limiter.</div></section>
 <section><div class="takeaways"><h3>Key takeaways</h3><div class="tk"><code class="i">async def</code> + <code class="i">await</code> let a program wait without blocking.</div><div class="tk"><code class="i">asyncio.gather</code> runs several coroutines at once.</div><div class="tk">Every LangChain method has an async twin: <code class="i">ainvoke</code>, <code class="i">astream</code>, <code class="i">abatch</code>.</div><div class="tk">Use async for many independent calls and web servers.</div></div></section>
-<div class="run"><h3>Run it<small>Prompt #29: set ANTHROPIC_API_KEY first</small></h3><ol><li><b>Prompt #28</b><code>python course_code\s02_python\<br>p028_async_await.py</code></li><li><b>Prompt #29</b><code>python course_code\s02_python\<br>p029_gather.py</code></li></ol></div>
+<div class="run"><h3>Run it<small>Set ANTHROPIC_API_KEY first</small></h3><ol><li><b>Prompt #28</b><code>python course_code\s02_python\<br>p028_async_await.py</code></li><li><b>Prompt #29</b><code>python course_code\s02_python\<br>p029_gather.py</code></li></ol></div>
 <div class="foot"><span>Try it: replace <b>gather</b> with a for loop of <code class="i">await model.ainvoke(q)</code> and compare the time.</span><span>LangChain Masterclass · The 250-Prompt Method</span></div>
 <div class="legal">LangChain and the LangChain logo are trademarks of LangChain, Inc. This course is independent and not endorsed by LangChain, Inc.</div>
 </div></body></html>

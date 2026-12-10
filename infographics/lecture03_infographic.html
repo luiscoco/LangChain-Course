@@ -10,7 +10,7 @@
   <div class="hook">An LLM reads messages and writes <b>the next message</b>. A <b>chain</b> calls it in an order you choose; an <b>agent</b> lets the model choose, with tools.</div>
   <div class="badges"><span class="badge">Prompt #4 · One LLM call</span><span class="badge">Prompt #5 · The agent loop</span><span class="badge">API key needed</span></div>
 </header>
-<section><div class="label"><div class="num">1</div><h2>One call: messages in, a message out</h2><span class="ptag">PROMPT #4</span></div><div class="grid2" style="grid-template-columns: 1.35fr 1fr;"><div><pre class="code">model = init_chat_model(<span class="st">&quot;anthropic:claude-sonnet-5-5&quot;</span>)
+<section><div class="label"><div class="num">1</div><h2>One call: messages in, a message out</h2><span class="ptag">PROMPT #4</span></div><div class="grid2" style="grid-template-columns: 1.35fr 1fr;"><div><pre class="code">model = init_chat_model(<span class="st">&quot;anthropic:claude-haiku-5-5&quot;</span>)
 response = model.invoke(<span class="st">&quot;Complete the sentence: The sky is&quot;</span>)
 
 print(<span class="st">&quot;Answer:&quot;</span>, response.text)
@@ -26,7 +26,7 @@ Tokens: 14 in, 9 out</pre></div><div class="callout idea"><div class="ct">Tokens
     <span class="st">&quot;&quot;&quot;Roll a six-sided die.&quot;&quot;&quot;</span>
     <span class="kw">return</span> random.randint(1, 6)
 
-agent = create_agent(<span class="st">&quot;anthropic:claude-sonnet-5-5&quot;</span>,
+agent = create_agent(<span class="st">&quot;anthropic:claude-haiku-5-5&quot;</span>,
                      tools=[roll_dice])
 result = agent.invoke({<span class="st">&quot;messages&quot;</span>: [question]})</pre></div><pre class="out"><span class="p">&gt;</span> output
 human -&gt; Roll the dice and tell me...

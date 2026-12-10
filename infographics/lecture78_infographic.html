@@ -21,12 +21,12 @@ print(<span class="st">f&quot;stored {len(ids)} chunks&quot;</span>)
 <span class="kw">for</span> doc <span class="kw">in</span> store.similarity_search(<span class="st">&quot;Can I send a book back?&quot;</span>, k=3):
     print(<span class="st">&quot;-&quot;</span>, preview(doc, 55))</pre></div><pre class="out"><span class="p">&gt;</span> output
 stored 20 chunks
-<span class="ok">- [returns.txt] Returns and</span>
-<span class="ok">  refunds... You can return</span>
+<span class="ok">- [handbook.pdf] and send it</span>
+<span class="ok">  to the supplier channel...</span>
 <span class="ok">- [returns.txt] If a book</span>
 <span class="ok">  arrives damaged...</span>
-- [handbook.pdf] Returns: what
-  staff must do...</pre></div></section>
+- [returns.txt] E-books and
+  audiobooks cannot be...</pre></div></section>
 <section><div class="label"><div class="num">2</div><h2>Scores show when nothing fits</h2><span class="ptag">PROMPT #159</span></div><div class="grid2" style="grid-template-columns: 1.4fr 1fr;"><div><pre class="code"><span class="kw">for</span> question <span class="kw">in</span> [<span class="st">&quot;Can I send a book back?&quot;</span>,
                  <span class="st">&quot;Who won the 2022 World Cup?&quot;</span>]:
     print(<span class="st">f&quot;&gt; {question}&quot;</span>)
@@ -34,11 +34,11 @@ stored 20 chunks
     <span class="kw">for</span> doc, score <span class="kw">in</span> store.similarity_search_with_score(question, k=2):
         print(<span class="st">f&quot;  {score:.2f} {preview(doc, 44)}&quot;</span>)</pre></div><pre class="out"><span class="p">&gt;</span> output
 &gt; Can I send a book back?
-<span class="ok">  0.78 [returns.txt] Returns...</span>
-<span class="ok">  0.74 [returns.txt] If a book...</span>
+<span class="ok">  0.77 [handbook.pdf] and send...</span>
+<span class="ok">  0.71 [returns.txt] If a book...</span>
 &gt; Who won the 2022 World Cup?
-<span class="err">  0.41 [loyalty.txt] Members...</span>
-<span class="err">  0.39 [hours.txt] Opening...</span></pre></div><div class="callout warn"><div class="ct">A vector store always answers</div>It returns <code class="i">k</code> chunks even when <b>none</b> is relevant. Low scores give it away: use a threshold (Lecture 80).</div></section>
+<span class="err">  0.43 [loyalty.txt] The Lumen...</span>
+<span class="err">  0.40 [handbook.pdf] click...</span></pre></div><div class="callout warn"><div class="ct">A vector store always answers</div>It returns <code class="i">k</code> chunks even when <b>none</b> is relevant. Low scores give it away: use a threshold (Lecture 80).</div></section>
 <section><div class="takeaways"><h3>Key takeaways</h3><div class="tk">Embed once with <code class="i">add_documents</code>.</div><div class="tk"><code class="i">similarity_search</code> returns Documents.</div><div class="tk">It always returns k results.</div><div class="tk">Scores show how close they really are.</div></div></section>
 <div class="run"><h3>Run it<small>ollama pull nomic-embed-text</small></h3><ol><li><b>Prompt #158</b><code>python course_code\s10_documents\<br>p158_in_memory_store.py</code></li><li><b>Prompt #159</b><code>python course_code\s10_documents\<br>p159_search_with_scores.py</code></li></ol></div>
 <div class="foot"><span>Try it: ask 5 shop questions and 5 unrelated ones: <b>where would you put a threshold?</b></span><span>LangChain Masterclass · The 250-Prompt Method</span></div>

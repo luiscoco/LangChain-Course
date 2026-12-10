@@ -1,0 +1,5 @@
+Staff should replace a damaged book for free, even after 30 days. The customer does not need to send the damaged copy back; a photo of the damage is enough. The staff member should not ask the customer to bring the book back, and the book goes to the supplier channel.
+  OK  [1] 'If a book arrives damaged or with missing pages, we replace it for free, even after 30 days. You do not need to send the damaged copy back: a photo is enough.'
+  OK  [3] 'Replace damaged books for free, even after 30 days. Take a photo of the damage'
+  OK  [2] 'and send it to the supplier channel. Do not ask the customer to bring the book\nback.'
+  NOT FOUND [1] 'Staff must keep the damaged copy for the supplier.'

@@ -13,17 +13,18 @@
 <section><div class="label"><div class="num">1</div><h2>A local model next to a cloud model</h2><span class="ptag">PROMPT #44</span></div><p class="lead">One-time setup: <code class="i">winget install Ollama.Ollama</code> · <code class="i">ollama pull llama3.2</code> · <code class="i">pip install langchain-ollama</code></p><div class="grid2" style="grid-template-columns: 1.35fr 1fr;"><div><pre class="code"><span class="kw">from</span> langchain_ollama <span class="kw">import</span> <span class="ty">ChatOllama</span>
 
 local = <span class="ty">ChatOllama</span>(model=<span class="st">&quot;llama3.2&quot;</span>)  <span class="cm"># free, private, offline</span>
-cloud = init_chat_model(<span class="st">&quot;anthropic:claude-sonnet-5-5&quot;</span>)
+cloud = init_chat_model(<span class="st">&quot;anthropic:claude-haiku-5-5&quot;</span>)
 <span class="cm"># same local model by string: init_chat_model(&quot;ollama:llama3.2&quot;)</span>
 
 question = <span class="st">&quot;What is a virtual environment? One sentence.&quot;</span>
 <span class="kw">for</span> name, model <span class="kw">in</span> [(<span class="st">&quot;local&quot;</span>, local), (<span class="st">&quot;cloud&quot;</span>, cloud)]:
     print(<span class="st">f&quot;{name}: {model.invoke(question).text}&quot;</span>)</pre></div><pre class="out"><span class="p">&gt;</span> output
-<span class="ok">local: A virtual environment is an</span>
-<span class="ok">  isolated Python setup for one project.</span>
-cloud: A virtual environment is a
-  self-contained folder with its own
-  Python and packages...</pre></div></section>
+<span class="ok">local: A virtual environment is a</span>
+<span class="ok">  self-contained, isolated environment</span>
+<span class="ok">  for a specific project...</span>
+cloud: A virtual environment is an
+  isolated directory containing its own
+  Python interpreter and packages...</pre></div></section>
 <section><div class="label"><div class="num">2</div><h2>A fake model for free, repeatable runs</h2><span class="ptag">PROMPT #45</span></div><div class="grid2" style="grid-template-columns: 1.3fr 1fr;"><div><pre class="code">model = <span class="ty">GenericFakeChatModel</span>(messages=iter([
     <span class="ty">AIMessage</span>(<span class="st">&quot;Hello! I am a fake model.&quot;</span>),
     <span class="ty">AIMessage</span>(<span class="st">&quot;I answer in order, whatever you ask.&quot;</span>),

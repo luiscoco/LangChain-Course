@@ -24,7 +24,7 @@
     <span class="kw">def</span> after_agent(self, state, runtime):
         print(<span class="st">&quot;after_agent   (once, at the end)&quot;</span>)
 
-agent = create_agent(<span class="st">&quot;anthropic:claude-sonnet-5-5&quot;</span>,
+agent = create_agent(<span class="st">&quot;anthropic:claude-haiku-5-5&quot;</span>,
                      tools=[multiply], middleware=[<span class="ty">ShowHooks</span>()])</pre></div><pre class="out"><span class="p">&gt;</span> output
 before_agent  (once)
 before_model  (1 messages)
@@ -43,7 +43,7 @@ after_agent   (once)
                 <span class="st">&quot;jump_to&quot;</span>: <span class="st">&quot;end&quot;</span>}     <span class="cm"># no model call, no cost</span>
     <span class="kw">return</span> <span class="kw">None</span>                        <span class="cm"># change nothing</span>
 
-agent = create_agent(<span class="st">&quot;anthropic:claude-sonnet-5-5&quot;</span>, tools=[],
+agent = create_agent(<span class="st">&quot;anthropic:claude-haiku-5-5&quot;</span>, tools=[],
                      middleware=[block_topics])</pre></div><pre class="out"><span class="p">&gt;</span> output
 &gt; Recommend a sci-fi book.
 <span class="ok">  Try Project Hail Mary by</span>

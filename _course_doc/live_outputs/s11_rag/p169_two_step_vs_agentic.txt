@@ -1,0 +1,17 @@
+[two-step] Hi! Thanks for your help. -> 1 search(es)
+  You're welcome! I can help with questions about the Lumen Books staff handbook. It covers:
+
+- **Opening the shop:** The first person in opens at 9:30 and checks the click and collect shelf and the cafe supplies.
+- **The till:** Every sale goes through the till, including Lumen Club points. Ask every customer if they're a club member, and record the cash drawer totals at opening and closing in the till book.
+- **Safety:** The first aid kit is behind the till, and the fire exit next to the cafe stairs must never be blocked. In an emergency, call 112 first, then the manager.
+- **Closing:** Tell customers 15 minutes before closing, then count the till and lock the cash away. The handbook text is cut off at that point.
+
+The handbook suggests asking the shop manager, Carmen Vidal, about anything unclear.
+[agentic] Hi! Thanks for your help. -> 0 search(es)
+  Hello, and you're welcome! I'm here to help with anything related to Lumen Books, whether that's store policies, book orders, or our pages and staff handbook.
+
+What can I help you with today?
+[two-step] What time do you open on Sunday? -> 1 search(es)
+  You open at **10:00 on Sunday** (Sunday hours are 10:00 to 14:00, per doc 2, hours.txt).
+[agentic] What time do you open on Sunday? -> 1 search(es)
+  We open at 10:00 on Sundays and close at 14:00. We're at Calle de las Letras 12, Madrid, about five minutes from Sol metro station.

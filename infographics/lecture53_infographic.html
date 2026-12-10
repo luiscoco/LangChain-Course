@@ -16,7 +16,7 @@
 - Prices are in euros.&quot;&quot;&quot;</span>
 
 <span class="kw">for</span> prompt <span class="kw">in</span> [<span class="kw">None</span>, SYSTEM]:
-    agent = create_agent(<span class="st">&quot;anthropic:claude-sonnet-5-5&quot;</span>,
+    agent = create_agent(<span class="st">&quot;anthropic:claude-haiku-5-5&quot;</span>,
                          tools=[check_stock],
                          system_prompt=prompt)
     answer = agent.invoke(question)[<span class="st">&quot;messages&quot;</span>][-1].text</pre></div><pre class="out"><span class="p">&gt;</span> output

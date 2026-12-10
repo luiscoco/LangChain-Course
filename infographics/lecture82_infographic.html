@@ -25,11 +25,11 @@ rag_chain = (
 rag_chain.invoke(<span class="st">&quot;How much is shipping to Portugal?&quot;</span>)</pre></div><pre class="out"><span class="p">&gt;</span> output
 &gt; How much is shipping to
   Portugal?
-<span class="ok">  5.90 EUR, delivery in 3</span>
+<span class="ok">  5.90 EUR, with delivery in 3</span>
 <span class="ok">  working days.</span>
 &gt; Do you sell DVDs?
-<span class="err">  I don&#x27;t know: the shop&#x27;s</span>
-<span class="err">  pages don&#x27;t mention DVDs.</span></pre></div><div class="flow mt"><div class="fbox c-teal"><div class="k">1 · retrieve</div><div class="v">retriever</div><p>the 3 closest chunks</p></div><div class="sep">→</div><div class="fbox c-slate"><div class="k">2 · format</div><div class="v">join_chunks</div><p>chunks -&gt; one string</p></div><div class="sep">→</div><div class="fbox c-purple"><div class="k">3 · prompt</div><div class="v">ChatPromptTemplate</div><p>context + question</p></div><div class="sep">→</div><div class="fbox c-green"><div class="k">4 · answer</div><div class="v">model</div><p>or &quot;I don&#x27;t know&quot;</p></div></div></section>
+<span class="err">  I don&#x27;t know. ... it doesn&#x27;t</span>
+<span class="err">  say whether DVDs are sold.</span></pre></div><div class="flow mt"><div class="fbox c-teal"><div class="k">1 · retrieve</div><div class="v">retriever</div><p>the 3 closest chunks</p></div><div class="sep">→</div><div class="fbox c-slate"><div class="k">2 · format</div><div class="v">join_chunks</div><p>chunks -&gt; one string</p></div><div class="sep">→</div><div class="fbox c-purple"><div class="k">3 · prompt</div><div class="v">ChatPromptTemplate</div><p>context + question</p></div><div class="sep">→</div><div class="fbox c-green"><div class="k">4 · answer</div><div class="v">model</div><p>or &quot;I don&#x27;t know&quot;</p></div></div></section>
 <section><div class="label"><div class="num">2</div><h2>Numbered &lt;doc&gt; blocks, cited answers</h2><span class="ptag">PROMPT #167</span></div><div class="grid2" style="grid-template-columns: 1.4fr 1fr;"><div><pre class="code"><span class="kw">def</span> format_docs(docs: <span class="ty">list</span>[<span class="ty">Document</span>]) -&gt; <span class="ty">str</span>:      <span class="cm"># in shop.py</span>
     <span class="st">&quot;&quot;&quot;Chunks as numbered &lt;doc&gt; blocks with their source.&quot;&quot;&quot;</span>
     ...   <span class="cm"># &lt;doc id=&quot;1&quot; source=&quot;handbook.pdf, page 2&quot;&gt; text &lt;/doc&gt;</span>
@@ -41,9 +41,9 @@ prompt = <span class="ty">ChatPromptTemplate</span>.from_messages([
               <span class="st">&quot;Question: {question}&quot;</span>)])</pre></div><pre class="out"><span class="p">&gt;</span> output
 &lt;doc id=&quot;1&quot; source=&quot;handbook.pdf,
   page 2&quot;&gt; ...
-<span class="ok">A refund above 50 EUR needs</span>
+<span class="ok">A refund of 80 euros needs</span>
 <span class="ok">approval from the shop</span>
-<span class="ok">manager [1].</span></pre></div><div class="callout idea"><div class="ct">Format for the model and for citations</div>Claude reads <b>XML tags</b> well. Ids keep citations short, and the source attribute uses the page number kept in Section 10.</div></section>
+<span class="ok">manager [1][2].</span></pre></div><div class="callout idea"><div class="ct">Format for the model and for citations</div>Claude reads <b>XML tags</b> well. Ids keep citations short, and the source attribute uses the page number kept in Section 10.</div></section>
 <section><div class="takeaways"><h3>Key takeaways</h3><div class="tk">Two-step RAG is one LCEL chain.</div><div class="tk">Allow &quot;I don&#x27;t know&quot; in the prompt.</div><div class="tk">Number the chunks and add their source.</div><div class="tk">Ask for citations like [2].</div></div></section>
 <div class="run"><h3>Run it<small>Ollama + ANTHROPIC_API_KEY</small></h3><ol><li><b>Prompt #166</b><code>python course_code\s11_rag\<br>p166_rag_chain.py</code></li><li><b>Prompt #167</b><code>python course_code\s11_rag\<br>p167_format_context.py</code></li></ol></div>
 <div class="foot"><span>Try it: remove the <b>&quot;say you don&#x27;t know&quot;</b> rule and ask about DVDs again.</span><span>LangChain Masterclass · The 250-Prompt Method</span></div>

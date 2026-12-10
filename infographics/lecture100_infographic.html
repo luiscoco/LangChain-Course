@@ -20,7 +20,7 @@
     result = catalogue_agent.invoke({<span class="st">&quot;messages&quot;</span>: [(<span class="st">&quot;user&quot;</span>, request)]})
     <span class="kw">return</span> result[<span class="st">&quot;messages&quot;</span>][-1].text      <span class="cm"># only the final answer</span>
 
-supervisor = create_agent(<span class="st">&quot;anthropic:claude-sonnet-5-5&quot;</span>,
+supervisor = create_agent(<span class="st">&quot;anthropic:claude-haiku-5-5&quot;</span>,
                           tools=[ask_catalogue, ask_orders])</pre></div><pre class="out"><span class="p">&gt;</span> output
 &gt; Dune in stock? Order 1042?
   -&gt; catalogue: Is Dune in

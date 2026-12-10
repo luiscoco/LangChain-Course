@@ -1,0 +1,5 @@
+closest to 'Can I return a book?':
+  0.85  How do I send a book back?
+  0.64  Can I return a cat to the shelter?
+  0.48  Refunds take 5 working days.
+  0.41  Is the shop open on Sunday?

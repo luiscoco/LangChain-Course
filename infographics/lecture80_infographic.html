@@ -19,7 +19,7 @@ questions = [<span class="st">&quot;Is the shop open on Sunday?&quot;</span>,
              <span class="st">&quot;How much is shipping to Portugal?&quot;</span>]
 <span class="kw">for</span> question, found <span class="kw">in</span> zip(questions, retriever.batch(questions)):
     print(question, <span class="st">&quot;-&gt;&quot;</span>, [d.metadata[<span class="st">&quot;source&quot;</span>] <span class="kw">for</span> d <span class="kw">in</span> found])</pre></div><pre class="out"><span class="p">&gt;</span> output
-- [returns.txt] Returns and...
+- [handbook.pdf] and send it...
 - [returns.txt] If a book...
 Sunday? -&gt; [&#x27;hours.txt&#x27;,
   &#x27;hours.txt&#x27;]
@@ -34,7 +34,7 @@ strict = chroma.as_retriever(
     search_kwargs={<span class="st">&quot;score_threshold&quot;</span>: 0.5, <span class="st">&quot;k&quot;</span>: 3})</pre></div><pre class="out"><span class="p">&gt;</span> output
 similarity: shipping x3
 mmr: shipping x2,
-<span class="ok">  returns (return postage)</span>
+<span class="ok">  handbook (damaged books)</span>
 <span class="ok">threshold: shipping -&gt; 3 chunks</span>
 <span class="err">threshold: World Cup -&gt; 0 chunks</span></pre></div><table class="t mt"><tr><th>search_type</th><th>search_kwargs</th></tr><tr><td><code class="i">&quot;similarity&quot;</code></td><td><code class="i">k</code>: how many chunks</td></tr><tr><td><code class="i">&quot;mmr&quot;</code></td><td><code class="i">k</code>, <code class="i">fetch_k</code>, <code class="i">lambda_mult</code></td></tr><tr><td><code class="i">&quot;similarity_score_threshold&quot;</code></td><td><code class="i">score_threshold</code>, <code class="i">k</code> (e.g. Chroma)</td></tr></table></section>
 <section><div class="takeaways"><h3>Key takeaways</h3><div class="tk">A retriever: question in, Documents out.</div><div class="tk">It is a Runnable: invoke, batch, chains.</div><div class="tk">MMR trades similarity for variety.</div><div class="tk">A threshold may return nothing: good.</div></div></section>

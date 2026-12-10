@@ -11,7 +11,7 @@
   <div class="badges"><span class="badge">Prompt #126 · SummarizationMiddleware</span><span class="badge">Prompt #127 · PIIMiddleware</span><span class="badge">API key needed</span></div>
 </header>
 <section><div class="label"><div class="num">1</div><h2>Old messages become one summary</h2><span class="ptag">PROMPT #126</span></div><div class="grid2" style="grid-template-columns: 1.4fr 1fr;"><div><pre class="code">agent = create_agent(
-    <span class="st">&quot;anthropic:claude-sonnet-5-5&quot;</span>, tools=[],
+    <span class="st">&quot;anthropic:claude-haiku-5-5&quot;</span>, tools=[],
     middleware=[<span class="ty">SummarizationMiddleware</span>(
         model=<span class="st">&quot;anthropic:claude-haiku-5-5&quot;</span>,  <span class="cm"># a cheap summarizer</span>
         trigger=(<span class="st">&quot;messages&quot;</span>, 8),             <span class="cm"># at 8+ messages</span>
@@ -26,7 +26,7 @@ first message now: Here is a
 <span class="ok">answer: 10 days in Japan in</span>
 <span class="ok">April: Tokyo, Kyoto, Kanazawa,</span>
 <span class="ok">about 4,000 euros.</span></pre></div><div class="flow mt"><div class="fbox c-slate"><div class="k">before</div><div class="v">11 messages</div><p>a long trip chat</p></div><div class="sep">→</div><div class="fbox c-purple"><div class="k">summarize</div><div class="v">9 → 1</div><p>Haiku writes the summary</p></div><div class="sep">→</div><div class="fbox c-teal"><div class="k">after</div><div class="v">summary + 2</div><p>+ the new answer = 4</p></div></div></section>
-<section><div class="label"><div class="num">2</div><h2>Hide personal data before the model</h2><span class="ptag">PROMPT #127</span></div><div class="grid2" style="grid-template-columns: 1.4fr 1fr;"><div><pre class="code">agent = create_agent(<span class="st">&quot;anthropic:claude-sonnet-5-5&quot;</span>, tools=[],
+<section><div class="label"><div class="num">2</div><h2>Hide personal data before the model</h2><span class="ptag">PROMPT #127</span></div><div class="grid2" style="grid-template-columns: 1.4fr 1fr;"><div><pre class="code">agent = create_agent(<span class="st">&quot;anthropic:claude-haiku-5-5&quot;</span>, tools=[],
     middleware=[
         <span class="ty">PIIMiddleware</span>(<span class="st">&quot;email&quot;</span>, strategy=<span class="st">&quot;redact&quot;</span>),
         <span class="ty">PIIMiddleware</span>(<span class="st">&quot;credit_card&quot;</span>, strategy=<span class="st">&quot;mask&quot;</span>),

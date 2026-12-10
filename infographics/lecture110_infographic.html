@@ -12,7 +12,7 @@
 </header>
 <section><div class="label"><div class="num">1</div><h2>Three variables, and everything is traced</h2><span class="ptag">PROMPT #225</span></div><div class="grid2" style="grid-template-columns: 1fr 1.3fr;"><div><div class="filelabel">Terminal (PowerShell)</div><pre class="code">$env:LANGSMITH_TRACING = <span class="st">&quot;true&quot;</span>
 $env:LANGSMITH_API_KEY = <span class="st">&quot;lsv2_...&quot;</span>
-$env:LANGSMITH_PROJECT = <span class="st">&quot;lumen-books&quot;</span></pre></div><div><pre class="code">agent = build_agent(<span class="st">&quot;anthropic:claude-sonnet-5-5&quot;</span>)  <span class="cm"># no tracing code</span>
+$env:LANGSMITH_PROJECT = <span class="st">&quot;lumen-books&quot;</span></pre></div><div><pre class="code">agent = build_agent(<span class="st">&quot;anthropic:claude-haiku-5-5&quot;</span>)  <span class="cm"># no tracing code</span>
 result = agent.invoke({<span class="st">&quot;messages&quot;</span>: [(<span class="st">&quot;user&quot;</span>, question)]})
 wait_for_all_tracers()   <span class="cm"># short script: send the last traces</span></pre></div></div></section>
 <section><div class="label"><div class="num">2</div><h2>A trace is a tree</h2><span class="ptag">PROMPT #226</span></div><div class="grid2" style="grid-template-columns: 1.3fr 1fr;"><div><pre class="code"><span class="kw">class</span> <span class="ty">TraceTree</span>(<span class="ty">BaseTracer</span>):

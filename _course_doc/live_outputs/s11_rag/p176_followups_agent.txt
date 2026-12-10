@@ -1,0 +1,6 @@
+> How much is shipping to Portugal?
+  search: 'shipping rates to Portugal'
+  Shipping to Portugal costs **5.90 EUR** and delivery takes about **3 working days**.
+> And if the book arrives damaged?
+  search: 'damaged book on arrival replacement policy'
+  If a book arrives damaged or with missing pages, we'll replace it for free, even after 30 days. You don't need to send the damaged copy back; a photo of the damage is enough. Return postage is free for damaged books.

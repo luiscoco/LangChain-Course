@@ -31,7 +31,7 @@ addEventListener('load', () => {
   <div class="ask"><div class="k"><span class="who">💬</span>Prompt #157 · send this to Claude</div>
     <p>Compare four sentences with &quot;Can I return a book?&quot; using embeddings and cosine similarity, sorted from closest to farthest.</p></div>
 </header>
-<div class="main"><div class="fit"><div class="cols two"><div class="col"><div class="blk"><div class="label"><div class="num">1</div><h2>Closest to &quot;Can I return a book?&quot;</h2></div><table class="t"><tr><th>Score</th><th>Sentence</th></tr><tr><td><b>0.84</b></td><td>How do I send a book back?</td></tr><tr><td>0.71</td><td>Refunds take 5 working days.</td></tr><tr><td>0.62</td><td>Can I return a cat to the shelter?</td></tr><tr><td>0.48</td><td>Is the shop open on Sunday?</td></tr></table></div><div class="takeaways"><h3>Key takeaways</h3><div class="tk">Cosine similarity compares meaning.</div><div class="tk">Higher = closer.</div><div class="tk">Synonyms score high.</div><div class="tk">This is what vector stores do.</div></div></div><div class="col"><div class="blk"><div class="label"><div class="num">2</div><h2>p157_similarity.py (setup left out)</h2></div><div class="col" style="gap:12px"><pre class="code">query = np.array(embeddings.embed_query(question))
+<div class="main"><div class="fit"><div class="cols two"><div class="col"><div class="blk"><div class="label"><div class="num">1</div><h2>Closest to &quot;Can I return a book?&quot;</h2></div><table class="t"><tr><th>Score</th><th>Sentence</th></tr><tr><td><b>0.85</b></td><td>How do I send a book back?</td></tr><tr><td>0.64</td><td>Can I return a cat to the shelter?</td></tr><tr><td>0.48</td><td>Refunds take 5 working days.</td></tr><tr><td>0.41</td><td>Is the shop open on Sunday?</td></tr></table></div><div class="takeaways"><h3>Key takeaways</h3><div class="tk">Cosine similarity compares meaning.</div><div class="tk">Higher = closer.</div><div class="tk">Synonyms score high.</div><div class="tk">This is what vector stores do.</div></div></div><div class="col"><div class="blk"><div class="label"><div class="num">2</div><h2>p157_similarity.py (setup left out)</h2></div><div class="col" style="gap:12px"><pre class="code">query = np.array(embeddings.embed_query(question))
 vectors = np.array(embeddings.embed_documents(sentences))
 
 <span class="kw">def</span> cosine(a: np.ndarray, b: np.ndarray) -&gt; <span class="ty">float</span>:
@@ -43,10 +43,10 @@ print(<span class="st">f&quot;closest to {question!r}:&quot;</span>)
 <span class="kw">for</span> score, sentence <span class="kw">in</span> sorted(zip(scores, sentences), reverse=<span class="kw">True</span>):
     print(<span class="st">f&quot;  {score:.2f}  {sentence}&quot;</span>)</pre><pre class="out"><span class="p">&gt;</span> python p157_similarity.py
 closest to &#x27;Can I return a book?&#x27;:
-  0.84  How do I send a book back?
-  0.71  Refunds take 5 working days.
-  0.62  Can I return a cat to the shelter?
-  0.48  Is the shop open on Sunday?</pre></div></div><div class="callout idea"><div class="ct">Meaning beats words</div>&quot;Send a book back&quot; shares no key word but wins. &quot;Return a cat&quot; shares one and loses.</div></div></div></div></div>
+  0.85  How do I send a book back?
+  0.64  Can I return a cat to the shelter?
+  0.48  Refunds take 5 working days.
+  0.41  Is the shop open on Sunday?</pre></div></div><div class="callout idea"><div class="ct">Meaning beats words</div>&quot;Send a book back&quot; shares no key word but wins. &quot;Return a cat&quot; shares one and loses.</div></div></div></div></div>
 <div class="foot"><span class="try"><b>Try it:</b> add &quot;Do you take books back?&quot; and see where it lands.</span>
   <span class="brand"><img class="flogo" src="../../brand/logo-light.svg" alt="LangChain">The 250-Prompt Method</span></div>
 <div class="legal">LangChain and the LangChain logo are trademarks of LangChain, Inc. This course is independent and not endorsed by LangChain, Inc.</div>

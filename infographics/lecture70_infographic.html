@@ -30,7 +30,7 @@ kept: ai: Try SPQR...
   model sees 3 of 7 messages
 <span class="err">Sorry, I don&#x27;t know your name.</span></pre></div><div class="callout idea"><div class="ct">Trimming is free, but it forgets</div>The name was in the <b>first</b> message, so the model never saw it.</div></section>
 <section><div class="label"><div class="num">2</div><h2>A thread that stays short</h2><span class="ptag">PROMPT #141</span></div><div class="grid2" style="grid-template-columns: 1.4fr 1fr;"><div><pre class="code">agent = create_agent(
-    <span class="st">&quot;anthropic:claude-sonnet-5-5&quot;</span>, tools=[],
+    <span class="st">&quot;anthropic:claude-haiku-5-5&quot;</span>, tools=[],
     checkpointer=<span class="ty">InMemorySaver</span>(),
     middleware=[<span class="ty">SummarizationMiddleware</span>(
         model=<span class="st">&quot;anthropic:claude-haiku-5-5&quot;</span>,

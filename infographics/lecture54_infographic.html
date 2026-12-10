@@ -17,7 +17,7 @@
     price: <span class="ty">float</span> = <span class="ty">Field</span>(description=<span class="st">&quot;Price in euros&quot;</span>)
     reason: <span class="ty">str</span> = <span class="ty">Field</span>(description=<span class="st">&quot;One short sentence&quot;</span>)
 
-agent = create_agent(<span class="st">&quot;anthropic:claude-sonnet-5-5&quot;</span>,
+agent = create_agent(<span class="st">&quot;anthropic:claude-haiku-5-5&quot;</span>,
                      tools=[search_space_books],
                      response_format=<span class="ty">BookPick</span>)
 result = agent.invoke({<span class="st">&quot;messages&quot;</span>: [(<span class="st">&quot;user&quot;</span>,
@@ -30,7 +30,7 @@ story on Mars, and the cheapest
 of the three.</pre></div></section>
 <section><div class="label"><div class="num">2</div><h2>Two strategies</h2><span class="ptag">PROMPT #108</span></div><div class="grid2" style="grid-template-columns: 1.3fr 1fr;"><div><pre class="code"><span class="kw">for</span> strategy <span class="kw">in</span> [<span class="ty">ToolStrategy</span>(<span class="ty">Rating</span>),
                  <span class="ty">ProviderStrategy</span>(<span class="ty">Rating</span>)]:
-    agent = create_agent(<span class="st">&quot;anthropic:claude-sonnet-5-5&quot;</span>,
+    agent = create_agent(<span class="st">&quot;anthropic:claude-haiku-5-5&quot;</span>,
                          tools=[], response_format=strategy)
     result = agent.invoke(question)
     print(result[<span class="st">&quot;structured_response&quot;</span>])

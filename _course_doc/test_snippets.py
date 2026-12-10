@@ -152,9 +152,9 @@ def priced(model_name, text="", **tool_call):
 
 
 REFUND_FLOW = [  # the capstone help desk: check, then a refund that waits for approval
-    calls(("order_status", {"order_id": "1042"}), ("search_docs", {"query": "damaged book refund"})),
-    ai(name="refund_order", args={"order_id": "1042", "reason": "arrived damaged"}),
-    ai("I've refunded 18.90 EUR for your copy of Dune. Sorry it arrived damaged!")]
+    calls(("order_status", {"order_id": "1042"}), ("search_docs", {"query": "return unread book refund"})),
+    ai(name="refund_order", args={"order_id": "1042", "reason": "unread return"}),
+    ai("Done: 18.90 EUR for Dune goes back to your original payment method.")]
 
 
 EVAL_RUN = eval_run("Sorry, Emma is out of stock at the moment.")  # "sold out" is missing
@@ -549,16 +549,15 @@ SCRIPTS = {
     "p171_check_sources.py": [ai(name="QuotedAnswer", args={
         "answer": "Replace it for free, even after 30 days, send a photo to the supplier, and don't "
                   "ask the customer to bring it back.",
-        "quotes": [{"source_id": 2, "quote": "Replace damaged books for free, even after 30 days."},
-                   {"source_id": 1, "quote": "Staff must keep the damaged copy for the supplier."}]})],
+        "quotes": [{"source_id": 2, "quote": "Replace damaged books for free, even after 30 days."}]})],
     "p172_multi_query.py": [ai(name="SearchQueries", args={
         "queries": ["parcel not delivered", "damaged book replacement", "tracking number"]})],
     "p174_rerank.py": [ai(name="Ranking", args={"ids": [2, 1, 5]})],
     "p176_followups_agent.py": [
         ai(name="search_shop_docs", args={"query": "shipping cost Portugal"}),
         ai("Shipping to Portugal costs 5.90 EUR and takes 3 working days."),
-        ai(name="search_shop_docs", args={"query": "shipping cost Canary Islands"}),
-        ai("To the Canary Islands it's 6.90 EUR, with delivery in 4 to 6 working days.")],
+        ai(name="search_shop_docs", args={"query": "book arrives damaged after delivery"}),
+        ai("We replace it for free, even after 30 days: a photo of the damage is enough.")],
     "p177_standalone_question.py": [
         ai("Shipping to Portugal costs 5.90 EUR and takes 3 working days."),
         ai("How much is shipping to the Canary Islands?"),
@@ -571,9 +570,10 @@ SCRIPTS = {
     "p180_page_numbers.py": [
         ai(name="search_docs", args={"query": "refund approval above 50 EUR"}),
         ai(name="Answer", args={"text": "Any refund above 50 EUR needs approval from the shop manager.",
-                                "sources": [{"file": "handbook.pdf", "page": 2}]}),
+                                "found": True, "sources": [{"file": "handbook.pdf", "page": 2}]}),
         ai(name="search_docs", args={"query": "DVDs"}),
-        ai(name="Answer", args={"text": "I couldn't find that in our documents.", "sources": []})],
+        ai(name="Answer", args={"text": "I couldn't find that in our documents.", "found": False,
+                                "sources": []})],
     # Section 12
     "p181_why_langgraph.py": [ai("REFUND"), ai("QUESTION"),
                               ai("Yes: gift cards from 10 to 100 EUR, in the shop or online.")],
@@ -856,7 +856,8 @@ API_CALLS = {  # FastAPI apps: imported, then called in-process with TestClient 
     "p236_streaming.py": [("POST", "/chat/stream", {"message": "Do you have Dune? And where is order 1042?"})],
     "p237_sse.py": [("POST", "/chat/events", {"message": "Do you have Dune? And where is order 1042?"})],
     "p247_capstone_api.py": [
-        ("POST", "/chat", {"user_id": "ana", "message": "My copy of Dune (order 1042) arrived damaged."}),
+        ("POST", "/chat", {"user_id": "ana", "message": "I bought Dune last week (order 1042) and it's "
+                                                       "unread. I'd like to return it. Please refund it."}),
         ("POST", "/approvals/ana", {"approve": True}), ("POST", "/approvals/leo", {"approve": True})]}
 SMOKE = {"p250_smoke_check.py"}  # httpx.Client -> TestClient on the capstone API (p247)
 

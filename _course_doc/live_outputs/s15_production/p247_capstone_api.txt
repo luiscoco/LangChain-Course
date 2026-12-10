@@ -1,0 +1,6 @@
+POST /chat -> 200
+{"answer": null, "sources": [], "waiting_for": {"tool": "refund_order", "args": {"order_id": "1042", "reason": "Customer return: printed copy of Dune, unread, bought within the 30-day return window."}}}
+POST /approvals/ana -> 200
+{"answer": "Your refund of 18.90 EUR for Dune (order 1042) has been processed, and it should reach your original payment method within 5 working days. If you return the book by post, return postage is 3.90 EUR, since it isn't damaged.", "sources": ["returns.txt"], "waiting_for": null}
+POST /approvals/leo -> 404
+{"detail": "Nothing waits for approval for leo"}

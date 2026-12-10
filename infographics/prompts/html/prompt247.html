@@ -51,8 +51,8 @@ addEventListener('load', () => {
 {&quot;answer&quot;: null, &quot;sources&quot;: [], &quot;waiting_for&quot;:
 {&quot;tool&quot;: &quot;refund_order&quot;, ...}}
 POST /approvals/ana -&gt; 200
-{&quot;answer&quot;: &quot;I&#x27;m sorry your Dune arrived
-damaged! I&#x27;ve refunded 18.90 EUR...&quot;, ...}
+{&quot;answer&quot;: &quot;Your refund of 18.90 EUR for Dune
+(order 1042) has been processed...&quot;, ...}
 POST /approvals/leo -&gt; 404
 {&quot;detail&quot;: &quot;Nothing waits for approval for leo&quot;}</pre></div></div></div></div></div></div>
 <div class="foot"><span class="try"><b>Try it:</b> add GET /approvals that lists the waiting users.</span>

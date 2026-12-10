@@ -1953,9 +1953,13 @@ python course_code\s03_chat_models\p043_async.py
                    code = (Get-Snippet 'course_code/s03_chat_models/p044_chat_ollama.py')
                    run = 'What is a virtual environment? One sentence.'
                    output = @'
-local: A virtual environment is an isolated Python setup for one project.
-cloud: A virtual environment is a self-contained folder with its own Python
-       and packages, so each project's dependencies stay separate.
+local: A virtual environment is a self-contained, isolated environment for a
+  specific project or application, allowing developers to manage dependencies,
+  package managers, and other project-specific components in a predictable and
+  reproducible manner.
+cloud: A virtual environment is an isolated directory containing its own Python
+  interpreter and installed packages, so that a project's dependencies don't
+  conflict with those of other projects or the system-wide installation.
 '@ }
                 @{ t = 'code'; label = 'Terminal (PowerShell): one-time setup'; x = @'
 winget install Ollama.Ollama
@@ -5799,7 +5803,7 @@ python course_code\s09_memory\p148_memory_compared.py
                    run = 'How long does delivery to Portugal take?'
                    output = @'
 4 files -> 13 chunks -> 2 found
-Delivery to Portugal takes 3 working days, and shipping costs 5.90 EUR.
+Delivery to Portugal takes 3 working days.
 '@ }
                 @{ t = 'p'; x = 'The model never saw the whole shop website: only 2 chunks of about 300 characters. That is cheaper, faster and more precise than sending everything. The next lectures take each step apart; Section 11 builds full RAG apps on top.' }
                 @{ t = 'table'; widths = @(1800, 3300, 3926); rows = @(
@@ -6043,7 +6047,7 @@ ollama pull nomic-embed-text
                    run = 'Can I return a book?'
                    output = @'
 numbers in one vector: 768
-the first five: [0.412, 1.127, -3.751, -0.86, 0.394]
+the first five: [0.036, 0.042, -0.149, -0.045, 0.014]
 documents embedded: 2 x 768 numbers
 '@ }
                 @{ t = 'p'; x = 'One number alone means nothing; the 768 together place the text in a "map of meaning". `embed_query` is for the question, `embed_documents` for many texts in one call. Every text in a store must use the **same** model: vectors from different models cannot be compared.' }
@@ -6062,12 +6066,12 @@ documents embedded: 2 x 768 numbers
                    run = 'Can I return a book?'
                    output = @'
 closest to 'Can I return a book?':
-  0.84  How do I send a book back?
-  0.71  Refunds take 5 working days.
-  0.62  Can I return a cat to the shelter?
-  0.48  Is the shop open on Sunday?
+  0.85  How do I send a book back?
+  0.64  Can I return a cat to the shelter?
+  0.48  Refunds take 5 working days.
+  0.41  Is the shop open on Sunday?
 '@ }
-                @{ t = 'p'; x = '"Send a book back" wins without sharing the word "return": the keyword search of Lecture 74 failed here. The cat sentence shares "return", but means something else, so it scores lower. The exact numbers depend on the model; the **order** is what matters.' }
+                @{ t = 'p'; x = '"Send a book back" wins without sharing the word "return": the keyword search of Lecture 74 failed here. The cat sentence shares "return", but means something else, so it scores well below the real match. The exact numbers depend on the model; the **order** is what matters.' }
 
                 @{ t = 'h2'; x = 'How to run this lesson' }
                 @{ t = 'code'; label = 'Terminal (PowerShell)'; x = @'
@@ -6117,9 +6121,9 @@ def preview(doc, length=50) -> str: ...      # "[source] text..."
                    run = 'Can I send a book back?'
                    output = @'
 stored 20 chunks
-- [returns.txt] Returns and refunds at Lumen Books You can return any p...
+- [handbook.pdf] and send it to the supplier channel. Do not ask the cus...
 - [returns.txt] If a book arrives damaged or with missing pages, we rep...
-- [handbook.pdf] Returns: what staff must do Normal returns Check that t...
+- [returns.txt] E-books and audiobooks cannot be returned once they hav...
 '@ }
                 @{ t = 'p'; x = '`add_documents` embeds each chunk once and returns ids (you can pass your own). `similarity_search` embeds the question and returns the `k` closest chunks as Documents, with their metadata.' }
 
@@ -6130,11 +6134,11 @@ stored 20 chunks
                    run = 'Can I send a book back?  /  Who won the 2022 World Cup?'
                    output = @'
 > Can I send a book back?
-  0.78 [returns.txt] Returns and refunds at Lumen Books You can r...
-  0.74 [returns.txt] If a book arrives damaged or with missing pa...
+  0.77 [handbook.pdf] and send it to the supplier channel. Do not ...
+  0.71 [returns.txt] If a book arrives damaged or with missing pa...
 > Who won the 2022 World Cup?
-  0.41 [loyalty.txt] Members also get early access to signed copi...
-  0.39 [hours.txt] Opening hours and visiting us Lumen Books is...
+  0.43 [loyalty.txt] The Lumen Club The Lumen Club is our free lo...
+  0.40 [handbook.pdf] click and collect shelf, and make sure the c...
 '@ }
                 @{ t = 'callout'; kind = 'warn'; title = 'A vector store always answers'; lines = @(
                     'It returns `k` chunks even when **none** is relevant: the World Cup got the "closest" shop pages. The low scores show it. Lecture 80 uses a score threshold, and Section 11 lets the model say "I don''t know".'
@@ -6180,17 +6184,17 @@ python course_code\s10_documents\p159_search_with_scores.py
                    run = 'Can I send a book back?  (run the file twice)'
                    output = @'
 first run: embedded and saved 20 chunks
-  0.22 [returns.txt] Returns and refunds at Lumen Books You can r...
-  0.26 [returns.txt] If a book arrives damaged or with missing pa...
+  0.23 [handbook.pdf] and send it to the supplier channel. Do not ...
+  0.29 [returns.txt] If a book arrives damaged or with missing pa...
 
 (second run)
 loaded 20 chunks from disk: nothing to embed
-  0.22 [returns.txt] Returns and refunds at Lumen Books You can r...
-  0.26 [returns.txt] If a book arrives damaged or with missing pa...
+  0.23 [handbook.pdf] and send it to the supplier channel. Do not ...
+  0.29 [returns.txt] If a book arrives damaged or with missing pa...
 '@ }
                 @{ t = 'p'; x = 'Fixed ids (`chunk-0`, `chunk-1`...) matter: adding the same id again **replaces** the chunk instead of making a copy. When a document changes, re-add its chunks with the same ids.' }
                 @{ t = 'callout'; kind = 'warn'; title = 'Lower is better here'; lines = @(
-                    '`InMemoryVectorStore` returns a **similarity** (higher = closer). Chroma returns a **distance** (lower = closer): 0.22 here is a good match. Each store has its own scale, so check before you set a threshold.'
+                    '`InMemoryVectorStore` returns a **similarity** (higher = closer). Chroma returns a **distance** (lower = closer): 0.23 here is a good match. Each store has its own scale, so check before you set a threshold.'
                 ) }
 
                 @{ t = 'prompt'; k = 2
@@ -6258,7 +6262,7 @@ python course_code\s10_documents\p161_pgvector.py
                    code = (Get-Snippet 'course_code/s10_documents/p162_retriever.py')
                    run = 'Can I send a book back?  /  two questions in one batch'
                    output = @'
-- [returns.txt] Returns and refunds at Lumen Books You can return any p...
+- [handbook.pdf] and send it to the supplier channel. Do not ask the cus...
 - [returns.txt] If a book arrives damaged or with missing pages, we rep...
 Is the shop open on Sunday? -> ['hours.txt', 'hours.txt']
 How much is shipping to Portugal? -> ['shipping.txt', 'shipping.txt']
@@ -6277,12 +6281,12 @@ similarity:
    [shipping.txt] Every parcel has a tracking number, sent by email ...
 mmr:
    [shipping.txt] Shipping and delivery We ship from our shop in Mad...
-   [shipping.txt] Balearic and Canary Islands: delivery in 4 to 6 wo...
-   [returns.txt] If a book arrives damaged or with missing pages, w...
+   [handbook.pdf] and send it to the supplier channel. Do not ask th...
+   [shipping.txt] Every parcel has a tracking number, sent by email ...
 threshold 0.5: How much does shipping cost? -> 3 chunks
 threshold 0.5: Who won the 2022 World Cup? -> 0 chunks
 '@ }
-                @{ t = 'p'; x = 'The third similarity chunk (tracking numbers) says nothing about cost. MMR swapped it for the returns chunk, which mentions the 3.90 EUR **return** postage: a different, useful fact. With a threshold, an unrelated question gets **no** chunks (LangChain also prints a warning), so the model is not fed noise.' }
+                @{ t = 'p'; x = 'MMR kept the best shipping chunk but swapped the second one (the islands) for a handbook chunk about damaged books: more **varied**, though not more useful for this question. That is the trade-off: MMR buys variety with some relevance, so try it where chunks repeat each other. With a threshold, an unrelated question gets **no** chunks (LangChain also prints a warning), so the model is not fed noise.' }
                 @{ t = 'table'; widths = @(3300, 5726); rows = @(
                     ,@('search_type', 'search_kwargs')
                     ,@('`"similarity"` (default)', '`k`: how many chunks')
@@ -6331,7 +6335,7 @@ python course_code\s10_documents\p163_mmr_threshold.py
                    output = @'
 a text chunk: {'source': 'hours.txt', 'audience': 'customers', 'start_index': 0}
 a PDF chunk:  {'source': 'handbook.pdf', 'page': 3, 'audience': 'staff',
-'start_index': 290}
+  'start_index': 290}
 [handbook.pdf, page 2] method. Refunds above 50 EUR Any refund above 50 E...
 [returns.txt] Refunds go back to the original payment method wit...
 '@ }
@@ -6408,9 +6412,11 @@ def format_docs(docs: list[Document]) -> str:   # numbered <doc> blocks
                    run = 'How much is shipping to Portugal?  /  Do you sell DVDs?'
                    output = @'
 > How much is shipping to Portugal?
-  Shipping to Portugal costs 5.90 EUR, and delivery takes 3 working days.
+  Shipping to Portugal costs 5.90 EUR, with delivery in 3 working days.
 > Do you sell DVDs?
-  I don't know: the shop's pages don't mention DVDs.
+  I don't know. The information I have covers books, e-books, and audiobooks, but
+  it doesn't say whether DVDs are sold. You can contact help@lumenbooks.example
+  for details.
 '@ }
                 @{ t = 'p'; x = 'The dict at the start runs **both** branches with the same input: the question goes through the retriever to become `context`, and unchanged into `question` (Lecture 31). "If the answer is not there, say you don''t know" is what keeps the model from inventing a DVD section.' }
 
@@ -6421,8 +6427,10 @@ def format_docs(docs: list[Document]) -> str:   # numbered <doc> blocks
                    run = 'Who must approve a refund of 80 euros?'
                    output = @'
 <doc id="1" source="handbook.pdf, page 2"> ...
-A refund above 50 EUR needs approval from the shop manager [1]. If Carmen is
-not in the shop, call her before you refund [1].
+A refund of 80 euros needs approval from the shop manager, because any refund
+  above 50 EUR requires it [1][2]. If Carmen is not in the shop, you must call her
+  before refunding [1]. You also must not split the refund to stay under the limit
+  [1].
 '@ }
                 @{ t = 'p'; x = 'Claude reads XML tags well. Ids make citations short ([1]), and the `source` attribute lets the model (and you) see where each fact came from. Section 10 kept the page number for exactly this moment.' }
 
@@ -6466,9 +6474,13 @@ python course_code\s11_rag\p167_format_context.py
                    run = 'How much is shipping to Portugal, and can I return a book by post?'
                    output = @'
 search: shipping to Portugal
-search: return a book by post
-Shipping to Portugal costs 5.90 EUR (3 working days). Yes, you can return
-books by post: free for damaged books, otherwise 3.90 EUR.
+search: returns by post
+**Shipping to Portugal:** It costs 5.90 EUR and takes about 3 working days.
+
+**Returns by post:** Yes, online orders can be returned by post. Returns are
+  accepted within 30 days, and the book must be unread. You'll need your receipt
+  or order email. Return postage is 3.90 EUR, but it's free if the book arrived
+  damaged. Refunds go to your original payment method within 5 working days.
 '@ }
                 @{ t = 'p'; x = 'The agent split the question into **two** focused searches, in parallel. One search with the whole question would mix both topics in one vector. The tool description ("one topic per query") taught it to do that.' }
 
@@ -6479,13 +6491,19 @@ books by post: free for damaged books, otherwise 3.90 EUR.
                    run = 'Hi! Thanks for your help.  /  What time do you open on Sunday?'
                    output = @'
 [two-step] Hi! Thanks for your help. -> 1 search(es)
-  You're welcome! Happy reading.
+  You're welcome! I can help with questions about the Lumen Books staff handbook.
+  It covers:
+  ... (a 12-line summary of the handbook chunks it was handed)
 [agentic] Hi! Thanks for your help. -> 0 search(es)
-  You're welcome! Happy reading.
+  Hello, and you're welcome! I'm here to help with anything related to Lumen
+  Books, whether that's store policies, book orders, or our pages and staff
+  handbook. What can I help you with today?
 [two-step] What time do you open on Sunday? -> 1 search(es)
-  On Sunday we open from 10:00 to 14:00.
+  You open at **10:00 on Sunday** (Sunday hours are 10:00 to 14:00, per doc 2,
+  hours.txt).
 [agentic] What time do you open on Sunday? -> 1 search(es)
-  On Sunday we open from 10:00 to 14:00.
+  We open at 10:00 on Sundays and close at 14:00. We're at Calle de las Letras 12,
+  Madrid, about five minutes from Sol metro station.
 '@ }
                 @{ t = 'table'; widths = @(2400, 3313, 3313); rows = @(
                     ,@('', 'Two-step', 'Agentic')
@@ -6534,8 +6552,9 @@ python course_code\s11_rag\p169_two_step_vs_agentic.py
                    code = (Get-Snippet 'course_code/s11_rag/p170_cited_answer.py')
                    run = 'Can I return an e-book I already downloaded?'
                    output = @'
-No. E-books can't be returned once downloaded, but if the file doesn't open,
-the shop sends a new link.
+No. E-books and audiobooks cannot be returned once they have been downloaded. If a
+  file does not open, you can write to help@lumenbooks.example and they will send
+  a new link.
   [1] returns.txt: E-books and audiobooks cannot be returned once the...
 '@ }
                 @{ t = 'p'; x = 'The answer and the ids come in **one** structured response (Section 5), so your app can show "Sources: returns.txt" under the answer, with a link to the file.' }
@@ -6546,12 +6565,20 @@ the shop sends a new link.
                    code = (Get-Snippet 'course_code/s11_rag/p171_check_sources.py')
                    run = 'What should staff do with a damaged book?'
                    output = @'
-Replace it for free, even after 30 days, send a photo to the supplier, and
-don't ask the customer to bring it back.
-  OK  [2] 'Replace damaged books for free, even after 30 days.'
+Staff should replace a damaged book for free, even after 30 days. The customer
+  does not need to send the damaged copy back; a photo of the damage is enough.
+  The staff member should not ask the customer to bring the book back, and the
+  book goes to the supplier channel.
+  OK  [1] 'If a book arrives damaged or with missing pages, we replace it for
+  free, even after 30 days. You do not need to send the damaged copy back: a photo
+  is enough.'
+  OK  [3] 'Replace damaged books for free, even after 30 days. Take a photo of the
+  damage'
+  OK  [2] 'and send it to the supplier channel. Do not ask the customer to bring
+  the book\nback.'
   NOT FOUND [1] 'Staff must keep the damaged copy for the supplier.'
 '@ }
-                @{ t = 'p'; x = 'The second "quote" is not in any document: the model made it up, and it even contradicts the handbook. A simple text check caught it. `normalize` ignores case and line breaks, so honest quotes from PDFs still match.' }
+                @{ t = 'p'; x = 'Haiku''s own three quotes are all real. The code then adds a made-up one, the kind a weaker model (or a bad day) produces: it is in no document and even contradicts the handbook. A simple text check caught it. `normalize` ignores case and line breaks, so honest quotes from PDFs still match.' }
                 @{ t = 'callout'; kind = 'warn'; title = 'When a check fails'; lines = @(
                     'Do not show the bad quote. Drop it, retry once with a note ("quote exact words only"), or show the answer with a warning. Log every failure: many of them point to bad chunks or a weak prompt.'
                 ) }
@@ -6595,15 +6622,15 @@ python course_code\s11_rag\p171_check_sources.py
                    code = (Get-Snippet 'course_code/s11_rag/p172_multi_query.py')
                    run = 'my parcel never came and the book I got is ripped, what now??'
                    output = @'
-query: parcel not delivered
-query: damaged book replacement
-query: tracking number
+query: bookshop missing parcel not delivered what to do
+query: bookshop damaged or torn book replacement or refund
+query: how to report a lost or undelivered order
 5 different chunks:
    [shipping.txt] Every parcel has a tracking number, sent by em...
-   [shipping.txt] Shipping and delivery We ship from our shop in...
-   [returns.txt] If a book arrives damaged or with missing page...
+   [handbook.pdf] and send it to the supplier channel. Do not as...
    [handbook.pdf] method. Refunds above 50 EUR Any refund above ...
-   [shipping.txt] Balearic and Canary Islands: delivery in 4 to ...
+   [returns.txt] If a book arrives damaged or with missing page...
+   [handbook.pdf] Returns: what staff must do Normal returns Che...
 '@ }
                 @{ t = 'p'; x = 'One message, two problems. A single search would land between them; three focused queries cover both. Using `doc.id` as the dict key keeps each chunk once.' }
 
@@ -6614,13 +6641,13 @@ pip install rank-bm25
                    learn = 'Show me hybrid search: BM25 keyword search with rank-bm25 plus vector search, combined with reciprocal rank fusion.'
                    label = 'course_code/s11_rag/p173_hybrid_bm25.py'
                    code = (Get-Snippet 'course_code/s11_rag/p173_hybrid_bm25.py')
-                   run = 'Are you open on 24 December?'
+                   run = 'What is help@lumenbooks.example for?'
                    output = @'
-keyword  [hours.txt] We are closed on 25 December, 1 January and 6 Janu...
-vector   [hours.txt] Opening hours and visiting us Lumen Books is at C...
-hybrid   [hours.txt] We are closed on 25 December, 1 January and 6 Janu...
+keyword  [returns.txt] E-books and audiobooks cannot be returned once the...
+vector   [handbook.pdf] Lumen Books - Staff handbook Welcome to the team T...
+hybrid   [returns.txt] E-books and audiobooks cannot be returned once the...
 '@ }
-                @{ t = 'p'; x = 'The vector search found the general opening hours: close in meaning, but without the answer. BM25 matched the rare words "24" and "December". **Reciprocal rank fusion** gives points for a high rank in any list, so the chunk that both found near the top wins. Hybrid search shines with dates, codes and names.' }
+                @{ t = 'p'; x = 'An email address has little "meaning" to embed, so the vector search put the staff handbook first (the right chunk came second). BM25 matched the rare words of the address, "lumenbooks" and "example". **Reciprocal rank fusion** gives points for a high rank in any list, so the chunk that both found near the top wins. Hybrid search shines with addresses, codes and names.' }
 
                 @{ t = 'prompt'; k = 3
                    learn = 'Rerank search results with Claude Haiku: fetch 8 candidates with vector search, let Haiku order them by usefulness with structured output, and keep the top 3.'
@@ -6628,11 +6655,11 @@ hybrid   [hours.txt] We are closed on 25 December, 1 January and 6 Janu...
                    code = (Get-Snippet 'course_code/s11_rag/p174_rerank.py')
                    run = 'Can I get a refund for a damaged book I bought online?'
                    output = @'
-vector order:  ['returns.txt', 'handbook.pdf', 'returns.txt']
+vector order:  ['returns.txt', 'handbook.pdf', 'handbook.pdf']
 after rerank:
    [returns.txt] If a book arrives damaged or with missing pages, w...
-   [returns.txt] Refunds go back to the original payment method wit...
-   [returns.txt] Returns and refunds at Lumen Books You can return ...
+   [handbook.pdf] method. Refunds above 50 EUR Any refund above 50 E...
+   [handbook.pdf] and send it to the supplier channel. Do not ask th...
 '@ }
                 @{ t = 'p'; x = 'A vector compares one question vector with one chunk vector. A reranker **reads** the question and each chunk together, so it judges much better, but it is slower. So: many candidates fast, then a careful look at a few. Dedicated rerank models (Cohere, Voyage) do the same job cheaper at scale.' }
 
@@ -6727,16 +6754,19 @@ python course_code\s11_rag\p175_indexing_api.py
                    learn = 'Give my agentic RAG memory with a checkpointer, ask a follow-up question, and show the search query the agent writes for it.'
                    label = 'course_code/s11_rag/p176_followups_agent.py'
                    code = (Get-Snippet 'course_code/s11_rag/p176_followups_agent.py')
-                   run = 'How much is shipping to Portugal?  /  And to the Canary Islands?'
+                   run = 'How much is shipping to Portugal?  /  And if the book arrives damaged?'
                    output = @'
 > How much is shipping to Portugal?
-  search: 'shipping cost Portugal'
-  Shipping to Portugal costs 5.90 EUR and takes 3 working days.
-> And to the Canary Islands?
-  search: 'shipping cost Canary Islands'
-  To the Canary Islands it's 6.90 EUR, with delivery in 4 to 6 working days.
+  search: 'shipping rates to Portugal'
+  Shipping to Portugal costs **5.90 EUR** and delivery takes about **3 working
+  days**.
+> And if the book arrives damaged?
+  search: 'damaged book on arrival replacement policy'
+  If a book arrives damaged or with missing pages, we'll replace it for free, even
+  after 30 days. You don't need to send the damaged copy back; a photo of the
+  damage is enough. Return postage is free for damaged books.
 '@ }
-                @{ t = 'p'; x = 'The agent saw the whole conversation, so its second query was complete. The tool description says so explicitly: "the search does not see the conversation".' }
+                @{ t = 'p'; x = '"And if the book arrives damaged?" means nothing alone. The agent saw the whole conversation, so its second query was complete; the tool description asks for that: "the search does not see the conversation". "Search before each answer" in the system prompt matters too: without it, Haiku answered the follow-up from the first search''s chunks and said the pages don''t cover damaged books.' }
 
                 @{ t = 'prompt'; k = 2
                    learn = 'Add memory to a two-step RAG chain: rewrite each follow-up into a standalone question with Haiku, search with it, and answer with the history.'
@@ -6746,11 +6776,11 @@ python course_code\s11_rag\p175_indexing_api.py
                    output = @'
 > How much is shipping to Portugal?
   search: 'How much is shipping to Portugal?'
-  Shipping to Portugal costs 5.90 EUR and takes 3 working days.
+  Shipping to Portugal costs 5.90 EUR, with delivery in 3 working days.
 > And to the Canary Islands?
   search: 'How much is shipping to the Canary Islands?'
-  Shipping to the Canary Islands costs 6.90 EUR, with delivery in 4 to 6
-working days.
+  Shipping to the Canary Islands costs 6.90 EUR, with delivery in 4 to 6 working
+  days.
 '@ }
                 @{ t = 'p'; x = 'The first question is searched as it is: there is nothing to rewrite. The follow-up is rewritten by Haiku (fast and cheap), and only the **search** uses the rewrite: the answer model still sees the history and the user''s own words.' }
                 @{ t = 'table'; widths = @(2400, 3313, 3313); rows = @(
@@ -6816,9 +6846,11 @@ index: 26 chunks (1 embedded, 1 deleted)
                    run = '(type in the terminal, then quit)'
                    output = @'
 you: Can I return a book by post?
-bot: Yes: online orders can be returned in the shop or by post [returns.txt].
+bot: Yes, online orders can be returned by post. Return postage is free for
+  damaged books. For other returns it costs 3.90 EUR. [returns.txt]
 you: Who pays the postage?
-bot: You do: 3.90 EUR, unless the book is damaged, then it's free [returns.txt].
+bot: The documents say return postage is free for damaged books and costs
+  3.90 EUR for other returns. They don't say explicitly who pays it. [returns.txt]
 you: quit
 '@ }
 
@@ -6829,12 +6861,16 @@ you: quit
                    run = 'Who must approve a refund of 80 euros?  /  Do you sell DVDs?'
                    output = @'
 > Who must approve a refund of 80 euros?
-  Any refund above 50 EUR needs approval from the shop manager.
+  A refund of 80 euros needs approval from the shop manager, since any refund
+  above 50 EUR requires it. If Carmen isn't in the shop, call her before
+  refunding. Do not split the refund to stay under the limit. [handbook.pdf, page
+  2]
   source: handbook.pdf, page 2
 > Do you sell DVDs?
   I couldn't find that in our documents.
+  (not in the documents)
 '@ }
-                @{ t = 'p'; x = 'Sources as **data**, not text: a web app can turn each one into a link that opens the PDF at the right page. An empty list is a clear signal that the documents had no answer.' }
+                @{ t = 'p'; x = 'Sources as **data**, not text: a web app can turn each one into a link that opens the PDF at the right page. `found` is the clear signal that the documents had no answer: without it, the model listed the files it had read even for the DVD question, so an empty list is not a reliable test.' }
 
                 @{ t = 'h2'; x = 'Section 11 recap' }
                 @{ t = 'table'; widths = @(3000, 6026); rows = @(
@@ -9139,8 +9175,8 @@ rejected: ('user_id',) String should have at least 1 character
                    output = @'
 [returns.txt] Returns and refunds at Lumen Books
 Order 1050: Atlas of Rare Birds, 65.00 EUR, delivered on 1 December
-Not refunded: 65.00 EUR is above the 50 EUR limit. The shop manager will
-contact the customer.
+Not refunded: 65.00 EUR is above the 50 EUR limit. The shop manager will contact
+  the customer.
 '@ }
                 @{ t = 'p'; x = '`response_format="content_and_artifact"` returns two things: the text the model reads, and the list of sources it doesn''t need to see; the reply uses the artifact to show sources. The 50 EUR limit is a rule **in code**, not in the prompt: a prompt can be talked around, a Python `if` can''t. The tools are built inside a function so they can use the settings and the store.' }
 
@@ -9148,13 +9184,13 @@ contact the customer.
                    learn = 'Capstone, step 3: build the help desk agent with the tools, a checkpointer, approval before refund_order, and a model call limit. Add async ask() and decide() functions that return a ChatReply.'
                    label = 'course_code/s15_production/p246_helpdesk_agent.py'
                    code = (Get-Snippet 'course_code/s15_production/p246_helpdesk_agent.py')
-                   run = 'My copy of Dune (order 1042) arrived damaged. Refund please.'
+                   run = 'I bought Dune last week (order 1042) and it''s unread. I''d like to return it. Please refund it.'
                    output = @'
-waiting for: tool='refund_order' args={'order_id': '1042', 'reason': 'arrived
-damaged'}
-I'm sorry your Dune arrived damaged! I've refunded 18.90 EUR to your original
-payment method; it arrives within 5 working days. ['returns.txt']
-That was order 1042, your copy of Dune.
+waiting for: tool='refund_order' args={'order_id': '1042', 'reason': 'Customer
+  returning unread printed book (Dune) within 30 days of purchase.'}
+Your refund of 18.90 EUR for Dune (order 1042) has been processed, and it goes
+  back to your original payment method within 5 working days. ... ['returns.txt']
+That was order 1042, the Dune purchase for 18.90 EUR. ...
 '@ }
                 @{ t = 'p'; x = 'The agent checked the order and the returns policy, then asked for `refund_order`, and the run **paused**. `decide()` resumes it with the staff decision. The third question works because the checkpointer kept Ana''s thread. `to_reply()` is the one place that turns agent results into the API''s `ChatReply`; it counts only the sources of **this** turn.' }
 
@@ -9167,7 +9203,7 @@ That was order 1042, your copy of Dune.
 POST /chat -> 200
 {"answer": null, "sources": [], "waiting_for": {"tool": "refund_order", ...}}
 POST /approvals/ana -> 200
-{"answer": "I'm sorry your Dune arrived damaged! I've refunded 18.90 EUR...",
+{"answer": "Your refund of 18.90 EUR for Dune (order 1042) has been processed...",
  "sources": ["returns.txt"], "waiting_for": null}
 POST /approvals/leo -> 404
 {"detail": "Nothing waits for approval for leo"}

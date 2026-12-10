@@ -29,14 +29,18 @@ prompt = <span class="ty">ChatPromptTemplate</span>.from_messages([
     (<span class="st">&quot;placeholder&quot;</span>, <span class="st">&quot;{agent_scratchpad}&quot;</span>)])
 old_agent = create_tool_calling_agent(model, [check_stock], prompt)
 executor = <span class="ty">AgentExecutor</span>(agent=old_agent, tools=[check_stock])
+output = executor.invoke({<span class="st">&quot;input&quot;</span>: question})[<span class="st">&quot;output&quot;</span>]  <span class="cm"># with Claude:</span>
+<span class="cm"># a list of content blocks, so join their &quot;text&quot; before printing</span>
 
 <span class="cm"># AFTER (1.x): one function, a LangGraph graph inside</span>
 agent = create_agent(model, tools=[check_stock],
                      system_prompt=<span class="st">&quot;You are a bookshop assistant.&quot;</span>)</pre></div><pre class="out"><span class="p">&gt;</span> output
-old: Yes, we have Kindred:
-  5 copies at 14.00 EUR.
-<span class="ok">new: Yes, we have Kindred:</span>
-<span class="ok">  5 copies at 14.00 EUR.</span></pre></div><table class="t mt"><tr><th>Old (langchain-classic)</th><th>New (1.x)</th></tr><tr><td><code class="i">LLMChain</code></td><td><code class="i">prompt | model | parser</code></td></tr><tr><td><code class="i">AgentExecutor</code></td><td><code class="i">create_agent</code></td></tr><tr><td><code class="i">ConversationBufferMemory</code></td><td>checkpointer + <code class="i">thread_id</code></td></tr><tr><td><code class="i">RetrievalQA</code></td><td>RAG chain or retriever tool</td></tr></table></section>
+old: Yes, we have Kindred in
+  stock. We have 5 copies at
+  14.00 EUR each.
+<span class="ok">new: Yes, we have Kindred in</span>
+<span class="ok">  stock. We have 5 copies at</span>
+<span class="ok">  14.00 EUR each.</span></pre></div><table class="t mt"><tr><th>Old (langchain-classic)</th><th>New (1.x)</th></tr><tr><td><code class="i">LLMChain</code></td><td><code class="i">prompt | model | parser</code></td></tr><tr><td><code class="i">AgentExecutor</code></td><td><code class="i">create_agent</code></td></tr><tr><td><code class="i">ConversationBufferMemory</code></td><td>checkpointer + <code class="i">thread_id</code></td></tr><tr><td><code class="i">RetrievalQA</code></td><td>RAG chain or retriever tool</td></tr></table></section>
 <section><div class="takeaways"><h3>Key takeaways</h3><div class="tk">Change imports: old code runs.</div><div class="tk">Then rewrite, piece by piece.</div><div class="tk">Chains -&gt; LCEL.</div><div class="tk">Agents -&gt; create_agent.</div></div></section>
 <div class="run"><h3>Run it<small>pip install langchain-classic</small></h3><ol><li><b>Prompt #242</b><code>python course_code\s15_production\<br>p242_classic_chains.py</code></li><li><b>Prompt #243</b><code>python course_code\s15_production\<br>p243_old_agents.py</code></li></ol></div>
 <div class="foot"><span>Try it: run an <b>old tutorial&#x27;s code</b> with langchain-classic, then migrate it.</span><span>LangChain Masterclass · The 250-Prompt Method</span></div>
