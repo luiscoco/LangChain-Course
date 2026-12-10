@@ -772,6 +772,7 @@ INPUTS = {  # what the "person" types
     "p193_resume.py": ["ok", "Yes! Andorra is 9.90 EUR, 5 to 7 working days."]}
 CLEAN = {"p138_sqlite_saver.py": ["chats.db"], "p160_chroma.py": ["chroma_db"],
          "p178_index_folder.py": ["project_db"], "p224_record_replay.py": ["cassette.json"]}  # files deleted first, so a test is always a "first run"
+RESTORE = {"cassette.json"}  # a CLEAN file that is committed: put back after the test
 
 # Canned answers for the free web APIs used in Section 6, so tests need no network.
 GEO = {"lisbon": ("Lisbon", "Portugal", 38.72509, -9.1498), "tokyo": ("Tokyo", "Japan", 35.6895, 139.69171)}
@@ -965,8 +966,11 @@ def run(path: Path) -> tuple[bool, str]:
     langchain.agents.factory.init_chat_model = fake_init if patched else REAL["agent_init"]
     for module in MIDDLEWARE_MODULES:  # middleware that builds models from a "provider:model" string
         module.init_chat_model = fake_init if patched else REAL["init"]
+    saved = {}  # committed fixtures (the real p224 cassette) come back after the test
     for name in CLEAN.get(path.name, []):
         target = path.parent / name
+        if name in RESTORE and target.is_file():
+            saved[target] = target.read_bytes()
         shutil.rmtree(target, ignore_errors=True) if target.is_dir() else target.unlink(missing_ok=True)
     langchain.embeddings.init_embeddings = fake_embeddings
     typed = iter(INPUTS.get(path.name, []))
@@ -1009,6 +1013,9 @@ def run(path: Path) -> tuple[bool, str]:
         return True, out.getvalue()
     except Exception:
         return False, out.getvalue() + traceback.format_exc()
+    finally:
+        for target, data in saved.items():
+            target.write_bytes(data)
 
 
 def main():
