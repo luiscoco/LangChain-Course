@@ -1020,7 +1020,9 @@ def run(path: Path) -> tuple[bool, str]:
 
 
 def main():
-    folders = sys.argv[1:] or sorted(p.name for p in CODE.iterdir() if p.is_dir())
+    # Lesson outputs contain emoji; a redirected stdout on Windows defaults to cp1252.
+    sys.stdout.reconfigure(encoding="utf-8")
+    folders =sys.argv[1:] or sorted(p.name for p in CODE.iterdir() if p.is_dir())
     failed = 0
     if not sys.argv[1:]:
         for path in EXTRA:
