@@ -71,6 +71,13 @@ Later sections need a few more packages. Install them when you get there, or all
 pip install grandalf langgraph-checkpoint-sqlite langchain-chroma langchain-ollama pypdf beautifulsoup4 rank-bm25 langchain-mcp-adapters pytest fastapi uvicorn
 ```
 
+The embedding lessons (Sections 10 and 11, and the capstone in Section 15) run a free local embedding model through [Ollama](https://ollama.com). Install Ollama, then pull the two models the course uses (prompt #44 also chats with `llama3.2`):
+
+```powershell
+ollama pull nomic-embed-text
+ollama pull llama3.2
+```
+
 The LangSmith lessons (Section 14) need a free LangSmith key. The pgvector lesson (prompt #161) needs `langchain-postgres` and PostgreSQL running in Docker. `.env.example` lists the settings for both.
 
 ## How the documents are built
