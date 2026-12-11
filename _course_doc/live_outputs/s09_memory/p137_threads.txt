@@ -1,8 +1,10 @@
 [user-ana] > Hi, I'm Ana. I love sci-fi.
-  Hi Ana, nice to meet you! Sci-fi is a great genre to love. Do you have a favorite author, show, or movie? I'd be happy to talk about it or suggest something new based on what you enjoy. Are you more into hard science fiction with lots of technical detail, or do you prefer the wilder, more imaginative side of the genre?
+  Hi Ana, nice to meet you! Sci-fi is a great genre to love. Is there a particular side of it that grabs you most? Some people are drawn to the hard science and rigorous physics, others to big philosophical questions about AI and humanity, and others to space opera, time travel, or dystopian worlds.
+
+What are some of your favorites? Books, movies, shows, or games are all fair game. I'd also be happy to recommend something new if you're looking for your next read or watch.
 [user-leo] > Hi, I'm Leo. I love history books.
-  Hi Leo, nice to meet you! History books are a great passion to have. Is there a particular era or topic you gravitate toward? Ancient civilizations, world wars, the medieval period, or something more specific? I'd be happy to talk about what you've been reading or suggest a few books you might enjoy.
+  Hi Leo, nice to meet you! History books are a great passion to have. Is there a particular era or topic you gravitate toward, like ancient civilizations, world wars, the Renaissance, or something more niche? And do you have a favorite book or author you'd recommend?
 [user-ana] > What is my name, and what do I like?
-  Your name is Ana, and you told me you love sci-fi. That's all I know about you so far. If you'd like to share more, like your favorite books, shows, or movies, I'd be glad to keep that in mind for our conversation.
+  Your name is Ana, and you told me you love sci-fi. That's all I know about you so far. If you'd like, you can share more, like your favorite books or shows, and I can keep that in mind for the rest of our conversation.
 [user-leo] > What is my name, and what do I like?
-  Your name is Leo, and you told me you love history books. That's all I know about you so far. If you'd like to share more, like what you've been reading lately or which periods interest you most, I'd be glad to hear it.
+  Your name is Leo, and you told me you love history books. I don't have any memory of other conversations, so that's everything I know about you so far. If you'd like to share more, like your favorite eras or authors, I'd be glad to hear it.

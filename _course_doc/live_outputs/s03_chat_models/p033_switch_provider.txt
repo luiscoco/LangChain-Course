@@ -1,4 +1,4 @@
-anthropic:claude-sonnet-5-5  (71 tokens)
-  Recursion is a technique where a function solves a problem by calling itself on smaller versions of that problem until it reaches a simple base case that can be answered directly.
+anthropic:claude-sonnet-5-5  (72 tokens)
+  Recursion is a technique where a function solves a problem by calling itself on smaller versions of that same problem until it reaches a simple base case that can be answered directly.
 anthropic:claude-haiku-5-5  (70 tokens)
-  Recursion is a technique where a function solves a problem by calling itself on smaller instances of that same problem until it reaches a base case that can be solved directly.
+  Recursion is a technique where a function solves a problem by calling itself on smaller instances of the same problem until it reaches a base case that can be solved directly.

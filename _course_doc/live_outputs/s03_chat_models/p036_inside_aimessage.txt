@@ -1,6 +1,6 @@
 text:           Bonjour!
 content_blocks: [{'type': 'text', 'text': 'Bonjour!'}]
-id:             lc_run--01a2514a-dc01-7558-a29f-f7c5f4699369-0
+id:             lc_run--01a25f42-5b09-76ca-9fba-8a90388b4eca-0
 model_name:     claude-haiku-5-5
 stop_reason:    end_turn
 usage_metadata: {'input_tokens': 15, 'output_tokens': 8, 'total_tokens': 23, 'input_token_details': {'cache_read': 0, 'cache_creation': 0, 'ephemeral_5m_input_tokens': 0, 'ephemeral_1h_input_tokens': 0}, 'output_token_details': {'reasoning': 0}}

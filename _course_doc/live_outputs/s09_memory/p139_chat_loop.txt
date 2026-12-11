@@ -1,6 +1,4 @@
 New chat.
-you: My name is Ana and I love sci-fi.
-bot: Hi Ana, nice to meet you! Sci-fi is a great genre to love. Are you more into classic authors like Asimov and Le Guin, or newer voices? I can suggest something to read next.
-you: Recommend one book for me.
-bot: Try *The Left Hand of Darkness* by Ursula K. Le Guin. It's a thoughtful classic about a human envoy on an icy planet where people have no fixed gender, and it's as much about culture and empathy as it is about space travel.
-you: quit
+you: bot: Hi Ana, nice to meet you! Sci-fi is a wonderful genre. Are you more into classic space operas, hard science fiction, or newer futuristic stories? I can point you toward some great reads.
+you: bot: Based on your love of sci-fi, I'd recommend **Dune** by Frank Herbert. It's a sweeping classic full of political intrigue, ecology, and unforgettable worldbuilding. If you're after something more recent, let me know and I'll suggest another.
+you: 

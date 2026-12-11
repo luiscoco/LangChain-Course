@@ -1,3 +1,3 @@
 system  You are a friendly chef. Answer in at most 25 words.
 human   How do I boil an egg?
-answer  Place eggs in boiling water for 9-12 minutes for hard-boiled, or 6-7 minutes for soft. Then cool in ice water.
+answer  Place eggs in boiling water for 9-12 minutes for hard-boiled, or 6-7 for soft. Then cool in ice water and peel.

@@ -1,44 +1,38 @@
---- BEFORE (531 tokens)
-This works for a non-empty list of numbers. A few things to be aware of:
+--- BEFORE (293 tokens)
+Your function works for non-empty lists of numbers, but it has one edge case: an empty list raises `ZeroDivisionError`.
 
-1. **Empty input raises `ZeroDivisionError`.** If that's possible, handle it explicitly:
-   ```python
-   def average(xs):
-       if not xs:
-           raise ValueError("average() requires at least one value")
-       return sum(xs) / len(xs)
-   ```
-   Or return `None` or `0.0`, depending on what your callers expect.
+Here are a couple of ways to handle it:
 
-2. **It fails on generators and other iterables without `len()`.** If you need to accept any iterable, materialize it first:
-   ```python
-   def average(xs):
-       xs = list(xs)
-       if not xs:
-           raise ValueError("average() requires at least one value")
-       return sum(xs) / len(xs)
-   ```
+**Option 1: Return `None` for empty input**
+```python
+def average(xs):
+    if not xs:
+        return None
+    return sum(xs) / len(xs)
+```
 
-3. **Consider the standard library.** `statistics.mean` handles many edge cases, including exact results for integers and fractions:
-   ```python
-   from statistics import mean
-   mean([1, 2, 3, 4])  # 2.5
-   ```
+**Option 2: Raise a clearer error**
+```python
+def average(xs):
+    if not xs:
+        raise ValueError("average() requires a non-empty sequence")
+    return sum(xs) / len(xs)
+```
 
-4. **Type hints** make the intent clearer:
-   ```python
-   from collections.abc import Iterable
+**Option 3: Use the standard library**
+```python
+from statistics import mean
 
-   def average(xs: Iterable[float]) -> float:
-       ...
-   ```
+mean([1, 2, 3])  # 2
+```
+Note that `statistics.mean` also raises `StatisticsError` on empty input.
 
-If you tell me what you're trying to do, such as a specific error, a review, or a feature to add, I can tailor the answer.
+Which behavior you want depends on how the function is used. If you tell me more about the context, I can suggest the best option.
 
---- AFTER (368 tokens)
-Problem: If `xs` is empty, `len(xs)` is 0 and the division raises a `ZeroDivisionError`.
-Fix: `    if not xs: raise ValueError("average() needs at least one number")`
+--- AFTER (503 tokens)
+Problem: An empty list makes `len(xs)` return 0, so the function crashes with `ZeroDivisionError` instead of giving a clear result.
+Fix: `return sum(xs) / len(xs) if xs else None`
 
-Problem: `len()` only works on lists, tuples, and similar sequences, so passing a generator such as `average(x for x in data)` crashes even though `sum()` would accept it.
-Fix: `    xs = list(xs)`
+Problem: `len()` doesn't work on generators or other iterables, so `average(x for x in data)` raises a `TypeError`.
+Fix: `    xs = list(xs)` (as the first line of the function body)
 

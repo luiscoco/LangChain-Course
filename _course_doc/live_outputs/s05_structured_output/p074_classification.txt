@@ -1,4 +1,4 @@
 I was charged twice this  billing         high   0.95
-The export button does n  bug             medium 0.90
+The export button does n  bug             medium 0.85
 Could you add a dark mod  feature_request low    0.90
 Hi, quick question about  other           low    0.40  <- check by hand

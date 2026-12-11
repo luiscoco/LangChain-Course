@@ -1,9 +1,3 @@
 tool calls in one message: 3
 tools ran in parallel: whole run 3.8 s
-Delivery times:
-
-- **Oslo:** 2 days (fastest)
-- **Lisbon:** 4 days
-- **Athens:** 4 days
-
-Oslo is 2 days faster than both Lisbon and Athens, which take the same amount of time.
+Oslo has the fastest delivery at 2 days. Lisbon and Athens are both slower at 4 days each, so Oslo's delivery is twice as fast as either of the other two.

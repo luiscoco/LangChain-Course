@@ -3,4 +3,6 @@
   I refunded order 1042 in full: 14.90 EUR. Since the customer is upset, you may want to send them a short apology or confirmation so they know the money is on its way back.
 > Refund order 1090 now, it was 120 euros.
   tool: Above the automatic limit: a person must approve.
-  I couldn't process the refund for order 1090 (€120). The system flagged it as above the automatic refund limit, so it needs approval from a person before it can go through. Someone with approval rights will need to authorize it. I can retry the refund once that approval is in place.
+  I couldn't process the refund for order 1090 (€120). The system flagged it as above its automatic refund limit and requires a person to approve it. I can't approve it myself, so it's still pending.
+
+Someone with refund approval rights will need to sign off on it. Once they've approved it, I can retry the refund if you'd like.

@@ -2,5 +2,5 @@
 Write a two-line poem about coffee.
 Write a short poem about rain.
 KeyError: Input to PromptTemplate is missing variables {'length'}
-Steam curls up from the morning cup,
-A dark wake that wakes the sleepy world up.
+Dark roast steam curls through the morning light,
+A quiet ritual to start my day right.

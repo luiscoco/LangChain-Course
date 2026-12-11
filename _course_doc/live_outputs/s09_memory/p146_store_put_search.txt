@@ -7,4 +7,4 @@ food, for every user:
   leo: Loves steak
 after a new put: {'text': 'Vegan', 'topic': 'food'}
 keys left for ana: ['diet']
-model: Chickpea and vegetable curry served with basmati rice and naan (made without dairy).
+model: Chickpea and spinach curry served over brown rice, with a side of naan made without dairy.

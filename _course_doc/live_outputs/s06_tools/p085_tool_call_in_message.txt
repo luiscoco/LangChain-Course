@@ -1,5 +1,5 @@
 Q: What's the weather in Oslo?
    text:       ''
-   tool call:  GetWeather {'city': 'Oslo'} toolu_01M9HuYXbbx5X573YfRFt1qZ
+   tool call:  GetWeather {'city': 'Oslo'} toolu_018RiV3gHpxC2VwtdoZMZNos
 Q: Write a haiku about rain.
    text:       'Soft rain on the roof,\nwhispers through the sleepi'

@@ -1,3 +1,3 @@
-  check_stock({'title': 'Cosmos'}) -> 4 [5.8 ms]
-  check_stock({'title': 'Dune'}) -> Tool failed: KeyError('Dune') [46.1 ms]
-We have 4 copies of *Cosmos*. I couldn't get a count for *Dune*: the stock lookup returned an error (a KeyError), which usually means the title isn't in the inventory system under that exact name. It could also be a temporary fault. If you can give me the exact title or author as it appears in the catalog, I can try again.
+  check_stock({'title': 'Cosmos'}) -> 4 [0.5 ms]
+  check_stock({'title': 'Dune'}) -> Tool failed: KeyError('Dune') [0.7 ms]
+We have **4 copies of Cosmos**. I couldn't get a count for **Dune**: the stock lookup returned an error (a KeyError), which usually means the title isn't in the system under that exact name. You could check whether the catalog lists it under a different title, such as "Dune (Frank Herbert)," or check the inventory system directly.

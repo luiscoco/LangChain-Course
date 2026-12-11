@@ -1,2 +1,2 @@
 cart in state: ['Cosmos', 'Dune']
-Both books are in your cart: Cosmos and Dune.
+I added both books to your cart: Cosmos and Dune.

@@ -1,2 +1,2 @@
-ANTHROPIC_API_KEY is set: sk-ant-...WXYZ
+ANTHROPIC_API_KEY is set: sk-ant-...NwAA
 Claude says: Key accepted.

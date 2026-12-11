@@ -1,2 +1,11 @@
 (2 + 3) × (4 + 5) = 5 × 9 = **45**
 total tool calls: 3
+
+--- stderr ---
+INFO HTTP Request: POST https://api.anthropic.com/v1/messages "HTTP/1.1 200 OK"
+INFO tool add {'a': 2, 'b': 3}
+INFO tool add {'a': 4, 'b': 5}
+INFO HTTP Request: POST https://api.anthropic.com/v1/messages "HTTP/1.1 200 OK"
+INFO tool multiply {'a': 5, 'b': 9}
+INFO HTTP Request: POST https://api.anthropic.com/v1/messages "HTTP/1.1 200 OK"
+INFO run finished, tool calls: {'add': 2, 'multiply': 1}

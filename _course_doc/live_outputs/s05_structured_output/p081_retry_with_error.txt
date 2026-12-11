@@ -1,4 +1,4 @@
-attempt 1 failed: Value error, over 5 words: 'Your Journey Starts with Two Wheels'
-- Ride Your Way Today
-- Pedal Into Adventure
-- Two Wheels, Endless Miles
+attempt 1 failed: Value error, over 5 words: 'Pedal Your Way to Better Days'
+- Pedal Your Way Forward
+- Ride Happy, Ride Local
+- Your Adventure Starts Here

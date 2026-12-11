@@ -1,2 +1,2 @@
-lookup_a / lookup_b -> ["lookup_a({'query': 'order 1042 status location'})", "lookup_b({'query': 'order 1042 status location'})"]
+lookup_a / lookup_b -> ["lookup_a({'query': 'order 1042'})", "lookup_b({'query': 'order 1042'})"]
 find_order / search_products -> ["find_order({'order_id': '1042'})"]

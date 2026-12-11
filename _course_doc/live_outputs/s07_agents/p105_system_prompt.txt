@@ -2,5 +2,5 @@ WITHOUT system prompt:
   Yes, we have The Martian in stock, with 3 copies available. 
 
 WITH system prompt:
-  Yes, we have 3 copies of The Martian in stock. Would you like to reserve one? 
+  Yes, we have The Martian in stock, with 3 copies available. Would you like me to reserve one for you? 
 

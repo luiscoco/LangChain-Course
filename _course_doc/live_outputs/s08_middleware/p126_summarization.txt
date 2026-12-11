@@ -4,4 +4,4 @@ first message now: Here is a summary of the conversation to date:
 ## SESSION INTENT
 
 Pla ...
-answer: We decided on a 10-day April trip for two to Tokyo, Kyoto, and Kanazawa, with Osaka dropped to avoid crowds, on a budget of about 4,000 euros.
+answer: We decided on a 10-day April trip for two to Tokyo, Kyoto, and Kanazawa (dropping Osaka) on a roughly 4,000-euro budget, with the next step being a day-by-day itinerary.

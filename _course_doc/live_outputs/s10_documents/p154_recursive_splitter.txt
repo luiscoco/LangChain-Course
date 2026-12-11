@@ -5,5 +5,5 @@
   [start 622, 158 chars] If a book arrives damaged or with missing ...
   chunk 1: Returns and Refunds Policy
   chunk 2: Refund and Exchange Policy
-  chunk 3: Digital Download Policy
+  chunk 3: Digital Purchase Returns and File Issues
   chunk 4: Damaged Book Replacement Policy

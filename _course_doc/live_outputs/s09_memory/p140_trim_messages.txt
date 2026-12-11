@@ -3,4 +3,4 @@
   kept: human: History, especially ancient Rome.
   kept: ai: Then try SPQR by Mary Beard.
   model sees 3 of 7 messages
-I don't know your name. I only have what you've shared in this conversation, and you haven't told me. If you'd like me to use it, just tell me. Otherwise, I'm happy to keep talking about Rome or recommend more books.
+I don't know your name. I can't see any personal information about you in our conversation so far. If you tell me what it is, I'll happily use it. Or if you'd prefer not to share it, that's fine too.

@@ -2,6 +2,6 @@ ChatPromptTemplate   Runnable: True
 ChatAnthropic        Runnable: True
 StrOutputParser      Runnable: True
 RunnableSequence     Runnable: True
-The Girl Who Borrowed the Moon
-['**Red Horizon**', "**The Morning Star's Lament**"]
-|**The| S|un's| Last Mor|ning**||
+**The Silver Keeper**
+['The Red Horizon', '**The Veiled Morning Star**']
+|**|The| S|un That For|got to| R|ise**||

@@ -1,2 +1,2 @@
 Hi!                                      in=12   out=14   total=26
-Write a four-line poem about the sea.    in=21   out=55   total=76
+Write a four-line poem about the sea.    in=21   out=53   total=74

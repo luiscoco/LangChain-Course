@@ -1,5 +1,5 @@
 ['raw', 'parsed', 'parsing_error']
-parsed: city='Rome' country='Italy' population=2750000
+parsed: city='Rome' country='Italy' population=2748109
 error:  None
-tool call: Capital {'city': 'Rome', 'country': 'Italy', 'population': 2750000}
+tool call: Capital {'city': 'Rome', 'country': 'Italy', 'population': 2748109}
 tokens: 595

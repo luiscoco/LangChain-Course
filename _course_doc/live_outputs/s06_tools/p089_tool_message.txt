@@ -1,4 +1,4 @@
 tool: multiply({'a': 37, 'b': 41}) -> 1517.0
 tool: multiply({'a': 1517, 'b': 0.15}) -> 227.54999999999998
-answer: 37 times 41 is 1,517. A 15% tip on that is $227.55, so the total is **$1,744.55**.
+answer: 37 times 41 is 1,517. A 15% tip on that is 227.55, so the total is **1,744.55**.
 Human > AI > Tool > AI > Tool > AI

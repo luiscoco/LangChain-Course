@@ -1,3 +1,3 @@
-name='Madrid' country='Spain' population=3300000 famous_for=['Royal Palace of Madrid', 'Prado Museum', 'Retiro Park', 'Football club Real Madrid', 'Tapas and nightlife', 'Gran Vía']
+name='Madrid' country='Spain' population=3300000 famous_for=['Royal Palace of Madrid', 'Prado Museum', 'Retiro Park', 'Flamenco and tapas culture', 'Real Madrid football club', 'Gran Vía shopping and theater district']
 Madrid has 3,300,000 people.
 Top sight: Royal Palace of Madrid

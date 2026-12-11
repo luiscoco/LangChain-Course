@@ -1,5 +1,5 @@
-Answer: I rolled a **5**.
+Answer: I rolled a 3.
 human -> Roll the dice and tell me the result.
 ai    -> calls ['roll_dice']
-tool  -> 5
-ai    -> I rolled a **5**.
+tool  -> 3
+ai    -> I rolled a 3.

@@ -1,10 +1,10 @@
   list_tables({})
   describe_table({'table': 'products'})
-  run_select({'sql': 'SELECT name, price, stock FROM products WHERE stock = 0 ORDER BY name;'})
-  run_select({'sql': 'SELECT name, price, stock FROM products ORDER BY price ASC LIMIT 1;'})
-Two products are out of stock (stock = 0):
+  run_select({'sql': 'SELECT name, price, stock FROM products WHERE stock = 0 OR stock IS NULL'})
+  run_select({'sql': 'SELECT name, price, stock FROM products WHERE price = (SELECT MIN(price) FROM products)'})
+Two products are out of stock:
 
-- **Sticker**, $2.00
-- **White mug**, $9.50
+- **White mug**: $9.50
+- **Sticker**: $2.00
 
-Our cheapest product is also the **Sticker** at $2.00, which is out of stock.
+Our cheapest product is also the **Sticker** at $2.00, so it's currently unavailable.

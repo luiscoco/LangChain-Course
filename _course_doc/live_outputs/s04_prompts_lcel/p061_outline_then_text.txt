@@ -1,11 +1,11 @@
 OUTLINE
-1. Why I started: a career plateau and a nagging curiosity about how software actually works.
-2. What made it harder (and easier) than expected: time constraints and adult perspective versus the lack of a school-style pressure to keep up.
-3. What I'd tell someone starting now: pick one small project, learn in consistent short sessions, and measure progress by what you can build.
+1. Why I started: a midlife career change pushed me to finally learn to code.
+2. What made it hard: time limits, imposter feelings, and feeling behind younger classmates.
+3. What worked: small daily projects, a supportive community, and treating mistakes as normal.
 
 POST
-Two years ago, I hit a career plateau. My work was steady, but I felt stuck, and I kept wondering how the software I used every day actually worked. That curiosity finally pushed me to start learning to code.
+Three years ago, a layoff at 47 pushed me to finally do what I'd always put off: learn to code. Starting over in my forties felt both thrilling and terrifying.
 
-It was harder than I expected. Between work and family, time was scarce, and I sometimes felt behind. Yet being an adult helped. I knew why I was learning, and no one was grading me, so I could slow down and experiment without fear.
+The hard part wasn't the syntax. It was squeezing study into evenings after work, fighting imposter feelings, and sitting beside classmates who seemed to grasp everything faster than I did.
 
-If you're starting now, pick one small project, like a simple tool for your own daily tasks. Learn in short, consistent sessions rather than occasional marathons. And measure progress by what you can build, not by how many tutorials you've finished.
+What helped most was keeping things small. I built a tiny project every day, even if it was just a button that changed color. I leaned on a supportive community that answered my silly questions without judgment. And I reminded myself that mistakes are normal, not proof I don't belong.

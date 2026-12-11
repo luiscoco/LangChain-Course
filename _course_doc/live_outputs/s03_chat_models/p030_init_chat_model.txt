@@ -1,2 +1,4 @@
-Hi Ana! LangChain is an open-source framework that helps developers build applications powered by large language models by connecting them with tools, data sources, and workflows.
-I don't know your name. I don't have access to any personal information about you unless you share it with me in our conversation. If you tell me what you'd like me to call you, I'm happy to use that name.
+Hi Ana! LangChain is an open-source framework that helps developers build applications powered by large language models by connecting them with data sources, tools, and other components.
+I don't know your name. I don't have access to any information about you beyond what you've shared in this conversation, and you haven't told me your name yet.
+
+If you'd like me to use it, just tell me what it is. Keep in mind I won't remember it across separate conversations unless your platform has a memory feature.

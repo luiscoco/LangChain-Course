@@ -1,9 +1,14 @@
 Hello in Japanese is **こんにちは** (konnichiwa).
+
+Other common greetings:
+- **おはようございます** (ohayou gozaimasu): "Good morning" (polite)
+- **こんばんは** (konbanwa): "Good evening"
 Answered by: claude-haiku-5-5
 Common ways to say goodbye in Japanese:
 
-- **さようなら** (sayōnara): "Goodbye" (a more formal or lasting farewell)
-- **じゃあね** (jā ne): "See you" (casual, with friends)
-- **また** (mata): "See you again" (casual, short for また会いましょう)
-- **また明日** (mata ashita): "See you tomorrow"
-- **お疲れ様でした** (otsukaresama deshita): "Thanks for your hard work" (used when leaving work)
+- **さようなら** (sayōnara): the general "goodbye," often used when parting for a longer time. Less casual than you might expect, so it's often avoided in everyday chatting.
+- **じゃあね** (jā ne): casual "see ya" among friends.
+- **またね** (mata ne): casual "see you."
+- **また明日** (mata ashita): "see you tomorrow."
+- **失礼します** (shitsurei shimasu): a polite way to leave a room or end a conversation at work, literally "excuse me for being rude."
+- **お疲れ様でした** (otsukaresama deshita): "thanks for your hard work," said when leaving work.

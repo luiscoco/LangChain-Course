@@ -1,5 +1,5 @@
 > Hi, I'm Ana.
   Hi Ana, nice to meet you! How can I help you today?
 > What is my name?
-  Your name is Ana, based on what you told me in your first message.
+  Your name is Ana, based on what you told me when you said hi.
 messages kept: 4

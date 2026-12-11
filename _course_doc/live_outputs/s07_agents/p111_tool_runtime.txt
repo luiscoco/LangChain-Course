@@ -1,8 +1,8 @@
 schema the model sees: {}
-ana: You have one order, #1042, and its status is **shipped**. The order list doesn't include a tracking number or delivery date, so check the shipping confirmation email or the carrier's website for the exact location and estimated arrival.
+ana: You have one order on file, **#1042** from Cosmos, and its status is **shipped**. I can't see tracking details or an estimated delivery date from here, so check the Cosmos site or the shipping confirmation email for those.
 leo: You have two orders:
 
-- **#1077, *Sapiens*:** being prepared.
-- **#1081, *Dune*:** shipped.
+- **#1077, *Sapiens*:** being prepared, not yet shipped.
+- **#1081, *Dune*:** shipped and on its way.
 
-I can't see tracking details from here, so check the shipping carrier's site or your account page for the *Dune* delivery date.
+I don't have tracking numbers or delivery dates. Check the order confirmation emails or your account page for those.

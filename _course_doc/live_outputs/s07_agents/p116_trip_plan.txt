@@ -1,26 +1,26 @@
 {
   "city": "Tokyo",
-  "local_time": "2026-12-08 01:15 (Asia/Tokyo)",
-  "weather": "11.0 °C, light rain",
-  "budget": "600.00 EUR = 104,586 JPY",
+  "local_time": "2026-12-10 18:30 (Asia/Tokyo)",
+  "weather": "6.6 °C, light rain",
+  "budget": "600.00 EUR = 105,228 JPY",
   "days": [
     {
       "day": 1,
-      "plan": "Morning: Visit Senso-ji Temple and wander Nakamise shopping street in Asakusa. Afternoon: Take a river cruise or walk along the Sumida River. Evening: Dinner in Asakusa with yakitori or ramen."
+      "plan": "Morning: Visit Senso-ji Temple in Asakusa. Afternoon: Explore Ueno Park and its museums. Evening: Dinner in Ameyoko market."
     },
     {
       "day": 2,
-      "plan": "Morning: Explore Meiji Shrine and the quiet Yoyogi Park paths. Afternoon: Browse Harajuku and Omotesando boutiques and cafes. Evening: See the neon of Shibuya Crossing and Shibuya Sky if the rain clears."
+      "plan": "Morning: Walk through Meiji Jingu Shrine and Yoyogi Park. Afternoon: Shop and browse Harajuku and Omotesando. Evening: See the Shibuya Crossing and dine in Shibuya."
     },
     {
       "day": 3,
-      "plan": "Morning: Visit the Tsukiji Outer Market for breakfast and street snacks. Afternoon: Tour the Imperial Palace East Gardens. Evening: Explore Ginza's shops and grab a late dinner."
+      "plan": "Morning: Tsukiji Outer Market for breakfast. Afternoon: Visit the Imperial Palace East Gardens and Ginza. Evening: Enjoy views from Tokyo Skytree or Tokyo Tower."
     }
   ],
   "packing": [
-    "Compact umbrella or rain jacket",
-    "Warm layers for 11 °C weather",
+    "Waterproof jacket or umbrella",
+    "Warm layers for 6-7 °C weather",
     "Comfortable waterproof walking shoes",
-    "Small crossbody bag for daytime travel"
+    "Gloves and a scarf"
   ]
 }

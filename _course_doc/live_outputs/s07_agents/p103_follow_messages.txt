@@ -3,4 +3,4 @@
 3. Tool   7.0
 4. AI     asks for multiply(7, 5)
 5. Tool   35.0
-6. AI     (3 + 4) × 5 = 35
+6. AI     (3 + 4) × 5 = **35**

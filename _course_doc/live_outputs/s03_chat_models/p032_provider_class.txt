@@ -1,2 +1,2 @@
-Use descriptive names in `snake_case` that say what the value represents, such as `customer_age` instead of `x` or `ca`.
+Use descriptive, lowercase names with underscores (snake_case) that say what the value represents, like `customer_count` instead of `c` or `cc`.
 ChatAnthropic -> claude-haiku-5-5

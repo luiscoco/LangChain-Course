@@ -1,11 +1,8 @@
 {}
 {'name': 'Vel'}
-{'name': 'Velvet Bean'}
-{'name': 'Velvet Bean', 'menu': ['Ma']}
-{'name': 'Velvet Bean', 'menu': ['Maple Lat']}
-{'name': 'Velvet Bean', 'menu': ['Maple Latte', 'Hon']}
-{'name': 'Velvet Bean', 'menu': ['Maple Latte', 'Honey Cort']}
-{'name': 'Velvet Bean', 'menu': ['Maple Latte', 'Honey Cortado']}
-{'name': 'Velvet Bean', 'menu': ['Maple Latte', 'Honey Cortado', 'Alm']}
-{'name': 'Velvet Bean', 'menu': ['Maple Latte', 'Honey Cortado', 'Almond Cro']}
-{'name': 'Velvet Bean', 'menu': ['Maple Latte', 'Honey Cortado', 'Almond Croissant']}
+{'name': 'Velvet Ember'}
+{'name': 'Velvet Ember', 'menu': ['Espresso']}
+{'name': 'Velvet Ember', 'menu': ['Espresso', 'Cold']}
+{'name': 'Velvet Ember', 'menu': ['Espresso', 'Cold Brew', 'C']}
+{'name': 'Velvet Ember', 'menu': ['Espresso', 'Cold Brew', 'Cinnamon Lat']}
+{'name': 'Velvet Ember', 'menu': ['Espresso', 'Cold Brew', 'Cinnamon Latte']}

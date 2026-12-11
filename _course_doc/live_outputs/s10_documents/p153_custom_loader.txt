@@ -3,4 +3,4 @@ Q: Can I order a book you don't have?
 A: Yes. Special orders arrive in 3 to 5 working days and you pay when you pick them up.
 {'source': 'faq.csv', 'category': 'orders'}
 about orders: 3
-model: The FAQ doesn't say how to track an order, so please contact the store directly, for example by calling 910 000 123.
+model: The FAQ doesn't say how to track an order, so please contact the bookstore directly at 910 000 123.
